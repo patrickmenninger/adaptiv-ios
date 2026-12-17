@@ -41,6 +41,7 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 | 10 App IDs per 7 days | Avoid changing bundle IDs; install and reinstall carefully during spikes. |
 | No Push Notifications capability | No remote notifications and no push-updated Live Activities. Everything is driven by the app on the device. |
 | Capabilities are limited | App Groups (to share data with the extension) and HealthKit must be verified under SideStore in the spikes (T-101, T-103). |
+| Re-signing renames IDs | SideStore gives the app `<bundle>.<TEAMID>`, the extension `<bundle>.<TEAMID>.widgets` and each app group `<group>.<TEAMID>`, and reads the requested groups from the binary's code-signature entitlements (verified in SideStore's source, 2026-12-17). So builds are ad-hoc signed with entitlements, and code never hardcodes the group ID: `Shared/AppGroup.swift` resolves it at runtime from `embedded.mobileprovision`, falling back to the bundle-ID suffix. |
 
 One-time setup the user does on Windows: install SideStore (iloader), create the pairing file, install LocalDevVPN, sign in with the Apple ID inside SideStore. Claude never handles the Apple ID password.
 

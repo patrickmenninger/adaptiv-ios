@@ -17,7 +17,7 @@ Repo key: **ios** = this repo; **api** = the `adaptiv` repo (`workers/`).
 
 | ID | Repo | Task | Status |
 |---|---|---|---|
-| T-101 | ios | Minimal app + widget extension + App Group, generated with XcodeGen, built unsigned in GitHub Actions, published through a SideStore source, installed and refreshed on the phone | IN PROGRESS |
+| T-101 | ios | Minimal app + widget extension + App Group, generated with XcodeGen, built unsigned in GitHub Actions, published through a SideStore source, installed and refreshed on the phone | IN REVIEW (on-device checklist pending) |
 | T-102 | ios | Rest-timer Live Activity with +30 s / skip buttons and an end-of-rest local notification, on the Lock Screen and Dynamic Island | NOT STARTED |
 | T-103 | ios | Cardio step advance in the background: test iPhone `HKWorkoutSession` under SideStore, else the notification fallback (architecture.md §6) | NOT STARTED |
 | T-104 | api | Workers free-plan check: one Worker with Supabase auth, one Garmin fast-tier sync, measure CPU and subrequests | NOT STARTED |
