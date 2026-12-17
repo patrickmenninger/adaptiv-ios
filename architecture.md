@@ -1,0 +1,111 @@
+# Adaptiv iOS — Architecture and Migration Approach
+
+Status: approach agreed with the user on 2026-12-17. The detailed task plan follows the spikes in TASKS.md Phase 1.
+
+## 1. Goal and constraints
+
+Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on Vercel with a Cloudflare Workers API.
+
+- One user, personal use. No App Store.
+- No costs: no paid Apple Developer Program, free tiers only.
+- Sideloaded with SideStore on a free Apple ID, refreshed on the phone so the 7-day signing limit needs no computer.
+- Live Activities are required.
+- No Mac is available. The user works on Windows.
+- The product requirements do not change (adaptiv CLAUDE.md §7).
+
+## 2. Decisions
+
+| # | Decision | Notes |
+|---|---|---|
+| D-1 | Build on GitHub Actions macOS runners | The repo is public, so runner minutes are free. Codemagic is not needed. |
+| D-2 | Public `adaptiv-ios` repo with four secret-protection layers | Claude deny rules, Claude PreToolUse hook, gitleaks pre-commit, GitHub push protection + gitleaks CI (CLAUDE.md §2). |
+| D-3 | Retire the PWA once the iOS app reaches parity | The PWA keeps running on Vercel until then. |
+| D-4 | Cloudflare Workers JSON API; the app calls only this API | Reuses adaptiv `src/domain` and `src/data`; every write stays validated on the server. |
+| D-5 | Workers API first, iOS second | iOS is built against a stable API. |
+| D-6 | Workers code lives in the `adaptiv` repo under `workers/` | The `adaptiv` repo stays private. Next.js is removed from it after D-3. |
+| D-7 | Garmin FIT parsing stays in one small Vercel function | Workers free plan allows 10 ms CPU per request; unzipping and parsing FIT files likely exceeds it. Vercel Hobby is free. |
+| D-8 | Live Activities: rest timer, active strength workout, cardio intervals | Started and updated by the app only (no push, §3). |
+| D-9 | Local notifications only | Rest-end alarms and the weekly weigh-in are scheduled on the phone. Coach proposals show as badges and banners inside the app. QStash rest alarms and Web Push are retired with the PWA. |
+| D-10 | Online only | Like the PWA. No offline logging queue. |
+| D-11 | One widget extension holds the Live Activities and a native weekly widget | Replaces Widgy and the PNG endpoint. |
+| D-12 | iOS 18 minimum, Dynamic Island, native iOS look in the PWA's colours | |
+| D-13 | Distribution through a SideStore source | CI uploads the `.ipa` to GitHub Releases and updates a source JSON on GitHub Pages. |
+| D-14 | Opus plans and reviews, Sonnet implements, one subagent at a time, vertical-slice tasks | CLAUDE.md §4. |
+
+## 3. Free Apple ID limits and what they mean
+
+| Limit | Effect on this app |
+|---|---|
+| Signing expires after 7 days | SideStore re-signs on the phone (LocalDevVPN + pairing file). |
+| 3 active sideloaded apps; each app extension counts as one | SideStore + Adaptiv + one widget extension = 3. No Watch app, no second extension. |
+| 10 App IDs per 7 days | Avoid changing bundle IDs; install and reinstall carefully during spikes. |
+| No Push Notifications capability | No remote notifications and no push-updated Live Activities. Everything is driven by the app on the device. |
+| Capabilities are limited | App Groups (to share data with the extension) and HealthKit must be verified under SideStore in the spikes (T-101, T-103). |
+
+One-time setup the user does on Windows: install SideStore (iloader), create the pairing file, install LocalDevVPN, sign in with the Apple ID inside SideStore. Claude never handles the Apple ID password.
+
+## 4. System overview (target)
+
+```
+ iPhone
+  ├─ Adaptiv app (SwiftUI)
+  │    ├─ AdaptivKit (Swift package: models, API client, domain logic)
+  │    ├─ Supabase Auth (email + password) → session in Keychain
+  │    └─ HTTPS + bearer JWT ──────────────────────────────┐
+  └─ AdaptivWidgets extension (Live Activities + weekly widget)
+       └─ reads shared state through an App Group           │
+                                                            ▼
+ Cloudflare Workers (adaptiv repo, workers/)
+   ├─ JSON API (zod-validated, RLS-scoped Supabase client per request)
+   ├─ Cron Triggers: Garmin sync (every 10 min), weekly review gate
+   ├─ /mcp coaching MCP server (coach token, proposals only)
+   └─ CSV export
+        │                         │
+        ▼                         ▼
+ Supabase Postgres + Auth     Vercel function: Garmin FIT download + parse (D-7)
+
+ GitHub Actions (macOS) → unsigned .ipa → GitHub Releases → SideStore source (GitHub Pages) → SideStore on the phone
+```
+
+Replaced pieces: Next.js pages and server actions (→ SwiftUI + Workers API), Upstash QStash (→ Cron Triggers and local notifications), Web Push (→ local notifications), the Widgy PNG widget (→ WidgetKit).
+
+## 5. App structure (planned)
+
+```
+adaptiv-ios/
+  AdaptivKit/          Swift package; no UIKit/SwiftUI/ActivityKit; `swift test` runs anywhere
+  Adaptiv/             App target: SwiftUI screens, view models, App Intents
+  AdaptivWidgets/      Widget extension: Live Activities + weekly widget
+  project.yml          XcodeGen spec (the .xcodeproj is generated in CI, not hand-edited)
+  .github/workflows/   secrets scan, build, release
+  docs/                setup guides (SideStore, on-device checklists)
+```
+
+The Xcode project is generated with XcodeGen so it can be written and reviewed as text on Windows. This is confirmed in T-101.
+
+## 6. Live Activities without push
+
+- **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.
+- **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that calls the Workers API.
+- **Cardio intervals:** each step's countdown ticks on its own, but advancing to the next step at the right time needs the app to be running. Option A: an iPhone `HKWorkoutSession` (iOS 26) keeps the app alive during the workout. Option B, the fallback: a local notification at each step end, with the activity advancing when the app next runs or a button is tapped. T-103 decides.
+
+## 7. Workers backend notes
+
+- Free plan limits: 100k requests/day, 10 ms CPU per invocation, about 50 subrequests per invocation, 5 Cron Triggers. The daily Garmin tier may need to be split across invocations. T-104 measures this.
+- Cron Triggers run in UTC. The weekly review ("Sunday 18:07 local") runs hourly on Sundays and checks the local time in code, so it is correct across daylight saving changes.
+- Secrets (Supabase service role, Garmin API key, coach tokens, routine tokens, MyNetDiary) live in Workers secrets only.
+- API auth: the app sends the Supabase access token; the Worker verifies it and uses an RLS-scoped client.
+
+## 8. What is public
+
+The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.ipa` contains the Workers URL and the Supabase URL and anon key; these are public by design, so Supabase sign-ups must stay disabled and every table must keep RLS. No other configuration is compiled in.
+
+## 9. Risks and open questions
+
+| Risk | Plan |
+|---|---|
+| SideStore may not sign the extension or App Group correctly | T-101 spike with a minimal app before any real work. |
+| Cardio step changes while the app is in the background | T-103 spike (§6). |
+| Workers free CPU and subrequest limits for Garmin sync | T-104 spike; split work or keep more on Vercel if needed. |
+| No simulator, so every UI check is on the phone | Keep logic in AdaptivKit with tests; use on-device checklists. |
+| No Swift toolchain on Windows yet | T-105 installs it so `swift test` can run locally; CI also runs it. |
