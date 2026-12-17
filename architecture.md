@@ -37,7 +37,7 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 | Limit | Effect on this app |
 |---|---|
 | Signing expires after 7 days | SideStore re-signs on the phone (WireGuard tunnel + SideStore's EMProxy + pairing file; Wi-Fi only). LocalDevVPN was removed from the App Store on 2026-12-10. |
-| 3 active sideloaded apps; each app extension counts as one | SideStore + Adaptiv + one widget extension = 3. No Watch app, no second extension. |
+| 3 active sideloaded apps | Verified on device (T-101): with SideStore's "Keep App Extensions (Use Main Profile)", the widget extension shares Adaptiv's profile, so SideStore + Adaptiv use **2 App IDs**. One slot is spare. Keep one extension anyway (D-11) unless a later decision needs another. |
 | 10 App IDs per 7 days | Avoid changing bundle IDs; install and reinstall carefully during spikes. |
 | No Push Notifications capability | No remote notifications and no push-updated Live Activities. Everything is driven by the app on the device. |
 | Capabilities are limited | App Groups (to share data with the extension) and HealthKit must be verified under SideStore in the spikes (T-101, T-103). |
