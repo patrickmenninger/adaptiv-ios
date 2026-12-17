@@ -40,7 +40,23 @@ Source URL: `https://patrickmenninger.github.io/adaptiv-ios/source.json` (it exi
 
 1. In SideStore, open the Sources tab and add the URL above. **unverified**: the exact button names; the SideStore docs pages I read do not describe adding a source ([FAQ](https://docs.sidestore.io/docs/faq) only lists the community source).
 2. Open the Adaptiv source and tap the install/Free button. Keep Wi-Fi and the WireGuard tunnel on.
-3. Run the checklist in `docs/checklists/T-101.md`.
+3. If SideStore asks what to do with app extensions, choose **Keep App Extensions (Use Main Profile)**. Never remove them: the widget and Live Activities live in Adaptiv's extension. ([SideStore #1790](https://github.com/SideStore/SideStore/issues/1790) mentions this prompt for SideStore itself; **unverified** whether it also appears for Adaptiv and whether "Use Main Profile" stops the extension using its own app slot. Record what you see in checklist item 4.)
+4. Run the checklist in `docs/checklists/T-101.md`.
+
+## 3a. Sign-in errors (Apple changes, Nov–Dec 2026)
+
+Errors such as **HTTP 401**, **HTTP 503**, **`ADIProvisioningStart failed` (-45063)** or **-22410** when signing in to SideStore are not about your Apple ID or password. On-Device Anisette currently fails, and since 2026-11-20 Apple rejects sign-ins whose client info says `macOS;`. Community fix ([#1790](https://github.com/SideStore/SideStore/issues/1790), [#1755](https://github.com/SideStore/SideStore/issues/1755), [#1765](https://github.com/SideStore/SideStore/issues/1765), [#1745](https://github.com/SideStore/SideStore/issues/1745)); a code fix is pending in [PR #1809](https://github.com/SideStore/SideStore/pull/1809). Do these in order:
+
+1. Settings → User Customizations → **On-Device Anisette: off**. Force-quit SideStore and reopen it.
+2. Settings → Anisette Servers → pick a Mac-based server: **SideStore (New)** (`https://new.ani.sidestore.io`) or **jkcoxson** (`https://mac-ani.jkcoxson.com`). Scroll down and turn **Enable Auto-Rotation off**.
+3. Settings → User Customizations → Anisette Client Configuration → scroll to **Remote Server Sync** → tap the faint **Fetch** button → **Save as Overrides**.
+4. Same screen: in **Client Info**, change `macOS;` to `Mac OS X;` (for example `<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>`). Keep the fetched User Agent. Tap **Save Overrides**.
+5. Settings → User Customizations → **Reset adi.pb**, with **keep header customizations checked** → Reset & Sign Out.
+6. Force-quit SideStore, reopen it, check that Client Info still says `Mac OS X;`, then sign in.
+
+If it still fails, repeat with step 5 before step 3, or with the other server from step 2.
+
+Never tap **Reset to Defaults** in Anisette Client Configuration (it brings `macOS;` back). If SideStore offers to **revoke certificates** after a failed sign-in, decline.
 
 ## 4. How refresh works and the limits
 
