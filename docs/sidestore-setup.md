@@ -66,7 +66,7 @@ Source: [SideStore FAQ](https://docs.sidestore.io/docs/faq), [architecture.md §
 
 - Free-account apps expire after 7 days. SideStore refreshes apps in the background to keep them from expiring; the FAQ gives no refresh frequency. A manual refresh is the counter next to an app in My Apps, with the WireGuard tunnel on.
 - With WireGuard, refreshes need **Wi-Fi**. SideStore refuses WireGuard together with its Cellular Refresh option, because iOS pauses the WireGuard tunnel when cellular data changes (SideStore source, `MinimuxerWrapper.swift`). Background refresh starts EMProxy on its own when the EMProxy setting is on (`BackgroundRefreshAppsOperation.swift`).
-- **unverified**: whether the exported config routes only SideStore's local address (so the tunnel can stay on all the time without affecting other traffic). Open the tunnel in WireGuard and check its **Allowed IPs**: a single private address such as `10.7.0.1/32` means it only carries SideStore's traffic. Record what it shows in the T-101 checklist.
+- The exported tunnel only carries SideStore's own traffic, so it can stay on all the time. SideStore's bundled config (`SideStore/SideStore.conf` in its source) has Address `10.7.0.10/24`, AllowedIPs `10.7.0.1/32` and Endpoint `127.0.0.1:51820`, which is EMProxy running inside SideStore. `10.7.0.1` is the "device" address SideStore talks to.
 - Free account: **3 apps at a time including SideStore itself**, and **10 App IDs per week** (FAQ). Whether each app extension counts as one of the 3 is **unverified** in the docs (the FAQ does not address it); architecture.md assumes it does, so SideStore + Adaptiv + the widget extension is 3. The T-101 checklist item 4 tests this on the phone.
 - Avoid changing bundle IDs and avoid repeated delete/reinstall, to stay inside the App ID limit.
 
@@ -81,6 +81,13 @@ The pairing file can expire after an update or reset, or at random. For refresh 
 3. Close SideStore, turn the WireGuard tunnel off and on, open SideStore, then Settings > Developer Options > **Start EMProxy**.
 4. Export the WireGuard config from SideStore again and re-import it (replacing the old tunnel).
 5. Replace the pairing file with iloader (plug the phone in, open iloader, use its pairing file option; iloader can also "manage pairing files" for SideStore). **unverified**: exact menu labels in the current iloader.
+
+**Refresh fails with "unable to reach device endpoint: VPN tunnel iface is up but tunnel peer IP is not yet reachable … DeviceEndpointNotInitialized".** The tunnel is up, but SideStore could not work out or reach the device address `10.7.0.1` inside it (minimuxer `NetworkObserverService.swift`). Try, checking after each:
+
+1. Make sure the WireGuard tunnel shows Active, then SideStore → Settings → Developer Options → **Start EMProxy**. Without EMProxy running, nothing answers at the far end of the tunnel.
+2. SideStore → Settings → Connection Config → set **Device IP** to `10.7.0.1` → Confirm. Force-quit and reopen SideStore. This sets the address by hand instead of letting SideStore guess it from the tunnel. **unverified**: exact field names in your SideStore version.
+3. Settings → Health Check: VPN Tunnel and Device Reachability should pass.
+4. If it still fails, restart the iPhone (this resets the phone's pairing port to its default), turn the WireGuard tunnel on, open SideStore and try again. If SideStore has Settings → Experimental Features → Network Discovery, the `_remotepairing._tcp.` entry shows the current port; put it in Connection Config → RemotePair Port ([#1790](https://github.com/SideStore/SideStore/issues/1790)).
 
 **"Developer Portal Error: SideStore could not determine this device's UDID."** SideStore asks the phone for its UDID through the VPN tunnel using the pairing file (SideStore source, `MinimuxerWrapper.swift` `fetchUDID`), so this error means the tunnel or the pairing file is not working, not the Apple ID. Steps users report working ([#1745](https://github.com/SideStore/SideStore/issues/1745), [#1790](https://github.com/SideStore/SideStore/issues/1790), [#1755](https://github.com/SideStore/SideStore/issues/1755)):
 
