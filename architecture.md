@@ -36,14 +36,14 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 
 | Limit | Effect on this app |
 |---|---|
-| Signing expires after 7 days | SideStore re-signs on the phone (LocalDevVPN + pairing file). |
+| Signing expires after 7 days | SideStore re-signs on the phone (WireGuard tunnel + SideStore's EMProxy + pairing file; Wi-Fi only). LocalDevVPN was removed from the App Store on 2026-12-10. |
 | 3 active sideloaded apps; each app extension counts as one | SideStore + Adaptiv + one widget extension = 3. No Watch app, no second extension. |
 | 10 App IDs per 7 days | Avoid changing bundle IDs; install and reinstall carefully during spikes. |
 | No Push Notifications capability | No remote notifications and no push-updated Live Activities. Everything is driven by the app on the device. |
 | Capabilities are limited | App Groups (to share data with the extension) and HealthKit must be verified under SideStore in the spikes (T-101, T-103). |
 | Re-signing renames IDs | SideStore gives the app `<bundle>.<TEAMID>`, the extension `<bundle>.<TEAMID>.widgets` and each app group `<group>.<TEAMID>`, and reads the requested groups from the binary's code-signature entitlements (verified in SideStore's source, 2026-12-17). So builds are ad-hoc signed with entitlements, and code never hardcodes the group ID: `Shared/AppGroup.swift` resolves it at runtime from `embedded.mobileprovision`, falling back to the bundle-ID suffix. |
 
-One-time setup the user does on Windows: install SideStore (iloader), create the pairing file, install LocalDevVPN, sign in with the Apple ID inside SideStore. Claude never handles the Apple ID password.
+One-time setup the user does on Windows: install SideStore (iloader), create the pairing file, install WireGuard and import SideStore's exported tunnel config, sign in with the Apple ID inside SideStore (docs/sidestore-setup.md). Claude never handles the Apple ID password.
 
 ## 4. System overview (target)
 
@@ -105,6 +105,7 @@ The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.
 
 | Risk | Plan |
 |---|---|
+| Apple keeps removing apps SideStore depends on (LocalDevVPN, 2026-12-10) | WireGuard is the replacement. If on-device refresh breaks entirely, fall back to reinstalling with iloader from the PC once a week (whether that keeps app data is unverified). Nothing in the app or backend depends on SideStore itself. |
 | SideStore may not sign the extension or App Group correctly | T-101 spike with a minimal app before any real work. |
 | Cardio step changes while the app is in the background | T-103 spike (§6). |
 | Workers free CPU and subrequest limits for Garmin sync | T-104 spike; split work or keep more on Vercel if needed. |
