@@ -78,3 +78,13 @@ No AdaptivKit package (T-105), no Live Activities (T-102), no networking, no Sup
 
 ### Verification
 Opus reviews the diff and the CI run logs; the user runs the on-device checklist.
+
+### T-101 on-device results (user, 2026-12-17)
+- Setup needed the sign-in workaround (docs/sidestore-setup.md §3a) and the UDID fix (§5) before SideStore worked.
+- (1) PASS: SideStore installed Adaptiv from the source.
+- (2) PASS: the app resolved the app group by method **a** (embedded.mobileprovision).
+- (3) PASS: the widget shows the same timestamp from shared defaults and the file.
+- (4) OPEN: My Apps lists only SideStore and Adaptiv (extensions are not listed separately). Still to check: how many App IDs SideStore shows as used, and whether the "Keep App Extensions (Use Main Profile)" prompt appeared.
+- (5) FAIL, investigating: manual refresh → "unable to reach device endpoint: VPN tunnel iface is up but tunnel peer IP is not yet reachable … DeviceEndpointNotInitialized". From SideStore/minimuxer source: the device endpoint is the WireGuard peer `10.7.0.1` (SideStore's bundled config: Address `10.7.0.10/24`, AllowedIPs `10.7.0.1/32`, Endpoint `127.0.0.1:51820` served by EMProxy), and minimuxer clears it when it can't derive or reach that peer. Next: Start EMProxy, set Connection Config Device IP override to `10.7.0.1`, check Health Check.
+- (5a) Answered from source: AllowedIPs is `10.7.0.1/32`, so the tunnel carries only SideStore's traffic and can stay on.
+- (6) Not run yet.
