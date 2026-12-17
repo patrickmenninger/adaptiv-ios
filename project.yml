@@ -11,6 +11,8 @@ settings:
     SWIFT_VERSION: "6.0"
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
     TARGETED_DEVICE_FAMILY: "1"
+    # Only major.minor is used: scripts/build-ipa.sh sets the version to <major>.<minor>.<build number>,
+    # because SideStore offers an update only when the version (not the build number) goes up.
     MARKETING_VERSION: 0.1.0
     CURRENT_PROJECT_VERSION: 1
     ENABLE_USER_SCRIPT_SANDBOXING: YES

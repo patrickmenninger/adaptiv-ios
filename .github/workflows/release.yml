@@ -37,7 +37,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILD: ${{ github.run_number }}
         run: |
-          VERSION=$(awk '/MARKETING_VERSION:/ {print $2; exit}' project.yml | tr -d '"')
+          # Must match scripts/build-ipa.sh: <major>.<minor>.<build>.
+          BASE=$(awk '/MARKETING_VERSION:/ {print $2; exit}' project.yml | tr -d '"' | cut -d. -f1,2)
+          VERSION="${BASE}.${BUILD}"
           TAG="v${VERSION}-${BUILD}"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "TAG=$TAG" >> "$GITHUB_ENV"

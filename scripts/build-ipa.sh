@@ -12,7 +12,10 @@ APP_ENT="Adaptiv/Adaptiv.entitlements"
 EXT_ENT="AdaptivWidgets/AdaptivWidgets.entitlements"
 ICON="Adaptiv/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 
-VERSION=$(awk '/MARKETING_VERSION:/ {print $2; exit}' project.yml | tr -d '"')
+# SideStore only offers an update when CFBundleShortVersionString increases (it ignores the build number),
+# so the patch component is the build number: <major>.<minor> from project.yml + "." + build.
+BASE=$(awk '/MARKETING_VERSION:/ {print $2; exit}' project.yml | tr -d '"' | cut -d. -f1,2)
+VERSION="${BASE}.${BUILD_NUMBER}"
 echo "Version $VERSION, build $BUILD_NUMBER"
 
 # Entitlements used for codesign must be literal: SideStore rejects unexpanded $(...) variables.
@@ -40,6 +43,7 @@ xcodebuild \
   -destination 'generic/platform=iOS' \
   -derivedDataPath build/DerivedData \
   CODE_SIGNING_ALLOWED=NO \
+  MARKETING_VERSION="$VERSION" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
   build
 
