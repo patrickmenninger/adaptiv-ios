@@ -1,0 +1,89 @@
+name: Release
+
+# Manual only; run it on main. Builds the ipa, publishes a GitHub Release and updates the SideStore source on GitHub Pages.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26.6
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+
+      - name: Build ipa
+        run: scripts/build-ipa.sh "${{ github.run_number }}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          VERSION=$(awk '/MARKETING_VERSION:/ {print $2; exit}' project.yml | tr -d '"')
+          TAG="v${VERSION}-${BUILD}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "SIZE=$(stat -f%z build/Adaptiv.ipa)" >> "$GITHUB_ENV"
+          gh release create "$TAG" build/Adaptiv.ipa \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Adaptiv $VERSION ($BUILD)" \
+            --notes "Unsigned build $BUILD for SideStore. Install through the SideStore source."
+
+      - name: Generate SideStore source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
+        run: |
+          mkdir -p _site
+          cp -R docs/source/. _site/
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" > releases.json
+          node scripts/make-source.mjs \
+            --out _site/source.json \
+            --version "$VERSION" \
+            --build "$BUILD" \
+            --size "$SIZE" \
+            --date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --download-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Adaptiv.ipa" \
+            --releases releases.json
+          cat _site/source.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: _site
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
