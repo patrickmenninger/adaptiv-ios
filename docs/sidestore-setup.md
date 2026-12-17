@@ -82,6 +82,13 @@ The pairing file can expire after an update or reset, or at random. For refresh 
 4. Export the WireGuard config from SideStore again and re-import it (replacing the old tunnel).
 5. Replace the pairing file with iloader (plug the phone in, open iloader, use its pairing file option; iloader can also "manage pairing files" for SideStore). **unverified**: exact menu labels in the current iloader.
 
+**"Developer Portal Error: SideStore could not determine this device's UDID."** SideStore asks the phone for its UDID through the VPN tunnel using the pairing file (SideStore source, `MinimuxerWrapper.swift` `fetchUDID`), so this error means the tunnel or the pairing file is not working, not the Apple ID. Steps users report working ([#1745](https://github.com/SideStore/SideStore/issues/1745), [#1790](https://github.com/SideStore/SideStore/issues/1790), [#1755](https://github.com/SideStore/SideStore/issues/1755)):
+
+1. Settings → **Health Check**: Wi-Fi, VPN Tunnel, Device Reachability and Pairing File should all pass. A failing VPN or Reachability line → steps 1–4 above first.
+2. If SideStore lists both a Lockdown and a Remote Pairing file, long-press **Remote Pairing → Set as Preferred** (iOS 17 and later need the Remote Pairing one), force-quit and reopen. One user fixed this error by importing the Lockdown file and then re-importing the Remote Pairing file.
+3. Replace the pairing file with iloader (step 5 above).
+4. Last resort: iPhone Settings → Developer → **Clear Trusted Computers**; Settings → Privacy & Security → Developer Mode off and on (restarts); plug in, tap Trust, and reinstall SideStore over the existing one with iloader (same Apple ID, keeps data).
+
 For "pairing file format is ambiguous" errors the docs describe resetting the pairing files in SideStore (Settings > Pairing File Management > Reset Pairing Files), recreating the file with idevice_pair, and importing `ALTPairingFile.mobiledevicepairing`. Never commit a pairing file; `.gitignore` blocks them.
 
 ## If SideStore refreshing stops working altogether
