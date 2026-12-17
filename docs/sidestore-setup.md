@@ -47,14 +47,16 @@ Source URL: `https://patrickmenninger.github.io/adaptiv-ios/source.json` (it exi
 
 Errors such as **HTTP 401**, **HTTP 503**, **`ADIProvisioningStart failed` (-45063)** or **-22410** when signing in to SideStore are not about your Apple ID or password. On-Device Anisette currently fails, and since 2026-11-20 Apple rejects sign-ins whose client info says `macOS;`. Community fix ([#1790](https://github.com/SideStore/SideStore/issues/1790), [#1755](https://github.com/SideStore/SideStore/issues/1755), [#1765](https://github.com/SideStore/SideStore/issues/1765), [#1745](https://github.com/SideStore/SideStore/issues/1745)); a code fix is pending in [PR #1809](https://github.com/SideStore/SideStore/pull/1809). Do these in order:
 
-1. Settings → User Customizations → **On-Device Anisette: off**. Force-quit SideStore and reopen it.
-2. Settings → Anisette Servers → pick a Mac-based server: **SideStore (New)** (`https://new.ani.sidestore.io`) or **jkcoxson** (`https://mac-ani.jkcoxson.com`). Scroll down and turn **Enable Auto-Rotation off**.
-3. Settings → User Customizations → Anisette Client Configuration → scroll to **Remote Server Sync** → tap the faint **Fetch** button → **Save as Overrides**.
-4. Same screen: in **Client Info**, change `macOS;` to `Mac OS X;` (for example `<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>`). Keep the fetched User Agent. Tap **Save Overrides**.
-5. Settings → User Customizations → **Reset adi.pb**, with **keep header customizations checked** → Reset & Sign Out.
-6. Force-quit SideStore, reopen it, check that Client Info still says `Mac OS X;`, then sign in.
+**Reset adi.pb first.** Users report that resetting adi.pb *after* editing the headers puts `macOS;` back even with "keep header customizations" checked, which brings the 503 back ([#1745 comments](https://github.com/SideStore/SideStore/issues/1745)).
 
-If it still fails, repeat with step 5 before step 3, or with the other server from step 2.
+1. Settings → User Customizations → **On-Device Anisette: off**. Force-quit SideStore and reopen it.
+2. Settings → Anisette Servers → **jkcoxson** (`https://mac-ani.jkcoxson.com`), or **SideStore (New)** (`https://new.ani.sidestore.io`). Scroll down and turn **Enable Auto-Rotation off**. Only these Mac-based servers pass Apple's checks; Android-based ones fail.
+3. Settings → User Customizations → **Reset adi.pb** → Reset & Sign Out. Force-quit SideStore and reopen it.
+4. Settings → User Customizations → Anisette Client Configuration → scroll to **Remote Server Sync** → tap the faint **Fetch** button → **Save as Overrides**.
+5. Same screen: set **Client Info** to exactly `<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>`. The fetched value may say `Mac OS X;10.12.6;16G29`, which gets past the 503 but then fails with -22410. Keep the fetched User Agent. Tap **Save Overrides**.
+6. Force-quit SideStore, reopen it, open Anisette Client Configuration and **check Client Info still says `Mac OS X;26.6;25F84`**. Then sign in.
+
+After any later Reset adi.pb, repeat steps 4–6. If it still fails, try the other server from step 2. Don't retry sign-in over and over: each failure is another request to Apple.
 
 Never tap **Reset to Defaults** in Anisette Client Configuration (it brings `macOS;` back). If SideStore offers to **revoke certificates** after a failed sign-in, decline.
 
