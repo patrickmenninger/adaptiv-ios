@@ -1,6 +1,6 @@
 # Adaptiv iOS — Architecture and Migration Approach
 
-Status: approach agreed with the user on 2026-12-17. The detailed task plan follows the spikes in TASKS.md Phase 1.
+Status: approach agreed with the user on 2026-12-17; T-101 spike passed on the device. The milestone plan is [docs/migration-plan.md](docs/migration-plan.md).
 
 ## 1. Goal and constraints
 
@@ -41,7 +41,7 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 | Updates need a higher version | SideStore offers an update only when `CFBundleShortVersionString` increases; it ignores the build number (`InstalledApp.hasUpdate`). Releases use `<major>.<minor>.<build>`. |
 | 10 App IDs per 7 days | Avoid changing bundle IDs; install and reinstall carefully during spikes. |
 | No Push Notifications capability | No remote notifications and no push-updated Live Activities. Everything is driven by the app on the device. |
-| Capabilities are limited | App Groups (to share data with the extension) and HealthKit must be verified under SideStore in the spikes (T-101, T-103). |
+| Capabilities are limited | App Groups (to share data with the extension) and HealthKit under SideStore: App Groups verified in T-101; HealthKit is tested in A3.5. |
 | Re-signing renames IDs | SideStore gives the app `<bundle>.<TEAMID>`, the extension `<bundle>.<TEAMID>.widgets` and each app group `<group>.<TEAMID>`, and reads the requested groups from the binary's code-signature entitlements (verified in SideStore's source, 2026-12-17). So builds are ad-hoc signed with entitlements, and code never hardcodes the group ID: `Shared/AppGroup.swift` resolves it at runtime from `embedded.mobileprovision`, falling back to the bundle-ID suffix. |
 
 One-time setup the user does on Windows: install SideStore (iloader), create the pairing file, install WireGuard and import SideStore's exported tunnel config, sign in with the Apple ID inside SideStore (docs/sidestore-setup.md). Claude never handles the Apple ID password.
@@ -83,17 +83,17 @@ adaptiv-ios/
   docs/                setup guides (SideStore, on-device checklists)
 ```
 
-The Xcode project is generated with XcodeGen so it can be written and reviewed as text on Windows. This is confirmed in T-101.
+The Xcode project is generated with XcodeGen so it can be written and reviewed as text on Windows. Confirmed in T-101.
 
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.
 - **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that calls the Workers API.
-- **Cardio intervals:** each step's countdown ticks on its own, but advancing to the next step at the right time needs the app to be running. Option A: an iPhone `HKWorkoutSession` (iOS 26) keeps the app alive during the workout. Option B, the fallback: a local notification at each step end, with the activity advancing when the app next runs or a button is tapped. T-103 decides.
+- **Cardio intervals:** each step's countdown ticks on its own, but advancing to the next step at the right time needs the app to be running. Option A: an iPhone `HKWorkoutSession` (iOS 26) keeps the app alive during the workout. Option B, the fallback: a local notification at each step end, with the activity advancing when the app next runs or a button is tapped. A3.5 decides (spike first).
 
 ## 7. Workers backend notes
 
-- Free plan limits: 100k requests/day, 10 ms CPU per invocation, about 50 subrequests per invocation, 5 Cron Triggers. The daily Garmin tier may need to be split across invocations. T-104 measures this.
+- Free plan limits: 100k requests/day, 10 ms CPU per invocation, about 50 subrequests per invocation, 5 Cron Triggers. The daily Garmin tier may need to be split across invocations. B1.5 and B5.2 measure this.
 - Cron Triggers run in UTC. The weekly review ("Sunday 18:07 local") runs hourly on Sundays and checks the local time in code, so it is correct across daylight saving changes.
 - Secrets (Supabase service role, Garmin API key, coach tokens, routine tokens, MyNetDiary) live in Workers secrets only.
 - API auth: the app sends the Supabase access token; the Worker verifies it and uses an RLS-scoped client.
@@ -107,8 +107,8 @@ The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.
 | Risk | Plan |
 |---|---|
 | Apple keeps removing apps SideStore depends on (LocalDevVPN, 2026-12-10) | WireGuard is the replacement. If on-device refresh breaks entirely, fall back to reinstalling with iloader from the PC once a week (whether that keeps app data is unverified). Nothing in the app or backend depends on SideStore itself. |
-| SideStore may not sign the extension or App Group correctly | T-101 spike with a minimal app before any real work. |
-| Cardio step changes while the app is in the background | T-103 spike (§6). |
-| Workers free CPU and subrequest limits for Garmin sync | T-104 spike; split work or keep more on Vercel if needed. |
-| No simulator, so every UI check is on the phone | Keep logic in AdaptivKit with tests; use on-device checklists. |
-| No Swift toolchain on Windows yet | T-105 installs it so `swift test` can run locally; CI also runs it. |
+| SideStore may not sign the extension or App Group correctly | Resolved by T-101: both work on the device. |
+| Cardio step changes while the app is in the background | A3.5 spike (§6). |
+| Workers free CPU and subrequest limits for Garmin sync | Measured in B1.5 and B5.2; split work across ticks or keep more on Vercel if needed. |
+| No local simulator | The GitHub macOS runner has simulators: a CI UI-test job screenshots every screen against a fixture mock API for review (plan P-10). Keep logic in AdaptivKit with tests; on-device checklists only for Live Activities, notifications and the widget. |
+| No Swift toolchain on Windows yet | A1.1 installs it so `swift test` can run locally; CI always runs it. |

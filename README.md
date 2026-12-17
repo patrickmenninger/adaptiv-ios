@@ -14,4 +14,4 @@ The hook needs [gitleaks](https://github.com/gitleaks/gitleaks) (`winget install
 
 ## Status
 
-Phase 0 (repository setup) is done. The first spikes are next.
+Setup and the SideStore pipeline spike (T-101) are done. Development follows [docs/migration-plan.md](docs/migration-plan.md): backend milestones B1–B6, then app milestones A1–A7.

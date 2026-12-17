@@ -39,9 +39,11 @@ Opus plans, decides architecture, reviews and owns TASKS.md and architecture.md.
 Changes from the adaptiv workflow, to use usage well:
 - **Vertical-slice tasks.** One subagent task covers a coherent slice (for example one screen, its API calls and its tests), not a single file. Each spawn re-reads context, so fewer, larger, well-specified tasks are cheaper.
 - **Opus fixes small things directly.** Review fix-ups, config and changes of a few lines are done by Opus without a subagent.
-- **Verification for iOS** (no Mac, no simulator):
+- **Milestones:** work follows [docs/migration-plan.md](docs/migration-plan.md), one milestone per session, stopping after each for the user. The plan's §0.3 and per-milestone porting tests are required on top of each task's own tests.
+- **Verification for iOS** (no Mac; simulators only in CI):
   - `AdaptivKit` must stay free of UIKit/SwiftUI/ActivityKit so it can build and run `swift test` anywhere Swift is installed.
   - The CI build is the compile check for app and extension code. A task is not done until its CI build is green.
+  - The CI UI-test job captures screenshots of each screen against a fixture mock API; Opus downloads and reviews them (plan P-10).
   - Anything that only shows on a device (Live Activities, widgets, notifications, SideStore install) gets a short on-device checklist in the task, run by the user. Never claim a device check passed without the user's confirmation.
 
 Each subagent must: read this file and architecture.md, read its task in TASKS.md, inspect existing code, implement only its scope, add tests where practical, run the checks it can, and report files changed, decisions, checks run and results, and open concerns. Subagents never mark tasks DONE, never start another task and never delegate.
