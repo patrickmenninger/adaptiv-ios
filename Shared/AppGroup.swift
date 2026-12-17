@@ -79,15 +79,15 @@ enum AppGroup {
                                   candidates: tried, bundleID: bundleID, profileNote: profileNote)
     }
 
-    /// The bundle ID minus the compiled app bundle ID gives e.g. "ABC123" (app) or "widgets.ABC123" (extension);
-    /// the team suffix is the last dot component. Nil when the bundle ID is one of the compiled ones.
+    /// The bundle ID minus the compiled app bundle ID gives e.g. "ABC123" (app) or "ABC123.widgets" (extension:
+    /// SideStore replaces the app's bundle ID inside the extension's, so the suffix lands before ".widgets").
+    /// The team suffix is the remaining component that is not "widgets". Nil when the bundle ID is unsuffixed.
     static func teamSuffix(bundleID: String) -> String? {
-        let widgetsID = compiledAppBundleID + ".widgets"
-        guard bundleID != compiledAppBundleID, bundleID != widgetsID,
-              bundleID.hasPrefix(compiledAppBundleID + ".") else { return nil }
+        guard bundleID.hasPrefix(compiledAppBundleID + ".") else { return nil }
         let remainder = bundleID.dropFirst(compiledAppBundleID.count + 1)
-        guard let last = remainder.split(separator: ".").last else { return nil }
-        return String(last)
+        let parts = remainder.split(separator: ".").filter { $0 != "widgets" }
+        guard parts.count == 1, let team = parts.first else { return nil }
+        return String(team)
     }
 
     /// Reads `com.apple.security.application-groups` from the entitlements in `embedded.mobileprovision`.
