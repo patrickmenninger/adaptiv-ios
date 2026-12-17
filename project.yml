@@ -1,0 +1,69 @@
+name: Adaptiv
+
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  Adaptiv:
+    type: application
+    platform: iOS
+    sources:
+      - path: Adaptiv
+        excludes:
+          - "*.entitlements"
+          - Info.plist
+      - path: Shared
+    info:
+      path: Adaptiv/Info.plist
+      properties:
+        CFBundleDisplayName: Adaptiv
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.patrickmenninger.adaptiv
+        CODE_SIGN_ENTITLEMENTS: Adaptiv/Adaptiv.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - target: AdaptivWidgets
+        embed: true
+
+  AdaptivWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: AdaptivWidgets
+        excludes:
+          - "*.entitlements"
+          - Info.plist
+      - path: Shared
+    info:
+      path: AdaptivWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Adaptiv Widgets
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.patrickmenninger.adaptiv.widgets
+        CODE_SIGN_ENTITLEMENTS: AdaptivWidgets/AdaptivWidgets.entitlements
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
