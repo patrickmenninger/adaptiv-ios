@@ -8,7 +8,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 
 | Milestone | Repo | Summary | Status |
 |---|---|---|---|
-| B1 | adaptiv | API foundation and free-plan check (Supabase Edge Function since 2026-12-18) | IN PROGRESS |
+| B1 | adaptiv | API foundation and free-plan check (Supabase Edge Function since 2026-12-18) | DONE (2026-12-18; hosted cold/warm latency not measured, user decision) |
 | B2 | adaptiv | Read API for every screen, plus the parity harness | NOT STARTED |
 | B3 | adaptiv | Write API, part 1: training (sessions, workouts, templates, exercises, activity links) | NOT STARTED |
 | B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | NOT STARTED |

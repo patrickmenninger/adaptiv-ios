@@ -97,7 +97,7 @@ The Xcode project is generated with XcodeGen so it can be written and reviewed a
 - **Measured:**
   - **Cloudflare Workers (T-436, T-438):** each subrequest costs about 0.43 ms of the 10 ms CPU cap, and Home's 16 reads put it at 12–13 ms. That is why the API moved.
   - **Supabase, T-437 quick run:** warm median 281 ms, and the first, cold call took 7.6 s.
-  - **T-441:** measures cold starts properly and may add a pg_cron keep-warm ping.
+  - **T-441:** the function was deployed to adaptiv-dev at 169 kB. The user chose not to run the cold and warm measurement (2026-12-18), so cold starts are unmeasured. A pg_cron keep-warm ping is the fallback if the app feels slow.
 - **Scheduled jobs (B5):** pg_cron + pg_net call the function. pg_cron runs in UTC, so the weekly review ("Sunday 18:07 local") runs hourly on Sundays and checks the local time in code, which keeps it right across daylight saving changes.
 - **Secrets** (Garmin API key, coach tokens, routine tokens, MyNetDiary, Axiom) go in with `supabase secrets set`. The service-role key is built into the function.
 - **API auth:** the app sends the Supabase access token. The function verifies it with `getClaims` (`verify_jwt = false` at the gateway) and uses an RLS-scoped client.
