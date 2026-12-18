@@ -2,7 +2,7 @@
 
 ## 1. Project mission
 
-Build a native iOS app (Swift, SwiftUI) that replaces the Adaptiv PWA for one user, at zero cost, sideloaded with SideStore on a free Apple ID. It talks to a Cloudflare Workers API that replaces the Next.js backend. Supabase stays the system of record.
+Build a native iOS app (Swift, SwiftUI) that replaces the Adaptiv PWA for one user, at zero cost, sideloaded with SideStore on a free Apple ID. It talks to a JSON API (a Supabase Edge Function) that replaces the Next.js backend. Supabase stays the system of record.
 
 The product requirements are the Adaptiv requirements (see `../adaptiv/CLAUDE.md` §7 and `../adaptiv/requirements.md`). This repo changes the client and the hosting, not the product. Where a rule there conflicts with this file, this file wins for this repo.
 
@@ -11,7 +11,7 @@ The product requirements are the Adaptiv requirements (see `../adaptiv/CLAUDE.md
 Everything committed here, and everything inside a built `.ipa`, is public.
 
 - Never commit secrets, tokens, keys, passwords, personal data, Garmin data or real `.env` files.
-- The app binary must hold no secrets at all. Only public values (the Workers API URL, the Supabase URL and anon key) may be compiled in. Every secret lives in the Workers backend.
+- The app binary must hold no secrets at all. Only public values (the API URL, the Supabase URL and anon key) may be compiled in. Every secret lives in the Workers backend.
 - Never read `.env` or other secret files. Claude's permission rules deny it; do not work around them.
 - Secret protection layers (do not weaken or bypass any of them, and never use `--no-verify`):
   1. Claude permission deny rules for secret files (`.claude/settings.json`).
@@ -28,7 +28,7 @@ Everything committed here, and everything inside a built `.ipa`, is public.
 - Local notifications only (free accounts cannot use push).
 - Swift Package `AdaptivKit` for models, API client and domain logic, so it can be built and tested without Xcode.
 - Builds run on GitHub Actions macOS runners (no Mac is available). Unsigned `.ipa` → GitHub Releases → SideStore source on GitHub Pages.
-- Backend: Cloudflare Workers, in the `adaptiv` repo under `workers/` (not here).
+- Backend: a Supabase Edge Function (`api`, Hono on Deno), in the `adaptiv` repo under `api/` (not here). Changed from Cloudflare Workers on 2026-12-18 (architecture.md D-4).
 
 Inspect the existing repository before changing dependencies, configuration, or architecture. Avoid third-party Swift packages without a clear need; prefer Apple frameworks.
 
@@ -39,7 +39,7 @@ Opus plans, decides architecture, reviews and owns TASKS.md and architecture.md.
 Changes from the adaptiv workflow, to use usage well:
 - **Vertical-slice tasks.** One subagent task covers a coherent slice (for example one screen, its API calls and its tests), not a single file. Each spawn re-reads context, so fewer, larger, well-specified tasks are cheaper.
 - **Opus fixes small things directly.** Review fix-ups, config and changes of a few lines are done by Opus without a subagent.
-- **Milestones:** work follows [docs/migration-plan.md](docs/migration-plan.md), one milestone per session, stopping after each for the user. The plan's §0.3 and per-milestone porting tests are required on top of each task's own tests.
+- **Milestones:** work follows [docs/migration-plan.md](docs/migration-plan.md), one milestone per session, stopping after each for the user. **Once the user approves a milestone's task plan, Opus runs every task of that milestone through to the close-out without stopping between tasks.** It stops early only when it needs the user: a user action (secrets, logins, on-device checks), a product decision the plan doesn't settle, a production or destructive change, or a failed check it cannot resolve (for example a free-plan limit exceeded). The plan's §0.3 and per-milestone porting tests are required on top of each task's own tests.
 - **Verification for iOS** (no Mac; simulators only in CI):
   - `AdaptivKit` must stay free of UIKit/SwiftUI/ActivityKit so it can build and run `swift test` anywhere Swift is installed.
   - The CI build is the compile check for app and extension code. A task is not done until its CI build is green.
@@ -52,12 +52,12 @@ Each subagent must: read this file and architecture.md, read its task in TASKS.m
 
 TASKS.md is the source of truth. Statuses: NOT STARTED, IN PROGRESS, BLOCKED, IN REVIEW, DONE. Only Opus sets DONE, after inspecting the diff and verification results. Before delegating, Opus confirms dependencies, defines scope, exclusions, acceptance criteria and verification, and marks the task IN PROGRESS.
 
-Backend (Workers) tasks are planned here as part of the migration, but are implemented in the `adaptiv` repo and follow its CLAUDE.md for code rules.
+Backend (API) tasks are planned here as part of the migration, but are implemented in the `adaptiv` repo and follow its CLAUDE.md for code rules.
 
 ## 6. Data integrity and security
 
-- The app never talks to Garmin, MyNetDiary or Anthropic directly; only to the Workers API (and Supabase Auth for sign-in).
-- All writes go through the Workers API, which validates them on the server. The app does not write to Supabase tables directly.
+- The app never talks to Garmin, MyNetDiary or Anthropic directly; only to the API (and Supabase Auth for sign-in).
+- All writes go through the API, which validates them on the server. The app does not write to Supabase tables directly.
 - Store the Supabase session in the Keychain, never in UserDefaults or files.
 - Never fabricate metrics, timestamps or scores; show missing data as missing, never as zero.
 - Show Garmin-provided scores as Garmin's; keep app-derived numbers labelled as such.

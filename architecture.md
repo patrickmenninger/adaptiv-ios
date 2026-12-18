@@ -4,7 +4,7 @@ Status: approach agreed with the user on 2026-12-17; T-101 spike passed on the d
 
 ## 1. Goal and constraints
 
-Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on Vercel with a Cloudflare Workers API.
+Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on Vercel with a JSON API running as a Supabase Edge Function (D-4, changed 2026-12-18).
 
 - One user, personal use. No App Store.
 - No costs: no paid Apple Developer Program, free tiers only.
@@ -20,10 +20,10 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 | D-1 | Build on GitHub Actions macOS runners | The repo is public, so runner minutes are free. Codemagic is not needed. |
 | D-2 | Public `adaptiv-ios` repo with four secret-protection layers | Claude deny rules, Claude PreToolUse hook, gitleaks pre-commit, GitHub push protection + gitleaks CI (CLAUDE.md §2). |
 | D-3 | Retire the PWA once the iOS app reaches parity | The PWA keeps running on Vercel until then. |
-| D-4 | Cloudflare Workers JSON API; the app calls only this API | Reuses adaptiv `src/domain` and `src/data`; every write stays validated on the server. |
-| D-5 | Workers API first, iOS second | iOS is built against a stable API. |
-| D-6 | Workers code lives in the `adaptiv` repo under `workers/` | The `adaptiv` repo stays private. Next.js is removed from it after D-3. |
-| D-7 | Garmin FIT parsing stays in one small Vercel function | Workers free plan allows 10 ms CPU per request; unzipping and parsing FIT files likely exceeds it. Vercel Hobby is free. |
+| D-4 | JSON API as one **Supabase Edge Function `api`** per Supabase project (Hono, Deno); the app calls only this API | Changed 2026-12-18 from Cloudflare Workers (adaptiv ADR-011): Workers' free plan caps CPU at 10 ms, and Home measured 12–13 ms. Reuses adaptiv `src/domain` and `src/data`; every write stays validated on the server. |
+| D-5 | API first, iOS second | iOS is built against a stable API. |
+| D-6 | API code lives in the `adaptiv` repo under `api/` (bundled into `supabase/functions/api/`) | The `adaptiv` repo stays private. Next.js is removed from it after D-3. |
+| D-7 | Garmin FIT parsing: decided in B5 | Was "one small Vercel function" because of Workers' 10 ms CPU limit. Edge Functions allow 2 s CPU, so B5 checks whether it fits in the function and Vercel can go. |
 | D-8 | Live Activities: rest timer, active strength workout, cardio intervals | Started and updated by the app only (no push, §3). |
 | D-9 | Local notifications only | Rest-end alarms and the weekly weigh-in are scheduled on the phone. Coach proposals show as badges and banners inside the app. QStash rest alarms and Web Push are retired with the PWA. |
 | D-10 | Online only | Like the PWA. No offline logging queue. |
@@ -57,9 +57,9 @@ One-time setup the user does on Windows: install SideStore (iloader), create the
   └─ AdaptivWidgets extension (Live Activities + weekly widget)
        └─ reads shared state through an App Group           │
                                                             ▼
- Cloudflare Workers (adaptiv repo, workers/)
+ Supabase Edge Function `api` (adaptiv repo, api/; ADR-011)
    ├─ JSON API (zod-validated, RLS-scoped Supabase client per request)
-   ├─ Cron Triggers: Garmin sync (every 10 min), weekly review gate
+   ├─ pg_cron + pg_net → function: Garmin sync (every 10 min), weekly review gate (B5)
    ├─ /mcp coaching MCP server (coach token, proposals only)
    └─ CSV export
         │                         │
@@ -69,7 +69,7 @@ One-time setup the user does on Windows: install SideStore (iloader), create the
  GitHub Actions (macOS) → unsigned .ipa → GitHub Releases → SideStore source (GitHub Pages) → SideStore on the phone
 ```
 
-Replaced pieces: Next.js pages and server actions (→ SwiftUI + Workers API), Upstash QStash (→ Cron Triggers and local notifications), Web Push (→ local notifications), the Widgy PNG widget (→ WidgetKit).
+Replaced pieces: Next.js pages and server actions (→ SwiftUI + the API), Upstash QStash (→ pg_cron and local notifications), Web Push (→ local notifications), the Widgy PNG widget (→ WidgetKit).
 
 ## 5. App structure (planned)
 
@@ -88,19 +88,23 @@ The Xcode project is generated with XcodeGen so it can be written and reviewed a
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.
-- **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that calls the Workers API.
+- **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that calls the API.
 - **Cardio intervals:** each step's countdown ticks on its own, but advancing to the next step at the right time needs the app to be running. Option A: an iPhone `HKWorkoutSession` (iOS 26) keeps the app alive during the workout. Option B, the fallback: a local notification at each step end, with the activity advancing when the app next runs or a button is tapped. A3.5 decides (spike first).
 
-## 7. Workers backend notes
+## 7. Backend notes (Supabase Edge Function, D-4)
 
-- Free plan limits: 100k requests/day, 10 ms CPU per invocation, about 50 subrequests per invocation, 5 Cron Triggers. The daily Garmin tier may need to be split across invocations. B1.5 and B5.2 measure this.
-- Cron Triggers run in UTC. The weekly review ("Sunday 18:07 local") runs hourly on Sundays and checks the local time in code, so it is correct across daylight saving changes.
-- Secrets (Supabase service role, Garmin API key, coach tokens, routine tokens, MyNetDiary) live in Workers secrets only.
-- API auth: the app sends the Supabase access token; the Worker verifies it and uses an RLS-scoped client.
+- **Free plan limits (Supabase docs, 2026-12-18):** 2 s CPU per request (I/O waits excluded), 150 s wall time, 256 MB memory, 500k calls a month, and 2 MB per function. B1 deployed 169 kB.
+- **Measured:**
+  - **Cloudflare Workers (T-436, T-438):** each subrequest costs about 0.43 ms of the 10 ms CPU cap, and Home's 16 reads put it at 12–13 ms. That is why the API moved.
+  - **Supabase, T-437 quick run:** warm median 281 ms, and the first, cold call took 7.6 s.
+  - **T-441:** measures cold starts properly and may add a pg_cron keep-warm ping.
+- **Scheduled jobs (B5):** pg_cron + pg_net call the function. pg_cron runs in UTC, so the weekly review ("Sunday 18:07 local") runs hourly on Sundays and checks the local time in code, which keeps it right across daylight saving changes.
+- **Secrets** (Garmin API key, coach tokens, routine tokens, MyNetDiary, Axiom) go in with `supabase secrets set`. The service-role key is built into the function.
+- **API auth:** the app sends the Supabase access token. The function verifies it with `getClaims` (`verify_jwt = false` at the gateway) and uses an RLS-scoped client.
 
 ## 8. What is public
 
-The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.ipa` contains the Workers URL and the Supabase URL and anon key; these are public by design, so Supabase sign-ups must stay disabled and every table must keep RLS. No other configuration is compiled in.
+The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.ipa` contains the API URL and the Supabase URL and anon key; these are public by design, so Supabase sign-ups must stay disabled and every table must keep RLS. No other configuration is compiled in.
 
 ## 9. Risks and open questions
 
@@ -109,6 +113,6 @@ The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.
 | Apple keeps removing apps SideStore depends on (LocalDevVPN, 2026-12-10) | WireGuard is the replacement. If on-device refresh breaks entirely, fall back to reinstalling with iloader from the PC once a week (whether that keeps app data is unverified). Nothing in the app or backend depends on SideStore itself. |
 | SideStore may not sign the extension or App Group correctly | Resolved by T-101: both work on the device. |
 | Cardio step changes while the app is in the background | A3.5 spike (§6). |
-| Workers free CPU and subrequest limits for Garmin sync | Measured in B1.5 and B5.2; split work across ticks or keep more on Vercel if needed. |
+| Edge Function cold starts (7.6 s first call in T-437) | T-441 measures them; a pg_cron keep-warm ping if needed. The app shows cached data first (A1). |
 | No local simulator | The GitHub macOS runner has simulators: a CI UI-test job screenshots every screen against a fixture mock API for review (plan P-10). Keep logic in AdaptivKit with tests; on-device checklists only for Live Activities, notifications and the widget. |
 | No Swift toolchain on Windows yet | A1.1 installs it so `swift test` can run locally; CI always runs it. |

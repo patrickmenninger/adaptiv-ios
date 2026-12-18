@@ -8,7 +8,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 
 | Milestone | Repo | Summary | Status |
 |---|---|---|---|
-| B1 | adaptiv | Workers foundation and free-plan check | NOT STARTED |
+| B1 | adaptiv | API foundation and free-plan check (Supabase Edge Function since 2026-12-18) | IN PROGRESS |
 | B2 | adaptiv | Read API for every screen, plus the parity harness | NOT STARTED |
 | B3 | adaptiv | Write API, part 1: training (sessions, workouts, templates, exercises, activity links) | NOT STARTED |
 | B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | NOT STARTED |
@@ -38,7 +38,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | T-101 | SideStore pipeline: XcodeGen app + widget extension + App Group, unsigned CI build, ad-hoc signing with entitlements, GitHub Release, SideStore source on Pages, install, refresh and update on the phone | DONE |
 | T-102 | Rest-timer Live Activity | Moved to A3.3 |
 | T-103 | Cardio step advance in the background (`HKWorkoutSession` under SideStore) | Moved to A3.5 |
-| T-104 | Workers free-plan check | Moved to B1.5 and B5.2 |
+| T-104 | Workers free-plan check | Moved to B1.5 and B5.2; Workers dropped 2026-12-18 (D-4) |
 | T-105 | Swift toolchain on Windows and AdaptivKit | Moved to A1.1 |
 
 ### T-101 results (on device, 2026-12-17)

@@ -1,14 +1,26 @@
-# Adaptiv migration plan: Workers backend, then the native iOS app
+# Adaptiv migration plan: API backend, then the native iOS app
 
 Owner: Opus (orchestrator). Written 2026-12-17 after the T-101 spike passed on the device.
 Read with: `CLAUDE.md` and `architecture.md` in this repo, and, for backend milestones, `../adaptiv/CLAUDE.md` and `../adaptiv/architecture.md`.
+
+> **Hosting change, 2026-12-18 (user decision; adaptiv ADR-011, architecture.md D-4):** the API runs as one **Supabase Edge Function `api`** per Supabase project, not on Cloudflare Workers. Cloudflare's free plan allowed 10 ms of CPU per request, and Home measured 12–13 ms because each subrequest costs about 0.43 ms. In the rest of this plan, read:
+> - "Worker" / "Workers" as the Edge Function `api`.
+> - `workers/` as `api/` (bundled into `supabase/functions/api/`).
+> - `wrangler dev` as `supabase functions serve api`.
+> - `wrangler deploy` as `npm run deploy:dev` in `api/`.
+> - `wrangler secret put` as `supabase secrets set`.
+> - Cron Triggers as pg_cron + pg_net.
+> - `adaptiv-api-dev` as the `api` function on `adaptiv-dev`, and `adaptiv-api` as the `api` function on the production project.
+> - Cloudflare's limits as Supabase's: 2 s CPU, 150 s wall time, 500k calls a month, and 2 MB per function.
+>
+> The vitest Workers pool is replaced by plain vitest plus a local smoke test against `supabase functions serve`. P-1–P-4 are unchanged. P-6 (FIT on Vercel) is reconsidered in B5.
 
 ## 0. How to run this plan
 
 **One milestone per session.** The orchestrating Opus agent:
 1. Reads this file, both CLAUDE.md files, both architecture.md files and both TASKS.md files.
 2. Confirms the previous milestone is DONE in `TASKS.md` here. If it isn't, it stops and asks.
-3. Breaks the milestone's work items into tasks (see §0.2), writes them into the right TASKS.md, and marks them IN PROGRESS one at a time.
+3. Breaks the milestone's work items into tasks (see §0.2) and presents them (order, acceptance criteria, checks, user actions) for the user's go-ahead. **After the go-ahead it runs all of the milestone's tasks and the close-out without stopping between tasks**, writing each into the right TASKS.md and marking it IN PROGRESS one at a time. It pauses only when it needs the user: a user action, a product decision the plan doesn't settle, a production or destructive change, or a failed check it cannot resolve.
 4. Delegates each task to **one Sonnet subagent at a time** (`model: sonnet`), with exact scope, files, exclusions, acceptance criteria and checks, as the CLAUDE.md files define. It never runs two implementation subagents at once.
 5. Reviews every task's real diff and check output itself before starting the next task. It fixes small problems directly and sends large ones back to a new subagent.
 6. At the end of the milestone runs the milestone's **porting tests** (§0.3 plus the milestone's own list). It records the results in TASKS.md, marks the milestone DONE or BLOCKED, commits, and **stops**. Its report says what was built, what was verified and how, open issues, and the user actions needed before the next milestone.
@@ -49,7 +61,7 @@ Use vertical slices: one subagent task should be a coherent piece, for example "
 On top of the unit tests each task adds, the agent runs these before it marks a milestone DONE:
 
 1. **adaptiv stays green:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (includes the bundle-secret check) and `npx supabase test db`. A backend milestone that changes shared code must not break the PWA.
-2. **Worker checks** (from B1): `tsc --noEmit` for `workers/`, the Worker test suite (vitest with `@cloudflare/vitest-pool-workers`), and `wrangler deploy --dry-run --outdir` whose bundle size is recorded (free plan limit: 3 MB compressed).
+2. **API checks** (from B1): `tsc --noEmit` and the test suites in `api/` (unit tests, plus local tests against local Supabase), the local function smoke test, and `npm run build` in `api/`. Record the bundle size; the free plan limit is 2 MB per function.
 3. **Secret scan:** gitleaks over the milestone's diff in both repos, plus this repo's pre-commit hook and CI scan. The adaptiv build's `check:bundle-secrets` must pass.
 4. **This repo's CI** (from A1): Build, `swift test` for AdaptivKit, the UI-screenshot job, and the secret scan all green on the milestone branch.
 5. **Report honestly:** any check that could not run is listed as not run, with the reason.
@@ -67,23 +79,40 @@ On top of the unit tests each task adds, the agent runs these before it marks a 
 
 ## Backend milestones (repo: adaptiv)
 
-### B1 — Workers foundation and free-plan check
-**Goal:** a deployable Worker skeleton that authenticates the user, talks to Supabase under RLS, and fits Cloudflare's free plan.
+### B1 — API foundation and free-plan check
+**Goal:** a deployable API skeleton that authenticates the user, talks to Supabase under RLS, and runs within a free plan with acceptable latency.
 **Depends on:** nothing.
-**User actions first:** create a free Cloudflare account and run `npx wrangler login` in their own terminal. Later in the milestone, run the `wrangler secret put` commands the agent lists for `adaptiv-api-dev` (`adaptiv-dev` values).
+**History:**
+- Built first on Cloudflare Workers (adaptiv T-434–T-436). Home used 13 ms of CPU against the free 10 ms cap, and profiling (T-438) only reached about 12 ms.
+- The Supabase spike (T-437) worked, and the user chose Supabase Edge Functions (ADR-011).
+- The Hono app, the auth and RLS pipeline, the tests and the parity script carry over.
 
 Work items:
-- B1.1 `workers/` package: `wrangler.jsonc` (two environments, P-5), strict TS config sharing adaptiv's `@/` alias, Hono app, `server-only` alias, env validation with zod that fails clearly at startup (mirrors `src/lib/env.ts`), and `nodejs_compat` only if needed.
-- B1.2 Request pipeline: bearer auth middleware (P-3), per-request RLS client, service-role client factory (cron and MCP only), error envelope (P-2), structured logging (Axiom via `ctx.waitUntil`, never logging tokens, query strings or bodies), `GET /v1/health`.
-- B1.3 First real endpoint end to end: `GET /v1/views/home`, using the existing `loadHomeView`. This proves the reuse approach (P-4).
-- B1.4 Tests: vitest Workers pool. Auth cases: missing token, malformed, expired, valid, and another user's token. Env validation. Error envelope.
-- B1.5 Deploy `adaptiv-api-dev` (after the user's secrets) and measure. Call `/v1/views/home` 20 times and record CPU ms per request (`wrangler tail` or the dashboard) and the subrequest count. Record the results in `../adaptiv/architecture.md`.
+- B1.1–B1.4 (done on Workers, carried over):
+  - the Hono app with env validation;
+  - bearer auth (P-3), the per-request RLS client, the service-role factory and the error envelope (P-2);
+  - log flushing;
+  - `GET /v1/health` and `GET /v1/views/home` (P-4);
+  - auth and RLS tests with a local-only user B.
+- B1.6 (T-440) `api/` package (renamed from `workers/`), with the Cloudflare parts removed:
+  - esbuild bundle into `supabase/functions/api/`;
+  - `npm run deploy:dev`, which can only target adaptiv-dev;
+  - tests on plain vitest;
+  - a local smoke test against `supabase functions serve`;
+  - the parity script against the local function.
+- B1.7 (T-441) Deploy to adaptiv-dev. Measure cold calls (first call after ≥ 16 min idle, 5 rounds) and warm calls (20). If cold calls are slow, add a pg_cron keep-warm ping (a migration, applied to adaptiv-dev only with the user's go-ahead) and measure again. Record the results in `../adaptiv/architecture.md`.
 
 Porting tests:
-- `GET /v1/views/home` from local `wrangler dev` deep-equals Next `GET /api/views/home` for the seeded dev user. A one-off script is fine here; the full harness comes in B2.
-- 401 for no token, a garbage token and an expired token; a valid token for user B can never return user A's rows. `seed.sql` has only the dev user, so B1.4 adds a second **local-only** test user in a test fixture, not in `seed.sql`, and the parity and RLS tests reuse it.
-- Bundle under 3 MB compressed. Median CPU per home-view request well under 10 ms. If it's over, **stop and report** before B2.
-- `grep` of the built Worker bundle and `wrangler.jsonc` shows no secret values (secrets only through `wrangler secret`).
+- `GET /v1/views/home` from the local function (`supabase functions serve`) deep-equals Next `GET /api/views/home` for the seeded dev user.
+- 401 for no token, a garbage token, an expired token and a tampered token. A valid token for user B never returns user A's rows.
+- The deployed function is under 2 MB.
+- On adaptiv-dev, the user's bar (2026-12-18):
+  - a cold first call under about 1 s;
+  - a warm median around Cloudflare's 175–275 ms;
+  - no CPU-limit error (546).
+
+  If it misses, **stop and report** before B2.
+- A `grep` of the bundle and the config shows no secret values.
 
 ### B2 — Read API (every screen's data)
 **Goal:** every piece of data the iOS app needs is readable from the Worker, identical to what the PWA shows.
