@@ -64,17 +64,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  ui-test:
-    name: UI tests and screenshots (${{ matrix.appearance }}, ${{ matrix.group }})
+  # Built once; every UI test job below runs this same build.
+  ui-build:
+    name: Build the UI tests
     runs-on: macos-26
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        appearance: [light, dark]
-        # Four groups at the same time. `screens` is everything that is in no other group, so a new
-        # test class always runs.
-        group: [foundation, training, workouts, screens]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -95,6 +89,61 @@ jobs:
         run: |
           ADAPTIV_SUPABASE_ANON_KEY="sb_publishable_$(printf 'ui-test-placeholder')" node scripts/make-config.mjs
           xcodegen generate
+
+      # Signed ad hoc, without a team: the Keychain needs a signed app.
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -project Adaptiv.xcodeproj \
+            -scheme Adaptiv \
+            -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM= \
+            PROVISIONING_PROFILE_SPECIFIER=
+
+      # Proves that the check in scripts/build-ipa.sh can find the mock when it is there.
+      - name: The Debug app holds the mock
+        run: |
+          for marker in ADAPTIV_UITEST_SCENARIO ADAPTIV_UITEST_FIXTURES ADAPTIV_UITEST_ROUTES; do
+            grep -raqF "$marker" build/DerivedData/Build/Products/Debug-iphonesimulator/Adaptiv.app
+          done
+
+      # A tar keeps the links, permissions and signatures that an artifact would lose.
+      - name: Pack the build
+        run: tar -czf build/ui-tests.tar.gz -C build/DerivedData/Build Products
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-build
+          path: build/ui-tests.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  ui-test:
+    needs: ui-build
+    name: UI tests and screenshots (${{ matrix.appearance }}, ${{ matrix.group }})
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        appearance: [light, dark]
+        # Five groups at the same time. `screens` is everything that is in no other group, so a new
+        # test class always runs.
+        group: [foundation, training, workouts, library, screens]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26.6
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
 
       - name: Boot the simulator
         run: |
@@ -117,27 +166,15 @@ jobs:
           xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool YES \
             || echo "::warning::Reduce Motion not set"
 
-      # Signed ad hoc, without a team: the Keychain needs a signed app.
-      - name: Build for testing
-        run: |
-          xcodebuild build-for-testing \
-            -project Adaptiv.xcodeproj \
-            -scheme Adaptiv \
-            -configuration Debug \
-            -destination "platform=iOS Simulator,id=$UDID" \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGN_IDENTITY=- \
-            CODE_SIGNING_ALLOWED=YES \
-            CODE_SIGN_STYLE=Manual \
-            DEVELOPMENT_TEAM= \
-            PROVISIONING_PROFILE_SPECIFIER=
+      - uses: actions/download-artifact@v4
+        with:
+          name: ui-test-build
+          path: build
 
-      # Proves that the check in scripts/build-ipa.sh can find the mock when it is there.
-      - name: The Debug app holds the mock
+      - name: Unpack the build
         run: |
-          for marker in ADAPTIV_UITEST_SCENARIO ADAPTIV_UITEST_FIXTURES ADAPTIV_UITEST_ROUTES; do
-            grep -raqF "$marker" build/DerivedData/Build/Products/Debug-iphonesimulator/Adaptiv.app
-          done
+          mkdir -p build/DerivedData/Build
+          tar -xzf build/ui-tests.tar.gz -C build/DerivedData/Build
 
       - name: UI tests
         env:
@@ -151,21 +188,22 @@ jobs:
           foundation="SignInUITests ProfileUITests"
           training="HistoryUITests ActivityUITests"
           workouts="ActivityLinkUITests"
+          library="ExerciseUITests"
           case "$GROUP" in
             foundation) select=only; classes="$foundation" ;;
             training) select=only; classes="$training" ;;
             workouts) select=only; classes="$workouts" ;;
-            screens) select=skip; classes="$foundation $training $workouts" ;;
+            library) select=only; classes="$library" ;;
+            screens) select=skip; classes="$foundation $training $workouts $library" ;;
             *) echo "ERROR: unknown test group $GROUP" >&2; exit 1 ;;
           esac
           selection=()
           for class in $classes; do selection+=("-$select-testing:AdaptivUITests/$class"); done
+          XCTESTRUN=$(find build/DerivedData/Build/Products -maxdepth 1 -name '*.xctestrun' | head -n 1)
+          if [ -z "$XCTESTRUN" ]; then echo "ERROR: the build holds no .xctestrun file" >&2; exit 1; fi
           xcodebuild test-without-building \
-            -project Adaptiv.xcodeproj \
-            -scheme Adaptiv \
-            -configuration Debug \
+            -xctestrun "$XCTESTRUN" \
             -destination "platform=iOS Simulator,id=$UDID" \
-            -derivedDataPath build/DerivedData \
             "${selection[@]}" \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure \

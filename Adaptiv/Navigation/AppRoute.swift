@@ -7,6 +7,7 @@ enum AppRoute: Hashable {
     case workout(UUID)
     case session(UUID)
     case activity(UUID)
+    case exercise(UUID)
     case goal(UUID)
     case goals
     case recovery

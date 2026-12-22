@@ -89,32 +89,8 @@ struct ActivityScreen: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(Theme.muted2)
             }
-            ForEach(detail.newRecords) { line in
-                if line.id != detail.newRecords.first?.id { RowDivider() }
-                recordRow(line)
-            }
+            RecordLineList(lines: detail.newRecords, group: "new")
         }
-    }
-
-    private func recordRow(_ line: RecordLine) -> some View {
-        HStack(spacing: 16) {
-            Text(line.title)
-                .font(.subheadline.weight(.bold))
-                .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(line.value)
-                    .font(.body.weight(.heavy).monospacedDigit())
-                if let note = line.note {
-                    Text(note)
-                        .font(.footnote.monospacedDigit())
-                        .foregroundStyle(Theme.muted)
-                }
-            }
-        }
-        .foregroundStyle(Theme.foreground)
-        .padding(.vertical, 8)
-        .frame(minHeight: 44)
-        .accessibilityElement(children: .combine)
     }
 
     private func perform(_ action: ActivityLinkAction, on view: ActivityViewData) {

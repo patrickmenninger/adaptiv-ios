@@ -76,4 +76,25 @@ enum AccessibilityID {
 
     /// `id` is the workout's id in lower case.
     static func todayRow(_ id: String) -> String { "home.today.\(id)" }
+
+    static let exercisesArchived = "exercises.archived"
+    static let exercisesAdd = "exercises.add"
+    static let exerciseEdit = "exercise.edit"
+    static let exerciseArchive = "exercise.archive"
+    static let exerciseError = "exercise.error"
+    static let exerciseFormName = "exercise.form.name"
+    static let exerciseFormEquipment = "exercise.form.equipment"
+    static let exerciseFormRest = "exercise.form.rest"
+    static let exerciseFormInstructions = "exercise.form.instructions"
+    static let exerciseFormSave = "exercise.form.save"
+    static let exerciseFormCancel = "exercise.form.cancel"
+    static let exerciseFormError = "exercise.form.error"
+    static let exerciseFormRestore = "exercise.form.restore"
+    static let exerciseFormShowArchived = "exercise.form.showArchived"
+    /// `id` is the exercise's id in lower case.
+    static func exerciseRow(_ id: String) -> String { "exercises.row.\(id)" }
+    /// `id` is the session's id in lower case.
+    static func exerciseSession(_ id: String) -> String { "exercise.session.\(id)" }
+    /// `group` is a sport, an exercise's id or "exercise"; `line` the effort or kind.
+    static func recordLine(_ group: String, _ line: String) -> String { "record.\(group).\(line)" }
 }

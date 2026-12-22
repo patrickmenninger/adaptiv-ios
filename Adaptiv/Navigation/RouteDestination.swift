@@ -14,6 +14,16 @@ struct RouteDestination: View {
         case .activities:
             ActivitiesScreen()
                 .activeWorkoutBar()
+        case .exercises:
+            ExercisesScreen()
+                .activeWorkoutBar()
+        case .exercise(let id):
+            ExerciseScreen(id: id)
+                .id(id)
+                .activeWorkoutBar()
+        case .records:
+            RecordsScreen()
+                .activeWorkoutBar()
         case .activity(let id):
             ActivityScreen(id: id)
                 .id(id)
@@ -51,6 +61,7 @@ struct RouteDestination: View {
         case .coachMemory: "What your coach knows"
         case .workouts: "Workouts"
         case .exercises: "Exercises"
+        case .exercise: "Exercise"
         case .integrations: "Integrations"
         case .export: "Export data"
         case .settings: "Settings"
