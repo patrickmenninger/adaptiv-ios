@@ -67,7 +67,7 @@ Decisions:
 
 **Checks for every task:** local `swift test` in `AdaptivKit`; CI Build and Secret scan green on the pushed branch, plus the `swift test` job from T-107 and the UI-test job from T-110; Opus reads the diff.
 
-### T-106 (A1.1) AdaptivKit core — IN PROGRESS
+### T-106 (A1.1) AdaptivKit core — IN REVIEW
 - **Scope:** the `AdaptivKit` package: API client, auth client, session storage, and ports of `units`, `time-format`, `duration-text`, `lib/dates` and `calendar/dates` with their tests.
 - **Excluded:** endpoint models, app target, `project.yml`, workflows, config injection, view cache.
 - **Acceptance:** no UIKit, SwiftUI, ActivityKit or third-party imports; errors match `docs/api.md`; an expired token is refreshed before use; parallel requests share one refresh; a 401 refreshes and retries once; a refused refresh signs out, a network failure does not; the session is stored only in the Keychain and no token appears in UserDefaults, logs or descriptions; ported tests give the same strings as the TypeScript cases.
