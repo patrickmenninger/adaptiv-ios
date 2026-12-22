@@ -14,7 +14,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | DONE (2026-12-22; merged into `development`; signed-in calls and latency on adaptiv-dev not run; two older tests fail under load or on speed, see adaptiv TASKS.md) |
 | B5 | adaptiv | Jobs on Workers: Garmin sync, weekly review, MCP, export, log (on dev) | NOT STARTED |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
-| A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | IN PROGRESS (branch `milestone/A1-foundation`; run ahead of B4–B6, user decision 2026-12-22) |
+| A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | IN REVIEW (branch `milestone/A1-foundation`; run ahead of B5 and B6, user decision 2026-12-22; waits for merge, release and the on-device checks) |
 | A2 | adaptiv-ios | Today, calendar and planning | NOT STARTED |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | NOT STARTED |
@@ -96,9 +96,19 @@ Decisions:
 - **Difference from the plan:** no recorded "empty" user, because the second local user's password can only be set by writing to the database. Missing-data cases are made in the tests from the recorded files.
 - **Known:** if cache files cannot be removed at sign-out, that is logged, not shown.
 
-### T-110 (A1.4) UI tests and screenshots — IN REVIEW
+### T-110 (A1.4) UI tests and screenshots — DONE (2026-12-22)
 - **Scope:** `URLProtocol` mock in a UI-test launch mode; CI job uploading light and dark screenshots.
 - **Acceptance:** sign-in, tabs, error state and sign-out are covered; Opus reviews every screenshot against the PWA; the mock is not in Release builds.
+- **Result (Opus):** 11 UI tests pass in light and in dark mode; all 60 screenshots reviewed. Sign-in and More compared with the PWA running from an exported copy of `adaptiv`. Build and Secret scan green on `0ddd224`.
+- **Found by the review:** the first dark screenshots were light, so each appearance is now its own CI job and each screenshot checks its mode. Sign in and Try again used the wrong button colour (fixed).
+- **Precaution, not reproduced:** the profile card's load task moved to a stable container, so a failed load cannot restart it.
+- **Known:** the CI simulators run iOS 26 only.
 
-### T-111 Close-out (Opus) — NOT STARTED
+### T-111 Close-out (Opus) — IN PROGRESS
 - **Scope:** plan §0.3, A1 porting tests, docs, then the user's go-ahead for merge and release, and the on-device checklist (update in SideStore; sign in; kill and reopen; still signed in). A1 stays IN REVIEW until the user confirms the device checks.
+- **Checks (2026-12-22):**
+  - This repo: CI green on `0ddd224` (Build, 121 Swift tests, 22 script tests, UI tests in both modes, Secret scan); gitleaks over `origin/main..HEAD` finds nothing.
+  - A1 porting tests: sign-in, refresh after expiry, sign-out, and no token in UserDefaults or in the text of any auth object pass with a stubbed Supabase Auth.
+  - adaptiv, on an exported copy of `development` (`55fc6d2`): lint, typecheck, build (`check-bundle-secrets: OK`), `api/` typecheck, 524 unit tests and build (1,009,371 B) pass. `npm test`: 3654 pass, 2 fail, the same two as at B4: the `report-markdown` speed test (also alone, 1214 ms against 1000) and the `datasets` runaway guard (passes alone).
+- **Not run:** `supabase test db`, the `api/` local tests and the function smoke test, because B5 was using the local database and A1 changes nothing in adaptiv; the Release workflow (runs only from `main`); every on-device check.
+- **Open:** the user's go-ahead to merge and release; sign-ups confirmed off for adaptiv-dev before the release; the on-device checklist.

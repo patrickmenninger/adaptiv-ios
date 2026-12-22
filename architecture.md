@@ -71,19 +71,27 @@ One-time setup the user does on Windows: install SideStore (iloader), create the
 
 Replaced pieces: Next.js pages and server actions (→ SwiftUI + the API), Upstash QStash (→ pg_cron and local notifications), Web Push (→ local notifications), the Widgy PNG widget (→ WidgetKit).
 
-## 5. App structure (planned)
+## 5. App structure
 
 ```
 adaptiv-ios/
   AdaptivKit/          Swift package; no UIKit/SwiftUI/ActivityKit; `swift test` runs anywhere
   Adaptiv/             App target: SwiftUI screens, view models, App Intents
+  AdaptivUITests/      UI tests against a mock server; they also take the screenshots
   AdaptivWidgets/      Widget extension: Live Activities + weekly widget
+  scripts/             config generator, fixture recorder, screenshot export, ipa build
   project.yml          XcodeGen spec (the .xcodeproj is generated in CI, not hand-edited)
   .github/workflows/   secrets scan, build, release
   docs/                setup guides (SideStore, on-device checklists)
 ```
 
 The Xcode project is generated with XcodeGen so it can be written and reviewed as text on Windows. Confirmed in T-101.
+
+How the foundation works (A1):
+- **Configuration:** `scripts/make-config.mjs` writes the public values for dev or production into a gitignored `Config.xcconfig`; they reach the app through its Info.plist. The build fails on a missing value or a secret key.
+- **Session:** `AuthClient` (AdaptivKit) is the only owner of the Supabase session. It stores it in the Keychain, one item per environment, and never runs two refreshes at once. Sign-out ends this device's session only.
+- **View cache:** `ViewCache` keeps the last answer of each cacheable view as files per user, excluded from backup. Sign-out or another user deletes them. Only types that conform to `CacheableView` can be stored, and Garmin activity views must never conform (adaptiv P34-2).
+- **UI tests:** a Debug-only `URLProtocol` mock answers the app from recorded fixtures. `scripts/build-ipa.sh` fails if the mock is found in a Release app.
 
 ## 6. Live Activities without push
 
@@ -115,4 +123,4 @@ The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.
 | Cardio step changes while the app is in the background | A3.5 spike (§6). |
 | Edge Function cold starts (7.6 s first call in T-437) | T-441 measures them; a pg_cron keep-warm ping if needed. The app shows cached data first (A1). |
 | No local simulator | The GitHub macOS runner has simulators: a CI UI-test job screenshots every screen against a fixture mock API for review (plan P-10). Keep logic in AdaptivKit with tests; on-device checklists only for Live Activities, notifications and the widget. |
-| No Swift toolchain on Windows yet | A1.1 installs it so `swift test` can run locally; CI always runs it. |
+| CI simulators run iOS 26 only | The minimum is iOS 18, but behaviour there is not tested; on-device checks cover only the user's iOS version. |
