@@ -86,16 +86,22 @@ struct GarminDetailsView<AfterMetrics: View>: View {
     }
 
     private var zones: some View {
-        VStack(spacing: 10) {
+        // Every row gives its texts the same width, so that the bars can be compared.
+        let widest = content.zones.map(\.time).max { $0.count < $1.count } ?? ""
+        return VStack(spacing: 10) {
             ForEach(content.zones) { zone in
                 HStack(spacing: 8) {
                     Text("Zone \(zone.id)")
                     ProgressBar(fraction: zone.fraction, color: Theme.structureText)
                         .accessibilityHidden(true)
-                    Text(zone.time)
-                        .monospacedDigit()
+                    Text(widest)
+                        .hidden()
+                        .overlay(alignment: .trailing) {
+                            Text(zone.time)
+                                .fixedSize()
+                        }
                 }
-                .font(.subheadline)
+                .font(.subheadline.monospacedDigit())
                 .foregroundStyle(Theme.foreground)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Zone \(zone.id): \(zone.time == "—" ? "no data" : zone.time)")

@@ -72,9 +72,9 @@ jobs:
       fail-fast: false
       matrix:
         appearance: [light, dark]
-        # Two groups at the same time. `screens` is everything that is not in `foundation`, so a new
+        # Three groups at the same time. `screens` is everything that is in no other group, so a new
         # test class always runs.
-        group: [foundation, screens]
+        group: [foundation, training, screens]
     steps:
       - uses: actions/checkout@v4
 
@@ -143,19 +143,28 @@ jobs:
         env:
           # xcodebuild hands TEST_RUNNER_ variables to the tests, without the prefix.
           TEST_RUNNER_ADAPTIV_APPEARANCE: ${{ matrix.appearance }}
-          SELECT: ${{ matrix.group == 'foundation' && 'only' || 'skip' }}
+          GROUP: ${{ matrix.group }}
         # A cold simulator sometimes drops a tap, so a failed test runs once more. A real bug fails twice.
         run: |
           set -o pipefail
           status=0
+          foundation="SignInUITests ProfileUITests"
+          training="HistoryUITests ActivityUITests"
+          case "$GROUP" in
+            foundation) select=only; classes="$foundation" ;;
+            training) select=only; classes="$training" ;;
+            screens) select=skip; classes="$foundation $training" ;;
+            *) echo "ERROR: unknown test group $GROUP" >&2; exit 1 ;;
+          esac
+          selection=()
+          for class in $classes; do selection+=("-$select-testing:AdaptivUITests/$class"); done
           xcodebuild test-without-building \
             -project Adaptiv.xcodeproj \
             -scheme Adaptiv \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/DerivedData \
-            "-$SELECT-testing:AdaptivUITests/SignInUITests" \
-            "-$SELECT-testing:AdaptivUITests/ProfileUITests" \
+            "${selection[@]}" \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure \
             -test-iterations 2 \

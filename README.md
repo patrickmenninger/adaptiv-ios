@@ -40,7 +40,7 @@ Its tests run with `node --test scripts/make-config.test.mjs`.
 
 ## UI tests and screenshots
 
-The Build workflow's `ui-test` job runs `AdaptivUITests` on an iOS simulator against a mock server inside the Debug app (`Adaptiv/UITestSupport`), so it needs no configuration variables and sends nothing over the network. It runs in light and in dark mode, each split into two groups that run at the same time (`foundation`: sign-in and profile; `screens`: every other test), and uploads screenshots as `screenshots-<mode>-<group>`. Release builds do not contain the mock.
+The Build workflow's `ui-test` job runs `AdaptivUITests` on an iOS simulator against a mock server inside the Debug app (`Adaptiv/UITestSupport`), so it needs no configuration variables and sends nothing over the network. It runs in light and in dark mode, each split into three groups that run at the same time (`foundation`: sign-in and profile; `training`: history and activities; `screens`: every other test), and uploads screenshots as `screenshots-<mode>-<group>`. Release builds do not contain the mock.
 
 ## Status
 
