@@ -30,6 +30,8 @@ public actor ViewCache {
         /// Seconds since 1970.
         let savedAt: Double
         let body: Data
+        /// Set after a write: the copy may still be shown, but must be fetched again.
+        var outdated: Bool?
     }
 
     private let directory: URL
@@ -106,6 +108,16 @@ public actor ViewCache {
         try JSONEncoder().encode(entry).write(to: file, options: writingOptions)
     }
 
+    /// Keeps the copy but marks it as no longer fresh, because a write changed what it shows.
+    public func markOutdated<View: CacheableView>(_ type: View.Type, ticket: CacheTicket) throws {
+        guard isCurrent(ticket) else { return }
+        let file = fileURL(userId: ticket.userId, key: type.cacheKey)
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        var entry = try JSONDecoder().decode(Entry.self, from: Data(contentsOf: file))
+        entry.outdated = true
+        try JSONEncoder().encode(entry).write(to: file, options: writingOptions)
+    }
+
     public func read<View: CacheableView>(_ type: View.Type, ticket: CacheTicket) -> CachedView<View>? {
         guard isCurrent(ticket) else { return nil }
         let file = fileURL(userId: ticket.userId, key: type.cacheKey)
@@ -135,7 +147,8 @@ public actor ViewCache {
             }
         }
         // A negative age means the clock went back, so the age is unknown.
-        let isFresh = age >= 0 && age < type.freshness && !otherDay && !unverifiableDay
+        let isFresh =
+            age >= 0 && age < type.freshness && !otherDay && !unverifiableDay && entry.outdated != true
         return CachedView(value: value, savedAt: savedAt, isFresh: isFresh, isFromAnotherDay: otherDay)
     }
 

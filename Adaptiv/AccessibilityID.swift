@@ -16,4 +16,26 @@ enum AccessibilityID {
     static let signOut = "more.signOut"
     static let profileCard = "more.profile"
     static let errorRetry = "error.retry"
+
+    static let activeWorkoutBar = "activeWorkout.bar"
+    static let recoveryHero = "home.recovery"
+    static let keyNoticeDismiss = "home.keyNotice.dismiss"
+    static let reviewRow = "home.review"
+
+    static let reviewError = "review.error"
+    static let reviewAdd = "review.add"
+    static let reviewReplace = "review.replace"
+    static let reviewConfirmReplace = "review.replace.confirm"
+    static let reviewDismiss = "review.dismiss"
+    static let reviewOpen = "review.open"
+    static let reviewClose = "review.close"
+    static let reviewBack = "review.back"
+
+    /// `id` is the activity's or the planned workout's id in lower case.
+    static func reviewItem(_ id: String) -> String { "review.item.\(id)" }
+    static func reviewComplete(_ id: String) -> String { "review.complete.\(id)" }
+    static func reviewOption(_ id: String) -> String { "review.option.\(id)" }
+
+    /// `id` is the workout's id in lower case.
+    static func todayRow(_ id: String) -> String { "home.today.\(id)" }
 }

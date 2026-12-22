@@ -70,6 +70,7 @@ enum UITestMode {
     /// Once per launch, however often the dependencies are built.
     private static let resetIfAsked: Void = {
         guard environment["ADAPTIV_UITEST_RESET"] == "1" else { return }
+        UserDefaults.standard.removeObject(forKey: KeyNoticeDismissal.defaultsKey)
         do {
             try KeychainSessionStore(account: keychainAccount).clear()
             if FileManager.default.fileExists(atPath: cacheDirectory.path) {

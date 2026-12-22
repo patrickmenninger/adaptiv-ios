@@ -1,0 +1,46 @@
+import Foundation
+import Observation
+
+/// Every screen that can be opened on top of a tab.
+enum AppRoute: Hashable {
+    case workout(UUID)
+    case session(UUID)
+    case activity(UUID)
+    case goal(UUID)
+    case goals
+    case recovery
+    case calendar
+    case newWorkout
+    case history, records, coach, coachMemory, workouts, exercises
+    case integrations, export, settings
+}
+
+enum AppTab: Hashable {
+    case home, calendar, goals, more
+}
+
+/// The selected tab and what is open on each.
+@MainActor
+@Observable
+final class AppNavigator {
+    var tab = AppTab.home
+    var homePath: [AppRoute] = []
+    var calendarPath: [AppRoute] = []
+    var goalsPath: [AppRoute] = []
+    var morePath: [AppRoute] = []
+
+    /// Opens a screen on the current tab. Calendar and Goals are tabs of their own.
+    func open(_ route: AppRoute) {
+        switch route {
+        case .calendar: tab = .calendar
+        case .goals: tab = .goals
+        default:
+            switch tab {
+            case .home: homePath.append(route)
+            case .calendar: calendarPath.append(route)
+            case .goals: goalsPath.append(route)
+            case .more: morePath.append(route)
+            }
+        }
+    }
+}

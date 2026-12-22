@@ -46,6 +46,19 @@ private func setClock(_ clock: TestClock, to date: Date) {
 }
 
 @Suite struct ViewCacheTests {
+    @Test func outdatedCopyIsKeptButNotFresh() async throws {
+        let f = CacheFixture()
+        defer { f.remove() }
+        let ticket = try await f.signIn()
+        try await f.cache.markOutdated(SettingsViewData.self, ticket: ticket)
+        try await f.cache.store(try fixture("settings"), as: SettingsViewData.self, ticket: ticket)
+        try await f.cache.markOutdated(SettingsViewData.self, ticket: ticket)
+        let cached = try #require(await f.cache.read(SettingsViewData.self, ticket: ticket))
+        #expect(!cached.isFresh)
+        try await f.cache.store(try fixture("settings"), as: SettingsViewData.self, ticket: ticket)
+        #expect(try #require(await f.cache.read(SettingsViewData.self, ticket: ticket)).isFresh)
+    }
+
     @Test func roundTripKeepsTheBytes() async throws {
         let f = CacheFixture()
         defer { f.remove() }

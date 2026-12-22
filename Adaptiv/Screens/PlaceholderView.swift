@@ -4,10 +4,11 @@ import SwiftUI
 struct PlaceholderView: View {
     let title: String
     var message = "This screen comes in a later update."
+    var hint = "Until then, use the web app."
 
     var body: some View {
         ScrollView {
-            EmptyCard(title: message, hint: "Until then, use the web app.")
+            EmptyCard(title: message, hint: hint)
                 .padding(16)
         }
         .screenBackground()

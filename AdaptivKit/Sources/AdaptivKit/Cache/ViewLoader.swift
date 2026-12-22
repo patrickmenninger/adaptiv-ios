@@ -17,7 +17,14 @@ public struct ViewState<View: CacheableView>: Sendable, Equatable {
     public init() {}
 
     /// Nothing to show yet and no failure to report.
-    public var isLoading: Bool { content == nil && error == nil }
+    public var isLoading: Bool { visibleContent == nil && error == nil }
+
+    /// What a screen may show. A copy from an earlier day stays hidden while it is fetched again and
+    /// comes back only if that fails (rule P37-1).
+    public var visibleContent: Content? {
+        guard let content, !content.isFromAnotherDay || error != nil else { return nil }
+        return content
+    }
 
     public mutating func apply(_ event: ViewEvent<View>) {
         switch event {
