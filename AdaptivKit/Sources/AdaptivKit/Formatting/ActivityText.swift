@@ -40,6 +40,11 @@ public enum ActivityText {
         "mountain_biking": "bike", "lap_swimming": "swim", "open_water_swimming": "swim",
     ]
 
+    /// The cardio sport ("run", "bike" or "swim") of Garmin's type key; nil without one.
+    public static func cardioSport(_ typeKey: String?) -> String? {
+        typeKey.flatMap { cardioBySport[$0] }
+    }
+
     /// The title "Add as a workout" gives the new workout.
     public static func addedWorkoutTitle(_ typeKey: String?) -> String {
         if typeKey == "strength_training" { return "Strength" }

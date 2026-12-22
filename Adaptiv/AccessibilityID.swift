@@ -44,6 +44,21 @@ enum AccessibilityID {
     static func historyRow(_ id: String) -> String { "history.row.\(id)" }
     static func activityRow(_ id: String) -> String { "activities.row.\(id)" }
 
+    static let calendarRange = "calendar.range"
+    static let calendarPrevious = "calendar.previous"
+    static let calendarNext = "calendar.next"
+    static let calendarAdd = "calendar.add"
+    static let daySheetClose = "calendar.daySheet.close"
+    static let daySheetAdd = "calendar.daySheet.add"
+    static let daySheetOpenWeek = "calendar.daySheet.openWeek"
+
+    /// `date` is "YYYY-MM-DD".
+    static func calendarDay(_ date: String) -> String { "calendar.day.\(date)" }
+    static func calendarCell(_ date: String) -> String { "calendar.cell.\(date)" }
+    /// `id` is the row's id: a workout's in lower case.
+    static func calendarEntry(_ id: String) -> String { "calendar.entry.\(id)" }
+    static func calendarReview(_ id: String) -> String { "calendar.review.\(id)" }
+
     /// `id` is the workout's id in lower case.
     static func todayRow(_ id: String) -> String { "home.today.\(id)" }
 }

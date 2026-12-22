@@ -55,9 +55,11 @@ struct PhasesChartView: View {
 
     private func column(_ group: HomeGoal.Phases.Group, weekWidth: CGFloat) -> some View {
         let count = CGFloat(group.weeks.count)
-        // The last phase is often a single race week, narrower than its name: the name may then reach
-        // into the space on its left.
-        let isLast = group.key == phases.groups.last?.key
+        // One bar is narrower than a name like "Race week", so it gets the first word. As the last phase
+        // that word may reach a little into the space on its left.
+        let isSingleWeek = group.weeks.count == 1
+        let label = isSingleWeek ? String(group.label.prefix { $0 != " " }) : group.label
+        let isLastSingle = isSingleWeek && group.key == phases.groups.last?.key
         return VStack(spacing: 4) {
             HStack(alignment: .bottom, spacing: Self.weekSpacing) {
                 ForEach(group.weeks, id: \.weekStart) { week in
@@ -65,15 +67,15 @@ struct PhasesChartView: View {
                         .frame(width: weekWidth, height: Self.barArea, alignment: .bottom)
                 }
             }
-            Text(group.label)
+            Text(label)
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(Theme.muted2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .fixedSize(horizontal: isLast, vertical: false)
+                .fixedSize(horizontal: isLastSingle, vertical: false)
                 .frame(
                     width: max(weekWidth * count + Self.weekSpacing * (count - 1), 1),
-                    alignment: isLast && count == 1 ? .trailing : .center)
+                    alignment: isLastSingle ? .trailing : .center)
         }
     }
 

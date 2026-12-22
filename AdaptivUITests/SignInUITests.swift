@@ -15,6 +15,9 @@ final class SignInUITests: UITestCase {
         for (name, shot) in [("Calendar", "03-calendar"), ("Goals", "04-goals")] {
             openTab(name)
             require(app.navigationBars[name], "\(name) title")
+            if name == "Calendar" {
+                require(element(containing: "Swim, Endurance"), "calendar content")
+            }
             snap(shot)
         }
 

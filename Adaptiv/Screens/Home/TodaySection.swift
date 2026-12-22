@@ -49,7 +49,7 @@ struct TodaySection: View {
             Text("No workouts planned today")
                 .fontWeight(.medium)
                 .foregroundStyle(Theme.foreground)
-            Button("Plan a workout") { navigator.open(.newWorkout) }
+            Button("Plan a workout") { navigator.open(.newWorkout(nil)) }
                 .font(.subheadline)
                 .underline()
                 .foregroundStyle(Theme.structureText)

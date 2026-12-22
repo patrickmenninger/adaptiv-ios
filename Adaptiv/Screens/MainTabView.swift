@@ -30,7 +30,7 @@ struct MainTabView: View {
 
             Tab("Calendar", systemImage: "calendar", value: AppTab.calendar) {
                 stack($navigator.calendarPath) {
-                    PlaceholderView(title: "Calendar", message: "Calendar comes in a later update.")
+                    CalendarScreen()
                 }
             }
             .accessibilityIdentifier(AccessibilityID.tabCalendar)
