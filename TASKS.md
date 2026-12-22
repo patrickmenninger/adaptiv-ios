@@ -88,12 +88,15 @@ Decisions:
 - **Deliberate differences from the PWA:** More has no "Widgets" row until A6; unbuilt screens point to the web app; tabs use SF Symbols.
 - **Not verified yet:** how anything looks or behaves on screen (T-110 and the device checklist).
 
-### T-109 (A1.1) Fixtures, Home and Settings models, view cache — IN REVIEW
+### T-109 (A1.1) Fixtures, Home and Settings models, view cache — DONE (2026-12-22)
 - **Depends on:** B4 closed (it closed on 2026-12-22). The local database already holds the synthetic seed, so recording signs in and sends GETs only: no reseed or reset.
 - **Scope:** fixture recorder; models; per-user device cache; profile shown in More.
 - **Acceptance:** recorded and null-case fixtures decode, from the synthetic seed only; missing stays nil; the cache is cleared on sign-out and never holds Garmin activity data (adaptiv P34-2).
+- **Result (Opus):** every fixture read in full (fictional data only); models compared with `docs/api.md`; 119 Swift and 19 script tests pass on Windows, 120 Swift tests in CI. Build and Secret scan green on `1ff3655`.
+- **Difference from the plan:** no recorded "empty" user, because the second local user's password can only be set by writing to the database. Missing-data cases are made in the tests from the recorded files.
+- **Known:** if cache files cannot be removed at sign-out, that is logged, not shown.
 
-### T-110 (A1.4) UI tests and screenshots — NOT STARTED
+### T-110 (A1.4) UI tests and screenshots — IN PROGRESS
 - **Scope:** `URLProtocol` mock in a UI-test launch mode; CI job uploading light and dark screenshots.
 - **Acceptance:** sign-in, tabs, error state and sign-out are covered; Opus reviews every screenshot against the PWA; the mock is not in Release builds.
 
