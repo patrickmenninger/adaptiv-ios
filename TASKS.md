@@ -14,7 +14,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | DONE (2026-12-22; merged into `development`; signed-in calls and latency on adaptiv-dev not run; two older tests fail under load or on speed, see adaptiv TASKS.md) |
 | B5 | adaptiv | Jobs on Workers: Garmin sync, weekly review, MCP, export, log (on dev) | NOT STARTED |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
-| A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | IN REVIEW (branch `milestone/A1-foundation`; run ahead of B5 and B6, user decision 2026-12-22; waits for merge, release and the on-device checks) |
+| A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
 | A2 | adaptiv-ios | Today, calendar and planning | NOT STARTED |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | NOT STARTED |
@@ -104,13 +104,14 @@ Decisions:
 - **Precaution, not reproduced:** the profile card's load task moved to a stable container, so a failed load cannot restart it.
 - **Known:** the CI simulators run iOS 26 only.
 
-### T-111 Close-out (Opus) — IN PROGRESS
+### T-111 Close-out (Opus) — DONE (2026-12-22)
 - **Scope:** plan §0.3, A1 porting tests, docs, then the user's go-ahead for merge and release, and the on-device checklist (update in SideStore; sign in; kill and reopen; still signed in). A1 stays IN REVIEW until the user confirms the device checks.
 - **Checks (2026-12-22):**
   - This repo: CI green on `0ddd224` (Build, 121 Swift tests, 22 script tests, UI tests in both modes, Secret scan); gitleaks over `origin/main..HEAD` finds nothing.
   - A1 porting tests: sign-in, refresh after expiry, sign-out, and no token in UserDefaults or in the text of any auth object pass with a stubbed Supabase Auth.
   - adaptiv, on an exported copy of `development` (`55fc6d2`): lint, typecheck, build (`check-bundle-secrets: OK`), `api/` typecheck, 524 unit tests and build (1,009,371 B) pass. `npm test`: 3654 pass, 2 fail, the same two as at B4: the `report-markdown` speed test (also alone, 1214 ms against 1000) and the `datasets` runaway guard (passes alone).
-- **Not run:** `supabase test db`, the `api/` local tests and the function smoke test, because B5 was using the local database and A1 changes nothing in adaptiv; the Release workflow (runs only from `main`); every on-device check.
+- **Not run:** `supabase test db`, the `api/` local tests and the function smoke test, because B5 was using the local database and A1 changes nothing in adaptiv; and iOS 18 (the CI simulators run iOS 26).
 - **Lost tap in CI:** on `0c8f300` (docs only) one light UI test failed. The screen recording shows no change at all after the tap on Try again, on a cold and very slow simulator, so the tap was lost. A failed UI test now runs once more and leaves a warning.
 - **User, 2026-12-22:** sign-ups are off for adaptiv-dev; SideStore refreshes both apps again.
-- **Open:** the user's go-ahead to merge and release; the on-device checklist.
+- **Released:** `main` fast-forwarded to `725fe42` (CI green, no test repeated) and Adaptiv 0.1.4 published for dev. The published ipa holds the dev API URL and no UI-test mock.
+- **On-device checks, confirmed by the user (2026-12-22):** updated in SideStore; signed in; the profile shows under More; still signed in after closing and reopening; the unbuilt tabs say so; signed out, and still signed out after reopening.
