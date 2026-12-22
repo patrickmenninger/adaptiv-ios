@@ -6,6 +6,20 @@ private enum MoreDestination: String, Hashable {
     case history, records, coach, coachMemory, workouts, exercises
     case integrations, export, settings
 
+    var route: AppRoute {
+        switch self {
+        case .history: .history
+        case .records: .records
+        case .coach: .coach
+        case .coachMemory: .coachMemory
+        case .workouts: .workouts
+        case .exercises: .exercises
+        case .integrations: .integrations
+        case .export: .export
+        case .settings: .settings
+        }
+    }
+
     var title: String {
         switch self {
         case .history: "History"
@@ -95,9 +109,6 @@ struct MoreView: View {
         }
         .screenBackground()
         .navigationTitle("More")
-        .navigationDestination(for: MoreDestination.self) { destination in
-            PlaceholderView(title: destination.title)
-        }
     }
 
     private func section(_ group: MoreGroup) -> some View {
@@ -122,7 +133,7 @@ struct MoreView: View {
     }
 
     private func row(_ destination: MoreDestination) -> some View {
-        NavigationLink(value: destination) {
+        NavigationLink(value: destination.route) {
             HStack(spacing: 14) {
                 Image(systemName: destination.symbol)
                     .foregroundStyle(destination.color)

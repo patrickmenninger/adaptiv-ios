@@ -168,7 +168,7 @@ class UITestCase: XCTestCase {
     /// Scrolls until the element is clear of the navigation bar and the tab bar.
     func scrollTo(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         require(element, "element to scroll to", file: file, line: line)
-        for _ in 0..<15 {
+        for _ in 0..<30 {
             let top = app.navigationBars.firstMatch.frame.maxY
             let bottom = app.tabBars.firstMatch.frame.minY
             let frame = element.frame

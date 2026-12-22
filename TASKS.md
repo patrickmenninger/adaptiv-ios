@@ -131,13 +131,14 @@ Decisions (user, 2026-12-22):
 
 **Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and UI tests in light and dark) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots.
 
-### T-112 Data layer, fixtures and mock server — IN PROGRESS
+### T-112 Data layer, fixtures and mock server — DONE (2026-12-22)
 - **Scope:** models and calls for every read and write A2 uses; encoding rules (lower-case UUIDs, explicit `null`); recorded fixtures; a UI-test mock that answers these routes from fixtures.
 - **Excluded:** screens, display formatting, builder logic.
 - **Acceptance:** a decode test per endpoint, including missing values; request bodies match `docs/api.md`; a write without an answer is never resent and is reported as uncertain; Calendar, Garmin review, workout detail and template detail cannot be stored in `ViewCache`.
+- **Result (Opus):** diff and fixtures read (fictional data only); 178 Swift and 26 script tests pass on Windows, 179 Swift tests in CI; Build, UI tests in both modes and Secret scan green on `e13ebe4`.
 - **Notes for later tasks:** stored cardio steps are not in order, so sort by parent and position; `docs/api.md` calls the calendar's `consistency.percent` 0 to 100, but it is a fraction (fix in adaptiv once B5 is closed); the seed has no running session, so UI tests give one with a route body.
 
-### T-113 Home — NOT STARTED
+### T-113 Home — IN PROGRESS
 - **Scope:** Home as one page (A2-2): recovery summary, today, week volume, goal, notices, Garmin review card and sheet with its four actions, active-workout bar.
 - **Excluded:** recovery charts, goal pages, the Start sheet's builders (T-118).
 - **Acceptance:** numbers and labels equal the PWA; each part handles missing data alone; ported tests give the same strings.

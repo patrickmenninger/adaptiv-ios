@@ -10,6 +10,7 @@ final class SignInUITests: UITestCase {
 
         signIn()
         require(app.navigationBars["Home"], "Home title")
+        require(app.staticTexts["This week"], "Home content")
         snap("02-home")
         for (name, shot) in [("Calendar", "03-calendar"), ("Goals", "04-goals")] {
             openTab(name)
@@ -98,9 +99,8 @@ final class SignInUITests: UITestCase {
 
     func testRefusedRefreshEndsTheSession() throws {
         try launch(.refusedRefresh)
-        signIn()
-        // The first API call, on More, needs a new token.
-        openTab("More")
+        // Home loads right after sign-in and needs a new token, so the tabs may never be seen.
+        submitSignIn()
         require(app.staticTexts[Self.sessionEndedText], "session-ended notice")
         require(emailField, "sign-in screen")
         snap("20-session-ended")
