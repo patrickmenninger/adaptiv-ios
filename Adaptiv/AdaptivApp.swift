@@ -2,9 +2,12 @@ import SwiftUI
 
 @main
 struct AdaptivApp: App {
+    @State private var session = SessionModel(dependencies: AppDependencies.live())
+
     var body: some Scene {
         WindowGroup {
-            SpikeView()
+            RootView()
+                .environment(session)
         }
     }
 }

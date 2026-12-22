@@ -1,0 +1,186 @@
+import AdaptivKit
+import SwiftUI
+
+/// The rows of the web app's More page. "Widgets" is left out until the native widget exists.
+private enum MoreDestination: String, Hashable {
+    case history, records, coach, coachMemory, workouts, exercises
+    case integrations, export, settings
+
+    var title: String {
+        switch self {
+        case .history: "History"
+        case .records: "Records"
+        case .coach: "Coach"
+        case .coachMemory: "What your coach knows"
+        case .workouts: "Workouts"
+        case .exercises: "Exercises"
+        case .integrations: "Integrations"
+        case .export: "Export data"
+        case .settings: "Settings"
+        }
+    }
+
+    var meta: String {
+        switch self {
+        case .history: "Completed workouts and Garmin activities"
+        case .records: "Your best lifts, times and power"
+        case .coach: "Weekly reviews and plan changes"
+        case .coachMemory: "Notes your coach keeps about you"
+        case .workouts: "Your saved general workouts"
+        case .exercises: "Your exercise library"
+        case .integrations: "Garmin sync status"
+        case .export: "CSV files of your data"
+        case .settings: "Profile, units and coach access"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .history: "clock.arrow.circlepath"
+        case .records: "flag"
+        case .coach, .coachMemory: "bolt"
+        case .workouts, .exercises: "dumbbell"
+        case .integrations: "link"
+        case .export: "square.and.arrow.down"
+        case .settings: "gearshape"
+        }
+    }
+
+    var color: Color {
+        switch self {
+        case .history: Theme.cSwim
+        case .records: Theme.accent
+        case .coach, .integrations: Theme.structureText
+        case .coachMemory, .export: Theme.warn
+        case .workouts: Theme.mHrv
+        case .exercises: Theme.cLift
+        case .settings: Theme.muted
+        }
+    }
+}
+
+private struct MoreGroup: Identifiable {
+    let label: String
+    let rows: [MoreDestination]
+
+    var id: String { label }
+}
+
+struct MoreView: View {
+    @Environment(SessionModel.self) private var session
+    @ScaledMetric private var tileSize: CGFloat = 40
+
+    private let groups = [
+        MoreGroup(label: "Training", rows: [.history, .records, .coach, .coachMemory, .workouts, .exercises]),
+        MoreGroup(label: "Data and account", rows: [.integrations, .export, .settings]),
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Everything else in adaptiv.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+                ForEach(groups) { group in
+                    section(group)
+                }
+                signOutButton
+                Text(footer)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(16)
+        }
+        .screenBackground()
+        .navigationTitle("More")
+        .navigationDestination(for: MoreDestination.self) { destination in
+            PlaceholderView(title: destination.title)
+        }
+    }
+
+    private func section(_ group: MoreGroup) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(group.label)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 4)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(group.rows, id: \.self) { destination in
+                    if destination != group.rows.first {
+                        Rectangle()
+                            .fill(Theme.line)
+                            .frame(height: 1)
+                    }
+                    row(destination)
+                }
+            }
+            .card()
+        }
+    }
+
+    private func row(_ destination: MoreDestination) -> some View {
+        NavigationLink(value: destination) {
+            HStack(spacing: 14) {
+                Image(systemName: destination.symbol)
+                    .foregroundStyle(destination.color)
+                    .frame(width: tileSize, height: tileSize)
+                    .background(destination.color.opacity(0.16), in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(destination.title)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Theme.foreground)
+                    Text(destination.meta)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.muted)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(AccessibilityID.moreRow(destination.rawValue))
+    }
+
+    private var signOutButton: some View {
+        Button {
+            Task { await session.signOut() }
+        } label: {
+            HStack(spacing: 12) {
+                if session.isSigningOut {
+                    ProgressView()
+                } else {
+                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                        .accessibilityHidden(true)
+                }
+                Text(session.isSigningOut ? "Signing out…" : "Sign out")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(.subheadline)
+            .foregroundStyle(Theme.danger)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .card()
+        .disabled(session.isSigningOut)
+        .accessibilityIdentifier(AccessibilityID.signOut)
+    }
+
+    private var footer: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        guard let environment = session.environment else { return "Adaptiv \(version)" }
+        return "Adaptiv \(version) · \(environment.rawValue)"
+    }
+}

@@ -81,7 +81,7 @@ Decisions:
 - **Result (Opus):** diff read; 14 generator tests and 78 Swift tests pass on Windows, 79 Swift tests in CI. Build and Secret scan green on `ce6b585`; the built app's Info.plist holds exactly the dev values and the widget's holds no key.
 - **Not run:** the Release workflow with its new environment choice (only runs from `main`; T-111).
 
-### T-108 (A1.3) App shell — IN PROGRESS
+### T-108 (A1.3) App shell — IN REVIEW
 - **Scope:** sign-in, Home/Calendar/Goals/More tabs, theme from `globals.css`, shared loading, empty and error components, spike screen removed.
 - **Acceptance:** colours equal the PWA tokens in light and dark; sign-in messages match the PWA; screens not built yet say so; `Shared/AppGroup.swift` and the widget extension are kept.
 
