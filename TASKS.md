@@ -197,10 +197,12 @@ Decisions (user, 2026-12-22):
 - **Excluded:** activity detail (T-132), finished workout (T-135): rows open their routes, which stay placeholders.
 - **Result (Opus):** diff and 16 screenshots (light, dark, large text) reviewed; 264 Swift and 30 script tests pass; CI green on `56b4f81`. Not covered by a UI test: a failed load of an older page (the mock cannot tell pages apart).
 
-### T-132 Activity detail — IN REVIEW
+### T-132 Activity detail — DONE (2026-12-22)
 - **Scope:** MapKit route, stats, Garmin scores, HR zones, strength sets, charts, laps (A4-3), new records.
 - **Acceptance:** numbers match the PWA for 3 seeded activities, one without GPS and one without heart rate; the route's point count equals the stored track's; gaps show as gaps; calculated values say so.
 - **Excluded:** linking and review actions (T-133); the finished-workout page (T-135), which reuses this task's Garmin sections.
+- **Result (Opus):** diff and screenshots in both modes and large text reviewed; 278 Swift and 30 script tests pass; CI green on `6dada23` (the first run, on `698cd35`, hit the 30-minute limit, so the UI tests now run in more groups).
+- **On-device check (A4 close-out):** a vertical drag that starts on a chart scrolls the page; a sideways drag reads values and does not go back; swipe-back works elsewhere; a long activity scrolls smoothly.
 
 ### T-133 Activity linking — IN REVIEW
 - **Scope:** confirm, reject, link, unlink, add, replace, dismiss and undo.
