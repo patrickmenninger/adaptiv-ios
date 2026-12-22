@@ -5,6 +5,10 @@
 //   node scripts/make-source.mjs --out _site/source.json --version 0.1.0 --build 12 --size 123456 \
 //     --download-url https://github.com/<owner>/<repo>/releases/download/v0.1.0-12/Adaptiv.ipa \
 //     [--date 2026-12-17T12:00:00Z] [--releases releases.json] [--pages-url https://<owner>.github.io/<repo>]
+//     [--environment dev|prod]
+//
+// Each version's description says which environment it was built for; for older entries it is read
+// from the release notes.
 //
 // --releases is the output of `gh api repos/<owner>/<repo>/releases?per_page=100`; every release tagged
 // v<version>-<build> with an .ipa asset becomes an older entry, so the source keeps its history.
@@ -31,6 +35,11 @@ const pagesUrl = (args["pages-url"] ?? `https://${owner}.github.io/${repoName}`)
 const BUNDLE_ID = "io.github.patrickmenninger.adaptiv"; // the original, unsuffixed ID; SideStore adds its own suffix
 const MIN_OS = "18.0";
 
+const describe = (environment) => ({ localizedDescription: `Built for the ${environment} environment.` });
+if (args.environment !== undefined && !["dev", "prod"].includes(args.environment)) {
+  throw new Error("--environment must be dev or prod");
+}
+
 const current = {
   version: need("version"),
   buildVersion: String(need("build")),
@@ -38,6 +47,7 @@ const current = {
   downloadURL: need("download-url"),
   size: Number(need("size")),
   minOSVersion: MIN_OS,
+  ...(args.environment ? describe(args.environment) : {}),
 };
 if (!Number.isInteger(current.size) || current.size <= 0) throw new Error("--size must be a positive integer");
 
@@ -51,7 +61,9 @@ if (args.releases) {
     if (!match || !asset || release.draft || release.prerelease) continue;
     const [, version, build] = match;
     if (versions.has(build)) continue;
+    const environment = /Built for the (dev|prod) environment/.exec(release.body ?? "")?.[1];
     versions.set(build, {
+      ...(environment ? describe(environment) : {}),
       version,
       buildVersion: build,
       date: release.published_at ?? release.created_at,

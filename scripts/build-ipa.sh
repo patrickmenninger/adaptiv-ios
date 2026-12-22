@@ -2,6 +2,7 @@
 # Builds an unsigned Adaptiv.ipa on a macOS machine (GitHub Actions macos-26) and ad-hoc signs each
 # target with its entitlements, so SideStore can read the requested App Group from the code signature.
 # Usage: scripts/build-ipa.sh [build-number]
+# Needs ADAPTIV_ENV, ADAPTIV_API_URL, ADAPTIV_SUPABASE_URL and ADAPTIV_SUPABASE_ANON_KEY (scripts/make-config.mjs).
 # Output: build/Adaptiv.ipa
 set -euo pipefail
 
@@ -17,6 +18,9 @@ ICON="Adaptiv/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 BASE=$(awk '/MARKETING_VERSION:/ {print $2; exit}' project.yml | tr -d '"' | cut -d. -f1,2)
 VERSION="${BASE}.${BUILD_NUMBER}"
 echo "Version $VERSION, build $BUILD_NUMBER"
+
+# Validates the public configuration values and writes Config.xcconfig; fails here on a bad or secret value.
+node scripts/make-config.mjs
 
 # Entitlements used for codesign must be literal: SideStore rejects unexpanded $(...) variables.
 for f in "$APP_ENT" "$EXT_ENT"; do
@@ -55,6 +59,30 @@ cp -R "$APP_SRC" build/ipa/Payload/Adaptiv.app
 APP="build/ipa/Payload/Adaptiv.app"
 APPEX="$APP/PlugIns/AdaptivWidgets.appex"
 [ -d "$APPEX" ] || { echo "ERROR: $APPEX missing; the extension was not embedded" >&2; exit 1; }
+
+# The built app must hold exactly the values that went in. The key is compared without printing it.
+plist_value() {
+  plutil -extract "$1" raw -o - "$APP/Info.plist" || { echo "ERROR: $1 is missing from the app's Info.plist" >&2; return 1; }
+}
+for pair in \
+  "AdaptivEnvironment:ADAPTIV_ENV" \
+  "AdaptivAPIURL:ADAPTIV_API_URL" \
+  "AdaptivSupabaseURL:ADAPTIV_SUPABASE_URL" \
+  "AdaptivSupabaseAnonKey:ADAPTIV_SUPABASE_ANON_KEY"; do
+  key="${pair%%:*}"
+  variable="${pair#*:}"
+  actual=$(plist_value "$key")
+  if [ -z "$actual" ] || [ "$actual" != "${!variable}" ]; then
+    echo "ERROR: $key in the app's Info.plist does not equal $variable" >&2
+    exit 1
+  fi
+done
+widget_plist=$(plutil -convert xml1 -o - "$APPEX/Info.plist")
+if grep -qF -e "AdaptivSupabaseAnonKey" -e "$ADAPTIV_SUPABASE_ANON_KEY" <<<"$widget_plist"; then
+  echo "ERROR: the widget's Info.plist holds the anon key" >&2
+  exit 1
+fi
+echo "Configuration verified in the app's Info.plist ($ADAPTIV_ENV)"
 
 # Ad-hoc sign: extension first, then the app.
 codesign -f -s - --entitlements "$EXT_ENT" "$APPEX"

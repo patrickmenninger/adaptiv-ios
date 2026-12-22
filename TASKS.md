@@ -75,7 +75,7 @@ Decisions:
 - **Known:** signing out with an expired access token may be refused by the server; the phone is signed out anyway and drops its refresh token.
 - **For T-109:** `JSONEncoder` writes UUIDs in upper case and leaves out nil fields; the API wants lower case and, for some fields, an explicit `null`.
 
-### T-107 (A1.2, A1.4) Config injection and `swift test` in CI — IN PROGRESS
+### T-107 (A1.2, A1.4) Config injection and `swift test` in CI — IN REVIEW
 - **Scope:** generated, gitignored `Config.xcconfig`; dev/prod switch; the app links AdaptivKit (the `swift test` job came with T-106).
 - **Acceptance:** the build fails on a missing or malformed value and on a secret or service-role key; no config value is committed; a release says which environment it targets.
 

@@ -9,6 +9,16 @@ permissions:
   contents: read
 
 jobs:
+  config-test:
+    name: Config generator tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: node --test
+        run: node --test scripts/make-config.test.mjs
+
   test:
     name: AdaptivKit tests
     runs-on: macos-26
@@ -38,7 +48,13 @@ jobs:
       - name: Install XcodeGen
         run: command -v xcodegen >/dev/null || brew install xcodegen
 
+      # Public values from the repository's GitHub variables (README, "Build configuration").
       - name: Build ipa
+        env:
+          ADAPTIV_ENV: dev
+          ADAPTIV_API_URL: ${{ vars.DEV_API_URL }}
+          ADAPTIV_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
+          ADAPTIV_SUPABASE_ANON_KEY: ${{ vars.DEV_SUPABASE_ANON_KEY }}
         run: scripts/build-ipa.sh "${{ github.run_number }}"
 
       - uses: actions/upload-artifact@v4

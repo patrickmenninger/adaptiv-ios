@@ -3,6 +3,14 @@ name: Release
 # Manual only; run it on main. Builds the ipa, publishes a GitHub Release and updates the SideStore source on GitHub Pages.
 on:
   workflow_dispatch:
+    inputs:
+      environment:
+        description: Backend the build talks to
+        type: choice
+        options:
+          - dev
+          - prod
+        default: dev
 
 permissions:
   contents: write
@@ -18,6 +26,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 30
+    env:
+      ADAPTIV_ENV: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,8 +39,34 @@ jobs:
       - name: Install XcodeGen
         run: command -v xcodegen >/dev/null || brew install xcodegen
 
+      # Both sets are passed and the shell picks one. An expression such as
+      # `cond && vars.PROD_X || vars.DEV_X` would fall back to dev when a PROD_ variable is empty.
       - name: Build ipa
-        run: scripts/build-ipa.sh "${{ github.run_number }}"
+        env:
+          DEV_API_URL: ${{ vars.DEV_API_URL }}
+          DEV_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
+          DEV_SUPABASE_ANON_KEY: ${{ vars.DEV_SUPABASE_ANON_KEY }}
+          PROD_API_URL: ${{ vars.PROD_API_URL }}
+          PROD_SUPABASE_URL: ${{ vars.PROD_SUPABASE_URL }}
+          PROD_SUPABASE_ANON_KEY: ${{ vars.PROD_SUPABASE_ANON_KEY }}
+        run: |
+          case "$ADAPTIV_ENV" in
+            dev)
+              export ADAPTIV_API_URL="$DEV_API_URL"
+              export ADAPTIV_SUPABASE_URL="$DEV_SUPABASE_URL"
+              export ADAPTIV_SUPABASE_ANON_KEY="$DEV_SUPABASE_ANON_KEY"
+              ;;
+            prod)
+              export ADAPTIV_API_URL="$PROD_API_URL"
+              export ADAPTIV_SUPABASE_URL="$PROD_SUPABASE_URL"
+              export ADAPTIV_SUPABASE_ANON_KEY="$PROD_SUPABASE_ANON_KEY"
+              ;;
+            *)
+              echo "ERROR: unknown environment" >&2
+              exit 1
+              ;;
+          esac
+          scripts/build-ipa.sh "${{ github.run_number }}"
 
       - name: Create GitHub Release
         env:
@@ -47,8 +83,8 @@ jobs:
           gh release create "$TAG" build/Adaptiv.ipa \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Adaptiv $VERSION ($BUILD)" \
-            --notes "Unsigned build $BUILD for SideStore. Install through the SideStore source."
+            --title "Adaptiv $VERSION ($BUILD) [$ADAPTIV_ENV]" \
+            --notes "Unsigned build $BUILD for SideStore. Built for the $ADAPTIV_ENV environment. Install through the SideStore source."
 
       - name: Generate SideStore source
         env:
@@ -62,6 +98,7 @@ jobs:
             --out _site/source.json \
             --version "$VERSION" \
             --build "$BUILD" \
+            --environment "$ADAPTIV_ENV" \
             --size "$SIZE" \
             --date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             --download-url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/Adaptiv.ipa" \

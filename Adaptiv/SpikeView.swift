@@ -1,3 +1,4 @@
+import AdaptivKit
 import SwiftUI
 import WidgetKit
 
@@ -6,6 +7,7 @@ struct SpikeView: View {
     @State private var defaultsValue = "missing"
     @State private var fileValue = "missing"
     @State private var message = ""
+    private let appConfiguration = AppConfiguration.load()
 
     private var store: SharedStore { SharedStore(resolution: resolution) }
 
@@ -22,6 +24,15 @@ struct SpikeView: View {
                 Section("App") {
                     row("Bundle ID", resolution.bundleID)
                     row("Version", versionText)
+                }
+                Section("Configuration") {
+                    switch appConfiguration {
+                    case .success(let loaded):
+                        row("Environment", loaded.environment.rawValue)
+                        row("API host", loaded.configuration.apiBaseURL.host() ?? "?")
+                    case .failure(let error):
+                        Text(error.description).foregroundStyle(.red)
+                    }
                 }
                 Section("App group") {
                     row("Resolved group", resolution.groupID ?? "none")
