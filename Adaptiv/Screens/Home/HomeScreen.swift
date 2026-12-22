@@ -13,7 +13,7 @@ struct HomeScreen: View {
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
     @Environment(RemoteViewModel<ActiveSessionViewData>.self) private var activeSession
-        @State private var model = HomeModel()
+    @State private var model = HomeModel()
     @State private var review = RemoteViewModel<GarminReviewViewData>()
     @State private var reviewContext: ReviewContext?
 

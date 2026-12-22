@@ -15,19 +15,20 @@ struct WeekSection: View {
                         .foregroundStyle(Theme.muted2)
                 }
             }
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
-                ForEach(summary.rows) { row in
-                    volume(row)
+            // Not a lazy grid: its rows would be missing for VoiceOver until they are scrolled near.
+            Grid(alignment: .topLeading, horizontalSpacing: 20, verticalSpacing: 8) {
+                ForEach(Array(stride(from: 0, to: summary.rows.count, by: columnCount)), id: \.self) { start in
+                    GridRow {
+                        ForEach(summary.rows[start..<min(start + columnCount, summary.rows.count)]) { row in
+                            volume(row)
+                        }
+                    }
                 }
             }
         }
     }
 
-    private var columns: [GridItem] {
-        Array(
-            repeating: GridItem(.flexible(), spacing: 20, alignment: .top),
-            count: typeSize.isAccessibilitySize ? 1 : 2)
-    }
+    private var columnCount: Int { typeSize.isAccessibilitySize ? 1 : 2 }
 
     private func volume(_ row: WeekSummary.Row) -> some View {
         NavigationLink(value: AppRoute.history) {
