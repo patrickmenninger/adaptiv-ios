@@ -1,0 +1,790 @@
+{
+  "mode": "finished_strength",
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "deviations": [],
+  "session": {
+    "id": "8719c337-9387-4e26-a7c5-236147028009",
+    "planned_workout_id": "acac08ab-fc88-403f-9a67-b1b2b8022e4a",
+    "kind": "strength",
+    "source": "logged",
+    "status_reason": null,
+    "started_at": "2026-12-17T11:36:00+00:00",
+    "ended_at": "2026-12-17T12:42:31+00:00",
+    "active_duration_s": 3991,
+    "plan_revision_used": 1,
+    "perceived_effort_rpe": 9,
+    "feeling": 4,
+    "fatigue": 2,
+    "pain_level": 0,
+    "notes": null,
+    "status": "completed"
+  },
+  "plan": {
+    "id": "acac08ab-fc88-403f-9a67-b1b2b8022e4a",
+    "title": "Lower Body Strength",
+    "sport": null,
+    "template_id": null,
+    "planned_exercises": [
+      {
+        "id": "1d2ddac9-6719-40f5-a367-e4c6164a0777",
+        "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+        "planned_sets": [
+          {
+            "id": "a7396516-f07e-4289-9ead-62e2cb96e205"
+          },
+          {
+            "id": "50b7e050-e26f-4f50-96e0-eecbf68e74c6"
+          },
+          {
+            "id": "1cc71c56-df95-46e7-8b72-a55274ab295a"
+          },
+          {
+            "id": "a504fc4c-e3b0-4c67-8944-d917568caa18"
+          }
+        ]
+      },
+      {
+        "id": "00f3d577-f452-4e4c-866b-58514488d493",
+        "exercise_id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+        "planned_sets": [
+          {
+            "id": "e707533f-b8c2-4169-ae8c-23722e16ef66"
+          },
+          {
+            "id": "32564e69-0dfe-468b-8c32-3d6c838a48b3"
+          },
+          {
+            "id": "e7846ea3-6e95-426c-9bb2-e8980bac335e"
+          }
+        ]
+      },
+      {
+        "id": "508f00bb-852a-4044-8a3e-0af32f3340d4",
+        "exercise_id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+        "planned_sets": [
+          {
+            "id": "32e9306c-4f66-4d62-b6b4-176ba2b10a5c"
+          },
+          {
+            "id": "7c3a4bc0-942c-48e7-b3d6-6afb5d1870d3"
+          },
+          {
+            "id": "f2635283-97e6-4cce-a2a9-e842eec137bb"
+          }
+        ]
+      },
+      {
+        "id": "df151752-08cb-4d1a-bfeb-b25131ab08b9",
+        "exercise_id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+        "planned_sets": [
+          {
+            "id": "6b60ac64-9a18-42cd-b8e0-05c2bea6389c"
+          },
+          {
+            "id": "9814c9e8-227a-4172-8bad-1b8982f04053"
+          },
+          {
+            "id": "48124f67-b089-4665-bfbd-8f16cd17c7a9"
+          }
+        ]
+      }
+    ]
+  },
+  "planAt": {
+    "source": "current",
+    "workout": {
+      "revision": 1,
+      "planned_duration_s": 3900,
+      "exercises": [
+        {
+          "id": "1d2ddac9-6719-40f5-a367-e4c6164a0777",
+          "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+          "rest_s": 180,
+          "sets": [
+            {
+              "id": "a7396516-f07e-4289-9ead-62e2cb96e205",
+              "reps": 5,
+              "reps_max": 6,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            {
+              "id": "50b7e050-e26f-4f50-96e0-eecbf68e74c6",
+              "reps": 5,
+              "reps_max": 6,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            {
+              "id": "1cc71c56-df95-46e7-8b72-a55274ab295a",
+              "reps": 5,
+              "reps_max": 6,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            {
+              "id": "a504fc4c-e3b0-4c67-8944-d917568caa18",
+              "reps": 5,
+              "reps_max": 6,
+              "weight_kg": 100,
+              "rpe": 8
+            }
+          ]
+        },
+        {
+          "id": "00f3d577-f452-4e4c-866b-58514488d493",
+          "exercise_id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+          "rest_s": 120,
+          "sets": [
+            {
+              "id": "e707533f-b8c2-4169-ae8c-23722e16ef66",
+              "reps": 8,
+              "reps_max": null,
+              "weight_kg": 90,
+              "rpe": 7.5
+            },
+            {
+              "id": "32564e69-0dfe-468b-8c32-3d6c838a48b3",
+              "reps": 8,
+              "reps_max": null,
+              "weight_kg": 90,
+              "rpe": 7.5
+            },
+            {
+              "id": "e7846ea3-6e95-426c-9bb2-e8980bac335e",
+              "reps": 8,
+              "reps_max": null,
+              "weight_kg": 90,
+              "rpe": 7.5
+            }
+          ]
+        },
+        {
+          "id": "508f00bb-852a-4044-8a3e-0af32f3340d4",
+          "exercise_id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+          "rest_s": 90,
+          "sets": [
+            {
+              "id": "32e9306c-4f66-4d62-b6b4-176ba2b10a5c",
+              "reps": 10,
+              "reps_max": 12,
+              "weight_kg": 155,
+              "rpe": 8
+            },
+            {
+              "id": "7c3a4bc0-942c-48e7-b3d6-6afb5d1870d3",
+              "reps": 10,
+              "reps_max": 12,
+              "weight_kg": 155,
+              "rpe": 8
+            },
+            {
+              "id": "f2635283-97e6-4cce-a2a9-e842eec137bb",
+              "reps": 10,
+              "reps_max": 12,
+              "weight_kg": 155,
+              "rpe": 8
+            }
+          ]
+        },
+        {
+          "id": "df151752-08cb-4d1a-bfeb-b25131ab08b9",
+          "exercise_id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+          "rest_s": 60,
+          "sets": [
+            {
+              "id": "6b60ac64-9a18-42cd-b8e0-05c2bea6389c",
+              "reps": 12,
+              "reps_max": 15,
+              "weight_kg": 50,
+              "rpe": 8
+            },
+            {
+              "id": "9814c9e8-227a-4172-8bad-1b8982f04053",
+              "reps": 12,
+              "reps_max": 15,
+              "weight_kg": 50,
+              "rpe": 8
+            },
+            {
+              "id": "48124f67-b089-4665-bfbd-8f16cd17c7a9",
+              "reps": 12,
+              "reps_max": 15,
+              "weight_kg": 50,
+              "rpe": 8
+            }
+          ]
+        }
+      ],
+      "steps": []
+    }
+  },
+  "linkStatus": null,
+  "activity": null,
+  "samples": null,
+  "recommendations": [],
+  "exercises": [
+    {
+      "id": "c231f974-e759-4985-8da3-9353832720ec",
+      "name": "Back Squat",
+      "category": "lower",
+      "equipment": "barbell",
+      "primary_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "glutes",
+        "hamstrings",
+        "lower_back"
+      ]
+    },
+    {
+      "id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+      "name": "Leg Press",
+      "category": "lower",
+      "equipment": "machine",
+      "primary_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "glutes",
+        "hamstrings"
+      ]
+    },
+    {
+      "id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+      "name": "Romanian Deadlift",
+      "category": "lower",
+      "equipment": "barbell",
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "glutes",
+        "lower_back"
+      ]
+    },
+    {
+      "id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+      "name": "Seated Calf Raise",
+      "category": "lower",
+      "equipment": "machine",
+      "primary_muscles": [
+        "calves"
+      ],
+      "secondary_muscles": []
+    }
+  ],
+  "blocks": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+      "planned_exercise_id": "1d2ddac9-6719-40f5-a367-e4c6164a0777",
+      "position": 0,
+      "superset_id": null,
+      "notes": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "exercise_id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+      "planned_exercise_id": "00f3d577-f452-4e4c-866b-58514488d493",
+      "position": 1,
+      "superset_id": null,
+      "notes": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "exercise_id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+      "planned_exercise_id": "508f00bb-852a-4044-8a3e-0af32f3340d4",
+      "position": 2,
+      "superset_id": null,
+      "notes": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "exercise_id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+      "planned_exercise_id": "df151752-08cb-4d1a-bfeb-b25131ab08b9",
+      "position": 3,
+      "superset_id": null,
+      "notes": null
+    }
+  ],
+  "sets": [
+    {
+      "id": "48416eb9-2fc5-4679-b401-35cfb7951d6a",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000003",
+      "exercise_id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+      "planned_exercise_id": "508f00bb-852a-4044-8a3e-0af32f3340d4",
+      "planned_set_id": "32e9306c-4f66-4d62-b6b4-176ba2b10a5c",
+      "position": 0,
+      "reps": 12,
+      "weight_kg": 155,
+      "rpe": 9,
+      "completed_at": "2026-12-17T11:56:00+00:00"
+    },
+    {
+      "id": "8921a237-19c2-4be0-a159-aa71dbf97477",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000001",
+      "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+      "planned_exercise_id": "1d2ddac9-6719-40f5-a367-e4c6164a0777",
+      "planned_set_id": "a7396516-f07e-4289-9ead-62e2cb96e205",
+      "position": 0,
+      "reps": 6,
+      "weight_kg": 100,
+      "rpe": 8.5,
+      "completed_at": "2026-12-17T11:40:00+00:00"
+    },
+    {
+      "id": "311ddf27-d4b4-4744-932e-0827a12a0dfa",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000004",
+      "exercise_id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+      "planned_exercise_id": "df151752-08cb-4d1a-bfeb-b25131ab08b9",
+      "planned_set_id": "6b60ac64-9a18-42cd-b8e0-05c2bea6389c",
+      "position": 0,
+      "reps": 15,
+      "weight_kg": 50,
+      "rpe": 9,
+      "completed_at": "2026-12-17T12:04:00+00:00"
+    },
+    {
+      "id": "cba1aa58-8d2d-4baa-a2fc-54eaca201ab9",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000002",
+      "exercise_id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+      "planned_exercise_id": "00f3d577-f452-4e4c-866b-58514488d493",
+      "planned_set_id": "e707533f-b8c2-4169-ae8c-23722e16ef66",
+      "position": 0,
+      "reps": 8,
+      "weight_kg": 90,
+      "rpe": 8.5,
+      "completed_at": "2026-12-17T11:48:00+00:00"
+    },
+    {
+      "id": "d24aa05d-681e-421a-9656-cb822cf059c5",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000003",
+      "exercise_id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+      "planned_exercise_id": "508f00bb-852a-4044-8a3e-0af32f3340d4",
+      "planned_set_id": "7c3a4bc0-942c-48e7-b3d6-6afb5d1870d3",
+      "position": 1,
+      "reps": 12,
+      "weight_kg": 155,
+      "rpe": 9,
+      "completed_at": "2026-12-17T11:58:30+00:00"
+    },
+    {
+      "id": "23db087d-1c18-4c97-93b2-4da619886a78",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000002",
+      "exercise_id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+      "planned_exercise_id": "00f3d577-f452-4e4c-866b-58514488d493",
+      "planned_set_id": "32564e69-0dfe-468b-8c32-3d6c838a48b3",
+      "position": 1,
+      "reps": 7,
+      "weight_kg": 90,
+      "rpe": 8.5,
+      "completed_at": "2026-12-17T11:50:30+00:00"
+    },
+    {
+      "id": "a4a5ad9e-23bd-48aa-aade-46b21edbcfba",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000001",
+      "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+      "planned_exercise_id": "1d2ddac9-6719-40f5-a367-e4c6164a0777",
+      "planned_set_id": "50b7e050-e26f-4f50-96e0-eecbf68e74c6",
+      "position": 1,
+      "reps": 5,
+      "weight_kg": 100,
+      "rpe": 8.5,
+      "completed_at": "2026-12-17T11:42:30+00:00"
+    },
+    {
+      "id": "7dc811a5-d898-45f0-8979-c8910fc39869",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000004",
+      "exercise_id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+      "planned_exercise_id": "df151752-08cb-4d1a-bfeb-b25131ab08b9",
+      "planned_set_id": "9814c9e8-227a-4172-8bad-1b8982f04053",
+      "position": 1,
+      "reps": 15,
+      "weight_kg": 50,
+      "rpe": 8.5,
+      "completed_at": "2026-12-17T12:06:30+00:00"
+    },
+    {
+      "id": "5ec1324a-2243-4772-84e9-f3d7bf91253f",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000004",
+      "exercise_id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+      "planned_exercise_id": "df151752-08cb-4d1a-bfeb-b25131ab08b9",
+      "planned_set_id": "48124f67-b089-4665-bfbd-8f16cd17c7a9",
+      "position": 2,
+      "reps": 14,
+      "weight_kg": 50,
+      "rpe": 8.5,
+      "completed_at": "2026-12-17T12:09:00+00:00"
+    },
+    {
+      "id": "1837b690-3fa3-4a6e-b5dc-955549c47797",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000001",
+      "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+      "planned_exercise_id": "1d2ddac9-6719-40f5-a367-e4c6164a0777",
+      "planned_set_id": "1cc71c56-df95-46e7-8b72-a55274ab295a",
+      "position": 2,
+      "reps": 6,
+      "weight_kg": 100,
+      "rpe": 9,
+      "completed_at": "2026-12-17T11:45:00+00:00"
+    },
+    {
+      "id": "19a56e18-101c-4cae-9b4f-910ad9471913",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000002",
+      "exercise_id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+      "planned_exercise_id": "00f3d577-f452-4e4c-866b-58514488d493",
+      "planned_set_id": "e7846ea3-6e95-426c-9bb2-e8980bac335e",
+      "position": 2,
+      "reps": 8,
+      "weight_kg": 90,
+      "rpe": 7.5,
+      "completed_at": "2026-12-17T11:53:00+00:00"
+    },
+    {
+      "id": "21ee2bb0-096e-4720-846b-2f1bbb6ec6c0",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000003",
+      "exercise_id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+      "planned_exercise_id": "508f00bb-852a-4044-8a3e-0af32f3340d4",
+      "planned_set_id": "f2635283-97e6-4cce-a2a9-e842eec137bb",
+      "position": 2,
+      "reps": 11,
+      "weight_kg": 155,
+      "rpe": 8.5,
+      "completed_at": "2026-12-17T12:01:00+00:00"
+    },
+    {
+      "id": "d406b047-0cca-49b3-9953-42e82346befd",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000001",
+      "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+      "planned_exercise_id": "1d2ddac9-6719-40f5-a367-e4c6164a0777",
+      "planned_set_id": "a504fc4c-e3b0-4c67-8944-d917568caa18",
+      "position": 3,
+      "reps": 6,
+      "weight_kg": 100,
+      "rpe": 9,
+      "completed_at": "2026-12-17T11:47:30+00:00"
+    }
+  ],
+  "comparison": {
+    "cards": [
+      {
+        "key": "00000000-0000-4000-8000-000000000001",
+        "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+        "planned_exercise_id": "1d2ddac9-6719-40f5-a367-e4c6164a0777",
+        "planned": true,
+        "removed": false,
+        "removed_reason": null,
+        "replaced_by": null,
+        "replaces": null,
+        "rows": [
+          {
+            "planned": {
+              "reps": 5,
+              "reps_max": 6,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 6,
+              "weight_kg": 100,
+              "rpe": 8.5
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 5,
+              "reps_max": 6,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 5,
+              "weight_kg": 100,
+              "rpe": 8.5
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 5,
+              "reps_max": 6,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 6,
+              "weight_kg": 100,
+              "rpe": 9
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 5,
+              "reps_max": 6,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 6,
+              "weight_kg": 100,
+              "rpe": 9
+            },
+            "status": "done"
+          }
+        ]
+      },
+      {
+        "key": "00000000-0000-4000-8000-000000000002",
+        "exercise_id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+        "planned_exercise_id": "00f3d577-f452-4e4c-866b-58514488d493",
+        "planned": true,
+        "removed": false,
+        "removed_reason": null,
+        "replaced_by": null,
+        "replaces": null,
+        "rows": [
+          {
+            "planned": {
+              "reps": 8,
+              "reps_max": null,
+              "weight_kg": 90,
+              "rpe": 7.5
+            },
+            "actual": {
+              "reps": 8,
+              "weight_kg": 90,
+              "rpe": 8.5
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 8,
+              "reps_max": null,
+              "weight_kg": 90,
+              "rpe": 7.5
+            },
+            "actual": {
+              "reps": 7,
+              "weight_kg": 90,
+              "rpe": 8.5
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 8,
+              "reps_max": null,
+              "weight_kg": 90,
+              "rpe": 7.5
+            },
+            "actual": {
+              "reps": 8,
+              "weight_kg": 90,
+              "rpe": 7.5
+            },
+            "status": "done"
+          }
+        ]
+      },
+      {
+        "key": "00000000-0000-4000-8000-000000000003",
+        "exercise_id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+        "planned_exercise_id": "508f00bb-852a-4044-8a3e-0af32f3340d4",
+        "planned": true,
+        "removed": false,
+        "removed_reason": null,
+        "replaced_by": null,
+        "replaces": null,
+        "rows": [
+          {
+            "planned": {
+              "reps": 10,
+              "reps_max": 12,
+              "weight_kg": 155,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 12,
+              "weight_kg": 155,
+              "rpe": 9
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 10,
+              "reps_max": 12,
+              "weight_kg": 155,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 12,
+              "weight_kg": 155,
+              "rpe": 9
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 10,
+              "reps_max": 12,
+              "weight_kg": 155,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 11,
+              "weight_kg": 155,
+              "rpe": 8.5
+            },
+            "status": "done"
+          }
+        ]
+      },
+      {
+        "key": "00000000-0000-4000-8000-000000000004",
+        "exercise_id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+        "planned_exercise_id": "df151752-08cb-4d1a-bfeb-b25131ab08b9",
+        "planned": true,
+        "removed": false,
+        "removed_reason": null,
+        "replaced_by": null,
+        "replaces": null,
+        "rows": [
+          {
+            "planned": {
+              "reps": 12,
+              "reps_max": 15,
+              "weight_kg": 50,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 15,
+              "weight_kg": 50,
+              "rpe": 9
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 12,
+              "reps_max": 15,
+              "weight_kg": 50,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 15,
+              "weight_kg": 50,
+              "rpe": 8.5
+            },
+            "status": "done"
+          },
+          {
+            "planned": {
+              "reps": 12,
+              "reps_max": 15,
+              "weight_kg": 50,
+              "rpe": 8
+            },
+            "actual": {
+              "reps": 14,
+              "weight_kg": 50,
+              "rpe": 8.5
+            },
+            "status": "done"
+          }
+        ]
+      }
+    ]
+  },
+  "totals": {
+    "exercises_done": 4,
+    "volume_kg": 11995,
+    "by_exercise": [
+      {
+        "exercise_id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+        "sets": 3,
+        "reps": 35,
+        "volume_kg": 5425
+      },
+      {
+        "exercise_id": "c231f974-e759-4985-8da3-9353832720ec",
+        "sets": 4,
+        "reps": 23,
+        "volume_kg": 2300
+      },
+      {
+        "exercise_id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+        "sets": 3,
+        "reps": 44,
+        "volume_kg": 2200
+      },
+      {
+        "exercise_id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+        "sets": 3,
+        "reps": 23,
+        "volume_kg": 2070
+      }
+    ]
+  },
+  "muscles": {
+    "rows": [
+      {
+        "muscle": "calves",
+        "primarySets": 3,
+        "secondarySets": 10,
+        "weighted": 8
+      },
+      {
+        "muscle": "quadriceps",
+        "primarySets": 7,
+        "secondarySets": 0,
+        "weighted": 7
+      },
+      {
+        "muscle": "hamstrings",
+        "primarySets": 3,
+        "secondarySets": 7,
+        "weighted": 6.5
+      },
+      {
+        "muscle": "glutes",
+        "primarySets": 0,
+        "secondarySets": 10,
+        "weighted": 5
+      },
+      {
+        "muscle": "lower_back",
+        "primarySets": 0,
+        "secondarySets": 7,
+        "weighted": 3.5
+      }
+    ],
+    "unknown": [],
+    "empty": false
+  },
+  "newRecords": [
+    {
+      "exerciseId": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+      "kind": "set_volume",
+      "weightKg": 90,
+      "reps": 8,
+      "previous": {
+        "weightKg": 87.5,
+        "reps": 8
+      }
+    }
+  ]
+}

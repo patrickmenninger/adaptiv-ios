@@ -1,0 +1,70 @@
+{
+  "timezone": "America/New_York",
+  "units": {
+    "distance": "km",
+    "pace": "km"
+  },
+  "name": "Parity activity 51",
+  "activity": {
+    "id": "5eed0000-0000-4000-8000-000000000051",
+    "provider": "garmin",
+    "provider_activity_id": "demo-parity-act-51",
+    "raw_record_id": "5eed0000-0000-4000-8000-000000000551",
+    "sport": "running",
+    "start_time": "2026-12-22T05:20:00+00:00",
+    "local_date": "2026-12-22",
+    "duration_s": 1210,
+    "moving_duration_s": null,
+    "distance_m": 3300,
+    "avg_hr_bpm": 139,
+    "max_hr_bpm": 159,
+    "avg_power_w": null,
+    "normalized_power_w": null,
+    "avg_cadence": null,
+    "avg_speed_mps": null,
+    "elevation_gain_m": null,
+    "elevation_loss_m": null,
+    "calories_kcal": null,
+    "aerobic_te": null,
+    "anaerobic_te": null,
+    "training_load": null,
+    "extra_metrics": {
+      "activityName": "Parity activity 51"
+    },
+    "created_at": "2026-12-22T19:46:37.776949+00:00",
+    "updated_at": "2026-12-22T19:46:37.776949+00:00"
+  },
+  "samples": null,
+  "link": null,
+  "candidates": {
+    "sessions": [],
+    "plans": [
+      {
+        "id": "5f26c4a6-4697-4a26-90fe-5e4cc8b3991a",
+        "kind": "cardio",
+        "sport": "run",
+        "title": "Easy Run, Zone 2",
+        "scheduled_date": "2026-12-22",
+        "scheduled_time": "18:00:00"
+      }
+    ]
+  },
+  "replaceOptions": [
+    {
+      "id": "2118d94a-a6b4-4a2e-98f5-aea125b42862",
+      "title": "Upper Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "time": "06:30:00"
+    },
+    {
+      "id": "5f26c4a6-4697-4a26-90fe-5e4cc8b3991a",
+      "title": "Easy Run, Zone 2",
+      "kind": "cardio",
+      "sport": "run",
+      "time": "18:00:00"
+    }
+  ],
+  "dismissed": false,
+  "newRecords": []
+}

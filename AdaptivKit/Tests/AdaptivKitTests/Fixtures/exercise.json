@@ -1,0 +1,410 @@
+{
+  "exercise": {
+    "id": "c231f974-e759-4985-8da3-9353832720ec",
+    "name": "Back Squat",
+    "category": "lower",
+    "equipment": "barbell",
+    "default_rest_s": 180,
+    "instructions": null,
+    "archived": false,
+    "fromCatalog": true,
+    "primary_muscles": [
+      "quadriceps"
+    ],
+    "secondary_muscles": [
+      "calves",
+      "glutes",
+      "hamstrings",
+      "lower_back"
+    ]
+  },
+  "unit": "kg",
+  "timezone": "America/New_York",
+  "history": [
+    {
+      "sessionId": "8719c337-9387-4e26-a7c5-236147028009",
+      "startedAt": "2026-12-17T11:36:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 6,
+          "weight_kg": 100,
+          "rpe": 8.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 100,
+          "rpe": 8.5
+        },
+        {
+          "reps": 6,
+          "weight_kg": 100,
+          "rpe": 9
+        },
+        {
+          "reps": 6,
+          "weight_kg": 100,
+          "rpe": 9
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 100,
+        "rpe": 8.5
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "2aef70f1-3ef1-4355-9a2a-81e7dcf72bad",
+      "startedAt": "2026-12-10T11:34:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 6,
+          "weight_kg": 100,
+          "rpe": 8
+        },
+        {
+          "reps": 5,
+          "weight_kg": 100,
+          "rpe": 8
+        },
+        {
+          "reps": 6,
+          "weight_kg": 100,
+          "rpe": 9
+        },
+        {
+          "reps": 4,
+          "weight_kg": 100,
+          "rpe": 9
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 100,
+        "rpe": 8
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "e04ba268-7a44-44b8-b24d-6b08f2c3e7ef",
+      "startedAt": "2026-12-03T11:31:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 5,
+          "weight_kg": 97.5,
+          "rpe": 7.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 97.5,
+          "rpe": 8.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 97.5,
+          "rpe": 8
+        },
+        {
+          "reps": 5,
+          "weight_kg": 97.5,
+          "rpe": 8.5
+        }
+      ],
+      "topSet": {
+        "reps": 5,
+        "weight_kg": 97.5,
+        "rpe": 7.5
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "8d4699c0-e697-46f3-a62a-abb1aa2d083a",
+      "startedAt": "2026-11-26T11:32:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 6,
+          "weight_kg": 97.5,
+          "rpe": 8.5
+        },
+        {
+          "reps": 6,
+          "weight_kg": 97.5,
+          "rpe": 7.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 97.5,
+          "rpe": 8.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 97.5,
+          "rpe": 9
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 97.5,
+        "rpe": 8.5
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "675b15e4-8e25-44fb-ad03-33ec25e0ff01",
+      "startedAt": "2026-11-19T11:36:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 6,
+          "weight_kg": 97.5,
+          "rpe": 8.5
+        },
+        {
+          "reps": 6,
+          "weight_kg": 97.5,
+          "rpe": 8.5
+        },
+        {
+          "reps": 6,
+          "weight_kg": 97.5,
+          "rpe": 8
+        },
+        {
+          "reps": 5,
+          "weight_kg": 97.5,
+          "rpe": 7.5
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 97.5,
+        "rpe": 8.5
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "7ab75777-22af-4a70-8d1a-87de22b6f99e",
+      "startedAt": "2026-11-12T11:34:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 5,
+          "weight_kg": 95,
+          "rpe": 8.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 95,
+          "rpe": 8.5
+        },
+        {
+          "reps": 6,
+          "weight_kg": 95,
+          "rpe": 8.5
+        },
+        {
+          "reps": 6,
+          "weight_kg": 95,
+          "rpe": 8
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 95,
+        "rpe": 8.5
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "79004afa-cb05-45c4-a965-c6ec5e1bf3b3",
+      "startedAt": "2026-11-05T11:31:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 5,
+          "weight_kg": 95,
+          "rpe": 8.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 95,
+          "rpe": 7.5
+        },
+        {
+          "reps": 6,
+          "weight_kg": 95,
+          "rpe": 8
+        },
+        {
+          "reps": 5,
+          "weight_kg": 95,
+          "rpe": 8
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 95,
+        "rpe": 8
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "b3b64754-7c3c-41b8-9c9f-e6353ff46f4d",
+      "startedAt": "2026-10-29T10:34:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 5,
+          "weight_kg": 92.5,
+          "rpe": 8
+        },
+        {
+          "reps": 6,
+          "weight_kg": 92.5,
+          "rpe": 8
+        },
+        {
+          "reps": 6,
+          "weight_kg": 92.5,
+          "rpe": 7.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 92.5,
+          "rpe": 8.5
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 92.5,
+        "rpe": 8
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "588f5d83-0bee-480c-8b47-14fe82e7c87f",
+      "startedAt": "2026-10-22T10:34:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 5,
+          "weight_kg": 92.5,
+          "rpe": 8
+        },
+        {
+          "reps": 6,
+          "weight_kg": 92.5,
+          "rpe": 9
+        },
+        {
+          "reps": 6,
+          "weight_kg": 92.5,
+          "rpe": 8
+        },
+        {
+          "reps": 6,
+          "weight_kg": 92.5,
+          "rpe": 7.5
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 92.5,
+        "rpe": 9
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "dc82c3f0-2611-4971-8609-82a1ae75d836",
+      "startedAt": "2026-10-15T10:31:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 5,
+          "weight_kg": 92.5,
+          "rpe": 8
+        },
+        {
+          "reps": 6,
+          "weight_kg": 92.5,
+          "rpe": 9
+        },
+        {
+          "reps": 6,
+          "weight_kg": 92.5,
+          "rpe": 8.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 92.5,
+          "rpe": 7.5
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 92.5,
+        "rpe": 9
+      },
+      "notes": []
+    },
+    {
+      "sessionId": "bc47d419-5f99-417d-8336-86cbd95a70f0",
+      "startedAt": "2026-10-01T10:32:00+00:00",
+      "title": "Lower Body Strength",
+      "status": "completed",
+      "sets": [
+        {
+          "reps": 6,
+          "weight_kg": 90,
+          "rpe": 7.5
+        },
+        {
+          "reps": 5,
+          "weight_kg": 90,
+          "rpe": 8
+        },
+        {
+          "reps": 5,
+          "weight_kg": 90,
+          "rpe": 8.5
+        },
+        {
+          "reps": 6,
+          "weight_kg": 90,
+          "rpe": 8.5
+        }
+      ],
+      "topSet": {
+        "reps": 6,
+        "weight_kg": 90,
+        "rpe": 7.5
+      },
+      "notes": []
+    }
+  ],
+  "nextCursor": null,
+  "records": [
+    {
+      "exerciseId": "c231f974-e759-4985-8da3-9353832720ec",
+      "kind": "set_volume",
+      "weightKg": 100,
+      "reps": 6,
+      "sessionId": "2aef70f1-3ef1-4355-9a2a-81e7dcf72bad",
+      "startedAt": "2026-12-10T11:34:00+00:00"
+    }
+  ]
+}

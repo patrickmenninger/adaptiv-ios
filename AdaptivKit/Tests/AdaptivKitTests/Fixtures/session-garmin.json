@@ -1,0 +1,114 @@
+{
+  "mode": "finished_cardio",
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "deviations": [],
+  "session": {
+    "id": "5eed0000-0000-4000-8000-000000000042",
+    "planned_workout_id": "5eed0000-0000-4000-8000-000000000037",
+    "kind": "cardio",
+    "source": "garmin",
+    "status_reason": null,
+    "started_at": "2026-12-18T17:02:00+00:00",
+    "ended_at": "2026-12-18T17:35:00+00:00",
+    "active_duration_s": 1980,
+    "plan_revision_used": 1,
+    "perceived_effort_rpe": null,
+    "feeling": null,
+    "fatigue": null,
+    "pain_level": null,
+    "notes": null,
+    "status": "completed"
+  },
+  "plan": {
+    "id": "5eed0000-0000-4000-8000-000000000037",
+    "title": "Parity Watch Run",
+    "sport": "run",
+    "template_id": null,
+    "planned_exercises": []
+  },
+  "planAt": {
+    "source": "current",
+    "workout": {
+      "revision": 1,
+      "planned_duration_s": null,
+      "exercises": [],
+      "steps": []
+    }
+  },
+  "linkStatus": "confirmed",
+  "activity": {
+    "id": "5eed0000-0000-4000-8000-000000000053",
+    "provider": "garmin",
+    "provider_activity_id": "demo-parity-act-53",
+    "raw_record_id": "5eed0000-0000-4000-8000-000000000553",
+    "sport": "running",
+    "start_time": "2026-12-18T17:02:00+00:00",
+    "local_date": "2026-12-18",
+    "duration_s": 1980,
+    "moving_duration_s": null,
+    "distance_m": 5600,
+    "avg_hr_bpm": 148,
+    "max_hr_bpm": 168,
+    "avg_power_w": null,
+    "normalized_power_w": null,
+    "avg_cadence": null,
+    "avg_speed_mps": null,
+    "elevation_gain_m": null,
+    "elevation_loss_m": null,
+    "calories_kcal": null,
+    "aerobic_te": null,
+    "anaerobic_te": null,
+    "training_load": null,
+    "extra_metrics": {
+      "activityName": "Parity activity 53"
+    },
+    "created_at": "2026-12-22T19:46:37.776949+00:00",
+    "updated_at": "2026-12-22T19:46:37.776949+00:00"
+  },
+  "samples": null,
+  "recommendations": [],
+  "exercises": [],
+  "results": {
+    "duration_s": 1980,
+    "distance_m": 5600,
+    "avg_hr_bpm": 148,
+    "max_hr_bpm": null,
+    "avg_power_w": null,
+    "avg_cadence": null,
+    "elevation_gain_m": null,
+    "notes": null
+  },
+  "doneSteps": {
+    "steps": [],
+    "edited": false
+  },
+  "actuals": {
+    "distance": {
+      "value": 5600,
+      "from": "Garmin"
+    },
+    "time": {
+      "value": 1980,
+      "from": "Garmin"
+    },
+    "hr": {
+      "value": 148,
+      "from": "Garmin"
+    },
+    "pace": {
+      "seconds": 354,
+      "per": "km"
+    }
+  },
+  "paceLine": null,
+  "paceFlag": "no_samples",
+  "reps": {
+    "status": "none"
+  },
+  "newRecords": []
+}

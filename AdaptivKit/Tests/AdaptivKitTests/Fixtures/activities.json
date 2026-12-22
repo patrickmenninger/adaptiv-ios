@@ -1,0 +1,187 @@
+{
+  "rows": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000051",
+      "start_time": "2026-12-22T05:20:00+00:00",
+      "sport": "running",
+      "duration_s": 1210,
+      "distance_m": 3300,
+      "avg_hr_bpm": 139,
+      "name": "Parity activity 51"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000052",
+      "start_time": "2026-12-22T00:00:00+00:00",
+      "sport": "strength_training",
+      "duration_s": 2400,
+      "distance_m": null,
+      "avg_hr_bpm": null,
+      "name": "Parity activity 52"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000050",
+      "start_time": "2026-12-21T14:05:00+00:00",
+      "sport": "cycling",
+      "duration_s": 1750,
+      "distance_m": 14200,
+      "avg_hr_bpm": 122,
+      "name": "Parity activity 50"
+    },
+    {
+      "id": "bc479f3d-ed56-45d4-97cc-e07c70ae0385",
+      "start_time": "2026-12-21T12:02:00+00:00",
+      "sport": "lap_swimming",
+      "duration_s": 3700,
+      "distance_m": 3400,
+      "avg_hr_bpm": 127,
+      "name": "Swim, Endurance"
+    },
+    {
+      "id": "9a3fd947-150a-4650-b1f5-f03070ad7f15",
+      "start_time": "2026-12-19T13:04:00+00:00",
+      "sport": "cycling",
+      "duration_s": 7200,
+      "distance_m": 52202,
+      "avg_hr_bpm": 137.4,
+      "name": "Long Ride"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000053",
+      "start_time": "2026-12-18T17:02:00+00:00",
+      "sport": "running",
+      "duration_s": 1980,
+      "distance_m": 5600,
+      "avg_hr_bpm": 148,
+      "name": "Parity activity 53"
+    },
+    {
+      "id": "c330ed0c-3a34-4445-9053-ba4258d55123",
+      "start_time": "2026-12-17T23:32:00+00:00",
+      "sport": "lap_swimming",
+      "duration_s": 2950,
+      "distance_m": 1850,
+      "avg_hr_bpm": 118,
+      "name": "Swim, Technique"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000054",
+      "start_time": "2026-12-17T23:21:00+00:00",
+      "sport": "running",
+      "duration_s": 900,
+      "distance_m": 2400,
+      "avg_hr_bpm": 141,
+      "name": "Parity activity 54"
+    },
+    {
+      "id": "04df1380-99be-40f7-a19d-185e1fcc1810",
+      "start_time": "2026-12-16T23:00:00+00:00",
+      "sport": "running",
+      "duration_s": 2810,
+      "distance_m": 10351,
+      "avg_hr_bpm": 148.4,
+      "name": "Run Intervals, 6 x 800 m"
+    },
+    {
+      "id": "05be8258-d8d2-48c2-a360-7ae4f29835da",
+      "start_time": "2026-12-15T23:02:00+00:00",
+      "sport": "running",
+      "duration_s": 2700,
+      "distance_m": 7728,
+      "avg_hr_bpm": 142.3,
+      "name": "Easy Run, Zone 2"
+    },
+    {
+      "id": "ba74fb53-9a99-4e70-9865-8c784110046d",
+      "start_time": "2026-12-14T12:01:00+00:00",
+      "sport": "lap_swimming",
+      "duration_s": 3657,
+      "distance_m": 3300,
+      "avg_hr_bpm": 123,
+      "name": "Swim, Endurance"
+    },
+    {
+      "id": "38181df5-84bb-404d-859a-f1b664b137b1",
+      "start_time": "2026-12-13T13:03:00+00:00",
+      "sport": "running",
+      "duration_s": 5072,
+      "distance_m": 14062,
+      "avg_hr_bpm": 149,
+      "name": "Long Run"
+    },
+    {
+      "id": "74c97897-c4bd-4915-8fcb-3a6224d329f0",
+      "start_time": "2026-12-12T13:02:00+00:00",
+      "sport": "cycling",
+      "duration_s": 8550,
+      "distance_m": 60556,
+      "avg_hr_bpm": 135,
+      "name": "Long Ride"
+    },
+    {
+      "id": "31b4fdca-4db6-42de-9532-7250d806e230",
+      "start_time": "2026-12-10T23:33:00+00:00",
+      "sport": "lap_swimming",
+      "duration_s": 2929,
+      "distance_m": 1900,
+      "avg_hr_bpm": 119,
+      "name": "Swim, Technique"
+    },
+    {
+      "id": "28af5019-a8fe-44ce-add1-d73403f96ec3",
+      "start_time": "2026-12-08T23:01:00+00:00",
+      "sport": "running",
+      "duration_s": 3274,
+      "distance_m": 9241,
+      "avg_hr_bpm": 140,
+      "name": "Easy Run, Zone 2"
+    },
+    {
+      "id": "84a332e3-324d-438a-bd82-c6b91eaf7b12",
+      "start_time": "2026-12-06T13:01:00+00:00",
+      "sport": "running",
+      "duration_s": 5216,
+      "distance_m": 14553,
+      "avg_hr_bpm": 144,
+      "name": "Long Run"
+    },
+    {
+      "id": "a6fbfbc6-699f-4889-8951-f288b4926b2d",
+      "start_time": "2026-12-05T13:03:00+00:00",
+      "sport": "cycling",
+      "duration_s": 8292,
+      "distance_m": 60219,
+      "avg_hr_bpm": 138,
+      "name": "Long Ride"
+    },
+    {
+      "id": "cd503f46-e613-41bb-9f6d-f95aa156b5b6",
+      "start_time": "2026-12-03T23:31:00+00:00",
+      "sport": "lap_swimming",
+      "duration_s": 2836,
+      "distance_m": 1900,
+      "avg_hr_bpm": 116,
+      "name": "Swim, Technique"
+    },
+    {
+      "id": "7325dc99-456b-4e02-bb27-ecae32f65295",
+      "start_time": "2026-11-30T12:01:00+00:00",
+      "sport": "lap_swimming",
+      "duration_s": 3493,
+      "distance_m": 3150,
+      "avg_hr_bpm": 124,
+      "name": "Swim, Endurance"
+    },
+    {
+      "id": "e5f71dc1-d0e8-4265-8f35-0a78914f6315",
+      "start_time": "2026-11-29T13:02:00+00:00",
+      "sport": "running",
+      "duration_s": 4825,
+      "distance_m": 13447,
+      "avg_hr_bpm": 148,
+      "name": "Long Run"
+    }
+  ],
+  "nextCursor": "MjAyNi0xMS0yOVQxMzowMjowMCswMDowMHxlNWY3MWRjMS1kMGU4LTQyNjUtOGYzNS0wYTc4OTE0ZjYzMTU",
+  "timezone": "America/New_York",
+  "distanceUnit": "km"
+}

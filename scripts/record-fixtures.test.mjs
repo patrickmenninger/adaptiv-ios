@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   assertClean, assertLocalUrl, CATALOG_LIMIT, collect, conflictDates, ENDPOINTS, limitSamples, parseArgs,
-  plannedEntries, RecordError, recordingMetadata, SAMPLE_LIMIT, select, shiftMonth,
+  plainCardKeys, plannedEntries, RecordError, recordingMetadata, SAMPLE_LIMIT, select, shiftMonth,
 } from "./record-fixtures.mjs";
 
 test("accepts only plain http on this machine", () => {
@@ -195,6 +195,17 @@ test("names the missing case", async () => {
 test("leaves short or missing samples alone", () => {
   assert.deepEqual(limitSamples({ samples: null }), { samples: null });
   assert.deepEqual(limitSamples({ samples: { t_s: [1], lat: [2], laps: null } }).samples, { t_s: [1], lat: [2], laps: null });
+});
+
+test("a comparison card keeps matching its block after its key is replaced", () => {
+  const id = "0f1e2d3c-4b5a-4978-8697-a5b4c3d2e1f0";
+  const loose = `loose-${id}`;
+  const view = plainCardKeys({ blocks: [{ id }], comparison: { cards: [{ key: id }, { key: "loose-x" }] } });
+  assert.equal(view.blocks[0].id, view.comparison.cards[0].key);
+  assert.notEqual(view.blocks[0].id, id);
+  assert.equal(view.comparison.cards[1].key, "loose-x");
+  assert.deepEqual(plainCardKeys({ comparison: null }), { comparison: null });
+  assert.equal(plainCardKeys({ comparison: { cards: [{ key: loose }] } }).comparison.cards[0].key, loose);
 });
 
 test("months, dates and entries", () => {

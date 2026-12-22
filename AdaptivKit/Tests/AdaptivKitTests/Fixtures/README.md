@@ -19,3 +19,6 @@ Cases the seed does not have (missing data, unknown values, a running session) a
 editing these files in memory, not stored here.
 
 The UI tests bundle these files too and serve them from the app's mock (`Adaptiv/UITestSupport`).
+
+Samples are cut to their first 1000 points. In `session-strength.json` the ids of the comparison cards and
+their blocks are placeholders, because a secret scan takes `"key": "<random id>"` for a key.

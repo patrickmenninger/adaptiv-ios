@@ -142,6 +142,20 @@ export function limitSamples(view) {
   return view;
 }
 
+/**
+ * The keys of the comparison cards are random row ids, which a secret scan takes for keys (`"key": "<uuid>"`).
+ * Each is replaced by a plain id everywhere in the view, so that a card still matches its block.
+ */
+export function plainCardKeys(view) {
+  const isId = (key) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(key);
+  const keys = (view.comparison?.cards ?? []).map((card) => card.key).filter(isId);
+  let text = JSON.stringify(view);
+  keys.forEach((key, i) => {
+    text = text.replaceAll(key, `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`);
+  });
+  return JSON.parse(text);
+}
+
 /** The rows of `first` and of the pages after it, at most PAGE_LIMIT pages. */
 async function listRows(get, route, first) {
   const rows = [...(first.rows ?? [])];
@@ -235,7 +249,7 @@ async function collectTraining(get, answers, rows, required) {
   const seen = new Map();
   /** A detail answer, read once. */
   async function detail(path) {
-    if (!seen.has(path)) seen.set(path, limitSamples(await get(path)));
+    if (!seen.has(path)) seen.set(path, plainCardKeys(limitSamples(await get(path))));
     return seen.get(path);
   }
   /** Records the first of `candidates` that `accepts`. */

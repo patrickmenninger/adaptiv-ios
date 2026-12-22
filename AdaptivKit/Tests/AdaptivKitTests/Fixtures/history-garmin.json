@@ -1,0 +1,136 @@
+{
+  "links": {
+    "f3b8aa57-97d0-4139-a3e5-0b82df0ead63": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "28af5019-a8fe-44ce-add1-d73403f96ec3",
+        "sport": "running",
+        "avg_hr_bpm": 140,
+        "distance_m": 9241,
+        "duration_s": 3274,
+        "start_time": "2026-12-08T23:01:00+00:00"
+      }
+    },
+    "ce419ba3-3eb3-4968-a88c-3351da057ff7": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "31b4fdca-4db6-42de-9532-7250d806e230",
+        "sport": "lap_swimming",
+        "avg_hr_bpm": 119,
+        "distance_m": 1900,
+        "duration_s": 2929,
+        "start_time": "2026-12-10T23:33:00+00:00"
+      }
+    },
+    "fc4f9a31-6cd5-4eff-82b1-35cc8f21383e": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "74c97897-c4bd-4915-8fcb-3a6224d329f0",
+        "sport": "cycling",
+        "avg_hr_bpm": 135,
+        "distance_m": 60556,
+        "duration_s": 8550,
+        "start_time": "2026-12-12T13:02:00+00:00"
+      }
+    },
+    "0a6fa78e-8f5d-405b-b421-5c3e249a720f": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "38181df5-84bb-404d-859a-f1b664b137b1",
+        "sport": "running",
+        "avg_hr_bpm": 149,
+        "distance_m": 14062,
+        "duration_s": 5072,
+        "start_time": "2026-12-13T13:03:00+00:00"
+      }
+    },
+    "86c1f581-8584-4936-9259-516f3adc8e62": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "ba74fb53-9a99-4e70-9865-8c784110046d",
+        "sport": "lap_swimming",
+        "avg_hr_bpm": 123,
+        "distance_m": 3300,
+        "duration_s": 3657,
+        "start_time": "2026-12-14T12:01:00+00:00"
+      }
+    },
+    "b0ea821c-7ca0-4f9e-936d-b0b8a4880229": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "05be8258-d8d2-48c2-a360-7ae4f29835da",
+        "sport": "running",
+        "avg_hr_bpm": 142.3,
+        "distance_m": 7728,
+        "duration_s": 2700,
+        "start_time": "2026-12-15T23:02:00+00:00"
+      }
+    },
+    "685ca086-6617-4688-94cb-bd65abfbd7bf": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "04df1380-99be-40f7-a19d-185e1fcc1810",
+        "sport": "running",
+        "avg_hr_bpm": 148.4,
+        "distance_m": 10351,
+        "duration_s": 2810,
+        "start_time": "2026-12-16T23:00:00+00:00"
+      }
+    },
+    "555dbc51-5e93-4085-97c7-f1d47eefb925": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "c330ed0c-3a34-4445-9053-ba4258d55123",
+        "sport": "lap_swimming",
+        "avg_hr_bpm": 118,
+        "distance_m": 1850,
+        "duration_s": 2950,
+        "start_time": "2026-12-17T23:32:00+00:00"
+      }
+    },
+    "e8234ba0-29be-42d0-910d-60f6b5318f92": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "9a3fd947-150a-4650-b1f5-f03070ad7f15",
+        "sport": "cycling",
+        "avg_hr_bpm": 137.4,
+        "distance_m": 52202,
+        "duration_s": 7200,
+        "start_time": "2026-12-19T13:04:00+00:00"
+      }
+    },
+    "82a88658-24df-4c87-b1be-6bd49a199b6a": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "bc479f3d-ed56-45d4-97cc-e07c70ae0385",
+        "sport": "lap_swimming",
+        "avg_hr_bpm": 127,
+        "distance_m": 3400,
+        "duration_s": 3700,
+        "start_time": "2026-12-21T12:02:00+00:00"
+      }
+    },
+    "5eed0000-0000-4000-8000-000000000045": {
+      "link_status": "suggested",
+      "activity": {
+        "id": "5eed0000-0000-4000-8000-000000000054",
+        "sport": "running",
+        "avg_hr_bpm": 141,
+        "distance_m": 2400,
+        "duration_s": 900,
+        "start_time": "2026-12-17T23:21:00+00:00"
+      }
+    },
+    "5eed0000-0000-4000-8000-000000000042": {
+      "link_status": "confirmed",
+      "activity": {
+        "id": "5eed0000-0000-4000-8000-000000000053",
+        "sport": "running",
+        "avg_hr_bpm": 148,
+        "distance_m": 5600,
+        "duration_s": 1980,
+        "start_time": "2026-12-18T17:02:00+00:00"
+      }
+    }
+  }
+}

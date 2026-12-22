@@ -1,0 +1,177 @@
+{
+  "timezone": "America/New_York",
+  "weightUnit": "kg",
+  "recordsSince": "2026-09-23T19:46:37.776949+00:00",
+  "cardio": [
+    {
+      "key": "run_1mi",
+      "value": 480,
+      "activityId": "05be8258-d8d2-48c2-a360-7ae4f29835da",
+      "sessionId": "b0ea821c-7ca0-4f9e-936d-b0b8a4880229",
+      "startedAt": "2026-12-15T23:02:00+00:00"
+    },
+    {
+      "key": "run_5k",
+      "value": 1600,
+      "activityId": "05be8258-d8d2-48c2-a360-7ae4f29835da",
+      "sessionId": "b0ea821c-7ca0-4f9e-936d-b0b8a4880229",
+      "startedAt": "2026-12-15T23:02:00+00:00"
+    },
+    {
+      "key": "bike_20k",
+      "value": 2400,
+      "activityId": "9a3fd947-150a-4650-b1f5-f03070ad7f15",
+      "sessionId": "e8234ba0-29be-42d0-910d-60f6b5318f92",
+      "startedAt": "2026-12-19T13:04:00+00:00"
+    },
+    {
+      "key": "bike_power_5min",
+      "value": 240,
+      "activityId": "9a3fd947-150a-4650-b1f5-f03070ad7f15",
+      "sessionId": "e8234ba0-29be-42d0-910d-60f6b5318f92",
+      "startedAt": "2026-12-19T13:04:00+00:00"
+    }
+  ],
+  "strength": [
+    {
+      "id": "c231f974-e759-4985-8da3-9353832720ec",
+      "name": "Back Squat",
+      "bests": [
+        {
+          "exerciseId": "c231f974-e759-4985-8da3-9353832720ec",
+          "kind": "set_volume",
+          "weightKg": 100,
+          "reps": 6,
+          "sessionId": "2aef70f1-3ef1-4355-9a2a-81e7dcf72bad",
+          "startedAt": "2026-12-10T11:34:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "b171c19e-334a-4025-bef4-665af9ded74a",
+      "name": "Barbell Row",
+      "bests": [
+        {
+          "exerciseId": "b171c19e-334a-4025-bef4-665af9ded74a",
+          "kind": "set_volume",
+          "weightKg": 67.5,
+          "reps": 10,
+          "sessionId": "22dbf201-bc80-42f1-a8de-3c8997d83af6",
+          "startedAt": "2026-12-15T11:36:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "8ed8c354-b763-4f60-a97d-88e1d788187a",
+      "name": "Bench Press",
+      "bests": [
+        {
+          "exerciseId": "8ed8c354-b763-4f60-a97d-88e1d788187a",
+          "kind": "set_volume",
+          "weightKg": 77.5,
+          "reps": 8,
+          "sessionId": "74ccde1b-6f2a-454e-9445-860df984e572",
+          "startedAt": "2026-12-01T11:32:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "18984364-1ba3-4c47-914f-c9eb293eadfd",
+      "name": "Dumbbell Shoulder Press",
+      "bests": [
+        {
+          "exerciseId": "18984364-1ba3-4c47-914f-c9eb293eadfd",
+          "kind": "set_volume",
+          "weightKg": 25,
+          "reps": 10,
+          "sessionId": "74ccde1b-6f2a-454e-9445-860df984e572",
+          "startedAt": "2026-12-01T11:32:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "b0f2edc7-70c2-40cf-8ddf-d51d159fe4a4",
+      "name": "Incline Dumbbell Curl",
+      "bests": [
+        {
+          "exerciseId": "b0f2edc7-70c2-40cf-8ddf-d51d159fe4a4",
+          "kind": "set_volume",
+          "weightKg": 11,
+          "reps": 12,
+          "sessionId": "1785d07f-9a7c-41ad-9f17-cd0325e16157",
+          "startedAt": "2026-11-03T11:32:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "32200033-f318-45d9-8d66-c6f012cb57ba",
+      "name": "Leg Press",
+      "bests": [
+        {
+          "exerciseId": "32200033-f318-45d9-8d66-c6f012cb57ba",
+          "kind": "set_volume",
+          "weightKg": 155,
+          "reps": 12,
+          "sessionId": "e04ba268-7a44-44b8-b24d-6b08f2c3e7ef",
+          "startedAt": "2026-12-03T11:31:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000001",
+      "name": "Parity Archived Lunge",
+      "bests": [
+        {
+          "exerciseId": "5eed0000-0000-4000-8000-000000000001",
+          "kind": "set_volume",
+          "weightKg": 20,
+          "reps": 11,
+          "sessionId": "5eed0000-0000-4000-8000-000000000043",
+          "startedAt": "2026-12-16T22:00:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+      "name": "Romanian Deadlift",
+      "bests": [
+        {
+          "exerciseId": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
+          "kind": "set_volume",
+          "weightKg": 90,
+          "reps": 8,
+          "sessionId": "8719c337-9387-4e26-a7c5-236147028009",
+          "startedAt": "2026-12-17T11:36:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+      "name": "Seated Calf Raise",
+      "bests": [
+        {
+          "exerciseId": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
+          "kind": "set_volume",
+          "weightKg": 50,
+          "reps": 15,
+          "sessionId": "e04ba268-7a44-44b8-b24d-6b08f2c3e7ef",
+          "startedAt": "2026-12-03T11:31:00+00:00"
+        }
+      ]
+    },
+    {
+      "id": "0b56b0dd-f205-4f9f-a548-6f9dbe1d21f4",
+      "name": "Triceps Pushdown",
+      "bests": [
+        {
+          "exerciseId": "0b56b0dd-f205-4f9f-a548-6f9dbe1d21f4",
+          "kind": "set_volume",
+          "weightKg": 32.5,
+          "reps": 12,
+          "sessionId": "1785d07f-9a7c-41ad-9f17-cd0325e16157",
+          "startedAt": "2026-11-03T11:32:00+00:00"
+        }
+      ]
+    }
+  ]
+}

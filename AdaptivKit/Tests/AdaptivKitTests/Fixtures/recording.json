@@ -2,7 +2,7 @@
   "recordedOn": "2026-12-22",
   "source": "local Supabase with adaptiv's synthetic seed data; no real person's data",
   "recorder": "scripts/record-fixtures.mjs",
-  "note": "catalog.json holds only the first 40 items",
+  "note": "catalog.json holds only the first 40 items; samples only the first 1000 points",
   "endpoints": [
     {
       "path": "/v1/views/home",
@@ -63,6 +63,54 @@
     {
       "path": "/v1/views/templates/5eed0000-0000-4000-8000-000000000021",
       "file": "template-cardio.json"
+    },
+    {
+      "path": "/v1/views/history",
+      "file": "history.json"
+    },
+    {
+      "path": "/v1/views/activities",
+      "file": "activities.json"
+    },
+    {
+      "path": "/v1/views/exercises?archived=1",
+      "file": "exercises.json"
+    },
+    {
+      "path": "/v1/views/records",
+      "file": "records.json"
+    },
+    {
+      "path": "/v1/views/history/garmin?ids=82a88658-24df-4c87-b1be-6bd49a199b6a,5eed0000-0000-4000-8000-000000000041,e8234ba0-29be-42d0-910d-60f6b5318f92,5eed0000-0000-4000-8000-000000000040,5eed0000-0000-4000-8000-000000000042,555dbc51-5e93-4085-97c7-f1d47eefb925,5eed0000-0000-4000-8000-000000000045,8719c337-9387-4e26-a7c5-236147028009,685ca086-6617-4688-94cb-bd65abfbd7bf,5eed0000-0000-4000-8000-000000000043,5eed0000-0000-4000-8000-000000000046,b0ea821c-7ca0-4f9e-936d-b0b8a4880229,22dbf201-bc80-42f1-a8de-3c8997d83af6,86c1f581-8584-4936-9259-516f3adc8e62,0a6fa78e-8f5d-405b-b421-5c3e249a720f,fc4f9a31-6cd5-4eff-82b1-35cc8f21383e,ce419ba3-3eb3-4968-a88c-3351da057ff7,2aef70f1-3ef1-4355-9a2a-81e7dcf72bad,f3b8aa57-97d0-4139-a3e5-0b82df0ead63,2841160a-714f-4d22-87aa-2b528f2f0d44",
+      "file": "history-garmin.json"
+    },
+    {
+      "path": "/v1/views/activities/5eed0000-0000-4000-8000-000000000051",
+      "file": "activity-no-gps.json"
+    },
+    {
+      "path": "/v1/views/activities/5eed0000-0000-4000-8000-000000000052",
+      "file": "activity-no-hr.json"
+    },
+    {
+      "path": "/v1/views/activities/04df1380-99be-40f7-a19d-185e1fcc1810",
+      "file": "activity-gps.json"
+    },
+    {
+      "path": "/v1/views/exercises/c231f974-e759-4985-8da3-9353832720ec",
+      "file": "exercise.json"
+    },
+    {
+      "path": "/v1/views/sessions/8719c337-9387-4e26-a7c5-236147028009",
+      "file": "session-strength.json"
+    },
+    {
+      "path": "/v1/views/sessions/685ca086-6617-4688-94cb-bd65abfbd7bf",
+      "file": "session-cardio.json"
+    },
+    {
+      "path": "/v1/views/sessions/5eed0000-0000-4000-8000-000000000042",
+      "file": "session-garmin.json"
     }
   ]
 }
