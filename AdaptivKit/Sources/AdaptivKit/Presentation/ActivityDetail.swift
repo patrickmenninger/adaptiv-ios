@@ -16,6 +16,7 @@ public struct ActivityDetail: Sendable, Equatable {
     /// Calculated by Adaptiv. Empty when none were set, and when they could not be read.
     public let newRecords: [RecordLine]
     public let garmin: GarminDetailContent
+    public let linking: ActivityLinkState
 
     public init(_ view: ActivityViewData, now: Date = Date()) {
         self.view = view
@@ -26,6 +27,7 @@ public struct ActivityDetail: Sendable, Equatable {
         let when = DateText.formatDateTime(activity.startTime.date, timeZone: view.timezone, now: now)
         subtitle = when.map { "\($0) (\(view.timezone))" } ?? view.timezone
         newRecords = RecordFormat.newCardioLines(view.newRecords ?? [])
+        linking = ActivityLinkState(view, now: now)
         garmin = GarminDetailContent(
             activity: activity, samples: view.samples, distanceUnit: view.units.distance,
             paceUnit: view.units.pace)

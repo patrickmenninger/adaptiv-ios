@@ -6,6 +6,7 @@ struct ActivityScreen: View {
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
     @State private var model: RemoteViewModel<ActivityDetail>
+    @State private var writer = ActivityLinkWriteModel()
 
     init(id: UUID) {
         // Worked out where it is fetched, once per answer: a long recording has thousands of samples.
@@ -26,7 +27,10 @@ struct ActivityScreen: View {
         .screenBackground()
         .navigationTitle("Garmin activity")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: loadKey) { await load() }
+        .task(id: loadKey) {
+            // A write of this screen has already read the activity.
+            if !writer.takeLoaded(revision: loadKey?.revision) { await load() }
+        }
         .onReturnToForeground { Task { await load() } }
     }
 
@@ -41,8 +45,9 @@ struct ActivityScreen: View {
                 newRecords(detail)
             }
             GarminDetailsView(content: detail.garmin) {
-                // Linking to a workout goes here.
-                EmptyView()
+                LinkedWorkoutSection(
+                    state: detail.linking, running: writer.running, message: writer.message,
+                    perform: { action in perform(action, on: detail.view) })
             }
         } else if let error = state.error {
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
@@ -110,6 +115,17 @@ struct ActivityScreen: View {
         .padding(.vertical, 8)
         .frame(minHeight: 44)
         .accessibilityElement(children: .combine)
+    }
+
+    private func perform(_ action: ActivityLinkAction, on view: ActivityViewData) {
+        guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
+        Task {
+            await writer.perform(
+                action, before: view, userId: userId, api: dependencies.api, activity: model, changes: changes)
+            if let message = writer.message {
+                AccessibilityNotification.Announcement(message).post()
+            }
+        }
     }
 
     private var loadKey: LoadKey? {

@@ -36,6 +36,21 @@ enum AccessibilityID {
     static func reviewComplete(_ id: String) -> String { "review.complete.\(id)" }
     static func reviewOption(_ id: String) -> String { "review.option.\(id)" }
 
+    static let linkError = "link.error"
+    static let linkWorkout = "link.workout"
+    static let linkConfirm = "link.confirm"
+    static let linkReject = "link.reject"
+    static let linkSubmit = "link.submit"
+    static let linkChange = "link.change"
+    static let linkUnlink = "link.unlink"
+    static let linkUnlinkConfirm = "link.unlink.confirm"
+    static let linkUndo = "link.undo"
+    static let linkUndoConfirm = "link.undo.confirm"
+    static let linkRemoveRejection = "link.removeRejection"
+    static let linkRemoveRejectionConfirm = "link.removeRejection.confirm"
+    /// `id` is the workout's id in lower case.
+    static func linkOption(_ id: String) -> String { "link.option.\(id)" }
+
     static let historyActivities = "history.activities"
     static let pageOlder = "page.older"
     static let pageNewest = "page.newest"

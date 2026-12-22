@@ -154,22 +154,15 @@ private struct ReviewDetail: View {
     let choose: (ReviewChoice) -> Void
     let open: () -> Void
 
-    @State private var isReplacing = false
-    @State private var chosenId: UUID?
-
     private var isBusy: Bool { running != nil }
-    private var added: String { ActivityText.addedWorkoutTitle(item.sport) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             facts
             VStack(alignment: .leading, spacing: 0) {
-                completeRows
-                addRow
-                if !item.replaceOptions.isEmpty {
-                    replaceRows
-                }
-                dismissRow
+                ReviewActionRows(
+                    sport: item.sport, completeOptions: item.completeOptions, replaceOptions: item.replaceOptions,
+                    showsDismiss: true, running: running, isBusy: isBusy, failure: failure, choose: choose)
                 SheetRow(title: Text("Open activity"), hint: "›", action: open)
                     .disabled(isBusy)
                     .accessibilityIdentifier(AccessibilityID.reviewOpen)
@@ -200,163 +193,5 @@ private struct ReviewDetail: View {
         let day = DateText.formatCalendarDate(item.localDate.description, style: .weekday)
         guard let time = TimeFormat.formatInstantTime12(item.startTime.date, timeZone: timeZone) else { return day }
         return "\(day) · \(time)"
-    }
-
-    private var completeRows: some View {
-        ForEach(item.completeOptions) { option in
-            SheetRow(
-                title: running == .complete(planId: option.id)
-                    ? Text("Completing…") : Text("Complete \(Text(option.title).bold())"),
-                hint: TimeFormat.formatTime12(option.time)
-            ) {
-                choose(.complete(planId: option.id))
-            }
-            .disabled(isBusy)
-            .accessibilityIdentifier(AccessibilityID.reviewComplete(option.id.uuidString.lowercased()))
-            error(for: .complete(planId: option.id))
-        }
-    }
-
-    @ViewBuilder private var addRow: some View {
-        SheetRow(title: Text(running == .add ? "Adding…" : "Add as a workout"), hint: "as \(added)") {
-            choose(.add)
-        }
-        .disabled(isBusy)
-        .accessibilityIdentifier(AccessibilityID.reviewAdd)
-        error(for: .add)
-    }
-
-    @ViewBuilder private var replaceRows: some View {
-        SheetRow(title: Text("Replace…"), hint: isReplacing ? "Cancel" : "a planned workout") {
-            isReplacing.toggle()
-            chosenId = nil
-        }
-        .disabled(isBusy)
-        .accessibilityIdentifier(AccessibilityID.reviewReplace)
-        if isReplacing {
-            ForEach(item.replaceOptions) { option in
-                replaceOption(option)
-            }
-            if let picked = item.replaceOptions.first(where: { $0.id == chosenId }) {
-                confirm(picked)
-            }
-        }
-    }
-
-    private func replaceOption(_ option: ReviewOption) -> some View {
-        let isChosen = chosenId == option.id
-        return Button {
-            chosenId = option.id
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
-                Text(option.title)
-                    .fontWeight(isChosen ? .heavy : .semibold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let time = TimeFormat.formatTime12(option.time) {
-                    Text(time)
-                        .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(Theme.muted2)
-                }
-            }
-            .font(.subheadline)
-            .multilineTextAlignment(.leading)
-            .foregroundStyle(isChosen ? Theme.accentText : Theme.foreground)
-            .padding(.leading, 12)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(isBusy)
-        .accessibilityAddTraits(isChosen ? .isSelected : [])
-        .accessibilityIdentifier(AccessibilityID.reviewOption(option.id.uuidString.lowercased()))
-    }
-
-    private func confirm(_ picked: ReviewOption) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(
-                "\(picked.title) will be marked skipped, replaced by \(added). Unlinking the \(added) workout brings it back."
-            )
-            .font(.footnote)
-            .foregroundStyle(Theme.muted)
-            Button {
-                choose(.replace(planId: picked.id))
-            } label: {
-                Text(running == .replace(planId: picked.id) ? "Replacing…" : "Replace \(picked.title)")
-            }
-            .font(.subheadline.weight(.bold))
-            .foregroundStyle(Theme.accentText)
-            .frame(minHeight: 44)
-            .disabled(isBusy)
-            .accessibilityIdentifier(AccessibilityID.reviewConfirmReplace)
-            error(for: .replace(planId: picked.id))
-        }
-        .padding(.leading, 12)
-    }
-
-    @ViewBuilder private var dismissRow: some View {
-        SheetRow(title: Text(running == .dismiss ? "Dismissing…" : "Not a workout"), hint: "hide from review") {
-            choose(.dismiss)
-        }
-        .disabled(isBusy)
-        .accessibilityIdentifier(AccessibilityID.reviewDismiss)
-        error(for: .dismiss)
-    }
-
-    @ViewBuilder private func error(for choice: ReviewChoice) -> some View {
-        if let failure, failure.choice == choice {
-            Text(failure.message)
-                .font(.footnote)
-                .foregroundStyle(Theme.danger)
-                .padding(.bottom, 8)
-                .accessibilityIdentifier(AccessibilityID.reviewError)
-        }
-    }
-}
-
-/// A line of the sheet: what it does on the left, a quiet hint on the right.
-private struct SheetRow: View {
-    let title: Text
-    let hint: String?
-    let action: () -> Void
-
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    init(title: Text, hint: String?, action: @escaping () -> Void) {
-        self.title = title
-        self.hint = hint
-        self.action = action
-    }
-
-    var body: some View {
-        let layout =
-            typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(spacing: 12))
-        Button(action: action) {
-            layout {
-                title
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(Theme.foreground)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let hint {
-                    Text(hint)
-                        .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(Theme.muted2)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .padding(.vertical, 12)
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(Theme.line)
-                    .frame(height: 1)
-            }
-        }
-        .buttonStyle(.plain)
-        .opacity(isEnabled ? 1 : 0.5)
     }
 }

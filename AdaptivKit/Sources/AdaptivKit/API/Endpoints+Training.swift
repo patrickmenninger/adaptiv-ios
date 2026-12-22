@@ -60,7 +60,7 @@ private func cursorQuery(_ before: String?) -> [URLQueryItem] {
 }
 
 /// What `activities/:id/link` links to; one of `ActivityViewData.candidates`.
-public enum ActivityLinkTarget: Sendable, Equatable {
+public enum ActivityLinkTarget: Sendable, Hashable {
     case session(UUID)
     case plan(UUID)
 }

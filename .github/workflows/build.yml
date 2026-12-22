@@ -72,9 +72,9 @@ jobs:
       fail-fast: false
       matrix:
         appearance: [light, dark]
-        # Three groups at the same time. `screens` is everything that is in no other group, so a new
+        # Four groups at the same time. `screens` is everything that is in no other group, so a new
         # test class always runs.
-        group: [foundation, training, screens]
+        group: [foundation, training, workouts, screens]
     steps:
       - uses: actions/checkout@v4
 
@@ -150,10 +150,12 @@ jobs:
           status=0
           foundation="SignInUITests ProfileUITests"
           training="HistoryUITests ActivityUITests"
+          workouts="ActivityLinkUITests"
           case "$GROUP" in
             foundation) select=only; classes="$foundation" ;;
             training) select=only; classes="$training" ;;
-            screens) select=skip; classes="$foundation $training" ;;
+            workouts) select=only; classes="$workouts" ;;
+            screens) select=skip; classes="$foundation $training $workouts" ;;
             *) echo "ERROR: unknown test group $GROUP" >&2; exit 1 ;;
           esac
           selection=()
