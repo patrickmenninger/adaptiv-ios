@@ -1,0 +1,1017 @@
+{
+  "source": "adaptiv src/domain/calendar run on calendar-month.json and calendar-week.json",
+  "headers": {
+    "0": [
+      "S",
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S"
+    ],
+    "1": [
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S",
+      "S"
+    ]
+  },
+  "grid": [
+    [
+      "2026-11-30",
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04",
+      "2026-12-05",
+      "2026-12-06"
+    ],
+    [
+      "2026-12-07",
+      "2026-12-08",
+      "2026-12-09",
+      "2026-12-10",
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13"
+    ],
+    [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20"
+    ],
+    [
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27"
+    ],
+    [
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03"
+    ]
+  ],
+  "days": [
+    {
+      "date": "2026-11-30",
+      "fill": "level",
+      "level": 1,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "swim"
+      ],
+      "hasGoal": false,
+      "title": "Monday 30 Nov",
+      "summary": "1 of 1 done · 58 min total",
+      "rows": [
+        {
+          "id": "06cd5dc8-1529-41fd-9438-36cd2d7e799b",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "3,150 m · 58:13 · avg HR 124 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-01",
+      "fill": "level",
+      "level": 3,
+      "planned": false,
+      "missed": true,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "run"
+      ],
+      "hasGoal": true,
+      "title": "Tuesday 1 Dec",
+      "summary": "1 of 2 done · 1 h 06 total",
+      "rows": [
+        {
+          "id": "be92cb46-92df-4fba-8f18-a98929fc87e1",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "66 min · logged in app"
+        },
+        {
+          "id": "0c6d0f6c-4fd6-452b-b26a-bf268c69c6af",
+          "done": false,
+          "missed": true,
+          "ahead": false,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "fill": "none",
+      "level": null,
+      "planned": false,
+      "missed": true,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Wednesday 2 Dec",
+      "summary": "0 of 1 done",
+      "rows": [
+        {
+          "id": "9a40c7df-dc4f-43b0-a27a-0a45a89daee4",
+          "done": false,
+          "missed": true,
+          "ahead": false,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "fill": "level",
+      "level": 2,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "swim"
+      ],
+      "hasGoal": false,
+      "title": "Thursday 3 Dec",
+      "summary": "2 of 2 done · 1 h 48 total",
+      "rows": [
+        {
+          "id": "aec82306-3ff3-4fee-a70f-9bbf45724ce7",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "60 min · logged in app"
+        },
+        {
+          "id": "71573000-2963-471b-b017-f29b6c8b1ca4",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "1,900 m · 47:16 · avg HR 116 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "fill": "none",
+      "level": null,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [],
+      "hasGoal": false,
+      "title": "Friday 4 Dec",
+      "summary": "Rest day",
+      "rows": []
+    },
+    {
+      "date": "2026-12-05",
+      "fill": "level",
+      "level": 2,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "bike"
+      ],
+      "hasGoal": false,
+      "title": "Saturday 5 Dec",
+      "summary": "1 of 1 done · 2 h 18 total",
+      "rows": [
+        {
+          "id": "5727cf86-ea28-475e-92c0-0a0007a9e4e6",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "60.2 km · 2:18:12 · avg HR 138 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "fill": "level",
+      "level": 2,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Sunday 6 Dec",
+      "summary": "1 of 1 done · 1 h 27 total",
+      "rows": [
+        {
+          "id": "69443b40-f963-4859-b099-c1d57dcbe4b1",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "14.6 km · 1:26:56 · avg HR 144 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "fill": "none",
+      "level": null,
+      "planned": false,
+      "missed": true,
+      "isToday": false,
+      "dots": [
+        "swim"
+      ],
+      "hasGoal": false,
+      "title": "Monday 7 Dec",
+      "summary": "0 of 1 done",
+      "rows": [
+        {
+          "id": "87df0751-6017-4eb9-99c4-df5e30b98569",
+          "done": false,
+          "missed": true,
+          "ahead": false,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "fill": "level",
+      "level": 3,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Tuesday 8 Dec",
+      "summary": "2 of 2 done · 2 h 04 total",
+      "rows": [
+        {
+          "id": "57df5b45-4262-419c-8633-41f497682e2b",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "69 min · logged in app"
+        },
+        {
+          "id": "01101d15-2522-4bed-9725-218a79340046",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "9.2 km · 54:34 · avg HR 140 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "fill": "none",
+      "level": null,
+      "planned": false,
+      "missed": true,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Wednesday 9 Dec",
+      "summary": "0 of 1 done",
+      "rows": [
+        {
+          "id": "c5ba6b76-c2d7-4dc0-af59-6c43fce0115b",
+          "done": false,
+          "missed": true,
+          "ahead": false,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "fill": "level",
+      "level": 2,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "swim"
+      ],
+      "hasGoal": false,
+      "title": "Thursday 10 Dec",
+      "summary": "2 of 2 done · 1 h 53 total",
+      "rows": [
+        {
+          "id": "0d6ab16e-3cb1-4da1-9775-741f3168aa4a",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "64 min · logged in app"
+        },
+        {
+          "id": "70ebd48a-dee4-4cdf-b8bd-50246ca268f8",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "1,900 m · 48:49 · avg HR 119 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "fill": "none",
+      "level": null,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [],
+      "hasGoal": false,
+      "title": "Friday 11 Dec",
+      "summary": "Rest day",
+      "rows": []
+    },
+    {
+      "date": "2026-12-12",
+      "fill": "level",
+      "level": 1,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "bike"
+      ],
+      "hasGoal": false,
+      "title": "Saturday 12 Dec",
+      "summary": "1 of 1 done · 2 h 23 total",
+      "rows": [
+        {
+          "id": "2e473004-2bee-48fc-8fea-2c45d2bb1c4d",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "60.6 km · 2:22:30 · avg HR 135 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "fill": "level",
+      "level": 2,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Sunday 13 Dec",
+      "summary": "1 of 1 done · 1 h 25 total",
+      "rows": [
+        {
+          "id": "ddca4140-58d3-4244-b3b1-62cb6cefb634",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "14.1 km · 1:24:32 · avg HR 149 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "fill": "level",
+      "level": 1,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "swim"
+      ],
+      "hasGoal": false,
+      "title": "Monday 14 Dec",
+      "summary": "1 of 1 done · 1 h 01 total",
+      "rows": [
+        {
+          "id": "8daf472e-2368-4975-95d1-5f3a960f1acc",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "3,300 m · 1:00:57 · avg HR 123 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "fill": "level",
+      "level": 4,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "run",
+        "other"
+      ],
+      "hasGoal": false,
+      "title": "Tuesday 15 Dec",
+      "summary": "2 of 3 done · 2 h 02 total",
+      "rows": [
+        {
+          "id": "f8794a9d-0261-46ad-86c1-45803092913e",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "77 min · logged in app"
+        },
+        {
+          "id": "77f00ce3-4b24-45a2-9667-b83cc4a04244",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "7.7 km · 45:00 · avg HR 142 · Garmin"
+        },
+        {
+          "id": "5eed0000-0000-4000-8000-000000000046",
+          "done": false,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "fill": "level",
+      "level": 4,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run",
+        "strength"
+      ],
+      "hasGoal": false,
+      "title": "Wednesday 16 Dec",
+      "summary": "2 of 2 done · 1 h 12 total",
+      "rows": [
+        {
+          "id": "984775da-a56d-4026-bbb5-28797a966b28",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "10.4 km · 46:50 · avg HR 148 · Garmin"
+        },
+        {
+          "id": "5eed0000-0000-4000-8000-000000000043",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "25 min · logged in app"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "fill": "level",
+      "level": 3,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "swim",
+        "other"
+      ],
+      "hasGoal": false,
+      "title": "Thursday 17 Dec",
+      "summary": "3 of 3 done · 2 h 11 total",
+      "rows": [
+        {
+          "id": "c45eaf9b-9b1b-47bc-90e3-e4d87d07defd",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "67 min · logged in app"
+        },
+        {
+          "id": "990e12ff-08a6-41de-a93c-51d5c62d2359",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "1,850 m · 49:10 · avg HR 118 · Garmin"
+        },
+        {
+          "id": "5eed0000-0000-4000-8000-000000000045",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "15 min · logged in app"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "fill": "done",
+      "level": null,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Friday 18 Dec",
+      "summary": "1 of 1 done · 33 min total",
+      "rows": [
+        {
+          "id": "5eed0000-0000-4000-8000-000000000037",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "5.6 km · 33:00 · avg HR 148 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "fill": "level",
+      "level": 2,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "bike"
+      ],
+      "hasGoal": false,
+      "title": "Saturday 19 Dec",
+      "summary": "2 of 2 done · 2 h 32 total",
+      "rows": [
+        {
+          "id": "5eed0000-0000-4000-8000-000000000034",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "32 min · logged in app"
+        },
+        {
+          "id": "9c372770-d8aa-401c-9ce6-c03e22d8173d",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "52.2 km · 2:00:00 · avg HR 137 · Garmin"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "fill": "done",
+      "level": null,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Sunday 20 Dec",
+      "summary": "1 of 1 done · 20 min total",
+      "rows": [
+        {
+          "id": "5eed0000-0000-4000-8000-000000000035",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "20 min · logged in app"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "fill": "level",
+      "level": 1,
+      "planned": false,
+      "missed": true,
+      "isToday": false,
+      "dots": [
+        "swim",
+        "bike"
+      ],
+      "hasGoal": false,
+      "title": "Monday 21 Dec",
+      "summary": "1 of 2 done · 1 h 02 total",
+      "rows": [
+        {
+          "id": "5f9a4015-9f81-42e9-8d53-1a6f5e48e59d",
+          "done": true,
+          "missed": false,
+          "ahead": false,
+          "doneMeta": "3,400 m · 1:01:40 · avg HR 127 · Garmin"
+        },
+        {
+          "id": "5eed0000-0000-4000-8000-000000000036",
+          "done": false,
+          "missed": true,
+          "ahead": false,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": true,
+      "dots": [
+        "strength",
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Tuesday 22 Dec",
+      "summary": "2 planned",
+      "rows": [
+        {
+          "id": "9af27f8b-cae7-4b4c-8b54-7f80e38b4130",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        },
+        {
+          "id": "3f87add7-281b-4165-a0e9-3c99290bc998",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Wednesday 23 Dec",
+      "summary": "1 planned",
+      "rows": [
+        {
+          "id": "7e63774f-8d21-4515-951c-f65cd1a66fbb",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "swim"
+      ],
+      "hasGoal": false,
+      "title": "Thursday 24 Dec",
+      "summary": "2 planned",
+      "rows": [
+        {
+          "id": "89972482-9a06-4aa0-97f9-b9d97d336cc2",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        },
+        {
+          "id": "e550abbe-7058-406f-b341-e9a510baa231",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength"
+      ],
+      "hasGoal": false,
+      "title": "Friday 25 Dec",
+      "summary": "1 planned",
+      "rows": [
+        {
+          "id": "5eed0000-0000-4000-8000-000000000030",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "bike",
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Saturday 26 Dec",
+      "summary": "2 planned",
+      "rows": [
+        {
+          "id": "9a7067e1-73f3-41b0-bc1a-745b645a497d",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        },
+        {
+          "id": "5eed0000-0000-4000-8000-000000000031",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run",
+        "bike"
+      ],
+      "hasGoal": false,
+      "title": "Sunday 27 Dec",
+      "summary": "2 planned",
+      "rows": [
+        {
+          "id": "935a0a92-3282-42b9-9461-e9cb124c7daa",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        },
+        {
+          "id": "5eed0000-0000-4000-8000-000000000032",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "swim",
+        "strength"
+      ],
+      "hasGoal": false,
+      "title": "Monday 28 Dec",
+      "summary": "2 planned",
+      "rows": [
+        {
+          "id": "91b920d2-7763-434f-a9fc-37401587086c",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        },
+        {
+          "id": "5eed0000-0000-4000-8000-000000000033",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Tuesday 29 Dec",
+      "summary": "2 planned",
+      "rows": [
+        {
+          "id": "8f4f2f98-1d1f-48ba-921e-d7532353d425",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        },
+        {
+          "id": "a94dbc0b-f279-41ef-97bc-c1be917af5ce",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Wednesday 30 Dec",
+      "summary": "1 planned",
+      "rows": [
+        {
+          "id": "3b06c627-4737-4ead-9aed-07714b2e771f",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "strength",
+        "swim"
+      ],
+      "hasGoal": false,
+      "title": "Thursday 31 Dec",
+      "summary": "2 planned",
+      "rows": [
+        {
+          "id": "c6272e57-90e1-44ba-8c5e-c9f60c02651e",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        },
+        {
+          "id": "b0633f3b-225c-4430-ab8f-6e7bc2f08bb1",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "fill": "none",
+      "level": null,
+      "planned": false,
+      "missed": false,
+      "isToday": false,
+      "dots": [],
+      "hasGoal": false,
+      "title": "Friday 1 Jan",
+      "summary": "Nothing planned",
+      "rows": []
+    },
+    {
+      "date": "2027-01-02",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "bike"
+      ],
+      "hasGoal": false,
+      "title": "Saturday 2 Jan",
+      "summary": "1 planned",
+      "rows": [
+        {
+          "id": "cc082981-c8ce-4aec-b60e-066e4bd5ae64",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    },
+    {
+      "date": "2027-01-03",
+      "fill": "none",
+      "level": null,
+      "planned": true,
+      "missed": false,
+      "isToday": false,
+      "dots": [
+        "run"
+      ],
+      "hasGoal": false,
+      "title": "Sunday 3 Jan",
+      "summary": "1 planned",
+      "rows": [
+        {
+          "id": "2ed46952-ad73-4080-b221-cdfaef13bbe0",
+          "done": false,
+          "missed": false,
+          "ahead": true,
+          "doneMeta": null
+        }
+      ]
+    }
+  ],
+  "weeks": [
+    {
+      "range": "30 Nov – 6 Dec",
+      "totals": "7 h 37 done · 9 h 40 planned"
+    },
+    {
+      "range": "7 – 13 December",
+      "totals": "7 h 43 done · 9 h 50 planned"
+    },
+    {
+      "range": "14 – 20 December",
+      "totals": "9 h 51 done · 9 h 35 planned"
+    },
+    {
+      "range": "21 – 27 December",
+      "totals": "1 h 02 done · 12 h 45 planned"
+    },
+    {
+      "range": "28 Dec – 3 Jan",
+      "totals": "10 h 05 planned"
+    }
+  ],
+  "week": {
+    "range": "21 – 27 December",
+    "totals": "1 h 02 done · 12 h 45 planned"
+  }
+}

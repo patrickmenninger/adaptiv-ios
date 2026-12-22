@@ -19,3 +19,7 @@ Cases the seed does not have (missing data, unknown values, a running session) a
 editing these files in memory, not stored here.
 
 The UI tests bundle these files too and serve them from the app's mock (`Adaptiv/UITestSupport`).
+
+`calendar-expected.json` is not an API answer: it holds the markers, summaries and totals that the web app's own
+code (`src/domain/calendar`) gives for `calendar-month.json` and `calendar-week.json`. It was made by running that
+code on the two files, and must be made again whenever they are recorded again.
