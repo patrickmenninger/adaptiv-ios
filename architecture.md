@@ -23,7 +23,7 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 | D-4 | JSON API as one **Supabase Edge Function `api`** per Supabase project (Hono, Deno); the app calls only this API | Changed 2026-12-18 from Cloudflare Workers (adaptiv ADR-011): Workers' free plan caps CPU at 10 ms, and Home measured 12–13 ms. Reuses adaptiv `src/domain` and `src/data`; every write stays validated on the server. |
 | D-5 | API first, iOS second | iOS is built against a stable API. |
 | D-6 | API code lives in the `adaptiv` repo under `api/` (bundled into `supabase/functions/api/`) | The `adaptiv` repo stays private. Next.js is removed from it after D-3. |
-| D-7 | Garmin FIT parsing: decided in B5 | Was "one small Vercel function" because of Workers' 10 ms CPU limit. Edge Functions allow 2 s CPU, so B5 checks whether it fits in the function and Vercel can go. |
+| D-7 | Garmin FIT files are downloaded and parsed in the Edge Function; no Vercel route | Decided 2026-12-22 (B5). About 0.1 s of CPU for a synthetic 6-hour ride on a PC, against 2 s per request. Hosted CPU is measured in adaptiv T-462, before B6. |
 | D-8 | Live Activities: rest timer, active strength workout, cardio intervals | Started and updated by the app only (no push, §3). |
 | D-9 | Local notifications only | Rest-end alarms and the weekly weigh-in are scheduled on the phone. Coach proposals show as badges and banners inside the app. QStash rest alarms and Web Push are retired with the PWA. |
 | D-10 | Online only | Like the PWA. No offline logging queue. |
@@ -62,9 +62,9 @@ One-time setup the user does on Windows: install SideStore (iloader), create the
    ├─ pg_cron + pg_net → function: Garmin sync (every 10 min), weekly review gate (B5)
    ├─ /mcp coaching MCP server (coach token, proposals only)
    └─ CSV export
-        │                         │
-        ▼                         ▼
- Supabase Postgres + Auth     Vercel function: Garmin FIT download + parse (D-7)
+        │
+        ▼
+ Supabase Postgres + Auth
 
  GitHub Actions (macOS) → unsigned .ipa → GitHub Releases → SideStore source (GitHub Pages) → SideStore on the phone
 ```
@@ -106,7 +106,7 @@ How the foundation works (A1):
   - **Cloudflare Workers (T-436, T-438):** each subrequest costs about 0.43 ms of the 10 ms CPU cap, and Home's 16 reads put it at 12–13 ms. That is why the API moved.
   - **Supabase, T-437 quick run:** warm median 281 ms, and the first, cold call took 7.6 s.
   - **T-441:** the function was deployed to adaptiv-dev at 169 kB. The user chose not to run the cold and warm measurement (2026-12-18), so cold starts are unmeasured. A pg_cron keep-warm ping is the fallback if the app feels slow.
-- **Scheduled jobs (B5):** pg_cron + pg_net call the function. pg_cron runs in UTC, so the weekly review ("Sunday 18:07 local") runs hourly on Sundays and checks the local time in code, which keeps it right across daylight saving changes.
+- **Scheduled jobs (B5):** pg_cron + pg_net call the function's `/v1/jobs/*` routes with a secret from Supabase Vault. pg_cron runs in UTC, so the weekly review ("Sunday 18:07 local") is called hourly on Sundays and Mondays UTC, which covers every timezone, and checks the local time in code. Nothing is switched on before B6.
 - **Secrets** (Garmin API key, coach tokens, routine tokens, MyNetDiary, Axiom) go in with `supabase secrets set`. The service-role key is built into the function.
 - **API auth:** the app sends the Supabase access token. The function verifies it with `getClaims` (`verify_jwt = false` at the gateway) and uses an RLS-scoped client.
 
