@@ -202,9 +202,10 @@ Decisions (user, 2026-12-22):
 - **Acceptance:** numbers match the PWA for 3 seeded activities, one without GPS and one without heart rate; the route's point count equals the stored track's; gaps show as gaps; calculated values say so.
 - **Excluded:** linking and review actions (T-133); the finished-workout page (T-135), which reuses this task's Garmin sections.
 
-### T-133 Activity linking — NOT STARTED
+### T-133 Activity linking — IN PROGRESS
 - **Scope:** confirm, reject, link, unlink, add, replace, dismiss and undo.
 - **Acceptance:** every state and its wording match the PWA; a 409 shows the server's sentence, then the activity reloads; an uncertain write reloads before any error is shown.
+- **Excluded:** completing a plan from the activity page (the PWA offers it only in the review sheet); the finished workout and planned workout pages the links open.
 
 ### T-134 Exercises and records — NOT STARTED
 - **Scope:** exercise list and detail; add, edit, archive, restore; the records page.
