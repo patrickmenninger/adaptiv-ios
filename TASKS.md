@@ -215,9 +215,12 @@ Decisions (user, 2026-12-22):
 - **Acceptance:** values match the PWA; a taken name that is archived offers restore; records are labelled as calculated by Adaptiv, not Garmin's.
 - **Excluded:** adding from the exercise catalog (the PWA offers it only in the workout editor's picker, A2); the finished workout that history and record rows open (T-135).
 
-### T-135 Finished workout — NOT STARTED
+### T-135 Finished workout — IN PROGRESS
 - **Scope:** read-only strength and cardio results (A4-1).
 - **Acceptance:** plan vs actual, totals, muscles, reps and Garmin labels match the PWA.
+- **Part 1:** the page and its Workout, Garmin, Insights and Notes tabs; strength in full except muscles; for cardio the reps, entered results and records.
+- **Part 2, after A2's T-115 is done and merged:** muscles worked, cardio plan vs actual, structure with the pace line, steps as done and step changes, all on T-115's `MuscleSummary`, `CardioPlan` and chart; A2's `SessionScreen` shows this page when the workout is not running.
+- **Excluded (A3):** editing results, notes or time, saving as a general workout, and the running workout.
 
 ### T-136 Close-out (Opus) — NOT STARTED
 - **Scope:** plan §0.3, A4 porting tests, docs. Merge, release and device checks need the user.
