@@ -11,6 +11,7 @@ enum AppRoute: Hashable {
     case recovery
     case calendar
     case newWorkout
+    case activities
     case history, records, coach, coachMemory, workouts, exercises
     case integrations, export, settings
 }

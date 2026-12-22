@@ -36,6 +36,14 @@ enum AccessibilityID {
     static func reviewComplete(_ id: String) -> String { "review.complete.\(id)" }
     static func reviewOption(_ id: String) -> String { "review.option.\(id)" }
 
+    static let historyActivities = "history.activities"
+    static let pageOlder = "page.older"
+    static let pageNewest = "page.newest"
+
+    /// `id` is the session's or the activity's id in lower case.
+    static func historyRow(_ id: String) -> String { "history.row.\(id)" }
+    static func activityRow(_ id: String) -> String { "activities.row.\(id)" }
+
     /// `id` is the workout's id in lower case.
     static func todayRow(_ id: String) -> String { "home.today.\(id)" }
 }

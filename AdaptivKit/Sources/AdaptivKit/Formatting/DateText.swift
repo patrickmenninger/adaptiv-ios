@@ -76,6 +76,11 @@ public enum DateText {
     /// An unparseable timestamp is returned unchanged; nil for an unknown timezone.
     public static func formatDateTime(_ iso: String, timeZone: String, now: Date = Date()) -> String? {
         guard let at = Instant(iso)?.date else { return iso }
+        return formatDateTime(at, timeZone: timeZone, now: now)
+    }
+
+    /// The same, for a decoded instant.
+    public static func formatDateTime(_ at: Date, timeZone: String, now: Date = Date()) -> String? {
         guard let zone = TimeZone(identifier: timeZone),
             let time = TimeFormat.formatInstantTime12(at, timeZone: timeZone)
         else { return nil }

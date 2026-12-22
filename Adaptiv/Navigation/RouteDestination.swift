@@ -1,16 +1,29 @@
+import AdaptivKit
 import SwiftUI
 
 /// The screen behind each route. Screens that are not built yet say so.
 struct RouteDestination: View {
     let route: AppRoute
+    @Environment(RemoteViewModel<ActiveSessionViewData>.self) private var activeSession
 
     var body: some View {
         switch route {
-        case .session:
+        case .history:
+            HistoryScreen()
+                .activeWorkoutBar()
+        case .activities:
+            ActivitiesScreen()
+                .activeWorkoutBar()
+        case .session(let id) where id == activeSession.value?.session?.id:
             // The workout in progress is this screen, so its bar is left off.
             PlaceholderView(
                 title: "Workout in progress", message: "Logging a workout comes in a later update.",
                 hint: "Log it in the web app for now.")
+        case .session:
+            PlaceholderView(
+                title: "Workout", message: "Workout details come in a later update.",
+                hint: "See it in the web app for now.")
+                .activeWorkoutBar()
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -20,8 +33,9 @@ struct RouteDestination: View {
     private var title: String {
         switch route {
         case .workout: "Workout"
-        case .session: "Workout in progress"
+        case .session: "Workout"
         case .activity: "Activity"
+        case .activities: "Garmin activities"
         case .goal: "Goal"
         case .goals: "Goals"
         case .recovery: "Recovery"
