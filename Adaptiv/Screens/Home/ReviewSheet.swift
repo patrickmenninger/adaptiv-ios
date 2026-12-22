@@ -6,6 +6,10 @@ struct ReviewSheet: View {
     let review: RemoteViewModel<GarminReviewViewData>
     let distanceUnit: DistanceUnit
     let timeZone: String
+    /// Only this activity, when the sheet was opened from its own line.
+    let onlyId: UUID?
+    /// Opens the activity's screen, for a presenter that has to close itself first.
+    let openActivity: ((UUID) -> Void)?
 
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
@@ -14,10 +18,15 @@ struct ReviewSheet: View {
     @State private var writer = ReviewWriteModel()
     @State private var pickedId: UUID?
 
-    init(review: RemoteViewModel<GarminReviewViewData>, distanceUnit: DistanceUnit, timeZone: String) {
+    init(
+        review: RemoteViewModel<GarminReviewViewData>, distanceUnit: DistanceUnit, timeZone: String,
+        onlyId: UUID? = nil, openActivity: ((UUID) -> Void)? = nil
+    ) {
         self.review = review
         self.distanceUnit = distanceUnit
         self.timeZone = timeZone
+        self.onlyId = onlyId
+        self.openActivity = openActivity
     }
 
     var body: some View {
@@ -45,7 +54,9 @@ struct ReviewSheet: View {
     }
 
     private var items: [GarminReviewViewData.Item] {
-        review.value?.items ?? []
+        let all = review.value?.items ?? []
+        guard let onlyId else { return all }
+        return all.filter { $0.id == onlyId }
     }
 
     private var item: GarminReviewViewData.Item? {
@@ -110,7 +121,11 @@ struct ReviewSheet: View {
             choose: { choice in choose(choice, activityId: item.id) },
             open: {
                 dismiss()
-                navigator.open(.activity(item.id))
+                if let openActivity {
+                    openActivity(item.id)
+                } else {
+                    navigator.open(.activity(item.id))
+                }
             })
     }
 
