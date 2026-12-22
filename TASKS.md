@@ -138,12 +138,14 @@ Decisions (user, 2026-12-22):
 - **Result (Opus):** diff and fixtures read (fictional data only); 178 Swift and 26 script tests pass on Windows, 179 Swift tests in CI; Build, UI tests in both modes and Secret scan green on `e13ebe4`.
 - **Notes for later tasks:** stored cardio steps are not in order, so sort by parent and position; `docs/api.md` calls the calendar's `consistency.percent` 0 to 100, but it is a fraction (fix in adaptiv once B5 is closed); the seed has no running session, so UI tests give one with a route body.
 
-### T-113 Home — IN REVIEW
+### T-113 Home — DONE (2026-12-22)
 - **Scope:** Home as one page (A2-2): recovery summary, today, week volume, goal, notices, Garmin review card and sheet with its four actions, active-workout bar.
 - **Excluded:** recovery charts, goal pages, the Start sheet's builders (T-118).
 - **Acceptance:** numbers and labels equal the PWA; each part handles missing data alone; ported tests give the same strings.
+- **Result (Opus):** diff read; screenshots compared with the PWA's source in light and dark, large text included. Every UI test passed in both modes on `a69e593`; the later label fix (`76b25b4`) was checked on its screenshots, and its one red test was a simulator screenshot timeout that passed on the next run.
+- **Differences from the PWA:** Apple's symbols instead of the drawn logos, all of today's workouts are listed, a single-week plan phase shows only its first word.
 
-### T-114 Calendar — IN PROGRESS
+### T-114 Calendar — IN REVIEW
 - **Scope:** week and month views, day sheet, effort shades, consistency, Garmin review lines.
 - **Acceptance:** markers equal the PWA for 3 seeded weeks; week start follows the profile; days not loaded never show as empty.
 

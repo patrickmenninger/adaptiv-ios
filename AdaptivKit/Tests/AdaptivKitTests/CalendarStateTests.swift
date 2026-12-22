@@ -59,6 +59,11 @@ private func started() -> CalendarState {
         let request = state.begin(next)
         state.fail(failure, request: request)
         #expect(state.content(for: next) == .failed(failure))
+        // The week that failed is still named.
+        let header = CalendarHeaderSummary(
+            next, view: state.content(for: next).view, weekStart: state.weekStart)
+        #expect(header.title == "28 Dec – 3 Jan")
+        #expect(header.totals == nil)
     }
 
     @Test func aFailedRefreshKeepsTheRangeWithANotice() throws {

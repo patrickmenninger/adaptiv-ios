@@ -67,6 +67,8 @@ public struct CalendarState: Sendable {
     public private(set) var isFetching = false
     /// The profile's date of the newest answer.
     public private(set) var today: CalendarDate?
+    /// The profile's week start of the newest answer, so that a week that failed to load is still named.
+    public private(set) var weekStart: WeekStart?
 
     public init() {}
 
@@ -105,6 +107,7 @@ public struct CalendarState: Sendable {
         guard request == latest else { return }
         isFetching = false
         today = data.today
+        weekStart = data.weekStart
         shown = data
         answered = (requested, data)
         ranges.removeAll { $0.mode == requested.mode && $0.data.from == data.from }

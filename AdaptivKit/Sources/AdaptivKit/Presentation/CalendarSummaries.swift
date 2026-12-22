@@ -14,14 +14,15 @@ public struct CalendarHeaderSummary: Sendable, Equatable {
     /// "2 h 22 done · 7 h 40 planned"; nil unless the whole week is loaded and something is known.
     public let totals: String?
 
-    public init(_ selection: CalendarSelection, view: CalendarViewData?) {
+    /// - Parameter weekStart: The last known one, for when no answer is shown.
+    public init(_ selection: CalendarSelection, view: CalendarViewData?, weekStart: WeekStart? = nil) {
         let date = selection.date ?? view?.date
         self.date = date
         let neighbours = date.map { CalendarMath.neighbours(selection.mode, $0) }
         previous = neighbours?.prev
         next = neighbours?.next
         // The week start comes with the answer: until it is known, no week is named.
-        let week = CalendarWeekSummary.days(of: date, weekStart: view?.weekStart)
+        let week = CalendarWeekSummary.days(of: date, weekStart: view?.weekStart ?? weekStart)
         switch selection.mode {
         case .month:
             title = date.map(CalendarText.monthTitle)

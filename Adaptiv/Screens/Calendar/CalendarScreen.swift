@@ -49,7 +49,7 @@ struct CalendarScreen: View {
     @ViewBuilder private var page: some View {
         let selection = navigator.calendar
         let content = model.state.content(for: selection)
-        let header = CalendarHeaderSummary(selection, view: content.view)
+        let header = CalendarHeaderSummary(selection, view: content.view, weekStart: model.state.weekStart)
         CalendarHeader(summary: header, mode: selection.mode, today: model.state.today)
         switch content {
         case .loading:

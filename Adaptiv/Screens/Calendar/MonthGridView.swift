@@ -106,7 +106,9 @@ private struct MonthCellView: View {
             Text("✕")
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(isHot ? Color.white : Theme.accentText)
-                .padding(5)
+                // Beside a two-digit day there is no room for a larger one.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .padding(4)
         }
     }
 
