@@ -75,11 +75,13 @@ Decisions:
 - **Known:** signing out with an expired access token may be refused by the server; the phone is signed out anyway and drops its refresh token.
 - **For T-109:** `JSONEncoder` writes UUIDs in upper case and leaves out nil fields; the API wants lower case and, for some fields, an explicit `null`.
 
-### T-107 (A1.2, A1.4) Config injection and `swift test` in CI — IN REVIEW
+### T-107 (A1.2, A1.4) Config injection and `swift test` in CI — DONE (2026-12-22)
 - **Scope:** generated, gitignored `Config.xcconfig`; dev/prod switch; the app links AdaptivKit (the `swift test` job came with T-106).
 - **Acceptance:** the build fails on a missing or malformed value and on a secret or service-role key; no config value is committed; a release says which environment it targets.
+- **Result (Opus):** diff read; 14 generator tests and 78 Swift tests pass on Windows, 79 Swift tests in CI. Build and Secret scan green on `ce6b585`; the built app's Info.plist holds exactly the dev values and the widget's holds no key.
+- **Not run:** the Release workflow with its new environment choice (only runs from `main`; T-111).
 
-### T-108 (A1.3) App shell — NOT STARTED
+### T-108 (A1.3) App shell — IN PROGRESS
 - **Scope:** sign-in, Home/Calendar/Goals/More tabs, theme from `globals.css`, shared loading, empty and error components, spike screen removed.
 - **Acceptance:** colours equal the PWA tokens in light and dark; sign-in messages match the PWA; screens not built yet say so; `Shared/AppGroup.swift` and the widget extension are kept.
 
