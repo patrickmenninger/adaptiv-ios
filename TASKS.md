@@ -17,7 +17,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
 | A2 | adaptiv-ios | Today, calendar and planning | IN PROGRESS (run ahead of B5 and B6, user decision 2026-12-22) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
-| A4 | adaptiv-ios | History, activities, exercises and records | NOT STARTED |
+| A4 | adaptiv-ios | History, activities, exercises and records | IN PROGRESS (started before A2 and A3 are done, user decision 2026-12-22; branched from A2 at T-112) |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
@@ -164,3 +164,45 @@ Decisions (user, 2026-12-22):
 
 ### T-119 Close-out (Opus) — NOT STARTED
 - **Scope:** plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.
+
+## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
+
+Plan: `docs/migration-plan.md` A4, §0.3 and the shared A-milestone rules. Branch `milestone/A4-history` from `milestone/A2-planning` at T-112 (`e13ebe4`), in the worktree `.claude/worktrees/A4-history`. The go-ahead covers T-130–T-136 without stops, starting before A2 and A3 are done, running alongside A2's subagent, and commits and pushes to this branch only. Merging, releasing and production are not covered. A2 merges first. T-120–T-129 are kept for A3.
+
+`../adaptiv` is read-only for A4. The **local** database is shared with A2 and B5: ask the user before using it; A4 only signs in and reads.
+
+Decisions (user, 2026-12-22):
+- **A4-1** The finished-workout page is built here, read-only. Editing notes, times and results is A3.
+- **A4-2** No history filters: neither the PWA nor the API has any.
+- **A4-3** The activity page shows Garmin's laps, which the API sends and the PWA's page does not show. No splits and no best efforts.
+- **A4-4** (Opus) No A4 view is stored in `ViewCache`, so no Garmin activity data reaches the device (adaptiv P34-2).
+
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and UI tests in light and dark) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots.
+
+### T-130 Data layer and display logic — IN PROGRESS
+- **Scope:** models and calls for history, history/garmin, activities, activity, exercises, exercise, records and finished sessions; the link and exercise writes A2 lacks; Swift ports of the display logic for activities, charts, route, records and exercise history; recorder rows, fixtures and mock routes.
+- **Excluded:** screens; the live-session shapes (A3); finished-workout display logic (T-135).
+- **Acceptance:** a decode test per endpoint, including missing values; ported tests give the PWA's strings; request bodies match `docs/api.md`; no A4 view conforms to `CacheableView`.
+
+### T-131 History and Garmin activity lists — NOT STARTED
+- **Scope:** History and Garmin activities, with paging, from More.
+- **Acceptance:** rows and paging match the PWA; a failed Garmin load only adds a note; an empty older page leads back to the newest.
+
+### T-132 Activity detail — NOT STARTED
+- **Scope:** MapKit route, stats, Garmin scores, HR zones, strength sets, charts, laps (A4-3), new records.
+- **Acceptance:** numbers match the PWA for 3 seeded activities, one without GPS and one without heart rate; the route's point count equals the stored track's; gaps show as gaps; calculated values say so.
+
+### T-133 Activity linking — NOT STARTED
+- **Scope:** confirm, reject, link, unlink, add, replace, dismiss and undo.
+- **Acceptance:** every state and its wording match the PWA; a 409 shows the server's sentence, then the activity reloads; an uncertain write reloads before any error is shown.
+
+### T-134 Exercises and records — NOT STARTED
+- **Scope:** exercise list and detail; add, edit, archive, restore; the records page.
+- **Acceptance:** values match the PWA; a taken name that is archived offers restore; records are labelled as calculated by Adaptiv, not Garmin's.
+
+### T-135 Finished workout — NOT STARTED
+- **Scope:** read-only strength and cardio results (A4-1).
+- **Acceptance:** plan vs actual, totals, muscles, reps and Garmin labels match the PWA.
+
+### T-136 Close-out (Opus) — NOT STARTED
+- **Scope:** plan §0.3, A4 porting tests, docs. Merge, release and device checks need the user.
