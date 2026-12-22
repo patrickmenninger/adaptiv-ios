@@ -189,14 +189,16 @@ Decisions (user, 2026-12-22):
 - **Not in the seed, so UI tests give it with a route body:** an activity with a suggested link, one with power, Garmin strength sets, a session with deviations, a one-rep max.
 - **For later tasks:** the text of Garmin's strength sets (T-132) and `describeStepChange` (T-135) are not ported yet.
 
-### T-131 History and Garmin activity lists — IN REVIEW
+### T-131 History and Garmin activity lists — DONE (2026-12-22)
 - **Scope:** History and Garmin activities, with paging, from More.
 - **Acceptance:** rows and paging match the PWA; a failed Garmin load only adds a note; an empty older page leads back to the newest.
 - **Excluded:** activity detail (T-132), finished workout (T-135): rows open their routes, which stay placeholders.
+- **Result (Opus):** diff and 16 screenshots (light, dark, large text) reviewed; 264 Swift and 30 script tests pass; CI green on `56b4f81`. Not covered by a UI test: a failed load of an older page (the mock cannot tell pages apart).
 
-### T-132 Activity detail — NOT STARTED
+### T-132 Activity detail — IN PROGRESS
 - **Scope:** MapKit route, stats, Garmin scores, HR zones, strength sets, charts, laps (A4-3), new records.
 - **Acceptance:** numbers match the PWA for 3 seeded activities, one without GPS and one without heart rate; the route's point count equals the stored track's; gaps show as gaps; calculated values say so.
+- **Excluded:** linking and review actions (T-133); the finished-workout page (T-135), which reuses this task's Garmin sections.
 
 ### T-133 Activity linking — NOT STARTED
 - **Scope:** confirm, reject, link, unlink, add, replace, dismiss and undo.
