@@ -67,13 +67,16 @@ Decisions:
 
 **Checks for every task:** local `swift test` in `AdaptivKit`; CI Build and Secret scan green on the pushed branch, plus the `swift test` job from T-107 and the UI-test job from T-110; Opus reads the diff.
 
-### T-106 (A1.1) AdaptivKit core — IN REVIEW
+### T-106 (A1.1) AdaptivKit core — DONE (2026-12-22)
 - **Scope:** the `AdaptivKit` package: API client, auth client, session storage, and ports of `units`, `time-format`, `duration-text`, `lib/dates` and `calendar/dates` with their tests.
 - **Excluded:** endpoint models, app target, `project.yml`, workflows, config injection, view cache.
 - **Acceptance:** no UIKit, SwiftUI, ActivityKit or third-party imports; errors match `docs/api.md`; an expired token is refreshed before use; parallel requests share one refresh; a 401 refreshes and retries once; a refused refresh signs out, a network failure does not; the session is stored only in the Keychain and no token appears in UserDefaults, logs or descriptions; ported tests give the same strings as the TypeScript cases.
+- **Result (Opus):** all sources read; `swift test` 69 passed on Windows (Swift 6.4.4, no Keychain) and 70 passed in CI on macOS (Swift 6.3.3), including the Keychain test. Build and Secret scan green on `a821adc`. The CI `swift test` job was added here so the Keychain store got compiled.
+- **Known:** signing out with an expired access token may be refused by the server; the phone is signed out anyway and drops its refresh token.
+- **For T-109:** `JSONEncoder` writes UUIDs in upper case and leaves out nil fields; the API wants lower case and, for some fields, an explicit `null`.
 
-### T-107 (A1.2, A1.4) Config injection and `swift test` in CI — NOT STARTED
-- **Scope:** generated, gitignored `Config.xcconfig`; dev/prod switch; the app links AdaptivKit; `swift test` CI job.
+### T-107 (A1.2, A1.4) Config injection and `swift test` in CI — IN PROGRESS
+- **Scope:** generated, gitignored `Config.xcconfig`; dev/prod switch; the app links AdaptivKit (the `swift test` job came with T-106).
 - **Acceptance:** the build fails on a missing or malformed value and on a secret or service-role key; no config value is committed; a release says which environment it targets.
 
 ### T-108 (A1.3) App shell — NOT STARTED
