@@ -11,7 +11,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B1 | adaptiv | API foundation and free-plan check (Supabase Edge Function since 2026-12-18) | DONE (2026-12-18; hosted cold/warm latency not measured, user decision) |
 | B2 | adaptiv | Read API for every screen, plus the parity harness | DONE (2026-12-21; merged into `development`; signed-in calls and latency on adaptiv-dev not run; one older speed test fails, see adaptiv TASKS.md) |
 | B3 | adaptiv | Write API, part 1: training (sessions, workouts, templates, exercises, activity links) | DONE (2026-12-22; merged into `development`; signed-in calls and latency on adaptiv-dev not run; one older speed test fails, see adaptiv TASKS.md) |
-| B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | IN PROGRESS (branch `feature/B4-write-api-coaching`) |
+| B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | DONE (2026-12-22; branch `feature/B4-write-api-coaching`, not merged; signed-in calls and latency on adaptiv-dev not run; two older tests fail under load or on speed, see adaptiv TASKS.md) |
 | B5 | adaptiv | Jobs on Workers: Garmin sync, weekly review, MCP, export, log (on dev) | NOT STARTED |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | NOT STARTED |
