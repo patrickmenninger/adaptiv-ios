@@ -169,6 +169,8 @@ Porting tests:
 - Plan request: creating one through the Worker records a `coach_runs` row. With `COACH_RUNNER` unset locally, the routine fire is skipped the same way as in Next (no network call is made).
 
 ### B5 — Jobs on Workers: Garmin sync, weekly review, MCP, export, logging
+> **As built (2026-12-22):** in the Supabase Edge Function (D-4), with pg_cron instead of Cron Triggers. FIT files are parsed in the function, so B5.2's Vercel route is dropped (D-7). The user deferred the Garmin parity tests and the live run to the end of the migration (adaptiv T-462); they must pass before B6 switches the sync over.
+
 **Goal:** everything Vercel runs on a schedule or for Claude can run on the Worker. It is built and proven on dev, not switched on in production.
 **Depends on:** B4.
 **User actions:** add the Garmin, MyNetDiary, coach-routine and Axiom secrets to `adaptiv-api-dev` with `wrangler secret put`, and add the FIT-route shared secret to the Vercel **preview** environment.
