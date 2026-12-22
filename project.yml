@@ -84,3 +84,37 @@ targets:
         CODE_SIGN_ENTITLEMENTS: AdaptivWidgets/AdaptivWidgets.entitlements
         SKIP_INSTALL: YES
         GENERATE_INFOPLIST_FILE: NO
+
+  AdaptivUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: AdaptivUITests
+      # The identifiers the app sets, shared as source.
+      - path: Adaptiv/AccessibilityID.swift
+      # The recorded fixture, read by the tests and handed to the app. It is not part of the app.
+      - path: AdaptivKit/Tests/AdaptivKitTests/Fixtures/settings.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.patrickmenninger.adaptiv.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Adaptiv
+    dependencies:
+      - target: Adaptiv
+
+schemes:
+  Adaptiv:
+    build:
+      targets:
+        Adaptiv: all
+        AdaptivUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - name: AdaptivUITests
+          parallelizable: false
+    archive:
+      config: Release

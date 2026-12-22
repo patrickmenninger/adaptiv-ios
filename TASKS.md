@@ -96,7 +96,7 @@ Decisions:
 - **Difference from the plan:** no recorded "empty" user, because the second local user's password can only be set by writing to the database. Missing-data cases are made in the tests from the recorded files.
 - **Known:** if cache files cannot be removed at sign-out, that is logged, not shown.
 
-### T-110 (A1.4) UI tests and screenshots — IN PROGRESS
+### T-110 (A1.4) UI tests and screenshots — IN REVIEW
 - **Scope:** `URLProtocol` mock in a UI-test launch mode; CI job uploading light and dark screenshots.
 - **Acceptance:** sign-in, tabs, error state and sign-out are covered; Opus reviews every screenshot against the PWA; the mock is not in Release builds.
 

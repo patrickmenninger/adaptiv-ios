@@ -55,7 +55,7 @@ struct SignInView: View {
         VStack(alignment: .leading, spacing: 16) {
             field("Email") {
                 TextField("", text: $email)
-                    .textContentType(.username)
+                    .textContentType(offersAutoFill ? .username : nil)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -67,7 +67,7 @@ struct SignInView: View {
             }
             field("Password") {
                 SecureField("", text: $password)
-                    .textContentType(.password)
+                    .textContentType(offersAutoFill ? .password : nil)
                     .focused($focus, equals: .password)
                     .submitLabel(.go)
                     .onSubmit { submit() }
@@ -90,6 +90,15 @@ struct SignInView: View {
             .disabled(isSubmitting)
             .accessibilityIdentifier(AccessibilityID.signInButton)
         }
+    }
+
+    /// Off under UI tests only, where the system's "Save Password?" sheet would cover the app.
+    private var offersAutoFill: Bool {
+        #if DEBUG
+        UITestMode.scenario == nil
+        #else
+        true
+        #endif
     }
 
     private func field<Input: View>(_ label: String, @ViewBuilder input: () -> Input) -> some View {

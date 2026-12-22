@@ -13,7 +13,8 @@ struct AppDependencies: Sendable {
         configuration: BundledConfiguration,
         transport: any HTTPTransport,
         sessionStore: any SessionStore,
-        cacheDirectory: URL
+        cacheDirectory: URL,
+        cacheClock: @escaping @Sendable () -> Date = { Date() }
     ) {
         environment = configuration.environment
         let auth = AuthClient(
@@ -22,6 +23,7 @@ struct AppDependencies: Sendable {
         api = APIClient(configuration: configuration.configuration, auth: auth, transport: transport)
         cache = ViewCache(
             directory: cacheDirectory,
+            now: cacheClock,
             writingOptions: .completeFileProtectionUntilFirstUserAuthentication,
             prepareDirectory: { directory in
                 var url = directory
@@ -32,7 +34,13 @@ struct AppDependencies: Sendable {
     }
 
     static func live() -> Result<AppDependencies, ConfigurationError> {
-        AppConfiguration.load().map { configuration in
+        #if DEBUG
+        // UI tests replace the server, the stored session and the cache. Not in Release builds.
+        if let scenario = UITestMode.scenario {
+            return UITestMode.dependencies(for: scenario)
+        }
+        #endif
+        return AppConfiguration.load().map { configuration in
             AppDependencies(
                 configuration: configuration,
                 transport: URLSessionTransport(),

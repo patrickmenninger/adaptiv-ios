@@ -35,10 +35,13 @@ struct ProfileCard: View {
     @State private var model = ProfileModel()
 
     var body: some View {
-        Group {
+        // A real container, not a `Group`: the load task must not restart when the card's content changes.
+        VStack(spacing: 0) {
             if case .signedIn(let userId, let email) = session.state {
-                content(email: email)
-                    .task(id: userId) { await load(userId: userId) }
+                VStack(spacing: 0) {
+                    content(email: email)
+                }
+                .task(id: userId) { await load(userId: userId) }
             }
         }
         .accessibilityElement(children: .contain)

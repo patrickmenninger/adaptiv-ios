@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: node --test
-        run: node --test scripts/make-config.test.mjs scripts/record-fixtures.test.mjs
+        run: node --test scripts/make-config.test.mjs scripts/record-fixtures.test.mjs scripts/collect-screenshots.test.mjs
 
   test:
     name: AdaptivKit tests
@@ -62,4 +62,101 @@ jobs:
           name: Adaptiv-ipa
           path: build/Adaptiv.ipa
           if-no-files-found: error
+          retention-days: 14
+
+  ui-test:
+    name: UI tests and screenshots
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26.6
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+
+      # Placeholders: the UI tests replace the server inside the app, so this job needs no real values.
+      - name: Generate the project
+        env:
+          ADAPTIV_ENV: dev
+          ADAPTIV_API_URL: https://api.example.test/functions/v1/api
+          ADAPTIV_SUPABASE_URL: https://api.example.test
+        run: |
+          ADAPTIV_SUPABASE_ANON_KEY="sb_publishable_$(printf 'ui-test-placeholder')" node scripts/make-config.mjs
+          xcodegen generate
+
+      - name: Boot the simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j \
+            | jq -r '.devices["com.apple.CoreSimulator.SimRuntime.iOS-26-5"][]? | select(.name == "iPhone 17") | .udid' \
+            | head -n 1)
+          if [ -z "$UDID" ]; then
+            echo "ERROR: no iPhone 17 simulator with iOS 26.5 on this runner" >&2
+            xcrun simctl list devices available >&2
+            exit 1
+          fi
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          # For steady screenshots only; the tests do not depend on either.
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 \
+            --wifiBars 3 --cellularBars 4 || echo "::warning::status bar not pinned"
+          xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool YES \
+            || echo "::warning::Reduce Motion not set"
+
+      # Signed ad hoc, without a team: the Keychain needs a signed app.
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -project Adaptiv.xcodeproj \
+            -scheme Adaptiv \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM= \
+            PROVISIONING_PROFILE_SPECIFIER=
+
+      # Proves that the check in scripts/build-ipa.sh can find the mock when it is there.
+      - name: The Debug app holds the mock
+        run: grep -raqF "ADAPTIV_UITEST_SCENARIO" build/DerivedData/Build/Products/Debug-iphonesimulator/Adaptiv.app
+
+      - name: UI tests
+        run: |
+          xcodebuild test-without-building \
+            -project Adaptiv.xcodeproj \
+            -scheme Adaptiv \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath build/DerivedData \
+            -parallel-testing-enabled NO \
+            -resultBundlePath build/UITests.xcresult
+
+      - name: Export screenshots
+        if: always()
+        run: |
+          if [ ! -d build/UITests.xcresult ]; then echo "No test results to export"; exit 0; fi
+          xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/attachments
+          node scripts/collect-screenshots.mjs --in build/attachments --out build/screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: build/screenshots
+          if-no-files-found: warn
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ui-test-results
+          path: build/UITests.xcresult
+          if-no-files-found: ignore
           retention-days: 14

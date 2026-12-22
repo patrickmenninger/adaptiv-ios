@@ -22,7 +22,9 @@ public protocol HTTPTransport: Sendable {
 public struct URLSessionTransport: HTTPTransport {
     private let session: URLSession
 
-    public init(timeout: TimeInterval = 30) {
+    /// - Parameter protocolClasses: `URLProtocol` classes that are asked before the system's own, for
+    ///   tests that must not reach a network.
+    public init(timeout: TimeInterval = 30, protocolClasses: [AnyClass] = []) {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
@@ -31,6 +33,9 @@ public struct URLSessionTransport: HTTPTransport {
         configuration.urlCredentialStorage = nil
         configuration.timeoutIntervalForRequest = timeout
         configuration.timeoutIntervalForResource = timeout * 2
+        if !protocolClasses.isEmpty {
+            configuration.protocolClasses = protocolClasses + (configuration.protocolClasses ?? [])
+        }
         session = URLSession(configuration: configuration)
     }
 
