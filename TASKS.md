@@ -81,12 +81,15 @@ Decisions:
 - **Result (Opus):** diff read; 14 generator tests and 78 Swift tests pass on Windows, 79 Swift tests in CI. Build and Secret scan green on `ce6b585`; the built app's Info.plist holds exactly the dev values and the widget's holds no key.
 - **Not run:** the Release workflow with its new environment choice (only runs from `main`; T-111).
 
-### T-108 (A1.3) App shell — IN REVIEW
+### T-108 (A1.3) App shell — DONE (2026-12-22)
 - **Scope:** sign-in, Home/Calendar/Goals/More tabs, theme from `globals.css`, shared loading, empty and error components, spike screen removed.
 - **Acceptance:** colours equal the PWA tokens in light and dark; sign-in messages match the PWA; screens not built yet say so; `Shared/AppGroup.swift` and the widget extension are kept.
+- **Result (Opus):** all app code read; the 36 colour tokens equal `globals.css` in both modes (scripted comparison); 87 Swift tests pass on Windows and 88 in CI. Build and Secret scan green on `84d8ade`.
+- **Deliberate differences from the PWA:** More has no "Widgets" row until A6; unbuilt screens point to the web app; tabs use SF Symbols.
+- **Not verified yet:** how anything looks or behaves on screen (T-110 and the device checklist).
 
-### T-109 (A1.1) Fixtures, Home and Settings models, view cache — NOT STARTED
-- **Depends on:** B4 closed (local database and checkout free).
+### T-109 (A1.1) Fixtures, Home and Settings models, view cache — IN PROGRESS
+- **Depends on:** B4 closed (it closed on 2026-12-22). The local database already holds the synthetic seed, so recording signs in and sends GETs only: no reseed or reset.
 - **Scope:** fixture recorder; models; per-user device cache; profile shown in More.
 - **Acceptance:** recorded and null-case fixtures decode, from the synthetic seed only; missing stays nil; the cache is cleared on sign-out and never holds Garmin activity data (adaptiv P34-2).
 
