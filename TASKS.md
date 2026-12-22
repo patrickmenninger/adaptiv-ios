@@ -204,14 +204,16 @@ Decisions (user, 2026-12-22):
 - **Result (Opus):** diff and screenshots in both modes and large text reviewed; 278 Swift and 30 script tests pass; CI green on `6dada23` (the first run, on `698cd35`, hit the 30-minute limit, so the UI tests now run in more groups).
 - **On-device check (A4 close-out):** a vertical drag that starts on a chart scrolls the page; a sideways drag reads values and does not go back; swipe-back works elsewhere; a long activity scrolls smoothly.
 
-### T-133 Activity linking — IN REVIEW
+### T-133 Activity linking — DONE (2026-12-22)
 - **Scope:** confirm, reject, link, unlink, add, replace, dismiss and undo.
 - **Acceptance:** every state and its wording match the PWA; a 409 shows the server's sentence, then the activity reloads; an uncertain write reloads before any error is shown.
 - **Excluded:** completing a plan from the activity page (the PWA offers it only in the review sheet); the finished workout and planned workout pages the links open.
+- **Result (Opus):** diff and screenshots in both modes and large text reviewed; 336 Swift and 30 script tests pass; CI green on `86e0f40`, including A2's review sheet, whose action rows are now shared. Reject, remove rejection and a successful add have unit tests but no UI test on this page.
 
-### T-134 Exercises and records — NOT STARTED
+### T-134 Exercises and records — IN PROGRESS
 - **Scope:** exercise list and detail; add, edit, archive, restore; the records page.
 - **Acceptance:** values match the PWA; a taken name that is archived offers restore; records are labelled as calculated by Adaptiv, not Garmin's.
+- **Excluded:** adding from the exercise catalog (the PWA offers it only in the workout editor's picker, A2); the finished workout that history and record rows open (T-135).
 
 ### T-135 Finished workout — NOT STARTED
 - **Scope:** read-only strength and cardio results (A4-1).
