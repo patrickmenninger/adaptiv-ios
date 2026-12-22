@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  assertClean, assertLocalUrl, CATALOG_LIMIT, collect, conflictDates, ENDPOINTS, parseArgs, plannedEntries,
-  RecordError, recordingMetadata, select, shiftMonth,
+  assertClean, assertLocalUrl, CATALOG_LIMIT, collect, conflictDates, ENDPOINTS, limitSamples, parseArgs,
+  plannedEntries, RecordError, recordingMetadata, SAMPLE_LIMIT, select, shiftMonth,
 } from "./record-fixtures.mjs";
 
 test("accepts only plain http on this machine", () => {
@@ -61,8 +61,56 @@ test("records only views", () => {
 
 const entry = (id, date, kind, status = "planned") => ({ type: "planned", id, date, kind, status });
 
+const points = (n, value) => Array.from({ length: n }, () => value);
+
+/** The activity details by id: which of them has a track, heart rate and laps. */
+function fakeActivity(id) {
+  const n = SAMPLE_LIMIT + 10;
+  const track = id === "gps";
+  return {
+    activity: { avg_hr_bpm: id === "nohr" ? null : 140 },
+    samples: {
+      t_s: points(n, 1),
+      hr_bpm: points(n, id === "nohr" ? null : 140),
+      ...(track ? { lat: points(n, 1.5), lon: points(n, 2.5) } : {}),
+      laps: track ? [{ index: 0 }] : [],
+    },
+  };
+}
+
+const historyRow = (id, kind, source, sets = 0) => ({ id, kind, source, status: "completed", set_count: sets });
+
+/** The training views of the fake API; undefined for any other path. */
+function fakeTraining(path, { noHr = true } = {}) {
+  if (path === "/v1/views/history") {
+    return { rows: [historyRow("hs", "strength", "logged", 3), historyRow("hc0", "cardio", "logged")], nextCursor: "n/1" };
+  }
+  if (path === "/v1/views/history?before=n%2F1") {
+    return { rows: [historyRow("hc", "cardio", "logged"), historyRow("hg", "cardio", "garmin")], nextCursor: null };
+  }
+  if (path.startsWith("/v1/views/history/garmin?ids=")) return { links: {} };
+  if (path === "/v1/views/activities") {
+    const ids = noHr ? ["gps", "nogps", "nohr", "unread"] : ["gps", "nogps"];
+    return { rows: ids.map((id) => ({ id, avg_hr_bpm: id === "nohr" ? null : 140 })), nextCursor: null };
+  }
+  if (path === "/v1/views/exercises?archived=1") return { exercises: [{ id: "e0" }, { id: "e1" }] };
+  if (path === "/v1/views/records") return { strength: [{ id: "e1" }], cardio: [] };
+  let id = /^\/v1\/views\/activities\/(.+)$/.exec(path)?.[1];
+  if (id) return fakeActivity(id);
+  id = /^\/v1\/views\/exercises\/(.+)$/.exec(path)?.[1];
+  if (id) return { history: [{}], records: [{}] };
+  id = /^\/v1\/views\/sessions\/(.+)$/.exec(path)?.[1];
+  if (id === "hs") return { mode: "finished_strength", session: { source: "logged" } };
+  if (id) {
+    const source = id === "hg" ? "garmin" : "logged";
+    const reps = { status: id === "hc" ? "matched" : "none" };
+    return { mode: "finished_cardio", session: { source }, reps, paceLine: null };
+  }
+  return undefined;
+}
+
 /** A fake API holding the least the recorder needs. */
-function fakeApi({ linked = true, repeat = true } = {}) {
+function fakeApi({ linked = true, repeat = true, noHr = true } = {}) {
   const entries = [
     entry("s1", "2026-03-03", "strength"),
     entry("c1", "2026-03-02", "cardio"),
@@ -74,6 +122,8 @@ function fakeApi({ linked = true, repeat = true } = {}) {
   const asked = [];
   const get = async (path) => {
     asked.push(path);
+    const training = fakeTraining(path, { noHr });
+    if (training) return training;
     if (path === "/v1/views/catalog") return { items: Array.from({ length: CATALOG_LIMIT + 5 }, (_, i) => ({ i })) };
     if (path.startsWith("/v1/views/calendar?view=month&date=")) return { entries: [] };
     if (path.startsWith("/v1/views/calendar")) return { date: "2026-03-02", today: "2026-03-02", entries };
@@ -114,6 +164,37 @@ test("takes a completed workout without an activity, but needs a repeat", async 
   const rows = await collect(fakeApi({ linked: false }).get);
   assert.equal(rows.find((row) => row.file === "workout-completed.json").path, "/v1/views/workouts/d2");
   await assert.rejects(collect(fakeApi({ repeat: false }).get), RecordError);
+});
+
+test("finds the history, activity, exercise and session ids", async () => {
+  const { get, asked } = fakeApi();
+  const rows = await collect(get);
+  const paths = Object.fromEntries(rows.map((row) => [row.file, row.path]));
+  assert.equal(paths["history.json"], "/v1/views/history");
+  assert.equal(paths["history-garmin.json"], "/v1/views/history/garmin?ids=hs,hc0");
+  assert.equal(paths["activity-gps.json"], "/v1/views/activities/gps");
+  assert.equal(paths["activity-no-gps.json"], "/v1/views/activities/nogps");
+  assert.equal(paths["activity-no-hr.json"], "/v1/views/activities/nohr");
+  assert.equal(paths["exercises.json"], "/v1/views/exercises?archived=1");
+  assert.equal(paths["exercise.json"], "/v1/views/exercises/e1");
+  assert.equal(paths["records.json"], "/v1/views/records");
+  assert.equal(paths["session-strength.json"], "/v1/views/sessions/hs");
+  assert.equal(paths["session-cardio.json"], "/v1/views/sessions/hc");
+  assert.equal(paths["session-garmin.json"], "/v1/views/sessions/hg");
+  assert.ok(!asked.includes("/v1/views/activities/unread"));
+  const gps = rows.find((row) => row.file === "activity-gps.json").body.samples;
+  assert.equal(gps.lat.length, SAMPLE_LIMIT);
+  assert.equal(gps.t_s.length, SAMPLE_LIMIT);
+  assert.equal(gps.laps.length, 1);
+});
+
+test("names the missing case", async () => {
+  await assert.rejects(collect(fakeApi({ noHr: false }).get), /without heart rate/);
+});
+
+test("leaves short or missing samples alone", () => {
+  assert.deepEqual(limitSamples({ samples: null }), { samples: null });
+  assert.deepEqual(limitSamples({ samples: { t_s: [1], lat: [2], laps: null } }).samples, { t_s: [1], lat: [2], laps: null });
 });
 
 test("months, dates and entries", () => {

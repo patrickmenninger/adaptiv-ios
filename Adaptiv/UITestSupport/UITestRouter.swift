@@ -61,8 +61,46 @@ struct UITestRouter: Sendable {
             return detail(route[1], key: "template", of: ["template-strength", "template-cardio"])
         case ("workouts", 2):
             return detail(route[1], key: "workout", of: ["workout-strength", "workout-cardio", "workout-completed"])
+        case ("history", 1): return page("history", list: "rows", query: query)
+        case ("history", 2) where route[1] == "garmin": return ok(fixture("history-garmin"))
+        case ("activities", 1): return page("activities", list: "rows", query: query)
+        case ("activities", 2):
+            return detail(route[1], key: "activity", of: ["activity-gps", "activity-no-gps", "activity-no-hr"])
+        case ("exercises", 1): return exercises(archived: query["archived"] == "1")
+        case ("exercises", 2): return exercise(route[1], query: query)
+        case ("records", 1): return ok(fixture("records"))
+        case ("sessions", 2):
+            return detail(route[1], key: "session", of: ["session-strength", "session-cardio", "session-garmin"])
         default: return nil
         }
+    }
+
+    /// The recorded page, or for an older one an empty page without a further cursor.
+    private func page(_ name: String, list: String, query: [String: String]) -> Answer {
+        guard query["before"] != nil else { return ok(fixture(name)) }
+        return ok(emptied(object(fixture(name)), list: list))
+    }
+
+    private func emptied(_ view: [String: Any], list: String) -> Data {
+        var older = view
+        older[list] = [Any]()
+        older["nextCursor"] = NSNull()
+        return json(older)
+    }
+
+    private func exercises(archived: Bool) -> Answer {
+        var view = object(fixture("exercises"))
+        if !archived {
+            let all = view["exercises"] as? [[String: Any]] ?? []
+            view["exercises"] = all.filter { ($0["archived"] as? Bool) != true }
+        }
+        return ok(json(view))
+    }
+
+    private func exercise(_ id: String, query: [String: String]) -> Answer? {
+        guard let answer = detail(id, key: "exercise", of: ["exercise"]) else { return nil }
+        guard query["before"] != nil else { return answer }
+        return ok(emptied(object(answer.body), list: "history"))
     }
 
     private func templates(archived: Bool) -> Answer {
@@ -122,9 +160,24 @@ struct UITestRouter: Sendable {
             }
         case ("exercises", 2) where route[1] == "add-from-catalog":
             return addFromCatalog(body["catalog_ids"] as? [String] ?? [])
+        case ("exercises", 2) where route[1] == "create":
+            return ok(["id": Self.newId])
+        case ("exercises", 3):
+            switch route[2] {
+            case "update", "archive", "restore": return ok(["id": route[1]])
+            default: return nil
+            }
         case ("activities", 3):
             let id = route[1]
             switch route[2] {
+            case "confirm-link", "reject-link", "unlink": return ok(["id": id])
+            case "link":
+                // Only linking to a plan makes a session.
+                let target = body["target"] as? [String: Any]
+                if target?["type"] as? String == "plan" {
+                    return ok(["id": id, "session_id": Self.newSessionId])
+                }
+                return ok(["id": id])
             case "complete": return ok(["id": id, "session_id": Self.newSessionId])
             case "add-workout", "replace":
                 return ok(created.merging(["id": id]) { _, new in new })

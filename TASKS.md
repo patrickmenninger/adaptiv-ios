@@ -183,6 +183,8 @@ Decisions (user, 2026-12-22):
 - **Scope:** models and calls for history, history/garmin, activities, activity, exercises, exercise, records and finished sessions; the link and exercise writes A2 lacks; Swift ports of the display logic for activities, charts, route, records and exercise history; recorder rows, fixtures and mock routes.
 - **Excluded:** screens; the live-session shapes (A3); finished-workout display logic (T-135).
 - **Acceptance:** a decode test per endpoint, including missing values; ported tests give the PWA's strings; request bodies match `docs/api.md`; no A4 view conforms to `CacheableView`.
+- **Part 1 done (Opus, 2026-12-22):** models, calls, ports, recorder and mock; all code read; 232 Swift tests and 29 script tests pass on Windows. **Open:** recording the fixtures from the local database (needs the user's OK) and the tests on them.
+- **For later tasks:** the text of Garmin's strength sets (T-132) and `describeStepChange` (T-135) are not ported yet.
 
 ### T-131 History and Garmin activity lists — NOT STARTED
 - **Scope:** History and Garmin activities, with paging, from More.

@@ -50,17 +50,26 @@ enum JSNumber {
         return sign + String(digits.prefix(1)) + tail + "e" + (exponent < 0 ? "" : "+") + String(exponent)
     }
 
-    /// `value.toFixed(2)`, rounding the exact binary value with ties away from zero.
-    static func fixed2(_ value: Double) -> String {
-        if value == 0 { return "0.00" }
-        // `%.2f` rounds the exact value but sends ties to even. A double lies exactly between two
-        // hundredths only when it is an odd number of eighths, so nudge just those upward.
-        let eighths = abs(value) * 8
-        if eighths == eighths.rounded(.down), eighths.truncatingRemainder(dividingBy: 2) == 1 {
-            let magnitude = String(format: "%.2f", abs(value).nextUp)
+    /// `value.toFixed(1)`.
+    static func fixed1(_ value: Double) -> String { fixed(value, places: 1) }
+
+    /// `value.toFixed(2)`.
+    static func fixed2(_ value: Double) -> String { fixed(value, places: 2) }
+
+    /// `value.toFixed(places)` for 1 or 2 places: rounds the exact binary value with ties away from zero.
+    private static func fixed(_ value: Double, places: Int) -> String {
+        let format = "%.\(places)f"
+        // -0.0 prints without its sign, as in JavaScript.
+        if value == 0 { return String(format: format, 0.0) }
+        // `%f` rounds the exact value but sends ties to even. A double lies exactly between two results
+        // only when it is an odd number of quarters (1 place) or eighths (2 places), so nudge just those
+        // upward.
+        let parts = abs(value) * (places == 1 ? 4 : 8)
+        if parts == parts.rounded(.down), parts.truncatingRemainder(dividingBy: 2) == 1 {
+            let magnitude = String(format: format, abs(value).nextUp)
             return value < 0 ? "-" + magnitude : magnitude
         }
-        return String(format: "%.2f", value)
+        return String(format: format, value)
     }
 
     /// `value.toLocaleString("en-US")` for values with at most three decimals.

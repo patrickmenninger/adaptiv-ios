@@ -19,6 +19,10 @@ public struct DayStamp: Sendable, Equatable {
 /// answers that carry Garmin activity values. Health metrics (sleep, HRV, resting heart rate, Body
 /// Battery) may be stored. `ViewCache` only accepts types that conform here, so an activity view
 /// cannot be stored by mistake.
+///
+/// No history, activity, exercise, record or session view is stored either (decision A4-4): `/history`,
+/// `/history/garmin`, `/activities`, `/activities/:id`, `/exercises`, `/exercises/:id`, `/records` and
+/// `/sessions/:id`.
 public protocol CacheableView: APIView, Equatable {
     /// A fixed file name of letters only.
     static var cacheKey: String { get }

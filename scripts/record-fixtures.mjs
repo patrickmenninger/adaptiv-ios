@@ -27,10 +27,20 @@ export const ENDPOINTS = [
   { path: "/v1/views/catalog", file: "catalog.json" },
   { path: "/v1/views/templates?archived=1", file: "templates.json" },
   { path: "/v1/views/active-session", file: "active-session.json" },
+  { path: "/v1/views/history", file: "history.json" },
+  { path: "/v1/views/activities", file: "activities.json" },
+  { path: "/v1/views/exercises?archived=1", file: "exercises.json" },
+  { path: "/v1/views/records", file: "records.json" },
 ];
 
 /** The catalog is the whole exercise database, so only its first items are kept. */
 export const CATALOG_LIMIT = 40;
+
+/** A track can have thousands of samples, so only the first ones are kept. An hour and a bit at 5 s fits whole. */
+export const SAMPLE_LIMIT = 1000;
+
+/** The most pages of a list that are searched for an id. */
+const PAGE_LIMIT = 3;
 
 export class RecordError extends Error {
   constructor(message) {
@@ -121,6 +131,35 @@ export function conflictDates(entries, today) {
   return [...dates, day.toISOString().slice(0, 10)];
 }
 
+/** Cuts every parallel array of `view.samples` to SAMPLE_LIMIT points. Laps are not parallel to them. */
+export function limitSamples(view) {
+  const samples = view.samples;
+  if (samples?.t_s?.length > SAMPLE_LIMIT) {
+    for (const [key, values] of Object.entries(samples)) {
+      if (key !== "laps" && Array.isArray(values)) samples[key] = values.slice(0, SAMPLE_LIMIT);
+    }
+  }
+  return view;
+}
+
+/** The rows of `first` and of the pages after it, at most PAGE_LIMIT pages. */
+async function listRows(get, route, first) {
+  const rows = [...(first.rows ?? [])];
+  let cursor = first.nextCursor;
+  for (let page = 1; page < PAGE_LIMIT && cursor; page += 1) {
+    const body = await get(`${route}?before=${encodeURIComponent(cursor)}`);
+    rows.push(...body.rows);
+    cursor = body.nextCursor;
+  }
+  return rows;
+}
+
+const validPoints = (samples) =>
+  (samples?.lat ?? []).filter((lat, i) => lat != null && samples.lon?.[i] != null).length;
+
+const hasHeartRate = (view) =>
+  view.activity.avg_hr_bpm != null || (view.samples?.hr_bpm ?? []).some((value) => value != null);
+
 const hasRepeat = (view) => view.workout.planned_cardio_steps.some((step) => step.step_type === "repeat");
 
 /**
@@ -187,7 +226,95 @@ export async function collect(get) {
     const path = `/v1/views/templates/${template.id}`;
     rows.push({ file: `template-${kind}.json`, path, body: await get(path) });
   }
+  await collectTraining(get, answers, rows, required);
   return rows;
+}
+
+/** History, activities, exercises and finished sessions: the details whose ids the lists give. */
+async function collectTraining(get, answers, rows, required) {
+  const seen = new Map();
+  /** A detail answer, read once. */
+  async function detail(path) {
+    if (!seen.has(path)) seen.set(path, limitSamples(await get(path)));
+    return seen.get(path);
+  }
+  /** Records the first of `candidates` that `accepts`. */
+  async function find(file, route, candidates, accepts, what) {
+    for (const { id } of candidates) {
+      const path = `${route}/${id}`;
+      const body = await detail(path);
+      if (accepts(body)) {
+        rows.push({ file, path, body });
+        return;
+      }
+    }
+    required(false, what);
+  }
+
+  const history = await listRows(get, "/v1/views/history", answers.get("history.json"));
+  required(history.length > 0, "finished session");
+  const ids = (answers.get("history.json").rows ?? []).map((row) => row.id).join(",");
+  const garminPath = `/v1/views/history/garmin?ids=${ids}`;
+  rows.push({ file: "history-garmin.json", path: garminPath, body: await get(garminPath) });
+
+  // One pass over the activities, so that no more details are read than needed.
+  const wanted = {
+    "activity-gps.json": {
+      what: "activity with a track, heart rate and laps",
+      accepts: (v) => validPoints(v.samples) >= 2 && hasHeartRate(v) && (v.samples?.laps?.length ?? 0) > 0,
+      heartRate: true,
+    },
+    "activity-no-gps.json": {
+      what: "activity with heart rate and no track",
+      accepts: (v) => validPoints(v.samples) === 0 && hasHeartRate(v),
+      heartRate: true,
+    },
+    "activity-no-hr.json": {
+      what: "activity without heart rate",
+      accepts: (v) => !hasHeartRate(v),
+      heartRate: false,
+    },
+  };
+  const missing = new Set(Object.keys(wanted));
+  for (const row of await listRows(get, "/v1/views/activities", answers.get("activities.json"))) {
+    if (missing.size === 0) break;
+    const heartRate = row.avg_hr_bpm != null;
+    if (![...missing].some((file) => wanted[file].heartRate === heartRate)) continue;
+    const path = `/v1/views/activities/${row.id}`;
+    const body = await detail(path);
+    const file = [...missing].find((name) => wanted[name].accepts(body));
+    if (file) {
+      missing.delete(file);
+      rows.push({ file, path, body });
+    }
+  }
+  for (const file of missing) required(false, wanted[file].what);
+
+  // Exercises with a record first: they are the likely ones.
+  const withRecords = answers.get("records.json").strength ?? [];
+  const library = answers.get("exercises.json").exercises ?? [];
+  const exerciseIds = new Set([...withRecords, ...library].map((e) => e.id));
+  await find(
+    "exercise.json", "/v1/views/exercises", [...exerciseIds].map((id) => ({ id })),
+    (v) => v.history.length > 0 && (v.records?.length ?? 0) > 0, "exercise with history and records",
+  );
+
+  // Completed ones first.
+  const sessions = [...history].sort((a, b) => Number(b.status === "completed") - Number(a.status === "completed"));
+  const logged = (kind) => sessions.filter((s) => s.kind === kind && s.source === "logged");
+  await find(
+    "session-strength.json", "/v1/views/sessions", logged("strength").filter((s) => s.set_count > 0),
+    (v) => v.mode === "finished_strength", "finished strength session with sets",
+  );
+  await find(
+    "session-cardio.json", "/v1/views/sessions", logged("cardio"),
+    (v) => v.mode === "finished_cardio" && (v.reps.status === "matched" || v.paceLine != null),
+    "finished cardio session with matched reps or a pace line",
+  );
+  await find(
+    "session-garmin.json", "/v1/views/sessions", sessions.filter((s) => s.source === "garmin"),
+    (v) => v.mode.startsWith("finished_") && v.session.source === "garmin", "session recorded from Garmin",
+  );
 }
 
 /** The rows to write. Every name in `only` must be a recorded file. */
@@ -206,7 +333,7 @@ export function recordingMetadata(rows, previous, recordedOn) {
     recordedOn,
     source: "local Supabase with adaptiv's synthetic seed data; no real person's data",
     recorder: "scripts/record-fixtures.mjs",
-    note: `catalog.json holds only the first ${CATALOG_LIMIT} items`,
+    note: `catalog.json holds only the first ${CATALOG_LIMIT} items; samples only the first ${SAMPLE_LIMIT} points`,
     endpoints: [...kept, ...rows.map(({ path, file }) => ({ path, file }))],
   };
 }
