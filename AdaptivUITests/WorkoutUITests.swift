@@ -88,6 +88,7 @@ final class WorkoutUITests: UITestCase {
     }
 
     func testLargeText() throws {
+        try fullRunOnly()
         let cardio = try changedAnswer("workout-cardio") { _ in }
         try openWorkout(largeText: true, routes: [workoutRoute(body: cardio)])
         require(workoutStart, "start button")

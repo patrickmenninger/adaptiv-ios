@@ -1,7 +1,7 @@
 import XCTest
 
-/// The workout screen's writes: start and discard, reschedule, skip, unskip and delete, a refusal and
-/// answers that get lost. The mock does not change after a write, so routes say what is read next.
+/// The workout screen's writes: start and discard, reschedule, skip and delete, a refusal and an
+/// answer that gets lost. The mock does not change after a write, so routes say what is read next.
 final class WorkoutActionUITests: UITestCase {
     /// The id the mock gives a session it starts.
     private static let sessionId = "00000000-0000-4000-8000-00000000f002"
@@ -115,17 +115,6 @@ final class WorkoutActionUITests: UITestCase {
         XCTAssertEqual(try recordedWrites().count, 1)
     }
 
-    func testUnskip() throws {
-        try openWorkout(routes: [
-            workoutRoute(body: try skipped(), times: 1), workoutRoute(body: try strength()),
-        ])
-        require(workoutStatus, "status")
-        openWorkoutMenu("Unskip")
-        require(workoutStart, "planned again")
-        XCTAssertEqual(workoutStatus.label, "Status: Planned")
-        XCTAssertEqual(try recordedWrites().map(\.path), ["/v1/workouts/\(Self.homeWorkoutId)/unskip"])
-    }
-
     func testDeleteSaysWhatIsLost() throws {
         let completed = try changedAnswer("workout-completed") { _ in }
         try openWorkout(routes: [workoutRoute(body: completed)])
@@ -151,6 +140,7 @@ final class WorkoutActionUITests: UITestCase {
     }
 
     func testLostAnswerThatWasSaved() throws {
+        try skipInDarkMode()
         try openWorkout(routes: [
             workoutRoute(body: try strength(), times: 1), workoutRoute(body: try skipped()),
             UITestRoute("POST /v1/workouts/*/skip", status: 500),
@@ -160,34 +150,6 @@ final class WorkoutActionUITests: UITestCase {
         app.buttons[AccessibilityID.skipSubmit].tap()
         requireGone(app.buttons[AccessibilityID.skipSubmit], "sheet: the reload shows it was saved")
         require(element(containing: "Reason: Ill"), "skipped workout")
-        XCTAssertEqual(try recordedWrites().count, 1, "sent once")
-    }
-
-    func testLostAnswerThatWasNotSaved() throws {
-        try openWorkout(routes: [
-            workoutRoute(body: try strength()), UITestRoute("POST /v1/workouts/*/skip", status: 500),
-        ])
-        openWorkoutMenu("Skip")
-        typeReason(AccessibilityID.skipReason, "Ill")
-        app.buttons[AccessibilityID.skipSubmit].tap()
-        require(element(containing: "Check before trying again."), "error")
-        XCTAssertEqual(app.textFields[AccessibilityID.skipReason].value as? String, "Ill")
-        XCTAssertEqual(try recordedWrites().count, 1, "sent once")
-    }
-
-    func testLostDeleteAnswer() throws {
-        try openWorkout(routes: [
-            workoutRoute(body: try strength(), times: 1),
-            UITestRoute("GET /v1/views/workouts/*", status: 404),
-            UITestRoute("POST /v1/workouts/*/delete", status: 500),
-        ])
-        require(app.staticTexts["Upper Body Strength"], "title")
-        openWorkoutMenu("Delete")
-        let confirm = app.buttons[AccessibilityID.deleteConfirm]
-        reveal(confirm)
-        confirm.tap()
-        requireHome()
-        requireGone(confirm, "sheet")
         XCTAssertEqual(try recordedWrites().count, 1, "sent once")
     }
 }

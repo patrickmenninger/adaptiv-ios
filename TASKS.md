@@ -129,7 +129,9 @@ Decisions (user, 2026-12-22):
 - **A2-4** Calendar answers stay in memory, because `done` carries Garmin activity values (adaptiv P34-2).
 - Sessions, activities, exercise pages and full goals show "coming later" screens until A3–A5.
 
-**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and UI tests in light and dark) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots.
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light-mode UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-119 (`full` input of the Build workflow).
+
+**Faster checks (user, 2026-12-22):** the UI tests for unskip, a lost answer that was not saved, a lost delete answer, and the profile's offline copy were removed. The next task may start while CI runs; none is DONE before its CI is green.
 
 ### T-112 Data layer, fixtures and mock server — DONE (2026-12-22)
 - **Scope:** models and calls for every read and write A2 uses; encoding rules (lower-case UUIDs, explicit `null`); recorded fixtures; a UI-test mock that answers these routes from fixtures.
@@ -168,4 +170,4 @@ Decisions (user, 2026-12-22):
 - **Acceptance:** conflicts offer add or replace; nothing starts while a workout is running.
 
 ### T-119 Close-out (Opus) — NOT STARTED
-- **Scope:** plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.
+- **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.

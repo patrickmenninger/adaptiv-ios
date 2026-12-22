@@ -30,6 +30,19 @@ class UITestCase: XCTestCase {
         continueAfterFailure = false
     }
 
+    // MARK: - Which run
+
+    /// For large text and other looks-only tests: they run in the full run at the end of a milestone,
+    /// not on every push.
+    func fullRunOnly() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["ADAPTIV_FULL"] == "1", "full run only")
+    }
+
+    /// For tests without screenshots: dark mode cannot change their result.
+    func skipInDarkMode() throws {
+        try XCTSkipIf(appearanceName == "dark", "no screenshots")
+    }
+
     // MARK: - Launch
 
     /// - Parameters:

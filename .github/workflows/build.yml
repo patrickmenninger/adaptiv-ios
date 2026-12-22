@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      full:
+        description: Also run the UI tests in dark mode and with large text (end of a milestone)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -67,11 +72,12 @@ jobs:
   ui-test:
     name: UI tests and screenshots (${{ matrix.appearance }}, ${{ matrix.group }})
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        appearance: [light, dark]
+        # A push runs light mode only. Dark mode and large text run once per milestone (`full`).
+        appearance: ${{ fromJSON(inputs.full && '["light", "dark"]' || '["light"]') }}
         # Two groups at the same time. `screens` is everything that is not in `foundation`, so a new
         # test class always runs.
         group: [foundation, screens]
@@ -143,6 +149,7 @@ jobs:
         env:
           # xcodebuild hands TEST_RUNNER_ variables to the tests, without the prefix.
           TEST_RUNNER_ADAPTIV_APPEARANCE: ${{ matrix.appearance }}
+          TEST_RUNNER_ADAPTIV_FULL: ${{ inputs.full && '1' || '0' }}
           SELECT: ${{ matrix.group == 'foundation' && 'only' || 'skip' }}
         # A cold simulator sometimes drops a tap, so a failed test runs once more. A real bug fails twice.
         run: |
@@ -156,6 +163,8 @@ jobs:
             -derivedDataPath build/DerivedData \
             "-$SELECT-testing:AdaptivUITests/SignInUITests" \
             "-$SELECT-testing:AdaptivUITests/ProfileUITests" \
+            "-$SELECT-testing:AdaptivUITests/CalendarUITests" \
+            "-$SELECT-testing:AdaptivUITests/ReviewUITests" \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure \
             -test-iterations 2 \

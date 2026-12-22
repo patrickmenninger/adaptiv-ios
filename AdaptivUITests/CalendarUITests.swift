@@ -141,6 +141,7 @@ final class CalendarUITests: UITestCase {
     }
 
     func testLargeText() throws {
+        try fullRunOnly()
         try launch(.normal, largeText: true)
         openCalendar()
         require(entry(Self.swimId), "week")
