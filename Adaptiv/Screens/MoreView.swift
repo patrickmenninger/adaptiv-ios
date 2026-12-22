@@ -78,6 +78,7 @@ struct MoreView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                ProfileCard()
                 Text("Everything else in adaptiv.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)

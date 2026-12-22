@@ -88,7 +88,7 @@ Decisions:
 - **Deliberate differences from the PWA:** More has no "Widgets" row until A6; unbuilt screens point to the web app; tabs use SF Symbols.
 - **Not verified yet:** how anything looks or behaves on screen (T-110 and the device checklist).
 
-### T-109 (A1.1) Fixtures, Home and Settings models, view cache — IN PROGRESS
+### T-109 (A1.1) Fixtures, Home and Settings models, view cache — IN REVIEW
 - **Depends on:** B4 closed (it closed on 2026-12-22). The local database already holds the synthetic seed, so recording signs in and sends GETs only: no reseed or reset.
 - **Scope:** fixture recorder; models; per-user device cache; profile shown in More.
 - **Acceptance:** recorded and null-case fixtures decode, from the synthetic seed only; missing stays nil; the cache is cleared on sign-out and never holds Garmin activity data (adaptiv P34-2).

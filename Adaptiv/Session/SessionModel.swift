@@ -26,16 +26,20 @@ final class SessionModel {
     private(set) var launchAttempt = 0
 
     let environment: AdaptivEnvironment?
+    /// Nil only with a configuration error.
+    let dependencies: AppDependencies?
     private let auth: AuthClient?
     private let logger = Logger(subsystem: "Adaptiv", category: "session")
 
     init(dependencies: Result<AppDependencies, ConfigurationError>) {
         switch dependencies {
         case .success(let loaded):
+            self.dependencies = loaded
             auth = loaded.auth
             environment = loaded.environment
             state = .launching
         case .failure(let error):
+            self.dependencies = nil
             auth = nil
             environment = nil
             state = .configurationError(error.description)
@@ -53,6 +57,8 @@ final class SessionModel {
             return
         }
         for await authState in await auth.authStates() {
+            // Before the screens change, and also for a launch that starts signed out.
+            await followInCache(authState)
             apply(authState)
         }
     }
@@ -66,7 +72,9 @@ final class SessionModel {
     func signIn(email: String, password: String) async -> String? {
         guard let auth else { return nil }
         do {
-            apply(try await auth.signIn(email: email, password: password))
+            let authState = try await auth.signIn(email: email, password: password)
+            await followInCache(authState)
+            apply(authState)
             return nil
         } catch {
             // The type only: no error from here may put input or a response into the log.
@@ -79,6 +87,7 @@ final class SessionModel {
         guard let auth, !isSigningOut else { return }
         isSigningOut = true
         let result = await auth.signOut()
+        await followInCache(.signedOut)
         sessionEnded = false
         state = .signedOut
         isSigningOut = false
@@ -88,6 +97,15 @@ final class SessionModel {
         if let storageError = result.storageError {
             logger.error("Removing the session failed: \(String(describing: storageError), privacy: .public)")
             showsSignOutProblem = true
+        }
+    }
+
+    /// Clears cached views at sign-out, at a refused refresh and when another user signs in.
+    private func followInCache(_ authState: AuthState) async {
+        do {
+            try await dependencies?.cache.follow(authState)
+        } catch {
+            logger.error("Clearing the view cache failed: \(String(describing: type(of: error)), privacy: .public)")
         }
     }
 

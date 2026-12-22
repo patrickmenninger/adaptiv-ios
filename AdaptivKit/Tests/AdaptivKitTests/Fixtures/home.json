@@ -1,0 +1,345 @@
+{
+  "today": "2026-12-22",
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "distanceUnit": "km",
+  "displayName": "Alex",
+  "keyNotice": null,
+  "recovery": {
+    "state": "ok",
+    "wakeDate": "2026-12-22",
+    "sleepScore": {
+      "value": 75,
+      "qualifier": "fair"
+    },
+    "hrvStatus": "balanced",
+    "sleepDuration_s": 26220,
+    "hrv_ms": 63,
+    "bodyBatteryAtWake": 47,
+    "lastDataDate": "2026-12-22",
+    "changes": {
+      "sleep": -0.228310502283105,
+      "hrv": -1.5625,
+      "bodyBattery": -16.071428571428573
+    }
+  },
+  "night": {
+    "wakeDate": "2026-12-22",
+    "sleep": {
+      "totalS": 26220,
+      "deltaS": 1220,
+      "times": {
+        "bed": "10:19 PM",
+        "wake": "6:05 AM"
+      },
+      "stages": {
+        "deepS": 3974,
+        "lightS": 16711,
+        "remS": 5535,
+        "awakeS": 1740
+      }
+    },
+    "series": {
+      "hrv": [
+        58,
+        null,
+        57,
+        65,
+        65,
+        64,
+        63
+      ],
+      "battery": [
+        58,
+        null,
+        44,
+        62,
+        52,
+        56,
+        47
+      ],
+      "rhr": [
+        53,
+        null,
+        51,
+        51,
+        51,
+        51,
+        51
+      ],
+      "stress": [
+        27,
+        null,
+        31,
+        27,
+        29,
+        32,
+        34
+      ]
+    },
+    "hrvBaseline": {
+      "low": 55,
+      "high": 71
+    },
+    "batteryHigh": 52,
+    "rhrAvg7": 51,
+    "stress": {
+      "value": 34,
+      "date": "2026-12-22"
+    }
+  },
+  "garminSyncedAt": "2026-12-22T16:08:44.272137+00:00",
+  "underway": 0,
+  "todays": [
+    {
+      "id": "40de002f-f8b4-4901-9dbc-ba43e5992124",
+      "title": "Upper Body Strength",
+      "scheduledTime": "06:30:00",
+      "plannedDurationS": 4500,
+      "kind": "strength",
+      "sport": null,
+      "status": "planned",
+      "replaced": false,
+      "adhoc": false,
+      "sessionId": null,
+      "note": null,
+      "exerciseCount": 6,
+      "plannedDistanceM": null,
+      "exerciseNames": [
+        "Bench Press",
+        "Barbell Row",
+        "Pull-ups",
+        "Dumbbell Shoulder Press",
+        "Triceps Pushdown",
+        "Incline Dumbbell Curl"
+      ],
+      "startedAt": null,
+      "exercisesDone": null,
+      "strip": null
+    },
+    {
+      "id": "d13bf6b7-52dc-44da-90cb-dd8c20cad474",
+      "title": "Easy Run, Zone 2",
+      "scheduledTime": "18:00:00",
+      "plannedDurationS": 3300,
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "replaced": false,
+      "adhoc": false,
+      "sessionId": null,
+      "note": null,
+      "exerciseCount": null,
+      "plannedDistanceM": null,
+      "exerciseNames": null,
+      "startedAt": null,
+      "exercisesDone": null,
+      "strip": [
+        {
+          "kind": "work",
+          "seconds": 3300
+        }
+      ]
+    }
+  ],
+  "replaceable": [
+    {
+      "id": "40de002f-f8b4-4901-9dbc-ba43e5992124",
+      "title": "Upper Body Strength"
+    },
+    {
+      "id": "d13bf6b7-52dc-44da-90cb-dd8c20cad474",
+      "title": "Easy Run, Zone 2"
+    }
+  ],
+  "generalNote": {
+    "count": 2,
+    "top": "caution"
+  },
+  "activeSessionId": null,
+  "volume": {
+    "run": {
+      "distanceM": 0,
+      "done": 0,
+      "planned": 4
+    },
+    "swim": {
+      "distanceM": 3400,
+      "done": 1,
+      "planned": 2
+    },
+    "bike": {
+      "distanceM": 0,
+      "done": 0,
+      "planned": 3
+    },
+    "strength": {
+      "done": 0,
+      "planned": 3
+    }
+  },
+  "volumePlannedM": {
+    "run": null,
+    "swim": 3500,
+    "bike": null
+  },
+  "goal": {
+    "id": "0de0c0de-0000-4000-8000-000000000001",
+    "name": "Half Ironman",
+    "goalType": "half_ironman",
+    "priority": "primary",
+    "targetDate": "2027-02-28",
+    "progress": {
+      "daysToTarget": 68,
+      "milestonesTotal": 4,
+      "milestonesPast": 1
+    },
+    "milestones": [
+      {
+        "id": "4232da92-c44f-4eac-8b9b-47332b0eb1c2",
+        "name": "5 km time trial",
+        "date": "2026-12-01",
+        "kind": "milestone"
+      },
+      {
+        "id": "87abb520-81da-43a7-818f-0e921d43703f",
+        "name": "Open-water swim, 1.9 km",
+        "date": "2027-01-07",
+        "kind": "milestone"
+      },
+      {
+        "id": "0a5c302d-e69e-4abd-873c-c4c1dc53ab0e",
+        "name": "Long brick: 80 km ride + 10 km run",
+        "date": "2027-01-29",
+        "kind": "milestone"
+      },
+      {
+        "id": "04dffdd3-17e4-407c-b071-fb8b61041817",
+        "name": "Olympic-distance tune-up race",
+        "date": "2027-02-12",
+        "kind": "event"
+      }
+    ],
+    "image": {
+      "src": "/goals/half-ironman-default-v1.webp",
+      "alt": "Three cyclists on a road"
+    },
+    "distanceLabel": null,
+    "phases": {
+      "groups": [
+        {
+          "key": "0de0c0de-0000-4000-8000-0000000000a1:2026-11-09",
+          "label": "Base",
+          "weeks": [
+            {
+              "weekStart": "2026-11-09",
+              "hours": 9.083333333333334,
+              "state": "past"
+            },
+            {
+              "weekStart": "2026-11-16",
+              "hours": 7.416666666666667,
+              "state": "past"
+            },
+            {
+              "weekStart": "2026-11-23",
+              "hours": 9.416666666666666,
+              "state": "past"
+            },
+            {
+              "weekStart": "2026-11-30",
+              "hours": 9.666666666666666,
+              "state": "past"
+            },
+            {
+              "weekStart": "2026-12-07",
+              "hours": 9.833333333333334,
+              "state": "past"
+            }
+          ]
+        },
+        {
+          "key": "0de0c0de-0000-4000-8000-0000000000a2:2026-12-14",
+          "label": "Build",
+          "weeks": [
+            {
+              "weekStart": "2026-12-14",
+              "hours": 9.583333333333334,
+              "state": "past"
+            },
+            {
+              "weekStart": "2026-12-21",
+              "hours": 12.75,
+              "state": "current"
+            },
+            {
+              "weekStart": "2026-12-28",
+              "hours": 10.083333333333334,
+              "state": "future"
+            },
+            {
+              "weekStart": "2027-01-04",
+              "hours": 3.1666666666666665,
+              "state": "future"
+            },
+            {
+              "weekStart": "2027-01-11",
+              "hours": null,
+              "state": "future"
+            }
+          ]
+        },
+        {
+          "key": "0de0c0de-0000-4000-8000-0000000000a3:2027-01-18",
+          "label": "Peak",
+          "weeks": [
+            {
+              "weekStart": "2027-01-18",
+              "hours": null,
+              "state": "future"
+            },
+            {
+              "weekStart": "2027-01-25",
+              "hours": null,
+              "state": "future"
+            },
+            {
+              "weekStart": "2027-02-01",
+              "hours": null,
+              "state": "future"
+            }
+          ]
+        },
+        {
+          "key": "0de0c0de-0000-4000-8000-0000000000a4:2027-02-08",
+          "label": "Taper",
+          "weeks": [
+            {
+              "weekStart": "2027-02-08",
+              "hours": null,
+              "state": "future"
+            },
+            {
+              "weekStart": "2027-02-15",
+              "hours": null,
+              "state": "future"
+            }
+          ]
+        },
+        {
+          "key": "0de0c0de-0000-4000-8000-0000000000a5:2027-02-22",
+          "label": "Race week",
+          "weeks": [
+            {
+              "weekStart": "2027-02-22",
+              "hours": null,
+              "state": "future"
+            }
+          ]
+        }
+      ],
+      "maxHours": 12.75
+    }
+  },
+  "otherGoals": 3
+}

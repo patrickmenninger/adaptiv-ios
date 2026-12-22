@@ -213,7 +213,7 @@ Porting tests:
 Shared rules for A1–A7:
 - **Screens follow the PWA's information and behaviour, with an iOS look (D-12):** same data, same units, same missing-data rules, same date boundaries. Show Garmin scores as Garmin's.
 - Every screen handles loading, empty, error and signed-out states.
-- Every network type lives in AdaptivKit and is decoded from **real JSON fixtures recorded from the Worker** (local `wrangler dev` with seed-demo data), committed under `AdaptivKit/Tests/Fixtures/`. Fixtures must contain no personal data: they come from the synthetic seed only.
+- Every network type lives in AdaptivKit and is decoded from **real JSON fixtures recorded from the Worker** (local `wrangler dev` with seed-demo data), committed under `AdaptivKit/Tests/AdaptivKitTests/Fixtures/` (recorded with `scripts/record-fixtures.mjs`). Fixtures must contain no personal data: they come from the synthetic seed only.
 - **App porting tests for every A milestone,** on top of §0.3:
   1. **Decode tests:** every endpoint the milestone uses has a fixture-decoding test, including a fixture with nulls where data is missing.
   2. **Formatting parity:** unit tests for the Swift ports of `src/domain` display logic used by the milestone (durations, units, week ranges, time formats). Their test cases are copied from the TS tests (`*.test.ts`) and must produce the same strings.

@@ -9,15 +9,15 @@ permissions:
   contents: read
 
 jobs:
-  config-test:
-    name: Config generator tests
+  script-tests:
+    name: Script tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
 
       - name: node --test
-        run: node --test scripts/make-config.test.mjs
+        run: node --test scripts/make-config.test.mjs scripts/record-fixtures.test.mjs
 
   test:
     name: AdaptivKit tests

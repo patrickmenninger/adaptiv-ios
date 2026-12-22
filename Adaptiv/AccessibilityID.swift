@@ -14,5 +14,6 @@ enum AccessibilityID {
     static func moreRow(_ name: String) -> String { "more.\(name)" }
 
     static let signOut = "more.signOut"
+    static let profileCard = "more.profile"
     static let errorRetry = "error.retry"
 }

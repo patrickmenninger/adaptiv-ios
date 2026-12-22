@@ -9,7 +9,8 @@ let package = Package(
     ],
     targets: [
         .target(name: "AdaptivKit"),
-        .testTarget(name: "AdaptivKitTests", dependencies: ["AdaptivKit"]),
+        .testTarget(
+            name: "AdaptivKitTests", dependencies: ["AdaptivKit"], resources: [.copy("Fixtures")]),
     ],
     swiftLanguageModes: [.v6]
 )

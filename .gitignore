@@ -33,6 +33,8 @@ xcuserdata/
 # Swift Package Manager
 .build/
 .swiftpm/
+# Written by `swift test` on Windows for the test resource bundle
+AdaptivKit/Info.plist
 
 # Claude Code local settings
 .claude/settings.local.json

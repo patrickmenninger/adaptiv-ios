@@ -51,6 +51,11 @@ public struct APIClient: Sendable {
     private func perform<Response: Decodable & Sendable>(
         _ request: URLRequest, as type: Response.Type
     ) async throws -> Response {
+        try Self.decode(type, from: try await performData(request))
+    }
+
+    /// The body of a success answer.
+    private func performData(_ request: URLRequest) async throws -> Data {
         let token = try await auth.accessToken()
         var response = try await send(request, token: token)
         if response.status == 401 {
@@ -58,11 +63,22 @@ public struct APIClient: Sendable {
             response = try await send(request, token: fresh)
         }
         guard (200..<300).contains(response.status) else { throw APIError.from(response) }
+        return response.data
+    }
+
+    private static func decode<Response: Decodable>(_ type: Response.Type, from data: Data) throws -> Response {
         do {
-            return try JSONDecoder().decode(type, from: response.data)
+            return try JSONDecoder().decode(type, from: data)
         } catch {
             throw APIError.decodingFailure(error, type: type)
         }
+    }
+
+    /// Reads a view and also returns the bytes it was decoded from, so that they can be cached.
+    public func fetch<View: APIView>(_ type: View.Type) async throws -> (value: View, data: Data) {
+        let url = try makeURL(base: configuration.apiBaseURL, path: type.path)
+        let data = try await performData(URLRequest(url: url))
+        return (try Self.decode(type, from: data), data)
     }
 
     private func send(_ request: URLRequest, token: AccessToken) async throws -> HTTPResponse {

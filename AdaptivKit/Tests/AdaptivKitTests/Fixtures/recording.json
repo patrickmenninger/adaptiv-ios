@@ -1,0 +1,15 @@
+{
+  "recordedOn": "2026-12-22",
+  "source": "local Supabase with adaptiv's synthetic seed data; no real person's data",
+  "recorder": "scripts/record-fixtures.mjs",
+  "endpoints": [
+    {
+      "path": "/v1/views/home",
+      "file": "home.json"
+    },
+    {
+      "path": "/v1/views/settings",
+      "file": "settings.json"
+    }
+  ]
+}
