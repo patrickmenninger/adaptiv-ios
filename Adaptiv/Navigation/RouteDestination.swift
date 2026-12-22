@@ -14,6 +14,10 @@ struct RouteDestination: View {
         case .activities:
             ActivitiesScreen()
                 .activeWorkoutBar()
+        case .activity(let id):
+            ActivityScreen(id: id)
+                .id(id)
+                .activeWorkoutBar()
         case .session(let id) where id == activeSession.value?.session?.id:
             // The workout in progress is this screen, so its bar is left off.
             PlaceholderView(
@@ -56,7 +60,6 @@ struct RouteDestination: View {
     private var message: String {
         switch route {
         case .workout: "Workout details come in a later update."
-        case .activity: "Activities come in a later update."
         case .goal: "Goal details come in a later update."
         case .newWorkout: "Planning a workout comes in a later update."
         default: "This screen comes in a later update."

@@ -58,7 +58,7 @@ final class HistoryUITests: UITestCase {
         snap("62-activities")
 
         runRow.tap()
-        require(element(containing: "Activities come in a later update."), "activity placeholder")
+        require(element(containing: "No GPS track for this activity"), "the activity")
         goBack()
 
         scrollTo(older)
