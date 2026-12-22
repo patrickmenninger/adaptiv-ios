@@ -65,9 +65,13 @@ jobs:
           retention-days: 14
 
   ui-test:
-    name: UI tests and screenshots
+    name: UI tests and screenshots (${{ matrix.appearance }})
     runs-on: macos-26
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        appearance: [light, dark]
     steps:
       - uses: actions/checkout@v4
 
@@ -102,6 +106,8 @@ jobs:
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          # Each screenshot checks that this took effect.
+          xcrun simctl ui "$UDID" appearance ${{ matrix.appearance }}
           # For steady screenshots only; the tests do not depend on either.
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 \
             --wifiBars 3 --cellularBars 4 || echo "::warning::status bar not pinned"
@@ -128,6 +134,9 @@ jobs:
         run: grep -raqF "ADAPTIV_UITEST_SCENARIO" build/DerivedData/Build/Products/Debug-iphonesimulator/Adaptiv.app
 
       - name: UI tests
+        env:
+          # xcodebuild hands TEST_RUNNER_ variables to the tests, without the prefix.
+          TEST_RUNNER_ADAPTIV_APPEARANCE: ${{ matrix.appearance }}
         run: |
           xcodebuild test-without-building \
             -project Adaptiv.xcodeproj \
@@ -148,7 +157,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.appearance }}
           path: build/screenshots
           if-no-files-found: warn
           retention-days: 14
@@ -156,7 +165,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: ui-test-results
+          name: ui-test-results-${{ matrix.appearance }}
           path: build/UITests.xcresult
           if-no-files-found: ignore
           retention-days: 14
