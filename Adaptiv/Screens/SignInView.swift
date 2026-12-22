@@ -86,7 +86,7 @@ struct SignInView: View {
                 Text(isSubmitting ? "Signing in…" : "Sign in")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(AccentButtonStyle())
             .disabled(isSubmitting)
             .accessibilityIdentifier(AccessibilityID.signInButton)
         }

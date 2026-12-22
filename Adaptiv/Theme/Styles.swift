@@ -1,17 +1,18 @@
 import SwiftUI
 
-/// The one filled button (`primary` on `on-primary`).
-struct PrimaryButtonStyle: ButtonStyle {
+/// The web app's `primaryButton` class: the filled button of forms and error cards.
+/// Its `PrimaryButton` component (Home's Start, Calendar's "+") is another one, in `primary` / `on-primary`.
+struct AccentButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .fontWeight(.semibold)
-            .foregroundStyle(Theme.onPrimary)
+            .foregroundStyle(Theme.onWorkout)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .background(Theme.primary, in: Capsule())
+            .background(Theme.accent, in: Capsule())
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.5)
     }
 }

@@ -17,7 +17,7 @@ struct ErrorView: View {
                 .foregroundStyle(Theme.muted)
             if let retry {
                 Button("Try again", action: retry)
-                    .buttonStyle(PrimaryButtonStyle())
+                    .buttonStyle(AccentButtonStyle())
                     .padding(.top, 8)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
             }
