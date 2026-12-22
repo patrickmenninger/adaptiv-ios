@@ -6,11 +6,13 @@ struct RouteDestination: View {
 
     var body: some View {
         switch route {
-        case .session:
-            // The workout in progress is this screen, so its bar is left off.
-            PlaceholderView(
-                title: "Workout in progress", message: "Logging a workout comes in a later update.",
-                hint: "Log it in the web app for now.")
+        case .workout(let id):
+            WorkoutScreen(id: id)
+                .activeWorkoutBar()
+        case .session(let id):
+            // The bar of the workout this screen shows is left off.
+            SessionScreen(id: id)
+                .activeWorkoutBar(hiding: id)
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -23,6 +25,9 @@ struct RouteDestination: View {
         case .session: "Workout in progress"
         case .activity: "Activity"
         case .goal: "Goal"
+        case .exercise: "Exercise"
+        case .template: "General workout"
+        case .editWorkout: "Edit workout"
         case .goals: "Goals"
         case .recovery: "Recovery"
         case .calendar: "Calendar"
@@ -41,7 +46,9 @@ struct RouteDestination: View {
 
     private var message: String {
         switch route {
-        case .workout: "Workout details come in a later update."
+        case .exercise: "Exercise pages come in a later update."
+        case .template: "General workouts come in a later update."
+        case .editWorkout: "Editing a workout comes in a later update."
         case .activity: "Activities come in a later update."
         case .goal: "Goal details come in a later update."
         case .newWorkout: "Planning a workout comes in a later update."

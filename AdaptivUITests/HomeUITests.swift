@@ -12,7 +12,8 @@ final class HomeUITests: UITestCase {
     private var bar: XCUIElement { app.buttons[AccessibilityID.activeWorkoutBar] }
 
     func testPage() throws {
-        try launch(.normal)
+        // Today's workout is not a recorded one, so it is given the recorded strength workout.
+        try launch(.normal, routes: [UITestRoute("GET /v1/views/workouts/*", fixture: "workout-strength")])
         signInToHome()
         require(element(containing: ", Alex"), "greeting")
         require(recovery, "recovery")
@@ -30,7 +31,7 @@ final class HomeUITests: UITestCase {
 
         scrollTo(liftRow)
         liftRow.tap()
-        require(element(containing: "Workout details come in a later update."), "workout screen")
+        require(app.staticTexts["Upper Body Strength"], "workout screen")
     }
 
     func testLoadingThenErrorAndRetry() throws {
@@ -138,6 +139,7 @@ final class HomeUITests: UITestCase {
         require(bar, "workout bar on More")
         bar.tap()
         require(element(containing: "Log it in the web app for now."), "workout in progress screen")
+        require(app.buttons[AccessibilityID.sessionDiscard], "discard button")
         requireGone(bar, "workout bar on its own screen")
         snap("49-workout-in-progress")
     }

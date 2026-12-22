@@ -35,6 +35,14 @@ public struct RemoteState<Value: Sendable>: Sendable {
         isFetching = false
     }
 
+    /// What was asked for no longer exists, so what was there is dropped.
+    public mutating func remove(_ failure: UserFacingError?, request: Int) {
+        guard request == latest else { return }
+        value = nil
+        error = failure
+        isFetching = false
+    }
+
     /// Forgets everything, for another user. Answers still on their way are ignored.
     public mutating func reset() {
         value = nil

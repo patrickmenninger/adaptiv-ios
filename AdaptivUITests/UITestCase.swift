@@ -114,7 +114,7 @@ class UITestCase: XCTestCase {
     }
 
     /// Text can only be typed once the field has the keyboard.
-    private func focus(_ field: XCUIElement) {
+    func focus(_ field: XCUIElement) {
         let focused = NSPredicate(format: "hasKeyboardFocus == true")
         for _ in 0..<3 {
             let expectation = XCTNSPredicateExpectation(predicate: focused, object: field)
