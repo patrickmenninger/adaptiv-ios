@@ -15,7 +15,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B5 | adaptiv | Jobs on Workers: Garmin sync, weekly review, MCP, export, log (on dev) | NOT STARTED |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
-| A2 | adaptiv-ios | Today, calendar and planning | NOT STARTED |
+| A2 | adaptiv-ios | Today, calendar and planning | IN PROGRESS (run ahead of B5 and B6, user decision 2026-12-22) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | NOT STARTED |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
@@ -115,3 +115,51 @@ Decisions:
 - **User, 2026-12-22:** sign-ups are off for adaptiv-dev; SideStore refreshes both apps again.
 - **Released:** `main` fast-forwarded to `725fe42` (CI green, no test repeated) and Adaptiv 0.1.4 published for dev. The published ipa holds the dev API URL and no UI-test mock.
 - **On-device checks, confirmed by the user (2026-12-22):** updated in SideStore; signed in; the profile shows under More; still signed in after closing and reopening; the unbuilt tabs say so; signed out, and still signed out after reopening.
+
+## Milestone A2 — Today, calendar and planning (approved 2026-12-22)
+
+Plan: `docs/migration-plan.md` A2, §0.3 and the shared A-milestone rules. Branch `milestone/A2-planning` from `main`, in the worktree `.claude/worktrees/A2-planning`. The go-ahead covers T-112–T-119 without stops, and commits and pushes to this branch. Merging, releasing and production are not covered.
+
+`../adaptiv` is read-only for A2 while B5 runs: no edits, branch switches or builds there. Resets of the **local** database need the user's "database free" first.
+
+Decisions (user, 2026-12-22):
+- **A2-1** Start works now and opens a simple "in progress" screen that points to the web app and offers Discard. The logger is A3.
+- **A2-2** Home is one scrolling page, not the PWA's pull-down and swipe-up panels. The detailed recovery charts come in A5.
+- **A2-3** No goal photo: its address is on the web app's origin, which the app does not hold. A plain coloured header instead.
+- **A2-4** Calendar answers stay in memory, because `done` carries Garmin activity values (adaptiv P34-2).
+- Sessions, activities, exercise pages and full goals show "coming later" screens until A3–A5.
+
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and UI tests in light and dark) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots.
+
+### T-112 Data layer, fixtures and mock server — IN PROGRESS
+- **Scope:** models and calls for every read and write A2 uses; encoding rules (lower-case UUIDs, explicit `null`); recorded fixtures; a UI-test mock that answers these routes from fixtures.
+- **Excluded:** screens, display formatting, builder logic.
+- **Acceptance:** a decode test per endpoint, including missing values; request bodies match `docs/api.md`; a write without an answer is never resent and is reported as uncertain; Calendar, Garmin review, workout detail and template detail cannot be stored in `ViewCache`.
+
+### T-113 Home — NOT STARTED
+- **Scope:** Home as one page (A2-2): recovery summary, today, week volume, goal, notices, Garmin review card and sheet with its four actions, active-workout bar.
+- **Excluded:** recovery charts, goal pages, the Start sheet's builders (T-118).
+- **Acceptance:** numbers and labels equal the PWA; each part handles missing data alone; ported tests give the same strings.
+
+### T-114 Calendar — NOT STARTED
+- **Scope:** week and month views, day sheet, effort shades, consistency, Garmin review lines.
+- **Acceptance:** markers equal the PWA for 3 seeded weeks; week start follows the profile; days not loaded never show as empty.
+
+### T-115 Workout detail and actions — NOT STARTED
+- **Scope:** strength and cardio detail; start, reschedule, skip, unskip, delete; the "in progress" screen with Discard (A2-1).
+- **Acceptance:** delete names what is lost; a 409 shows the server's sentence and reloads; an uncertain write reloads before any error is shown.
+
+### T-116 Strength builder and exercise picker — NOT STARTED
+- **Scope:** create on one or several days, edit, picker with library and catalog.
+- **Acceptance:** ported builder and picker tests pass; an edit keeps row ids; leaving with unsaved changes asks first.
+
+### T-117 Cardio builder — NOT STARTED
+- **Scope:** steps, repeats, targets, units; create and edit.
+- **Acceptance:** as T-116; conversions equal the PWA.
+
+### T-118 Templates and Start workout sheet — NOT STARTED
+- **Scope:** list, detail, create, edit, archive, restore, assign with conflicts, start; the Start workout sheet on Home and Calendar.
+- **Acceptance:** conflicts offer add or replace; nothing starts while a workout is running.
+
+### T-119 Close-out (Opus) — NOT STARTED
+- **Scope:** plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.
