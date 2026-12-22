@@ -65,13 +65,16 @@ jobs:
           retention-days: 14
 
   ui-test:
-    name: UI tests and screenshots (${{ matrix.appearance }})
+    name: UI tests and screenshots (${{ matrix.appearance }}, ${{ matrix.group }})
     runs-on: macos-26
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         appearance: [light, dark]
+        # Two groups at the same time. `screens` is everything that is not in `foundation`, so a new
+        # test class always runs.
+        group: [foundation, screens]
     steps:
       - uses: actions/checkout@v4
 
@@ -140,6 +143,7 @@ jobs:
         env:
           # xcodebuild hands TEST_RUNNER_ variables to the tests, without the prefix.
           TEST_RUNNER_ADAPTIV_APPEARANCE: ${{ matrix.appearance }}
+          SELECT: ${{ matrix.group == 'foundation' && 'only' || 'skip' }}
         # A cold simulator sometimes drops a tap, so a failed test runs once more. A real bug fails twice.
         run: |
           set -o pipefail
@@ -150,6 +154,8 @@ jobs:
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/DerivedData \
+            "-$SELECT-testing:AdaptivUITests/SignInUITests" \
+            "-$SELECT-testing:AdaptivUITests/ProfileUITests" \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure \
             -test-iterations 2 \
@@ -167,7 +173,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots-${{ matrix.appearance }}
+          name: screenshots-${{ matrix.appearance }}-${{ matrix.group }}
           path: build/screenshots
           if-no-files-found: warn
           retention-days: 14
@@ -175,7 +181,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: ui-test-results-${{ matrix.appearance }}
+          name: ui-test-results-${{ matrix.appearance }}-${{ matrix.group }}
           path: build/UITests.xcresult
           if-no-files-found: ignore
           retention-days: 14
