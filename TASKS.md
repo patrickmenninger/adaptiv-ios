@@ -111,4 +111,6 @@ Decisions:
   - A1 porting tests: sign-in, refresh after expiry, sign-out, and no token in UserDefaults or in the text of any auth object pass with a stubbed Supabase Auth.
   - adaptiv, on an exported copy of `development` (`55fc6d2`): lint, typecheck, build (`check-bundle-secrets: OK`), `api/` typecheck, 524 unit tests and build (1,009,371 B) pass. `npm test`: 3654 pass, 2 fail, the same two as at B4: the `report-markdown` speed test (also alone, 1214 ms against 1000) and the `datasets` runaway guard (passes alone).
 - **Not run:** `supabase test db`, the `api/` local tests and the function smoke test, because B5 was using the local database and A1 changes nothing in adaptiv; the Release workflow (runs only from `main`); every on-device check.
-- **Open:** the user's go-ahead to merge and release; sign-ups confirmed off for adaptiv-dev before the release; the on-device checklist.
+- **Lost tap in CI:** on `0c8f300` (docs only) one light UI test failed. The screen recording shows no change at all after the tap on Try again, on a cold and very slow simulator, so the tap was lost. A failed UI test now runs once more and leaves a warning.
+- **User, 2026-12-22:** sign-ups are off for adaptiv-dev; SideStore refreshes both apps again.
+- **Open:** the user's go-ahead to merge and release; the on-device checklist.

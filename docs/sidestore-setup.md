@@ -58,6 +58,8 @@ Errors such as **HTTP 401**, **HTTP 503**, **`ADIProvisioningStart failed` (-450
 
 After any later Reset adi.pb, repeat steps 4–6. If it still fails, try the other server from step 2. Don't retry sign-in over and over: each failure is another request to Apple.
 
+**`-45061` "not provisioned for this server … adi_pb is not modern-profile state"** when refreshing (many reports since 2026-12-20, [#1836](https://github.com/SideStore/SideStore/issues/1836)): first only switch the Anisette server to **SideStore (New)** with Auto-Rotation off, then force-quit and refresh. Users report that this is often enough and it does not sign you out. Reset adi.pb signs you out, so leave it for last.
+
 Never tap **Reset to Defaults** in Anisette Client Configuration (it brings `macOS;` back). If SideStore offers to **revoke certificates** after a failed sign-in, decline.
 
 ## 4. How refresh works and the limits
@@ -95,6 +97,8 @@ The pairing file can expire after an update or reset, or at random. For refresh 
 2. If SideStore lists both a Lockdown and a Remote Pairing file, long-press **Remote Pairing → Set as Preferred** (iOS 17 and later need the Remote Pairing one), force-quit and reopen. One user fixed this error by importing the Lockdown file and then re-importing the Remote Pairing file.
 3. Replace the pairing file with iloader (step 5 above).
 4. Last resort: iPhone Settings → Developer → **Clear Trusted Computers**; Settings → Privacy & Security → Developer Mode off and on (restarts); plug in, tap Trust, and reinstall SideStore over the existing one with iloader (same Apple ID, keeps data).
+
+**"Pairing required … valid pairing file".** SideStore has no usable pairing file. Any 64-bit Windows PC works, not only the one used for the first setup: install iTunes and iloader, connect the phone, tap Trust, and place the pairing file into SideStore with iloader. On 2026-12-22 both apps refreshed again after this, on a second PC.
 
 For "pairing file format is ambiguous" errors the docs describe resetting the pairing files in SideStore (Settings > Pairing File Management > Reset Pairing Files), recreating the file with idevice_pair, and importing `ALTPairingFile.mobiledevicepairing`. Never commit a pairing file; `.gitignore` blocks them.
 

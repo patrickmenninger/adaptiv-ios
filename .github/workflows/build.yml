@@ -137,7 +137,10 @@ jobs:
         env:
           # xcodebuild hands TEST_RUNNER_ variables to the tests, without the prefix.
           TEST_RUNNER_ADAPTIV_APPEARANCE: ${{ matrix.appearance }}
+        # A cold simulator sometimes drops a tap, so a failed test runs once more. A real bug fails twice.
         run: |
+          set -o pipefail
+          status=0
           xcodebuild test-without-building \
             -project Adaptiv.xcodeproj \
             -scheme Adaptiv \
@@ -145,7 +148,11 @@ jobs:
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/DerivedData \
             -parallel-testing-enabled NO \
-            -resultBundlePath build/UITests.xcresult
+            -retry-tests-on-failure \
+            -test-iterations 2 \
+            -resultBundlePath build/UITests.xcresult | tee build/ui-tests.log || status=$?
+          grep -E "^Test Case .* failed \(" build/ui-tests.log | sed 's/^/::warning::/' || true
+          exit $status
 
       - name: Export screenshots
         if: always()
