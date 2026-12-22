@@ -1,0 +1,118 @@
+{
+  "workout": {
+    "id": "5f9a4015-9f81-42e9-8d53-1a6f5e48e59d",
+    "scheduled_date": "2026-12-21",
+    "scheduled_time": "07:00:00",
+    "original_scheduled_date": "2026-12-21",
+    "kind": "cardio",
+    "sport": "swim",
+    "title": "Swim, Endurance",
+    "instructions": "Continuous aerobic swim, count strokes per length.",
+    "planned_duration_s": 3600,
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "0de0c0de-0000-4000-8000-0000000000a2",
+    "status": "completed",
+    "status_reason": null,
+    "revision": 1,
+    "origin": "coach",
+    "replaced_by_planned_workout_id": null,
+    "template_id": null,
+    "planned_exercises": [],
+    "planned_cardio_steps": [
+      {
+        "id": "78644c40-0685-4441-9927-3e2b7e71d59c",
+        "parent_step_id": null,
+        "position": 0,
+        "step_type": "warmup",
+        "repeat_count": null,
+        "duration_s": null,
+        "distance_m": 200,
+        "notes": "Easy freestyle",
+        "targets": [],
+        "exercise_id": null
+      },
+      {
+        "id": "2a6ec867-635e-49ac-90d3-962e6c266f00",
+        "parent_step_id": null,
+        "position": 1,
+        "step_type": "active",
+        "repeat_count": null,
+        "duration_s": null,
+        "distance_m": 2100,
+        "notes": "Continuous, steady",
+        "targets": [],
+        "exercise_id": null
+      },
+      {
+        "id": "422d3b43-4e2f-41d6-8200-bad94413252e",
+        "parent_step_id": null,
+        "position": 2,
+        "step_type": "cooldown",
+        "repeat_count": null,
+        "duration_s": null,
+        "distance_m": 100,
+        "notes": "Easy",
+        "targets": [],
+        "exercise_id": null
+      }
+    ]
+  },
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "exercises": [],
+  "goal": {
+    "id": "0de0c0de-0000-4000-8000-000000000001",
+    "name": "Half Ironman"
+  },
+  "phaseName": "build",
+  "templateTitle": null,
+  "revisions": [],
+  "sessions": [
+    {
+      "id": "15316bba-1fe5-4c46-b29c-7600d3c45357",
+      "status": "completed",
+      "kind": "cardio",
+      "source": "logged",
+      "started_at": "2026-12-21T12:02:00+00:00"
+    }
+  ],
+  "activeSession": null,
+  "linkedActivity": {
+    "link_status": "confirmed",
+    "activity": {
+      "id": "1fa8a8ea-45a2-4955-acdd-615b09e97b9f",
+      "sport": "lap_swimming",
+      "avg_hr_bpm": 127,
+      "distance_m": 3400,
+      "duration_s": 3700,
+      "start_time": "2026-12-21T12:02:00+00:00"
+    }
+  },
+  "recommendations": [],
+  "deleteSummary": {
+    "origin": "coach",
+    "garmin": {
+      "count": 0,
+      "latestDate": null
+    },
+    "loggedStrength": {
+      "count": 0,
+      "setCount": 0,
+      "latestDate": null
+    },
+    "loggedCardio": {
+      "count": 1,
+      "latestDate": "2026-12-21"
+    },
+    "linkedActivities": 1
+  },
+  "menuActions": [
+    "delete"
+  ],
+  "canStart": false,
+  "replaced": false
+}

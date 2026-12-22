@@ -84,12 +84,14 @@ if grep -qF -e "AdaptivSupabaseAnonKey" -e "$ADAPTIV_SUPABASE_ANON_KEY" <<<"$wid
 fi
 echo "Configuration verified in the app's Info.plist ($ADAPTIV_ENV)"
 
-# The UI-test mock is compiled into Debug builds only. This name is in that code and is longer than the
-# 15 bytes Swift can keep out of the binary's string data; the UI-test job checks that a Debug build has it.
-if grep -raqF "ADAPTIV_UITEST_SCENARIO" "$APP"; then
-  echo "ERROR: the UI-test mock is in the Release app" >&2
-  exit 1
-fi
+# The UI-test mock is compiled into Debug builds only. These names are in that code and are longer than the
+# 15 bytes Swift can keep out of the binary's string data; the UI-test job checks that a Debug build has them.
+for marker in ADAPTIV_UITEST_SCENARIO ADAPTIV_UITEST_FIXTURES ADAPTIV_UITEST_ROUTES; do
+  if grep -raqF "$marker" "$APP"; then
+    echo "ERROR: the UI-test mock is in the Release app ($marker)" >&2
+    exit 1
+  fi
+done
 
 # Ad-hoc sign: extension first, then the app.
 codesign -f -s - --entitlements "$EXT_ENT" "$APPEX"

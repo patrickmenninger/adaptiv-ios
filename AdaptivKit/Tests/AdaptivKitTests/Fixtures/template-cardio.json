@@ -1,0 +1,105 @@
+{
+  "template": {
+    "id": "5eed0000-0000-4000-8000-000000000021",
+    "kind": "cardio",
+    "sport": "run",
+    "title": "Parity Tempo Run",
+    "payload": {
+      "kind": "cardio",
+      "title": "Parity Tempo Run",
+      "planned_duration_s": 2400,
+      "sport": "run",
+      "steps": [
+        {
+          "step_type": "warmup",
+          "duration_s": 600,
+          "targets": [
+            {
+              "metric": "hr_zone",
+              "low": 1,
+              "high": 2
+            }
+          ]
+        },
+        {
+          "step_type": "repeat",
+          "repeat_count": 3,
+          "children": [
+            {
+              "step_type": "active",
+              "duration_s": 360,
+              "targets": [
+                {
+                  "metric": "pace_s_per_km",
+                  "low": 270,
+                  "high": 290
+                }
+              ]
+            },
+            {
+              "step_type": "recovery",
+              "duration_s": 120
+            }
+          ]
+        },
+        {
+          "step_type": "cooldown",
+          "duration_s": 360
+        }
+      ]
+    },
+    "updated_at": "2026-12-22T18:59:12.661093+00:00",
+    "archived_at": null
+  },
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "weekStart": 1,
+  "today": "2026-12-22",
+  "exercises": [],
+  "goals": [
+    {
+      "id": "0de0c0de-0000-4000-8000-000000000001",
+      "name": "Half Ironman"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000011",
+      "name": "Parity Autumn 10k"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000013",
+      "name": "Parity Spring Half"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000010",
+      "name": "Parity Gravel Century"
+    }
+  ],
+  "upcoming": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000031",
+      "scheduled_date": "2026-12-26",
+      "scheduled_time": "18:00:00",
+      "status": "planned"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000041",
+      "kind": "cardio",
+      "status": "incomplete",
+      "started_at": "2026-12-20T23:05:00+00:00",
+      "ended_at": "2026-12-20T23:25:00+00:00",
+      "active_duration_s": 1200,
+      "set_count": null,
+      "exercise_count": null,
+      "distance_m": null,
+      "cardio_duration_s": 1200
+    }
+  ],
+  "nextCursor": null,
+  "hasActiveSession": false
+}

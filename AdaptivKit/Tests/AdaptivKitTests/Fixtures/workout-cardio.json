@@ -1,0 +1,145 @@
+{
+  "workout": {
+    "id": "7e63774f-8d21-4515-951c-f65cd1a66fbb",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "18:00:00",
+    "original_scheduled_date": "2026-12-23",
+    "kind": "cardio",
+    "sport": "run",
+    "title": "Run Intervals, 6 x 800 m",
+    "instructions": "2 km warm-up, 6 x 800 m at 3:00-3:10 per km with a 90 s jog, 2 km cool-down.",
+    "planned_duration_s": 3600,
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "0de0c0de-0000-4000-8000-0000000000a2",
+    "status": "planned",
+    "status_reason": null,
+    "revision": 1,
+    "origin": "coach",
+    "replaced_by_planned_workout_id": null,
+    "template_id": null,
+    "planned_exercises": [],
+    "planned_cardio_steps": [
+      {
+        "id": "1679734b-0aca-4381-a923-bf65db8e0aeb",
+        "parent_step_id": null,
+        "position": 0,
+        "step_type": "warmup",
+        "repeat_count": null,
+        "duration_s": null,
+        "distance_m": 2000,
+        "notes": "Easy, build gradually",
+        "targets": [
+          {
+            "low": 2,
+            "high": 2,
+            "metric": "hr_zone"
+          }
+        ],
+        "exercise_id": null
+      },
+      {
+        "id": "ac0972e8-c18f-4bd3-9d62-6faae0e843cc",
+        "parent_step_id": "8ab39d37-14e2-4710-8243-f6e800cb2a36",
+        "position": 0,
+        "step_type": "active",
+        "repeat_count": null,
+        "duration_s": null,
+        "distance_m": 800,
+        "notes": "Hard, even pace",
+        "targets": [
+          {
+            "low": 180,
+            "high": 190,
+            "metric": "pace_s_per_km"
+          }
+        ],
+        "exercise_id": null
+      },
+      {
+        "id": "8ab39d37-14e2-4710-8243-f6e800cb2a36",
+        "parent_step_id": null,
+        "position": 1,
+        "step_type": "repeat",
+        "repeat_count": 6,
+        "duration_s": null,
+        "distance_m": null,
+        "notes": null,
+        "targets": [],
+        "exercise_id": null
+      },
+      {
+        "id": "b4a36816-bc7f-456e-b8d2-d53faffed2b6",
+        "parent_step_id": "8ab39d37-14e2-4710-8243-f6e800cb2a36",
+        "position": 1,
+        "step_type": "recovery",
+        "repeat_count": null,
+        "duration_s": 90,
+        "distance_m": null,
+        "notes": "Easy jog",
+        "targets": [],
+        "exercise_id": null
+      },
+      {
+        "id": "3c84ee58-7b20-4c20-997a-bcbe0fdfaab4",
+        "parent_step_id": null,
+        "position": 2,
+        "step_type": "cooldown",
+        "repeat_count": null,
+        "duration_s": null,
+        "distance_m": 2000,
+        "notes": null,
+        "targets": [
+          {
+            "low": 1,
+            "high": 2,
+            "metric": "hr_zone"
+          }
+        ],
+        "exercise_id": null
+      }
+    ]
+  },
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "exercises": [],
+  "goal": {
+    "id": "0de0c0de-0000-4000-8000-000000000001",
+    "name": "Half Ironman"
+  },
+  "phaseName": "build",
+  "templateTitle": null,
+  "revisions": [],
+  "sessions": [],
+  "activeSession": null,
+  "linkedActivity": null,
+  "recommendations": [],
+  "deleteSummary": {
+    "origin": "coach",
+    "garmin": {
+      "count": 0,
+      "latestDate": null
+    },
+    "loggedStrength": {
+      "count": 0,
+      "setCount": 0,
+      "latestDate": null
+    },
+    "loggedCardio": {
+      "count": 0,
+      "latestDate": null
+    },
+    "linkedActivities": 0
+  },
+  "menuActions": [
+    "edit",
+    "reschedule",
+    "skip",
+    "delete"
+  ],
+  "canStart": true,
+  "replaced": false
+}

@@ -48,6 +48,55 @@ public struct APIClient: Sendable {
         return try await perform(request, as: type)
     }
 
+    /// A `post` that says whether a failed write may have happened. Like `post`, it sends the request
+    /// once, or twice if the first answer is 401 (which wrote nothing).
+    func write<Body: Encodable & Sendable, Response: Decodable & Sendable>(
+        _ path: String, body: Body, as type: Response.Type = Response.self
+    ) async throws(WriteFailure) -> Response {
+        var request: URLRequest
+        do {
+            request = URLRequest(url: try makeURL(base: configuration.apiBaseURL, path: path))
+            request.httpBody = try JSONEncoder().encode(body)
+        } catch {
+            throw WriteFailure.notSent(.encoding)
+        }
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        let token: AccessToken
+        do {
+            token = try await auth.accessToken()
+        } catch {
+            throw WriteFailure.beforeSending(error)
+        }
+        var response = try await sendOnce(request, token: token)
+        if response.status == 401 {
+            let fresh: AccessToken
+            do {
+                fresh = try await auth.accessToken(afterRejectionOf: token)
+            } catch {
+                throw WriteFailure.beforeSending(error)
+            }
+            response = try await sendOnce(request, token: fresh)
+        }
+        guard (200..<300).contains(response.status) else { throw WriteFailure.answered(response) }
+        do {
+            return try Self.decode(type, from: response.data)
+        } catch {
+            throw WriteFailure.uncertain(error as? APIError)
+        }
+    }
+
+    private func sendOnce(_ request: URLRequest, token: AccessToken) async throws(WriteFailure) -> HTTPResponse {
+        // Checked here, so that a write cancelled before it left is not called uncertain.
+        if Task.isCancelled { throw WriteFailure.notSent(nil) }
+        do {
+            return try await send(request, token: token)
+        } catch {
+            throw WriteFailure.afterSending(error)
+        }
+    }
+
     private func perform<Response: Decodable & Sendable>(
         _ request: URLRequest, as type: Response.Type
     ) async throws -> Response {

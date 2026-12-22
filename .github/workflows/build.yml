@@ -131,7 +131,10 @@ jobs:
 
       # Proves that the check in scripts/build-ipa.sh can find the mock when it is there.
       - name: The Debug app holds the mock
-        run: grep -raqF "ADAPTIV_UITEST_SCENARIO" build/DerivedData/Build/Products/Debug-iphonesimulator/Adaptiv.app
+        run: |
+          for marker in ADAPTIV_UITEST_SCENARIO ADAPTIV_UITEST_FIXTURES ADAPTIV_UITEST_ROUTES; do
+            grep -raqF "$marker" build/DerivedData/Build/Products/Debug-iphonesimulator/Adaptiv.app
+          done
 
       - name: UI tests
         env:

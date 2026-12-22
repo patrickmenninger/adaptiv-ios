@@ -2,6 +2,7 @@
   "recordedOn": "2026-12-22",
   "source": "local Supabase with adaptiv's synthetic seed data; no real person's data",
   "recorder": "scripts/record-fixtures.mjs",
+  "note": "catalog.json holds only the first 40 items",
   "endpoints": [
     {
       "path": "/v1/views/home",
@@ -10,6 +11,58 @@
     {
       "path": "/v1/views/settings",
       "file": "settings.json"
+    },
+    {
+      "path": "/v1/views/home/garmin-review",
+      "file": "garmin-review.json"
+    },
+    {
+      "path": "/v1/views/calendar",
+      "file": "calendar-week.json"
+    },
+    {
+      "path": "/v1/views/calendar?view=month",
+      "file": "calendar-month.json"
+    },
+    {
+      "path": "/v1/views/planning",
+      "file": "planning.json"
+    },
+    {
+      "path": "/v1/views/catalog",
+      "file": "catalog.json"
+    },
+    {
+      "path": "/v1/views/templates?archived=1",
+      "file": "templates.json"
+    },
+    {
+      "path": "/v1/views/active-session",
+      "file": "active-session.json"
+    },
+    {
+      "path": "/v1/views/assign-conflicts?dates=2026-12-22,2026-12-23,2026-12-24,2027-01-01",
+      "file": "assign-conflicts.json"
+    },
+    {
+      "path": "/v1/views/workouts/9af27f8b-cae7-4b4c-8b54-7f80e38b4130",
+      "file": "workout-strength.json"
+    },
+    {
+      "path": "/v1/views/workouts/7e63774f-8d21-4515-951c-f65cd1a66fbb",
+      "file": "workout-cardio.json"
+    },
+    {
+      "path": "/v1/views/workouts/5f9a4015-9f81-42e9-8d53-1a6f5e48e59d",
+      "file": "workout-completed.json"
+    },
+    {
+      "path": "/v1/views/templates/5eed0000-0000-4000-8000-000000000020",
+      "file": "template-strength.json"
+    },
+    {
+      "path": "/v1/views/templates/5eed0000-0000-4000-8000-000000000021",
+      "file": "template-cardio.json"
     }
   ]
 }

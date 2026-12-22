@@ -1,0 +1,364 @@
+{
+  "items": [
+    {
+      "id": "9a367017-7c71-4554-b61a-ad6f09d0023e",
+      "name": "3/4 Sit-Up",
+      "category": "core",
+      "equipment": "body only",
+      "primary_muscles": [
+        "abdominals"
+      ]
+    },
+    {
+      "id": "6f11a78a-6316-401d-a009-8d5659f49393",
+      "name": "90/90 Hamstring",
+      "category": "mobility",
+      "equipment": "body only",
+      "primary_muscles": [
+        "hamstrings"
+      ]
+    },
+    {
+      "id": "c2fd957d-de27-413b-81f0-f5e6e881c8a3",
+      "name": "Ab Crunch Machine",
+      "category": "core",
+      "equipment": "machine",
+      "primary_muscles": [
+        "abdominals"
+      ]
+    },
+    {
+      "id": "e310b5d0-95ce-42e6-829e-9839fa3ae0b0",
+      "name": "Ab Roller",
+      "category": "core",
+      "equipment": "other",
+      "primary_muscles": [
+        "abdominals"
+      ]
+    },
+    {
+      "id": "2df36aae-27b6-4e4e-951e-8026260e91b9",
+      "name": "Adductor",
+      "category": "mobility",
+      "equipment": "foam roll",
+      "primary_muscles": [
+        "adductors"
+      ]
+    },
+    {
+      "id": "65ae3389-68ac-46df-9410-0b9fa5af4eb6",
+      "name": "Adductor/Groin",
+      "category": "mobility",
+      "equipment": null,
+      "primary_muscles": [
+        "adductors"
+      ]
+    },
+    {
+      "id": "241eae27-0385-49ed-b559-beac7fd2a6ab",
+      "name": "Advanced Kettlebell Windmill",
+      "category": "core",
+      "equipment": "kettlebells",
+      "primary_muscles": [
+        "abdominals"
+      ]
+    },
+    {
+      "id": "1bd47f8d-a45e-4da0-94e0-243d29f7f1dd",
+      "name": "Air Bike",
+      "category": "core",
+      "equipment": "body only",
+      "primary_muscles": [
+        "abdominals"
+      ]
+    },
+    {
+      "id": "41cfff52-14be-4959-946a-dc3ffb28ea03",
+      "name": "All Fours Quad Stretch",
+      "category": "mobility",
+      "equipment": "body only",
+      "primary_muscles": [
+        "quadriceps"
+      ]
+    },
+    {
+      "id": "dbd60de1-98ca-4f71-b960-33001ec16530",
+      "name": "Alternate Hammer Curl",
+      "category": "upper_pull",
+      "equipment": "dumbbell",
+      "primary_muscles": [
+        "biceps"
+      ]
+    },
+    {
+      "id": "7f92d441-a25e-4537-86f3-4fe42cdbb567",
+      "name": "Alternate Heel Touchers",
+      "category": "core",
+      "equipment": "body only",
+      "primary_muscles": [
+        "abdominals"
+      ]
+    },
+    {
+      "id": "3d77f94e-0d86-44d0-9496-8922dde79d4b",
+      "name": "Alternate Incline Dumbbell Curl",
+      "category": "upper_pull",
+      "equipment": "dumbbell",
+      "primary_muscles": [
+        "biceps"
+      ]
+    },
+    {
+      "id": "294cc67c-b78c-435b-ba8e-7dea7398a772",
+      "name": "Alternate Leg Diagonal Bound",
+      "category": "conditioning",
+      "equipment": null,
+      "primary_muscles": [
+        "quadriceps"
+      ]
+    },
+    {
+      "id": "6f6e2333-44e8-4de6-babf-b2d81f49076c",
+      "name": "Alternating Cable Shoulder Press",
+      "category": "upper_push",
+      "equipment": "cable",
+      "primary_muscles": [
+        "shoulders"
+      ]
+    },
+    {
+      "id": "182f5204-90c6-4252-8e4c-093c795248bb",
+      "name": "Alternating Deltoid Raise",
+      "category": "upper_push",
+      "equipment": "dumbbell",
+      "primary_muscles": [
+        "shoulders"
+      ]
+    },
+    {
+      "id": "ccf604b9-ad84-4e5a-9e1f-8fcfa4147a9e",
+      "name": "Alternating Floor Press",
+      "category": "upper_push",
+      "equipment": "kettlebells",
+      "primary_muscles": [
+        "chest"
+      ]
+    },
+    {
+      "id": "71ac68a2-8982-4917-97df-eecf97bdc586",
+      "name": "Alternating Hang Clean",
+      "category": "lower",
+      "equipment": "kettlebells",
+      "primary_muscles": [
+        "hamstrings"
+      ]
+    },
+    {
+      "id": "63b5f4bb-2391-4d21-b7c5-39b1b6f8cc3d",
+      "name": "Alternating Kettlebell Press",
+      "category": "upper_push",
+      "equipment": "kettlebells",
+      "primary_muscles": [
+        "shoulders"
+      ]
+    },
+    {
+      "id": "4f17bd4e-fee2-48c0-8a8d-f52276893f58",
+      "name": "Alternating Kettlebell Row",
+      "category": "upper_pull",
+      "equipment": "kettlebells",
+      "primary_muscles": [
+        "middle_back"
+      ]
+    },
+    {
+      "id": "847bcd50-e30c-42f7-a1aa-cc3bfd0048ab",
+      "name": "Alternating Renegade Row",
+      "category": "upper_pull",
+      "equipment": "kettlebells",
+      "primary_muscles": [
+        "middle_back"
+      ]
+    },
+    {
+      "id": "f138b846-6c93-4350-9f39-c78a921fb53d",
+      "name": "Ankle Circles",
+      "category": "mobility",
+      "equipment": null,
+      "primary_muscles": [
+        "calves"
+      ]
+    },
+    {
+      "id": "8eb06270-951c-4c74-948c-694e3de77a5c",
+      "name": "Ankle On The Knee",
+      "category": "mobility",
+      "equipment": null,
+      "primary_muscles": [
+        "glutes"
+      ]
+    },
+    {
+      "id": "cf1d1a13-325e-4702-a313-179668824f93",
+      "name": "Anterior Tibialis-SMR",
+      "category": "mobility",
+      "equipment": "other",
+      "primary_muscles": [
+        "calves"
+      ]
+    },
+    {
+      "id": "1f8e2a9c-9158-4e58-9040-531548fd5f06",
+      "name": "Anti-Gravity Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "primary_muscles": [
+        "shoulders"
+      ]
+    },
+    {
+      "id": "ab469a7f-8f75-4a61-9782-fa3b3ba44b7c",
+      "name": "Arm Circles",
+      "category": "mobility",
+      "equipment": null,
+      "primary_muscles": [
+        "shoulders"
+      ]
+    },
+    {
+      "id": "cad4b629-f4ee-40d1-96ce-0915cbdcea4f",
+      "name": "Arnold Dumbbell Press",
+      "category": "upper_push",
+      "equipment": "dumbbell",
+      "primary_muscles": [
+        "shoulders"
+      ]
+    },
+    {
+      "id": "ef6f6ff3-71fe-421c-88a4-0c39a45ab209",
+      "name": "Around The Worlds",
+      "category": "upper_push",
+      "equipment": "dumbbell",
+      "primary_muscles": [
+        "chest"
+      ]
+    },
+    {
+      "id": "3968b6ff-ff88-4326-a45e-1c97402fbc51",
+      "name": "Atlas Stone Trainer",
+      "category": "full_body",
+      "equipment": "other",
+      "primary_muscles": [
+        "lower_back"
+      ]
+    },
+    {
+      "id": "4bac151b-112b-44b2-842d-b2eb7fda84ae",
+      "name": "Atlas Stones",
+      "category": "full_body",
+      "equipment": "other",
+      "primary_muscles": [
+        "lower_back"
+      ]
+    },
+    {
+      "id": "3890b028-fad8-4f9b-b9f6-af7ca561308b",
+      "name": "Axle Deadlift",
+      "category": "full_body",
+      "equipment": "other",
+      "primary_muscles": [
+        "lower_back"
+      ]
+    },
+    {
+      "id": "37ae91cd-e75b-4537-be6b-5a9beed7bc59",
+      "name": "Back Flyes - With Bands",
+      "category": "upper_push",
+      "equipment": "bands",
+      "primary_muscles": [
+        "shoulders"
+      ]
+    },
+    {
+      "id": "a2765159-83b4-408d-9b9e-dc9872b2cdd4",
+      "name": "Backward Drag",
+      "category": "full_body",
+      "equipment": "other",
+      "primary_muscles": [
+        "quadriceps"
+      ]
+    },
+    {
+      "id": "fea2244f-462f-4daf-94f4-d03fb44a53a9",
+      "name": "Backward Medicine Ball Throw",
+      "category": "conditioning",
+      "equipment": "medicine ball",
+      "primary_muscles": [
+        "shoulders"
+      ]
+    },
+    {
+      "id": "ad68de8b-87f0-4502-b9be-11b0d39f42c0",
+      "name": "Balance Board",
+      "category": "lower",
+      "equipment": "other",
+      "primary_muscles": [
+        "calves"
+      ]
+    },
+    {
+      "id": "746b3c85-647e-47af-876a-174aa662c8ae",
+      "name": "Ball Leg Curl",
+      "category": "lower",
+      "equipment": "exercise ball",
+      "primary_muscles": [
+        "hamstrings"
+      ]
+    },
+    {
+      "id": "ad3fddc0-0ddc-488c-8577-0c13c7bf8071",
+      "name": "Band Assisted Pull-Up",
+      "category": "upper_pull",
+      "equipment": "other",
+      "primary_muscles": [
+        "lats"
+      ]
+    },
+    {
+      "id": "922770ba-a30c-40d3-9c95-8184d8f4b563",
+      "name": "Band Good Morning",
+      "category": "lower",
+      "equipment": "bands",
+      "primary_muscles": [
+        "hamstrings"
+      ]
+    },
+    {
+      "id": "08a06a17-f5bc-4b01-8313-70c36a464acf",
+      "name": "Band Good Morning (Pull Through)",
+      "category": "lower",
+      "equipment": "bands",
+      "primary_muscles": [
+        "hamstrings"
+      ]
+    },
+    {
+      "id": "9d4ed6fd-32e1-4c66-84f2-5c050871689b",
+      "name": "Band Hip Adductions",
+      "category": "lower",
+      "equipment": "bands",
+      "primary_muscles": [
+        "adductors"
+      ]
+    },
+    {
+      "id": "459870e8-f172-4ddb-a8a4-f2c79a8f821a",
+      "name": "Band Pull Apart",
+      "category": "upper_push",
+      "equipment": "bands",
+      "primary_muscles": [
+        "shoulders"
+      ]
+    }
+  ]
+}

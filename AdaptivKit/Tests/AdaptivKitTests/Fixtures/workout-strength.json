@@ -1,0 +1,354 @@
+{
+  "workout": {
+    "id": "9af27f8b-cae7-4b4c-8b54-7f80e38b4130",
+    "scheduled_date": "2026-12-22",
+    "scheduled_time": "06:30:00",
+    "original_scheduled_date": "2026-12-22",
+    "kind": "strength",
+    "sport": null,
+    "title": "Upper Body Strength",
+    "instructions": "Compound lifts first. Pushdown and curl are a superset.",
+    "planned_duration_s": 4500,
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "0de0c0de-0000-4000-8000-0000000000a2",
+    "status": "planned",
+    "status_reason": null,
+    "revision": 1,
+    "origin": "coach",
+    "replaced_by_planned_workout_id": null,
+    "template_id": null,
+    "planned_exercises": [
+      {
+        "id": "f8874852-8f60-48aa-8c77-f73b7a58d421",
+        "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+        "position": 0,
+        "rest_s": 150,
+        "instructions": null,
+        "planned_sets": [
+          {
+            "id": "63fc29a1-b006-4ac8-a691-7d496e75d9d9",
+            "position": 0,
+            "target_reps": 6,
+            "target_reps_max": 8,
+            "target_weight_kg": 77.5,
+            "target_rpe": 8
+          },
+          {
+            "id": "25d95cd0-39d8-481d-a7fa-b2d266a1e4be",
+            "position": 1,
+            "target_reps": 6,
+            "target_reps_max": 8,
+            "target_weight_kg": 77.5,
+            "target_rpe": 8
+          },
+          {
+            "id": "fa0cfe29-599d-4eab-b704-2f1c2c654549",
+            "position": 2,
+            "target_reps": 6,
+            "target_reps_max": 8,
+            "target_weight_kg": 77.5,
+            "target_rpe": 8
+          },
+          {
+            "id": "804f6071-fe7b-4f5c-9e46-446f7b79d983",
+            "position": 3,
+            "target_reps": 6,
+            "target_reps_max": 8,
+            "target_weight_kg": 77.5,
+            "target_rpe": 8
+          }
+        ]
+      },
+      {
+        "id": "88b19979-c04a-4ef3-9d99-feadccbebcb7",
+        "exercise_id": "5914883f-5c17-467b-bbc6-be85ca65f072",
+        "position": 1,
+        "rest_s": 120,
+        "instructions": null,
+        "planned_sets": [
+          {
+            "id": "fe45c1b6-6868-4773-b594-30977efe9745",
+            "position": 0,
+            "target_reps": 8,
+            "target_reps_max": 10,
+            "target_weight_kg": 67.5,
+            "target_rpe": 8
+          },
+          {
+            "id": "55715170-10d1-4d28-9603-04d811ce84d1",
+            "position": 1,
+            "target_reps": 8,
+            "target_reps_max": 10,
+            "target_weight_kg": 67.5,
+            "target_rpe": 8
+          },
+          {
+            "id": "9f869c28-fdc5-41a6-846b-ecc6d54023b5",
+            "position": 2,
+            "target_reps": 8,
+            "target_reps_max": 10,
+            "target_weight_kg": 67.5,
+            "target_rpe": 8
+          },
+          {
+            "id": "4783b593-fdda-43b1-982a-2e6dcb42a442",
+            "position": 3,
+            "target_reps": 8,
+            "target_reps_max": 10,
+            "target_weight_kg": 67.5,
+            "target_rpe": 8
+          }
+        ]
+      },
+      {
+        "id": "6ff577b5-f4d0-4bd4-b913-da05fa4e30cf",
+        "exercise_id": "94692219-599f-4720-bf2c-8af100dfe0b6",
+        "position": 2,
+        "rest_s": 90,
+        "instructions": null,
+        "planned_sets": [
+          {
+            "id": "436ac3ca-eb83-4f15-97d3-ec24b69e6639",
+            "position": 0,
+            "target_reps": 6,
+            "target_reps_max": 8,
+            "target_weight_kg": null,
+            "target_rpe": 8
+          },
+          {
+            "id": "82088ff4-24ae-4656-a093-be0e7ef52881",
+            "position": 1,
+            "target_reps": 6,
+            "target_reps_max": 8,
+            "target_weight_kg": null,
+            "target_rpe": 8
+          },
+          {
+            "id": "30526518-a8f7-46b0-af4b-f271020ae3d1",
+            "position": 2,
+            "target_reps": 6,
+            "target_reps_max": 8,
+            "target_weight_kg": null,
+            "target_rpe": 8
+          }
+        ]
+      },
+      {
+        "id": "16adce2e-bf89-4427-9a54-64e142504ad8",
+        "exercise_id": "256d0659-5aef-4871-b982-ef10be2bf4fc",
+        "position": 3,
+        "rest_s": 90,
+        "instructions": null,
+        "planned_sets": [
+          {
+            "id": "4a66c85a-3f8c-4197-b1f3-874901034276",
+            "position": 0,
+            "target_reps": 8,
+            "target_reps_max": 10,
+            "target_weight_kg": 25,
+            "target_rpe": 8
+          },
+          {
+            "id": "31dd6b73-00b4-41b5-87ac-f97bb83c42b3",
+            "position": 1,
+            "target_reps": 8,
+            "target_reps_max": 10,
+            "target_weight_kg": 25,
+            "target_rpe": 8
+          },
+          {
+            "id": "f4f40fc2-df46-48d6-a20a-20d5170c906e",
+            "position": 2,
+            "target_reps": 8,
+            "target_reps_max": 10,
+            "target_weight_kg": 25,
+            "target_rpe": 8
+          }
+        ]
+      },
+      {
+        "id": "e069291e-b619-4d53-88c3-6cf0e173e78e",
+        "exercise_id": "bdfdd59f-a606-413b-999f-cb1c6ce2a08b",
+        "position": 4,
+        "rest_s": 60,
+        "instructions": null,
+        "planned_sets": [
+          {
+            "id": "3fdf744a-7ebb-4276-ba36-9158b1968f0d",
+            "position": 0,
+            "target_reps": 10,
+            "target_reps_max": 12,
+            "target_weight_kg": 32.5,
+            "target_rpe": 8
+          },
+          {
+            "id": "ec1539aa-9d85-4e60-9fb1-b81fb480e861",
+            "position": 1,
+            "target_reps": 10,
+            "target_reps_max": 12,
+            "target_weight_kg": 32.5,
+            "target_rpe": 8
+          },
+          {
+            "id": "8e9ce43a-71eb-4524-9a36-0393e1e4f49f",
+            "position": 2,
+            "target_reps": 10,
+            "target_reps_max": 12,
+            "target_weight_kg": 32.5,
+            "target_rpe": 8
+          }
+        ]
+      },
+      {
+        "id": "b66cbef9-9cfc-493f-b718-efe189e8df0a",
+        "exercise_id": "f0e8a2b6-bf98-4164-a64e-8a73a7a7002c",
+        "position": 5,
+        "rest_s": 60,
+        "instructions": null,
+        "planned_sets": [
+          {
+            "id": "e5a7300c-a235-4e67-970f-e2cf7ee2296b",
+            "position": 0,
+            "target_reps": 10,
+            "target_reps_max": 12,
+            "target_weight_kg": 11,
+            "target_rpe": 8
+          },
+          {
+            "id": "b0a3b1d1-b3d9-4725-a0a7-b9d3f35ba79e",
+            "position": 1,
+            "target_reps": 10,
+            "target_reps_max": 12,
+            "target_weight_kg": 11,
+            "target_rpe": 8
+          },
+          {
+            "id": "58df87a4-bad3-4c91-8d72-4d8d7f4b0b91",
+            "position": 2,
+            "target_reps": 10,
+            "target_reps_max": 12,
+            "target_weight_kg": 11,
+            "target_rpe": 8
+          }
+        ]
+      }
+    ],
+    "planned_cardio_steps": []
+  },
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "exercises": [
+    {
+      "id": "5914883f-5c17-467b-bbc6-be85ca65f072",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "primary_muscles": [
+        "middle_back"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "lats",
+        "shoulders"
+      ]
+    },
+    {
+      "id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "primary_muscles": [
+        "chest"
+      ],
+      "secondary_muscles": [
+        "shoulders",
+        "triceps"
+      ]
+    },
+    {
+      "id": "256d0659-5aef-4871-b982-ef10be2bf4fc",
+      "name": "Dumbbell Shoulder Press",
+      "category": "upper_push",
+      "equipment": "dumbbell",
+      "primary_muscles": [
+        "shoulders"
+      ],
+      "secondary_muscles": [
+        "triceps"
+      ]
+    },
+    {
+      "id": "f0e8a2b6-bf98-4164-a64e-8a73a7a7002c",
+      "name": "Incline Dumbbell Curl",
+      "category": "upper_pull",
+      "equipment": "dumbbell",
+      "primary_muscles": [
+        "biceps"
+      ],
+      "secondary_muscles": []
+    },
+    {
+      "id": "94692219-599f-4720-bf2c-8af100dfe0b6",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "primary_muscles": [
+        "lats"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "middle_back"
+      ]
+    },
+    {
+      "id": "bdfdd59f-a606-413b-999f-cb1c6ce2a08b",
+      "name": "Triceps Pushdown",
+      "category": "upper_push",
+      "equipment": "cable",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "secondary_muscles": []
+    }
+  ],
+  "goal": {
+    "id": "0de0c0de-0000-4000-8000-000000000001",
+    "name": "Half Ironman"
+  },
+  "phaseName": "build",
+  "templateTitle": null,
+  "revisions": [],
+  "sessions": [],
+  "activeSession": null,
+  "linkedActivity": null,
+  "recommendations": [],
+  "deleteSummary": {
+    "origin": "coach",
+    "garmin": {
+      "count": 0,
+      "latestDate": null
+    },
+    "loggedStrength": {
+      "count": 0,
+      "setCount": 0,
+      "latestDate": null
+    },
+    "loggedCardio": {
+      "count": 0,
+      "latestDate": null
+    },
+    "linkedActivities": 0
+  },
+  "menuActions": [
+    "edit",
+    "reschedule",
+    "skip",
+    "delete"
+  ],
+  "canStart": true,
+  "replaced": false
+}

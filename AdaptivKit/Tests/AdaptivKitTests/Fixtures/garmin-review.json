@@ -1,0 +1,109 @@
+{
+  "today": "2026-12-22",
+  "timezone": "America/New_York",
+  "items": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000051",
+      "sport": "running",
+      "startTime": "2026-12-22T05:20:00+00:00",
+      "localDate": "2026-12-22",
+      "distanceM": 3300,
+      "durationS": 1210,
+      "avgHrBpm": 139,
+      "suggestion": null,
+      "completeOptions": [
+        {
+          "id": "3f87add7-281b-4165-a0e9-3c99290bc998",
+          "title": "Easy Run, Zone 2",
+          "kind": "cardio",
+          "sport": "run",
+          "time": "18:00:00"
+        }
+      ],
+      "replaceOptions": [
+        {
+          "id": "9af27f8b-cae7-4b4c-8b54-7f80e38b4130",
+          "title": "Upper Body Strength",
+          "kind": "strength",
+          "sport": null,
+          "time": "06:30:00"
+        },
+        {
+          "id": "3f87add7-281b-4165-a0e9-3c99290bc998",
+          "title": "Easy Run, Zone 2",
+          "kind": "cardio",
+          "sport": "run",
+          "time": "18:00:00"
+        }
+      ]
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000052",
+      "sport": "strength_training",
+      "startTime": "2026-12-22T00:00:00+00:00",
+      "localDate": "2026-12-21",
+      "distanceM": null,
+      "durationS": 2400,
+      "avgHrBpm": null,
+      "suggestion": null,
+      "completeOptions": [],
+      "replaceOptions": [
+        {
+          "id": "5eed0000-0000-4000-8000-000000000036",
+          "title": "Parity Recovery Spin",
+          "kind": "cardio",
+          "sport": "bike",
+          "time": "09:00:00"
+        }
+      ]
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000050",
+      "sport": "cycling",
+      "startTime": "2026-12-21T14:05:00+00:00",
+      "localDate": "2026-12-21",
+      "distanceM": 14200,
+      "durationS": 1750,
+      "avgHrBpm": 122,
+      "suggestion": {
+        "kind": "plan",
+        "id": "5eed0000-0000-4000-8000-000000000036",
+        "title": "Parity Recovery Spin"
+      },
+      "completeOptions": [
+        {
+          "id": "5eed0000-0000-4000-8000-000000000036",
+          "title": "Parity Recovery Spin",
+          "kind": "cardio",
+          "sport": "bike",
+          "time": "09:00:00"
+        }
+      ],
+      "replaceOptions": [
+        {
+          "id": "5eed0000-0000-4000-8000-000000000036",
+          "title": "Parity Recovery Spin",
+          "kind": "cardio",
+          "sport": "bike",
+          "time": "09:00:00"
+        }
+      ]
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000054",
+      "sport": "running",
+      "startTime": "2026-12-17T23:21:00+00:00",
+      "localDate": "2026-12-17",
+      "distanceM": 2400,
+      "durationS": 900,
+      "avgHrBpm": 141,
+      "suggestion": {
+        "kind": "session",
+        "id": "5eed0000-0000-4000-8000-000000000045",
+        "title": "Unplanned cardio session"
+      },
+      "completeOptions": [],
+      "replaceOptions": []
+    }
+  ]
+}

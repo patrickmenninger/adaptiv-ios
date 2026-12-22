@@ -20,6 +20,8 @@ public struct UserFacingError: Sendable, Equatable {
         switch error {
         case let apiError as APIError:
             self.init(api: apiError)
+        case let failure as WriteFailure:
+            self = failure.userFacingError
         case is SessionStoreError:
             self.init(
                 title: "Sign-in storage unavailable",
@@ -30,7 +32,7 @@ public struct UserFacingError: Sendable, Equatable {
         }
     }
 
-    private init(api error: APIError) {
+    init(api error: APIError) {
         switch error {
         case .network:
             self.init(

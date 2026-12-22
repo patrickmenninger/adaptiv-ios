@@ -2,7 +2,7 @@
 
 Answers of the API, recorded by `scripts/record-fixtures.mjs` from a **local** Supabase stack holding
 adaptiv's synthetic seed data. The person in them ("Alex") is fictional; there is no real person's data,
-token or key. `recording.json` says when they were recorded.
+token or key. `recording.json` says when they were recorded and from which path.
 
 Record again with the local stack running:
 
@@ -10,5 +10,12 @@ Record again with the local stack running:
 node scripts/record-fixtures.mjs --adaptiv <path to the adaptiv checkout>
 ```
 
-Cases the seed does not have (missing data, unknown values) are made in the tests by editing these files in
-memory, not stored here.
+`--only calendar-week.json,planning.json` writes just those files. The ids of the workouts and general
+workouts are found from the list answers. `catalog.json` is cut to its first 40 items.
+
+The dates are those of the recording day, so tests that compare them change when the files are recorded again.
+
+Cases the seed does not have (missing data, unknown values, a running session) are made in the tests by
+editing these files in memory, not stored here.
+
+The UI tests bundle these files too and serve them from the app's mock (`Adaptiv/UITestSupport`).

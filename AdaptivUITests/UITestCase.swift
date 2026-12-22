@@ -18,6 +18,9 @@ class UITestCase: XCTestCase {
     static let timeout: TimeInterval = 30
 
     lazy var app = XCUIApplication()
+    /// The writes of the last launch, appended by the app's mock.
+    private let writesFile = FileManager.default.temporaryDirectory.appending(path: "uitest-writes.jsonl")
+
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     /// "light" or "dark": what the CI job set in the simulator before the tests.
@@ -33,16 +36,25 @@ class UITestCase: XCTestCase {
     ///   - reset: Forget the stored session and the cache first. Without it they are as the last launch left them.
     ///   - staleCache: Treat cached views as old, so that they are shown and fetched again.
     ///   - largeText: Use an accessibility text size.
+    ///   - routes: Changes to what the mock answers.
     func launch(
-        _ scenario: Scenario, reset: Bool = true, staleCache: Bool = false, largeText: Bool = false
+        _ scenario: Scenario, reset: Bool = true, staleCache: Bool = false, largeText: Bool = false,
+        routes: [UITestRoute] = []
     ) throws {
         app.terminate()
-        let fixture = try XCTUnwrap(
-            Bundle(for: UITestCase.self).url(forResource: "settings", withExtension: "json"),
+        // The recorded answers are resources of this bundle; the app reads them from the Mac's disk.
+        let fixtures = try XCTUnwrap(Bundle(for: UITestCase.self).resourceURL, "no resources in the test bundle")
+        XCTAssertTrue(
+            FileManager.default.fileExists(atPath: fixtures.appending(path: "settings.json").path),
             "settings.json is not in the test bundle")
+        if FileManager.default.fileExists(atPath: writesFile.path) {
+            try FileManager.default.removeItem(at: writesFile)
+        }
         var environment = [
             "ADAPTIV_UITEST_SCENARIO": scenario.rawValue,
-            "ADAPTIV_UITEST_SETTINGS": try String(contentsOf: fixture, encoding: .utf8),
+            "ADAPTIV_UITEST_FIXTURES": fixtures.path,
+            "ADAPTIV_UITEST_WRITES": writesFile.path,
+            "ADAPTIV_UITEST_ROUTES": String(decoding: try JSONEncoder().encode(routes), as: UTF8.self),
         ]
         if reset { environment["ADAPTIV_UITEST_RESET"] = "1" }
         if staleCache { environment["ADAPTIV_UITEST_STALE_CACHE"] = "1" }
@@ -51,6 +63,14 @@ class UITestCase: XCTestCase {
             largeText
             ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"] : []
         app.launch()
+    }
+
+    /// What the app has written since the last launch, oldest first.
+    func recordedWrites() throws -> [UITestWrite] {
+        guard FileManager.default.fileExists(atPath: writesFile.path) else { return [] }
+        return try String(contentsOf: writesFile, encoding: .utf8)
+            .split(separator: "\n")
+            .map { try JSONDecoder().decode(UITestWrite.self, from: Data($0.utf8)) }
     }
 
     // MARK: - Elements

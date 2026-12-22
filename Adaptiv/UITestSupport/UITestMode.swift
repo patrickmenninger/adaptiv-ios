@@ -5,8 +5,9 @@ import os
 
 /// The app as the UI tests run it: no network, its own Keychain item and cache directory.
 ///
-/// Debug builds only. A UI test chooses a scenario through the launch environment; scripts/build-ipa.sh
-/// fails if the name of that variable is found in a Release app.
+/// Debug builds only. A UI test chooses a scenario through the launch environment and hands over the
+/// recorded answers as files of its own bundle, which the simulator's apps can read. scripts/build-ipa.sh
+/// fails if the names of those variables are found in a Release app.
 enum UITestMode {
     enum Scenario: String, Sendable {
         case normal
@@ -32,8 +33,31 @@ enum UITestMode {
         return scenario
     }
 
-    /// The recorded `settings.json`, handed over by the test.
-    static let settingsBody = environment["ADAPTIV_UITEST_SETTINGS"].map { Data($0.utf8) }
+    /// The directory holding the recorded answers.
+    static let router = environment["ADAPTIV_UITEST_FIXTURES"].map {
+        UITestRouter(fixtures: URL(filePath: $0, directoryHint: .isDirectory))
+    }
+
+    /// The test's changes, after those of the scenario.
+    static let routes: [UITestRoute] = {
+        var routes: [UITestRoute] = []
+        if let text = environment["ADAPTIV_UITEST_ROUTES"] {
+            do {
+                routes = try JSONDecoder().decode([UITestRoute].self, from: Data(text.utf8))
+            } catch {
+                fatalError("Unreadable UI-test routes: \(error)")
+            }
+        }
+        switch scenario {
+        case .settingsFailsOnce: routes.append(UITestRoute("GET /v1/views/settings", status: 500, times: 1))
+        case .slowSettings: routes.append(UITestRoute("GET /v1/views/settings", hang: true))
+        default: break
+        }
+        return routes
+    }()
+
+    /// Where the writes the mock receives are appended, if the test asks for them.
+    static let writesFile = environment["ADAPTIV_UITEST_WRITES"].map { URL(filePath: $0) }
 
     static let host = "api.example.test"
 
@@ -99,15 +123,22 @@ private struct UnreadableSessionStore: SessionStore {
 }
 
 /// Answers every request of the mocked transport. Nothing is passed on to the network, and a request
-/// that no scenario expects stops the app, which fails the test.
+/// that nothing expects stops the app, which fails the test.
 private final class UITestURLProtocol: URLProtocol {
-    private static let settingsRequests = OSAllocatedUnfairLock(initialState: 0)
+    private static let apiPrefix = "/functions/v1/api/"
+    /// How often each of `UITestMode.routes` has answered.
+    private static let used = OSAllocatedUnfairLock(initialState: [Int: Int]())
+    private static let writeLock = OSAllocatedUnfairLock(initialState: ())
+
+    private let isStopped = OSAllocatedUnfairLock(initialState: false)
 
     override class func canInit(with request: URLRequest) -> Bool { true }
 
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
-    override func stopLoading() {}
+    override func stopLoading() {
+        isStopped.withLock { $0 = true }
+    }
 
     override func startLoading() {
         guard let scenario = UITestMode.scenario, let url = request.url, url.host() == UITestMode.host else {
@@ -119,10 +150,11 @@ private final class UITestURLProtocol: URLProtocol {
         }
 
         let method = request.httpMethod ?? "GET"
-        let grantType = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first { $0.name == "grant_type" }?.value
+        let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let query = Dictionary(
+            (parts?.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { first, _ in first })
 
-        switch (method, url.path(), grantType) {
+        switch (method, url.path(), query["grant_type"]) {
         case ("POST", "/auth/v1/token", "password"):
             switch scenario {
             case .wrongPassword: respond(400)
@@ -135,27 +167,91 @@ private final class UITestURLProtocol: URLProtocol {
             respond(400)
         case ("POST", "/auth/v1/logout", _):
             respond(204)
-        case ("GET", "/functions/v1/api/v1/views/settings", _):
-            settings(scenario)
         default:
-            fatalError("UI-test mock: unmatched request \(method) \(url.path())")
+            guard url.path().hasPrefix(Self.apiPrefix) else {
+                fatalError("UI-test mock: unmatched request \(method) \(url.path())")
+            }
+            api(method: method, path: String(url.path().dropFirst(Self.apiPrefix.count)), query: query)
         }
     }
 
-    private func settings(_ scenario: UITestMode.Scenario) {
-        if scenario == .slowSettings { return }
-        let number = Self.settingsRequests.withLock { count in
-            count += 1
-            return count
+    private func api(method: String, path: String, query: [String: String]) {
+        guard let router = UITestMode.router else {
+            fatalError("UI-test mock: the fixtures were not passed in")
         }
-        if scenario == .settingsFailsOnce && number == 1 {
-            respond(500)
+        let segments = path.split(separator: "/").map(String.init)
+        let body = requestBody()
+        if method == "POST" { Self.record(UITestWrite(method: method, path: "/\(path)", body: body)) }
+
+        let change = Self.change(method: method, path: segments)
+        if change?.hang == true { return }
+
+        let answer: UITestRouter.Answer
+        if let change, change.status != nil || change.fixture != nil || change.body != nil {
+            let data =
+                change.fixture.map { router.fixture($0) } ?? change.body.map { Data($0.utf8) } ?? Data("{}".utf8)
+            answer = UITestRouter.Answer(status: change.status ?? 200, body: data)
+        } else if let usual = router.answer(method: method, path: segments, query: query, body: Data(body.utf8)) {
+            answer = usual
+        } else {
+            fatalError("UI-test mock: unmatched request \(method) /\(path)")
+        }
+
+        guard let delay = change?.delaySeconds else {
+            respond(answer.status, body: answer.body)
             return
         }
-        guard let body = UITestMode.settingsBody else {
-            fatalError("UI-test mock: the settings fixture was not passed in")
+        // The loading system allows an answer from any thread; a stopped request gets none.
+        nonisolated(unsafe) let loading = self
+        DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
+            if loading.isStopped.withLock({ $0 }) { return }
+            loading.respond(answer.status, body: answer.body)
         }
-        respond(200, body: body)
+    }
+
+    /// The first of the changes for this route that is not used up, which this counts as used.
+    private static func change(method: String, path: [String]) -> UITestRoute? {
+        used.withLock { used in
+            for (index, route) in UITestMode.routes.enumerated()
+            where UITestRouter.matches(route.route, method: method, path: path) {
+                let count = used[index, default: 0]
+                if let times = route.times, count >= times { continue }
+                used[index] = count + 1
+                return route
+            }
+            return nil
+        }
+    }
+
+    /// The loading system hands a body over as a stream.
+    private func requestBody() -> String {
+        if let data = request.httpBody { return String(decoding: data, as: UTF8.self) }
+        guard let stream = request.httpBodyStream else { return "" }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 4096)
+        while true {
+            let count = stream.read(&buffer, maxLength: buffer.count)
+            guard count >= 0 else { fatalError("UI-test mock: the request body cannot be read") }
+            if count == 0 { break }
+            data.append(contentsOf: buffer[0..<count])
+        }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    private static func record(_ write: UITestWrite) {
+        guard let file = UITestMode.writesFile else { return }
+        writeLock.withLock { _ in
+            do {
+                var lines = FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : Data()
+                lines.append(try JSONEncoder().encode(write))
+                lines.append(0x0a)
+                try lines.write(to: file, options: .atomic)
+            } catch {
+                fatalError("UI-test mock: the write could not be recorded: \(error)")
+            }
+        }
     }
 
     private func respond(_ status: Int, body: Data = Data("{}".utf8)) {

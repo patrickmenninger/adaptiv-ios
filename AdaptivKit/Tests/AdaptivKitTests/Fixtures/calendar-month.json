@@ -1,0 +1,2288 @@
+{
+  "view": "month",
+  "date": "2026-12-22",
+  "today": "2026-12-22",
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "from": "2026-11-30",
+  "to": "2027-01-03",
+  "entries": [
+    {
+      "type": "planned",
+      "date": "2026-11-30",
+      "id": "06cd5dc8-1529-41fd-9438-36cd2d7e799b",
+      "title": "Swim, Endurance",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "07:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "2b037699-b90c-4705-8261-fe9581dab448"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-01",
+      "id": "be92cb46-92df-4fba-8f18-a98929fc87e1",
+      "title": "Upper Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "completed",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 4200,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "450c863c-ddb2-43d5-bd7a-8e0464b08b66"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-01",
+      "id": "0c6d0f6c-4fd6-452b-b26a-bf268c69c6af",
+      "title": "Easy Run, Zone 2",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3300,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "milestone",
+      "date": "2026-12-01",
+      "goalId": "0de0c0de-0000-4000-8000-000000000001",
+      "name": "5 km time trial",
+      "kind": "milestone"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-02",
+      "id": "9a40c7df-dc4f-43b0-a27a-0a45a89daee4",
+      "title": "Run Intervals, 6 x 800 m",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-03",
+      "id": "aec82306-3ff3-4fee-a70f-9bbf45724ce7",
+      "title": "Lower Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "completed",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 3900,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "55a7e37d-1622-4340-a55d-333dd165cebd"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-03",
+      "id": "71573000-2963-471b-b017-f29b6c8b1ca4",
+      "title": "Swim, Technique",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "18:30:00",
+      "durationS": 2700,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "75f046d2-50eb-4765-9e7d-016ce96b01f6"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-05",
+      "id": "5727cf86-ea28-475e-92c0-0a0007a9e4e6",
+      "title": "Long Ride",
+      "kind": "cardio",
+      "sport": "bike",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 8400,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "999f4bd6-1f0f-4882-8c45-728f9e55a025"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-06",
+      "id": "69443b40-f963-4859-b099-c1d57dcbe4b1",
+      "title": "Long Run",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 5100,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "e895384d-0d80-43f2-92a8-5191f010301f"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-07",
+      "id": "87df0751-6017-4eb9-99c4-df5e30b98569",
+      "title": "Swim, Endurance",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "07:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-08",
+      "id": "57df5b45-4262-419c-8633-41f497682e2b",
+      "title": "Upper Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "completed",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 4200,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "06331ff6-4ab2-42a6-845e-7eac9219d686"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-08",
+      "id": "01101d15-2522-4bed-9725-218a79340046",
+      "title": "Easy Run, Zone 2",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3300,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "6c3634d4-b053-463f-86f8-73223f69743f"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-09",
+      "id": "c5ba6b76-c2d7-4dc0-af59-6c43fce0115b",
+      "title": "Run Intervals, 6 x 800 m",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-10",
+      "id": "0d6ab16e-3cb1-4da1-9775-741f3168aa4a",
+      "title": "Lower Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "completed",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 3900,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "3c0a6105-5484-4214-89c6-52060df57bed"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-10",
+      "id": "70ebd48a-dee4-4cdf-b8bd-50246ca268f8",
+      "title": "Swim, Technique",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "18:30:00",
+      "durationS": 3000,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "5b987ea4-9516-4af4-b28e-702e478a2d16"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-12",
+      "id": "2e473004-2bee-48fc-8fea-2c45d2bb1c4d",
+      "title": "Long Ride",
+      "kind": "cardio",
+      "sport": "bike",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 8700,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "0bc9b268-3b1a-4316-9f80-e85620c59db3"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-13",
+      "id": "ddca4140-58d3-4244-b3b1-62cb6cefb634",
+      "title": "Long Run",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 5100,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "6274425b-60c0-49f5-8407-ec420e5c5f5d"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-14",
+      "id": "8daf472e-2368-4975-95d1-5f3a960f1acc",
+      "title": "Swim, Endurance",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "07:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "74ab8f40-0a23-4f2a-8c8a-71018011f239"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-15",
+      "id": "f8794a9d-0261-46ad-86c1-45803092913e",
+      "title": "Upper Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "completed",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 4500,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "58074c76-a5a6-4315-afe0-3f050281587f"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-15",
+      "id": "77f00ce3-4b24-45a2-9667-b83cc4a04244",
+      "title": "Easy Run, Zone 2",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3300,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "f7ac313f-9c01-4fd4-baa1-f5c3cc954c35"
+    },
+    {
+      "type": "session",
+      "date": "2026-12-15",
+      "id": "5eed0000-0000-4000-8000-000000000046",
+      "kind": "cardio",
+      "status": "abandoned"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-16",
+      "id": "984775da-a56d-4026-bbb5-28797a966b28",
+      "title": "Run Intervals, 6 x 800 m",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "f5600ae0-038c-43db-8cba-a289f1677f51"
+    },
+    {
+      "type": "session",
+      "date": "2026-12-16",
+      "id": "5eed0000-0000-4000-8000-000000000043",
+      "kind": "strength",
+      "status": "completed"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-17",
+      "id": "c45eaf9b-9b1b-47bc-90e3-e4d87d07defd",
+      "title": "Lower Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "completed",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 3900,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "3809f7b8-e8fd-4da8-8292-48e8576b3bf6"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-17",
+      "id": "990e12ff-08a6-41de-a93c-51d5c62d2359",
+      "title": "Swim, Technique",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "18:30:00",
+      "durationS": 3000,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "368e49dd-fb02-409a-ba30-a607ca899bcf"
+    },
+    {
+      "type": "session",
+      "date": "2026-12-17",
+      "id": "5eed0000-0000-4000-8000-000000000045",
+      "kind": "cardio",
+      "status": "completed"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-18",
+      "id": "5eed0000-0000-4000-8000-000000000037",
+      "title": "Parity Watch Run",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "12:00:00",
+      "durationS": null,
+      "adhoc": true,
+      "replaced": false,
+      "sessionId": "5eed0000-0000-4000-8000-000000000042"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-19",
+      "id": "5eed0000-0000-4000-8000-000000000034",
+      "title": "Parity Cut Short",
+      "kind": "strength",
+      "sport": null,
+      "status": "incomplete",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "5eed0000-0000-4000-8000-000000000040"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-19",
+      "id": "9c372770-d8aa-401c-9ce6-c03e22d8173d",
+      "title": "Long Ride",
+      "kind": "cardio",
+      "sport": "bike",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 6600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "57054929-cc80-4b31-8909-8f938012d411"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-20",
+      "id": "5eed0000-0000-4000-8000-000000000035",
+      "title": "Parity Short Run",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "incomplete",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 2400,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "5eed0000-0000-4000-8000-000000000041"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-21",
+      "id": "5f9a4015-9f81-42e9-8d53-1a6f5e48e59d",
+      "title": "Swim, Endurance",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "completed",
+      "rescheduled": false,
+      "time": "07:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": "15316bba-1fe5-4c46-b29c-7600d3c45357"
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-21",
+      "id": "5eed0000-0000-4000-8000-000000000036",
+      "title": "Parity Recovery Spin",
+      "kind": "cardio",
+      "sport": "bike",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "09:00:00",
+      "durationS": 1800,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-22",
+      "id": "9af27f8b-cae7-4b4c-8b54-7f80e38b4130",
+      "title": "Upper Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "planned",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 4500,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-22",
+      "id": "3f87add7-281b-4165-a0e9-3c99290bc998",
+      "title": "Easy Run, Zone 2",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3300,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-23",
+      "id": "7e63774f-8d21-4515-951c-f65cd1a66fbb",
+      "title": "Run Intervals, 6 x 800 m",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-24",
+      "id": "89972482-9a06-4aa0-97f9-b9d97d336cc2",
+      "title": "Lower Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "planned",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 4200,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-24",
+      "id": "e550abbe-7058-406f-b341-e9a510baa231",
+      "title": "Swim, Technique",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:30:00",
+      "durationS": 3000,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-25",
+      "id": "5eed0000-0000-4000-8000-000000000030",
+      "title": "Parity Target Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "planned",
+      "rescheduled": false,
+      "time": "07:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-26",
+      "id": "9a7067e1-73f3-41b0-bc1a-745b645a497d",
+      "title": "Long Ride",
+      "kind": "cardio",
+      "sport": "bike",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 9000,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-26",
+      "id": "5eed0000-0000-4000-8000-000000000031",
+      "title": "Parity Target Tempo",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 2400,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-27",
+      "id": "935a0a92-3282-42b9-9461-e9cb124c7daa",
+      "title": "Long Run",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 5100,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-27",
+      "id": "5eed0000-0000-4000-8000-000000000032",
+      "title": "Parity Target Spin",
+      "kind": "cardio",
+      "sport": "bike",
+      "status": "planned",
+      "rescheduled": false,
+      "time": null,
+      "durationS": 1800,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-28",
+      "id": "91b920d2-7763-434f-a9fc-37401587086c",
+      "title": "Swim, Endurance",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "07:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-28",
+      "id": "5eed0000-0000-4000-8000-000000000033",
+      "title": "Parity Target Second",
+      "kind": "strength",
+      "sport": null,
+      "status": "planned",
+      "rescheduled": false,
+      "time": null,
+      "durationS": null,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-29",
+      "id": "8f4f2f98-1d1f-48ba-921e-d7532353d425",
+      "title": "Upper Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "planned",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 4500,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-29",
+      "id": "a94dbc0b-f279-41ef-97bc-c1be917af5ce",
+      "title": "Easy Run, Zone 2",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3300,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-30",
+      "id": "3b06c627-4737-4ead-9aed-07714b2e771f",
+      "title": "Run Intervals, 6 x 800 m",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:00:00",
+      "durationS": 3600,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-31",
+      "id": "c6272e57-90e1-44ba-8c5e-c9f60c02651e",
+      "title": "Lower Body Strength",
+      "kind": "strength",
+      "sport": null,
+      "status": "planned",
+      "rescheduled": false,
+      "time": "06:30:00",
+      "durationS": 4200,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2026-12-31",
+      "id": "b0633f3b-225c-4430-ab8f-6e7bc2f08bb1",
+      "title": "Swim, Technique",
+      "kind": "cardio",
+      "sport": "swim",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "18:30:00",
+      "durationS": 3000,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2027-01-02",
+      "id": "cc082981-c8ce-4aec-b60e-066e4bd5ae64",
+      "title": "Long Ride",
+      "kind": "cardio",
+      "sport": "bike",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 9000,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    },
+    {
+      "type": "planned",
+      "date": "2027-01-03",
+      "id": "2ed46952-ad73-4080-b221-cdfaef13bbe0",
+      "title": "Long Run",
+      "kind": "cardio",
+      "sport": "run",
+      "status": "planned",
+      "rescheduled": false,
+      "time": "08:00:00",
+      "durationS": 5100,
+      "adhoc": false,
+      "replaced": false,
+      "sessionId": null
+    }
+  ],
+  "activeSessionId": null,
+  "distanceUnit": "km",
+  "insights": {
+    "from": "2026-11-30",
+    "to": "2027-01-03",
+    "effort": {
+      "days": [
+        {
+          "date": "2026-11-30",
+          "kind": "scored",
+          "score": 45,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 0
+          },
+          "level": 1
+        },
+        {
+          "date": "2026-12-01",
+          "kind": "scored",
+          "score": 70,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 0
+          },
+          "level": 3
+        },
+        {
+          "date": "2026-12-02",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-03",
+          "kind": "scored",
+          "score": 54.02986229305276,
+          "doneCount": 2,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 2,
+            "none": 0
+          },
+          "level": 2
+        },
+        {
+          "date": "2026-12-04",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-05",
+          "kind": "scored",
+          "score": 55,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 0
+          },
+          "level": 2
+        },
+        {
+          "date": "2026-12-06",
+          "kind": "scored",
+          "score": 55,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 0
+          },
+          "level": 2
+        },
+        {
+          "date": "2026-12-07",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-08",
+          "kind": "scored",
+          "score": 65.181598062954,
+          "doneCount": 2,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 2,
+            "none": 0
+          },
+          "level": 3
+        },
+        {
+          "date": "2026-12-09",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-10",
+          "kind": "scored",
+          "score": 58.303703703703704,
+          "doneCount": 2,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 2,
+            "none": 0
+          },
+          "level": 2
+        },
+        {
+          "date": "2026-12-11",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-12",
+          "kind": "scored",
+          "score": 50,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 0
+          },
+          "level": 1
+        },
+        {
+          "date": "2026-12-13",
+          "kind": "scored",
+          "score": 55,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 0
+          },
+          "level": 2
+        },
+        {
+          "date": "2026-12-14",
+          "kind": "scored",
+          "score": 50,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 0
+          },
+          "level": 1
+        },
+        {
+          "date": "2026-12-15",
+          "kind": "scored",
+          "score": 71.5850497885691,
+          "doneCount": 2,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 2,
+            "none": 0
+          },
+          "level": 4
+        },
+        {
+          "date": "2026-12-16",
+          "kind": "scored",
+          "score": 85,
+          "doneCount": 2,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 1
+          },
+          "level": 4
+        },
+        {
+          "date": "2026-12-17",
+          "kind": "scored",
+          "score": 64.4993516784325,
+          "doneCount": 3,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 2,
+            "none": 1
+          },
+          "level": 3
+        },
+        {
+          "date": "2026-12-18",
+          "kind": "unscored",
+          "score": null,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 1
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-19",
+          "kind": "scored",
+          "score": 62.10526315789474,
+          "doneCount": 2,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 2,
+            "none": 0
+          },
+          "level": 2
+        },
+        {
+          "date": "2026-12-20",
+          "kind": "unscored",
+          "score": null,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 1
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-21",
+          "kind": "scored",
+          "score": 50,
+          "doneCount": 1,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 1,
+            "none": 0
+          },
+          "level": 1
+        },
+        {
+          "date": "2026-12-22",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-23",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-24",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-25",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-26",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-27",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-28",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-29",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-30",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2026-12-31",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2027-01-01",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2027-01-02",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        },
+        {
+          "date": "2027-01-03",
+          "kind": "rest",
+          "score": null,
+          "doneCount": 0,
+          "tiers": {
+            "power": 0,
+            "hr_reserve": 0,
+            "rpe": 0,
+            "none": 0
+          },
+          "level": null
+        }
+      ],
+      "scale": {
+        "kind": "percentile",
+        "low": 45,
+        "high": 80,
+        "scoredDays": 63
+      }
+    },
+    "consistency": {
+      "from": "2026-10-05",
+      "to": "2026-12-27",
+      "weeks": [
+        {
+          "start": "2026-10-05",
+          "days": [
+            {
+              "date": "2026-10-05",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-06",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-10-07",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-08",
+              "state": "partial",
+              "due": 2,
+              "done": 1
+            },
+            {
+              "date": "2026-10-09",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-10-10",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-11",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 8,
+          "done": 7,
+          "rate": 0.875,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-10-12",
+          "days": [
+            {
+              "date": "2026-10-12",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-13",
+              "state": "partial",
+              "due": 2,
+              "done": 1
+            },
+            {
+              "date": "2026-10-14",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-15",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-10-16",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-10-17",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-18",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 8,
+          "done": 7,
+          "rate": 0.875,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-10-19",
+          "days": [
+            {
+              "date": "2026-10-19",
+              "state": "missed",
+              "due": 1,
+              "done": 0
+            },
+            {
+              "date": "2026-10-20",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-10-21",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-22",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-10-23",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-10-24",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-25",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            }
+          ],
+          "due": 7,
+          "done": 6,
+          "rate": 0.8571428571428571,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-10-26",
+          "days": [
+            {
+              "date": "2026-10-26",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-10-27",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-10-28",
+              "state": "missed",
+              "due": 1,
+              "done": 0
+            },
+            {
+              "date": "2026-10-29",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-10-30",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-10-31",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-01",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 8,
+          "done": 7,
+          "rate": 0.875,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-11-02",
+          "days": [
+            {
+              "date": "2026-11-02",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-03",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-11-04",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-05",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-11-06",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-11-07",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-08",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 8,
+          "done": 8,
+          "rate": 1,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-11-09",
+          "days": [
+            {
+              "date": "2026-11-09",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-10",
+              "state": "partial",
+              "due": 2,
+              "done": 1
+            },
+            {
+              "date": "2026-11-11",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-12",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-11-13",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-11-14",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-15",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 8,
+          "done": 7,
+          "rate": 0.875,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-11-16",
+          "days": [
+            {
+              "date": "2026-11-16",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-17",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-11-18",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-19",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-11-20",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-11-21",
+              "state": "missed",
+              "due": 1,
+              "done": 0
+            },
+            {
+              "date": "2026-11-22",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            }
+          ],
+          "due": 7,
+          "done": 6,
+          "rate": 0.8571428571428571,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-11-23",
+          "days": [
+            {
+              "date": "2026-11-23",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-24",
+              "state": "partial",
+              "due": 2,
+              "done": 1
+            },
+            {
+              "date": "2026-11-25",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-26",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-11-27",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-11-28",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-11-29",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 8,
+          "done": 7,
+          "rate": 0.875,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-11-30",
+          "days": [
+            {
+              "date": "2026-11-30",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-12-01",
+              "state": "partial",
+              "due": 2,
+              "done": 1
+            },
+            {
+              "date": "2026-12-02",
+              "state": "missed",
+              "due": 1,
+              "done": 0
+            },
+            {
+              "date": "2026-12-03",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-12-04",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-12-05",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-12-06",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 8,
+          "done": 6,
+          "rate": 0.75,
+          "onPlan": false,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-12-07",
+          "days": [
+            {
+              "date": "2026-12-07",
+              "state": "missed",
+              "due": 1,
+              "done": 0
+            },
+            {
+              "date": "2026-12-08",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-12-09",
+              "state": "missed",
+              "due": 1,
+              "done": 0
+            },
+            {
+              "date": "2026-12-10",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-12-11",
+              "state": "rest",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-12-12",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-12-13",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 8,
+          "done": 6,
+          "rate": 0.75,
+          "onPlan": false,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-12-14",
+          "days": [
+            {
+              "date": "2026-12-14",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-12-15",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-12-16",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            },
+            {
+              "date": "2026-12-17",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-12-18",
+              "state": "done",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-12-19",
+              "state": "done",
+              "due": 2,
+              "done": 2
+            },
+            {
+              "date": "2026-12-20",
+              "state": "done",
+              "due": 1,
+              "done": 1
+            }
+          ],
+          "due": 9,
+          "done": 9,
+          "rate": 1,
+          "onPlan": true,
+          "isCurrent": false
+        },
+        {
+          "start": "2026-12-21",
+          "days": [
+            {
+              "date": "2026-12-21",
+              "state": "partial",
+              "due": 2,
+              "done": 1
+            },
+            {
+              "date": "2026-12-22",
+              "state": "planned",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-12-23",
+              "state": "planned",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-12-24",
+              "state": "planned",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-12-25",
+              "state": "planned",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-12-26",
+              "state": "planned",
+              "due": 0,
+              "done": 0
+            },
+            {
+              "date": "2026-12-27",
+              "state": "planned",
+              "due": 0,
+              "done": 0
+            }
+          ],
+          "due": 2,
+          "done": 1,
+          "rate": 0.5,
+          "onPlan": false,
+          "isCurrent": true
+        }
+      ],
+      "percent": 0.8651685393258427,
+      "doneTotal": 77,
+      "dueTotal": 89,
+      "streakWeeks": 1,
+      "streakCapped": false
+    }
+  },
+  "nights": {
+    "2026-12-09": {
+      "sleepS": 24360,
+      "sleepScore": 77,
+      "hrvMs": 66,
+      "bodyBattery": 50
+    },
+    "2026-12-10": {
+      "sleepS": 24360,
+      "sleepScore": 76,
+      "hrvMs": 61,
+      "bodyBattery": 58
+    },
+    "2026-12-11": {
+      "sleepS": 26520,
+      "sleepScore": 76,
+      "hrvMs": 62,
+      "bodyBattery": 52
+    },
+    "2026-12-12": {
+      "sleepS": 24540,
+      "sleepScore": 77,
+      "hrvMs": 61,
+      "bodyBattery": 53
+    },
+    "2026-12-13": {
+      "sleepS": 24180,
+      "sleepScore": 68,
+      "hrvMs": 61,
+      "bodyBattery": 51
+    },
+    "2026-12-14": {
+      "sleepS": 23940,
+      "sleepScore": 71,
+      "hrvMs": 62,
+      "bodyBattery": 53
+    },
+    "2026-12-15": {
+      "sleepS": 25020,
+      "sleepScore": 74,
+      "hrvMs": 58,
+      "bodyBattery": 57
+    },
+    "2026-12-16": {
+      "sleepS": 25740,
+      "sleepScore": 73,
+      "hrvMs": 58,
+      "bodyBattery": 58
+    },
+    "2026-12-18": {
+      "sleepS": 23460,
+      "sleepScore": 72,
+      "hrvMs": 57,
+      "bodyBattery": 44
+    },
+    "2026-12-19": {
+      "sleepS": 25380,
+      "sleepScore": 82,
+      "hrvMs": 65,
+      "bodyBattery": 62
+    },
+    "2026-12-20": {
+      "sleepS": 24120,
+      "sleepScore": 76,
+      "hrvMs": 65,
+      "bodyBattery": 52
+    },
+    "2026-12-21": {
+      "sleepS": 26280,
+      "sleepScore": 74,
+      "hrvMs": 64,
+      "bodyBattery": 56
+    },
+    "2026-12-22": {
+      "sleepS": 26220,
+      "sleepScore": 75,
+      "hrvMs": 63,
+      "bodyBattery": 47
+    },
+    "2026-12-06": {
+      "sleepS": null,
+      "sleepScore": null,
+      "hrvMs": 58,
+      "bodyBattery": null
+    }
+  },
+  "done": {
+    "31a0be7c-9d2a-4f38-baef-663b525058d4": {
+      "durationS": 4825,
+      "distanceM": 13447,
+      "avgHrBpm": 148,
+      "sport": null,
+      "garmin": false
+    },
+    "fb1511d8-de3a-486d-9715-93608a7bda38": {
+      "durationS": 4825,
+      "distanceM": 13447,
+      "avgHrBpm": 148,
+      "sport": null,
+      "garmin": false
+    },
+    "2b037699-b90c-4705-8261-fe9581dab448": {
+      "durationS": 3493,
+      "distanceM": 3150,
+      "avgHrBpm": 124,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "06cd5dc8-1529-41fd-9438-36cd2d7e799b": {
+      "durationS": 3493,
+      "distanceM": 3150,
+      "avgHrBpm": 124,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "450c863c-ddb2-43d5-bd7a-8e0464b08b66": {
+      "durationS": 3941,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "be92cb46-92df-4fba-8f18-a98929fc87e1": {
+      "durationS": 3941,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "55a7e37d-1622-4340-a55d-333dd165cebd": {
+      "durationS": 3627,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "aec82306-3ff3-4fee-a70f-9bbf45724ce7": {
+      "durationS": 3627,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "75f046d2-50eb-4765-9e7d-016ce96b01f6": {
+      "durationS": 2836,
+      "distanceM": 1900,
+      "avgHrBpm": 116,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "71573000-2963-471b-b017-f29b6c8b1ca4": {
+      "durationS": 2836,
+      "distanceM": 1900,
+      "avgHrBpm": 116,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "999f4bd6-1f0f-4882-8c45-728f9e55a025": {
+      "durationS": 8292,
+      "distanceM": 60219,
+      "avgHrBpm": 138,
+      "sport": "cycling",
+      "garmin": true
+    },
+    "5727cf86-ea28-475e-92c0-0a0007a9e4e6": {
+      "durationS": 8292,
+      "distanceM": 60219,
+      "avgHrBpm": 138,
+      "sport": "cycling",
+      "garmin": true
+    },
+    "e895384d-0d80-43f2-92a8-5191f010301f": {
+      "durationS": 5216,
+      "distanceM": 14553,
+      "avgHrBpm": 144,
+      "sport": "running",
+      "garmin": true
+    },
+    "69443b40-f963-4859-b099-c1d57dcbe4b1": {
+      "durationS": 5216,
+      "distanceM": 14553,
+      "avgHrBpm": 144,
+      "sport": "running",
+      "garmin": true
+    },
+    "06331ff6-4ab2-42a6-845e-7eac9219d686": {
+      "durationS": 4160,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "57df5b45-4262-419c-8633-41f497682e2b": {
+      "durationS": 4160,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "6c3634d4-b053-463f-86f8-73223f69743f": {
+      "durationS": 3274,
+      "distanceM": 9241,
+      "avgHrBpm": 140,
+      "sport": "running",
+      "garmin": true
+    },
+    "01101d15-2522-4bed-9725-218a79340046": {
+      "durationS": 3274,
+      "distanceM": 9241,
+      "avgHrBpm": 140,
+      "sport": "running",
+      "garmin": true
+    },
+    "3c0a6105-5484-4214-89c6-52060df57bed": {
+      "durationS": 3821,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "0d6ab16e-3cb1-4da1-9775-741f3168aa4a": {
+      "durationS": 3821,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "5b987ea4-9516-4af4-b28e-702e478a2d16": {
+      "durationS": 2929,
+      "distanceM": 1900,
+      "avgHrBpm": 119,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "70ebd48a-dee4-4cdf-b8bd-50246ca268f8": {
+      "durationS": 2929,
+      "distanceM": 1900,
+      "avgHrBpm": 119,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "0bc9b268-3b1a-4316-9f80-e85620c59db3": {
+      "durationS": 8550,
+      "distanceM": 60556,
+      "avgHrBpm": 135,
+      "sport": "cycling",
+      "garmin": true
+    },
+    "2e473004-2bee-48fc-8fea-2c45d2bb1c4d": {
+      "durationS": 8550,
+      "distanceM": 60556,
+      "avgHrBpm": 135,
+      "sport": "cycling",
+      "garmin": true
+    },
+    "6274425b-60c0-49f5-8407-ec420e5c5f5d": {
+      "durationS": 5072,
+      "distanceM": 14062,
+      "avgHrBpm": 149,
+      "sport": "running",
+      "garmin": true
+    },
+    "ddca4140-58d3-4244-b3b1-62cb6cefb634": {
+      "durationS": 5072,
+      "distanceM": 14062,
+      "avgHrBpm": 149,
+      "sport": "running",
+      "garmin": true
+    },
+    "74ab8f40-0a23-4f2a-8c8a-71018011f239": {
+      "durationS": 3657,
+      "distanceM": 3300,
+      "avgHrBpm": 123,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "8daf472e-2368-4975-95d1-5f3a960f1acc": {
+      "durationS": 3657,
+      "distanceM": 3300,
+      "avgHrBpm": 123,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "58074c76-a5a6-4315-afe0-3f050281587f": {
+      "durationS": 4631,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "f8794a9d-0261-46ad-86c1-45803092913e": {
+      "durationS": 4631,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "f7ac313f-9c01-4fd4-baa1-f5c3cc954c35": {
+      "durationS": 2700,
+      "distanceM": 7728,
+      "avgHrBpm": 142.3,
+      "sport": "running",
+      "garmin": true
+    },
+    "77f00ce3-4b24-45a2-9667-b83cc4a04244": {
+      "durationS": 2700,
+      "distanceM": 7728,
+      "avgHrBpm": 142.3,
+      "sport": "running",
+      "garmin": true
+    },
+    "5eed0000-0000-4000-8000-000000000043": {
+      "durationS": 1500,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "f5600ae0-038c-43db-8cba-a289f1677f51": {
+      "durationS": 2810,
+      "distanceM": 10351,
+      "avgHrBpm": 148.4,
+      "sport": "running",
+      "garmin": true
+    },
+    "984775da-a56d-4026-bbb5-28797a966b28": {
+      "durationS": 2810,
+      "distanceM": 10351,
+      "avgHrBpm": 148.4,
+      "sport": "running",
+      "garmin": true
+    },
+    "3809f7b8-e8fd-4da8-8292-48e8576b3bf6": {
+      "durationS": 3991,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "c45eaf9b-9b1b-47bc-90e3-e4d87d07defd": {
+      "durationS": 3991,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "5eed0000-0000-4000-8000-000000000045": {
+      "durationS": 900,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "368e49dd-fb02-409a-ba30-a607ca899bcf": {
+      "durationS": 2950,
+      "distanceM": 1850,
+      "avgHrBpm": 118,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "990e12ff-08a6-41de-a93c-51d5c62d2359": {
+      "durationS": 2950,
+      "distanceM": 1850,
+      "avgHrBpm": 118,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "5eed0000-0000-4000-8000-000000000042": {
+      "durationS": 1980,
+      "distanceM": 5600,
+      "avgHrBpm": 148,
+      "sport": "running",
+      "garmin": true
+    },
+    "5eed0000-0000-4000-8000-000000000037": {
+      "durationS": 1980,
+      "distanceM": 5600,
+      "avgHrBpm": 148,
+      "sport": "running",
+      "garmin": true
+    },
+    "5eed0000-0000-4000-8000-000000000040": {
+      "durationS": 1920,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "5eed0000-0000-4000-8000-000000000034": {
+      "durationS": 1920,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "57054929-cc80-4b31-8909-8f938012d411": {
+      "durationS": 7200,
+      "distanceM": 52202,
+      "avgHrBpm": 137.4,
+      "sport": "cycling",
+      "garmin": true
+    },
+    "9c372770-d8aa-401c-9ce6-c03e22d8173d": {
+      "durationS": 7200,
+      "distanceM": 52202,
+      "avgHrBpm": 137.4,
+      "sport": "cycling",
+      "garmin": true
+    },
+    "5eed0000-0000-4000-8000-000000000041": {
+      "durationS": 1200,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "5eed0000-0000-4000-8000-000000000035": {
+      "durationS": 1200,
+      "distanceM": null,
+      "avgHrBpm": null,
+      "sport": null,
+      "garmin": false
+    },
+    "15316bba-1fe5-4c46-b29c-7600d3c45357": {
+      "durationS": 3700,
+      "distanceM": 3400,
+      "avgHrBpm": 127,
+      "sport": "lap_swimming",
+      "garmin": true
+    },
+    "5f9a4015-9f81-42e9-8d53-1a6f5e48e59d": {
+      "durationS": 3700,
+      "distanceM": 3400,
+      "avgHrBpm": 127,
+      "sport": "lap_swimming",
+      "garmin": true
+    }
+  }
+}

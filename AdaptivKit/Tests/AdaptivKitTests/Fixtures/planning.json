@@ -1,0 +1,229 @@
+{
+  "today": "2026-12-22",
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "goals": [
+    {
+      "id": "0de0c0de-0000-4000-8000-000000000001",
+      "name": "Half Ironman"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000011",
+      "name": "Parity Autumn 10k"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000013",
+      "name": "Parity Spring Half"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000010",
+      "name": "Parity Gravel Century"
+    }
+  ],
+  "allGoals": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000012",
+      "name": "Parity Winter Strength"
+    },
+    {
+      "id": "0de0c0de-0000-4000-8000-000000000001",
+      "name": "Half Ironman"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000011",
+      "name": "Parity Autumn 10k"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000013",
+      "name": "Parity Spring Half"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000010",
+      "name": "Parity Gravel Century"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "b84cc078-dd99-408e-a808-1f1d65afa4cb",
+      "name": "Back Squat",
+      "category": "lower",
+      "equipment": "barbell",
+      "default_rest_s": 180,
+      "primary_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "glutes",
+        "hamstrings",
+        "lower_back"
+      ],
+      "catalog_id": "8ce7bdf0-932c-4e9a-afa5-1da03a0bbf22",
+      "archived_at": null
+    },
+    {
+      "id": "5914883f-5c17-467b-bbc6-be85ca65f072",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "default_rest_s": 120,
+      "primary_muscles": [
+        "middle_back"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "lats",
+        "shoulders"
+      ],
+      "catalog_id": "40797e13-07a3-4fb4-ae74-a994cdfc5b6f",
+      "archived_at": null
+    },
+    {
+      "id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "default_rest_s": 150,
+      "primary_muscles": [
+        "chest"
+      ],
+      "secondary_muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "catalog_id": "8d555a5d-abc1-4b5c-b4fc-3eae0a8d614a",
+      "archived_at": null
+    },
+    {
+      "id": "256d0659-5aef-4871-b982-ef10be2bf4fc",
+      "name": "Dumbbell Shoulder Press",
+      "category": "upper_push",
+      "equipment": "dumbbell",
+      "default_rest_s": 90,
+      "primary_muscles": [
+        "shoulders"
+      ],
+      "secondary_muscles": [
+        "triceps"
+      ],
+      "catalog_id": "337d9184-82ec-49f9-9762-68618591cd6d",
+      "archived_at": null
+    },
+    {
+      "id": "f0e8a2b6-bf98-4164-a64e-8a73a7a7002c",
+      "name": "Incline Dumbbell Curl",
+      "category": "upper_pull",
+      "equipment": "dumbbell",
+      "default_rest_s": 60,
+      "primary_muscles": [
+        "biceps"
+      ],
+      "secondary_muscles": [],
+      "catalog_id": "8b2cddcd-d177-4b7d-aacd-47bdfe7cfbc8",
+      "archived_at": null
+    },
+    {
+      "id": "6ac86ce9-38b8-4a5d-8d35-4c5338b9e61a",
+      "name": "Leg Press",
+      "category": "lower",
+      "equipment": "machine",
+      "default_rest_s": 90,
+      "primary_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "glutes",
+        "hamstrings"
+      ],
+      "catalog_id": "e89a034f-be01-4c2d-af94-d20ef617860f",
+      "archived_at": null
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000002",
+      "name": "Parity Archived Fly",
+      "category": "upper_push",
+      "equipment": "cable",
+      "default_rest_s": null,
+      "primary_muscles": null,
+      "secondary_muscles": null,
+      "catalog_id": null,
+      "archived_at": "2026-11-12T18:59:12.661093+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000001",
+      "name": "Parity Archived Lunge",
+      "category": "lower",
+      "equipment": "dumbbell",
+      "default_rest_s": 90,
+      "primary_muscles": null,
+      "secondary_muscles": null,
+      "catalog_id": null,
+      "archived_at": "2026-12-19T18:59:12.661093+00:00"
+    },
+    {
+      "id": "94692219-599f-4720-bf2c-8af100dfe0b6",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "default_rest_s": 90,
+      "primary_muscles": [
+        "lats"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "middle_back"
+      ],
+      "catalog_id": "46177a3d-6da8-44db-bd75-221b540ea83f",
+      "archived_at": null
+    },
+    {
+      "id": "aae4bfab-b6ca-43b2-962c-8a8dee4bb64d",
+      "name": "Romanian Deadlift",
+      "category": "lower",
+      "equipment": "barbell",
+      "default_rest_s": 120,
+      "primary_muscles": [
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "glutes",
+        "lower_back"
+      ],
+      "catalog_id": "810276c4-738d-493d-9ce9-a2ea9d80f24d",
+      "archived_at": null
+    },
+    {
+      "id": "d4de8c6d-01e0-44cc-8916-4853cd8ea630",
+      "name": "Seated Calf Raise",
+      "category": "lower",
+      "equipment": "machine",
+      "default_rest_s": 60,
+      "primary_muscles": [
+        "calves"
+      ],
+      "secondary_muscles": [],
+      "catalog_id": "2f50246f-881e-4eed-9bc9-481da465ad87",
+      "archived_at": null
+    },
+    {
+      "id": "bdfdd59f-a606-413b-999f-cb1c6ce2a08b",
+      "name": "Triceps Pushdown",
+      "category": "upper_push",
+      "equipment": "cable",
+      "default_rest_s": 60,
+      "primary_muscles": [
+        "triceps"
+      ],
+      "secondary_muscles": [],
+      "catalog_id": "7f013a40-42bb-4f45-8a5e-894b1eb070d0",
+      "archived_at": null
+    }
+  ]
+}

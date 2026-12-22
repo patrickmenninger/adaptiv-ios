@@ -43,3 +43,21 @@ func decodeHome(_ data: Data) throws -> HomeViewData {
 func decodeSettings(_ data: Data) throws -> SettingsViewData {
     try JSONDecoder().decode(SettingsViewData.self, from: data)
 }
+
+func decodeFixture<T: Decodable>(_ type: T.Type, _ name: String) throws -> T {
+    try JSONDecoder().decode(type, from: fixture(name))
+}
+
+func decoded<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {
+    try JSONDecoder().decode(type, from: data)
+}
+
+/// Changes the first object of the list under `key`.
+func editFirst(_ object: inout [String: Any], _ key: String, _ change: (inout [String: Any]) -> Void) {
+    guard var list = object[key] as? [[String: Any]], !list.isEmpty else {
+        Issue.record("No list at \(key)")
+        return
+    }
+    change(&list[0])
+    object[key] = list
+}

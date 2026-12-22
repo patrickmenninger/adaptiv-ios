@@ -1,0 +1,54 @@
+{
+  "days": [
+    {
+      "date": "2026-12-22",
+      "workouts": [
+        {
+          "id": "9af27f8b-cae7-4b4c-8b54-7f80e38b4130",
+          "title": "Upper Body Strength",
+          "kind": "strength",
+          "sport": null,
+          "scheduled_time": "06:30:00"
+        },
+        {
+          "id": "3f87add7-281b-4165-a0e9-3c99290bc998",
+          "title": "Easy Run, Zone 2",
+          "kind": "cardio",
+          "sport": "run",
+          "scheduled_time": "18:00:00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "workouts": [
+        {
+          "id": "7e63774f-8d21-4515-951c-f65cd1a66fbb",
+          "title": "Run Intervals, 6 x 800 m",
+          "kind": "cardio",
+          "sport": "run",
+          "scheduled_time": "18:00:00"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "workouts": [
+        {
+          "id": "89972482-9a06-4aa0-97f9-b9d97d336cc2",
+          "title": "Lower Body Strength",
+          "kind": "strength",
+          "sport": null,
+          "scheduled_time": "06:30:00"
+        },
+        {
+          "id": "e550abbe-7058-406f-b341-e9a510baa231",
+          "title": "Swim, Technique",
+          "kind": "cardio",
+          "sport": "swim",
+          "scheduled_time": "18:30:00"
+        }
+      ]
+    }
+  ]
+}

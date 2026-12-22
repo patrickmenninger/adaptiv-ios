@@ -92,8 +92,12 @@ targets:
       - path: AdaptivUITests
       # The identifiers the app sets, shared as source.
       - path: Adaptiv/AccessibilityID.swift
-      # The recorded fixture, read by the tests and handed to the app. It is not part of the app.
-      - path: AdaptivKit/Tests/AdaptivKitTests/Fixtures/settings.json
+      # The mock's route changes and recorded writes, encoded by the tests and decoded by the app.
+      - path: Adaptiv/UITestSupport/UITestRoute.swift
+      # The recorded answers, served by the app's mock from this bundle. They are not part of the app.
+      - path: AdaptivKit/Tests/AdaptivKitTests/Fixtures
+        excludes:
+          - "*.md"
         buildPhase: resources
     settings:
       base:

@@ -5,7 +5,7 @@ import Foundation
 
 /// A value from a list the server may extend. A value this build does not know keeps its text
 /// instead of failing the whole answer.
-public enum ServerValue<Known: RawRepresentable & Hashable & Sendable>: Hashable, Sendable, Decodable
+public enum ServerValue<Known: RawRepresentable & Hashable & Sendable>: Hashable, Sendable, Codable
 where Known.RawValue == String {
     case known(Known)
     case unknown(String)
@@ -28,6 +28,12 @@ where Known.RawValue == String {
 
     public init(from decoder: any Decoder) throws {
         self.init(try decoder.singleValueContainer().decode(String.self))
+    }
+
+    /// The text as received, so that a value this build does not know survives an edit.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
     }
 }
 
@@ -79,4 +85,64 @@ public enum CoachScope: String, Hashable, Sendable {
     case plansPropose = "plans:propose"
     case reviewRead = "review:read"
     case reviewPropose = "review:propose"
+}
+
+/// Who created a planned workout; `garmin`: from an activity.
+public enum Origin: String, Hashable, Sendable {
+    case user, adhoc, coach, garmin
+}
+
+public enum SessionStatus: String, Hashable, Sendable {
+    case inProgress = "in_progress"
+    case paused, completed, incomplete, abandoned
+}
+
+/// `garmin`: recorded from a Garmin activity; it has no sets or events.
+public enum SessionSource: String, Hashable, Sendable {
+    case logged, garmin
+}
+
+public enum Muscle: String, Hashable, Sendable {
+    case abdominals, abductors, adductors, biceps, calves, chest, forearms, glutes, hamstrings, lats
+    case lowerBack = "lower_back"
+    case middleBack = "middle_back"
+    case neck, quadriceps, shoulders, traps, triceps
+}
+
+public enum ExerciseCategory: String, Hashable, Sendable {
+    case upperPush = "upper_push"
+    case upperPull = "upper_pull"
+    case lower, core
+    case fullBody = "full_body"
+    case olympic, conditioning, mobility, other
+}
+
+public enum PhaseName: String, Hashable, Sendable {
+    case base, build, peak, taper, recovery, custom
+}
+
+public enum StepType: String, Hashable, Sendable {
+    case warmup, active, recovery, cooldown
+    case `repeat`, rest
+}
+
+public enum TargetMetric: String, Hashable, Sendable {
+    case hrZone = "hr_zone"
+    case hrBpm = "hr_bpm"
+    case powerW = "power_w"
+    case cadenceRpm = "cadence_rpm"
+    case paceSPerKm = "pace_s_per_km"
+    case rpe
+}
+
+/// What to display; stored numbers are converted by the app. An unknown unit fails the decode.
+public struct Units: Sendable, Equatable, Decodable {
+    public let weight: WeightUnit
+    public let distance: DistanceUnit
+    public let pace: PaceUnit
+}
+
+public struct IDName: Sendable, Equatable, Identifiable, Decodable {
+    public let id: UUID
+    public let name: String
 }

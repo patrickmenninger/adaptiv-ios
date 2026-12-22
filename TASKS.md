@@ -135,6 +135,7 @@ Decisions (user, 2026-12-22):
 - **Scope:** models and calls for every read and write A2 uses; encoding rules (lower-case UUIDs, explicit `null`); recorded fixtures; a UI-test mock that answers these routes from fixtures.
 - **Excluded:** screens, display formatting, builder logic.
 - **Acceptance:** a decode test per endpoint, including missing values; request bodies match `docs/api.md`; a write without an answer is never resent and is reported as uncertain; Calendar, Garmin review, workout detail and template detail cannot be stored in `ViewCache`.
+- **Notes for later tasks:** stored cardio steps are not in order, so sort by parent and position; `docs/api.md` calls the calendar's `consistency.percent` 0 to 100, but it is a fraction (fix in adaptiv once B5 is closed); the seed has no running session, so UI tests give one with a route body.
 
 ### T-113 Home — NOT STARTED
 - **Scope:** Home as one page (A2-2): recovery summary, today, week volume, goal, notices, Garmin review card and sheet with its four actions, active-workout bar.

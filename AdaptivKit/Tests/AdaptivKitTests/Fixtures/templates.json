@@ -1,0 +1,36 @@
+{
+  "templates": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000023",
+      "kind": "cardio",
+      "sport": "bike",
+      "title": "Parity Old Spin",
+      "summary": "1 step",
+      "archived_at": "2026-12-17T18:59:12.661093+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000022",
+      "kind": "strength",
+      "sport": null,
+      "title": "Parity Old Full Body",
+      "summary": "1 exercise",
+      "archived_at": "2026-12-17T18:59:12.661093+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000021",
+      "kind": "cardio",
+      "sport": "run",
+      "title": "Parity Tempo Run",
+      "summary": "3 steps",
+      "archived_at": null
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000020",
+      "kind": "strength",
+      "sport": null,
+      "title": "Parity Push Day",
+      "summary": "2 exercises",
+      "archived_at": null
+    }
+  ]
+}
