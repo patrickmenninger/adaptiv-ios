@@ -31,25 +31,14 @@ public enum ActivityFormat {
             : "\(JSNumber.fixed1(mps * 3.6)) km/h"
     }
 
-    /// Garmin type key to the app's workout type: "running" is "run"; "other" when unknown.
-    public static func activityWorkoutType(_ typeKey: String?) -> String {
-        let key = typeKey ?? ""
-        if key == "strength_training" { return "strength" }
-        if key == "hiit" { return "hiit" }
-        if key.contains("running") { return "run" }
-        if key.contains("cycling") || key.contains("biking") { return "bike" }
-        if key.contains("swimming") { return "swim" }
-        return "other"
-    }
-
     /// The profile's unit, except that Garmin swims stay metric.
     public static func activityDistanceUnit(_ typeKey: String?, _ unit: DistanceUnit) -> DistanceUnit {
-        UnitFormat.displayDistanceUnit(sport: activityWorkoutType(typeKey), unit)
+        UnitFormat.displayDistanceUnit(sport: ActivityText.workoutType(typeKey), unit)
     }
 
     /// A swim in whole metres ("3,150 m"), otherwise in the profile unit.
     public static func formatActivityDistance(_ m: Double, typeKey: String?, _ unit: DistanceUnit) -> String {
-        UnitFormat.formatSportDistance(m, sport: activityWorkoutType(typeKey), unit)
+        UnitFormat.formatSportDistance(m, sport: ActivityText.workoutType(typeKey), unit)
     }
 
     /// Steps/min when the source field is Garmin's running one, otherwise rev/min.
@@ -66,21 +55,6 @@ public enum ActivityFormat {
     /// Training effect with one decimal.
     public static func formatTrainingEffect(_ value: Double?) -> String? {
         value.map(JSNumber.fixed1)
-    }
-
-    /// "strength_training" is "Strength training"; unknown keys are title-cased.
-    public static func sportLabel(_ typeKey: String?) -> String {
-        guard let typeKey, !typeKey.isEmpty else { return "Activity" }
-        switch typeKey {
-        case "running": return "Running"
-        case "cycling": return "Cycling"
-        case "strength_training": return "Strength training"
-        case "hiit": return "HIIT"
-        default:
-            return typeKey.split(separator: "_")
-                .map { $0.prefix(1).uppercased() + $0.dropFirst() }
-                .joined(separator: " ")
-        }
     }
 
     public static func isRunning(_ sport: String?) -> Bool {

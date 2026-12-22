@@ -1,7 +1,7 @@
 import Foundation
 
-/// The text of a history row: ports from `history-client.tsx`, `linked-activity-card.tsx`,
-/// `workout-ui.tsx` and `formatClock` of `domain/sessions/duration.ts`.
+/// The text of a history row: ports from `history-client.tsx`, `linked-activity-card.tsx` and
+/// `workout-ui.tsx`. Status labels are in `HomeText`, the clock in `SessionClock`.
 public enum HistoryText {
     public static func plural(_ count: Int, _ word: String) -> String {
         "\(count) \(word)\(count == 1 ? "" : "s")"
@@ -42,23 +42,8 @@ public enum HistoryText {
         return parts
     }
 
-    /// A skipped workout that an ad-hoc one replaced reads "Replaced". An unknown status is shown as is.
-    public static func statusLabel(_ status: String, replaced: Bool = false) -> String {
-        if status == "skipped" && replaced { return "Replaced" }
-        let labels = [
-            "planned": "Planned", "in_progress": "In progress", "completed": "Completed",
-            "incomplete": "Incomplete", "skipped": "Skipped", "paused": "Paused", "abandoned": "Abandoned",
-        ]
-        return labels[status] ?? status
-    }
-
     /// "strength", or the cardio sport; picks the image and colour.
     public static func workoutType(kind: ServerValue<WorkoutKind>, sport: ServerValue<Sport>?) -> String {
         kind == .known(.strength) ? "strength" : sport?.rawValue ?? "other"
-    }
-
-    /// "m:ss", or "h:mm:ss" from one hour up.
-    public static func formatClock(_ totalSeconds: Int) -> String {
-        DurationText.format(seconds: Double(max(0, totalSeconds)))
     }
 }

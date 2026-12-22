@@ -189,9 +189,10 @@ Decisions (user, 2026-12-22):
 - **Not in the seed, so UI tests give it with a route body:** an activity with a suggested link, one with power, Garmin strength sets, a session with deviations, a one-rep max.
 - **For later tasks:** the text of Garmin's strength sets (T-132) and `describeStepChange` (T-135) are not ported yet.
 
-### T-131 History and Garmin activity lists — NOT STARTED
+### T-131 History and Garmin activity lists — IN PROGRESS
 - **Scope:** History and Garmin activities, with paging, from More.
 - **Acceptance:** rows and paging match the PWA; a failed Garmin load only adds a note; an empty older page leads back to the newest.
+- **Excluded:** activity detail (T-132), finished workout (T-135): rows open their routes, which stay placeholders.
 
 ### T-132 Activity detail — NOT STARTED
 - **Scope:** MapKit route, stats, Garmin scores, HR zones, strength sets, charts, laps (A4-3), new records.

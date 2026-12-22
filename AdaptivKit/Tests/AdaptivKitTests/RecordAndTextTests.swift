@@ -217,10 +217,10 @@ private func day(_: Instant) -> String { "2026-12-07" }
     }
 
     @Test func statusAndClock() {
-        #expect(HistoryText.statusLabel("in_progress") == "In progress")
-        #expect(HistoryText.statusLabel("skipped") == "Skipped")
-        #expect(HistoryText.statusLabel("skipped", replaced: true) == "Replaced")
-        #expect(HistoryText.statusLabel("archived") == "archived")
-        #expect([0, 75, 3600, 3725, -5].map(HistoryText.formatClock) == ["0:00", "1:15", "1:00:00", "1:02:05", "0:00"])
+        #expect(HomeText.statusLabel("in_progress") == "In progress")
+        #expect(HomeText.statusLabel("skipped") == "Skipped")
+        #expect(HomeText.statusLabel("skipped", replaced: true) == "Replaced")
+        #expect(HomeText.statusLabel("archived") == "archived")
+        #expect([0, 75, 3600, 3725, -5].map(SessionClock.clock) == ["0:00", "1:15", "1:00:00", "1:02:05", "0:00"])
     }
 }

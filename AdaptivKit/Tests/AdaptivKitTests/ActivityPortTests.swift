@@ -57,15 +57,15 @@ import Testing
         #expect(F.formatTrainingEffect(3.46) == "3.5")
         #expect(F.formatTrainingEffect(0) == "0.0")
         #expect(F.formatTrainingEffect(nil) == nil)
-        #expect(F.sportLabel("strength_training") == "Strength training")
-        #expect(F.sportLabel("lap_swimming") == "Lap Swimming")
-        #expect(F.sportLabel(nil) == "Activity")
+        #expect(ActivityText.sportLabel("strength_training") == "Strength training")
+        #expect(ActivityText.sportLabel("lap_swimming") == "Lap Swimming")
+        #expect(ActivityText.sportLabel(nil) == "Activity")
         let keys: [String?] = [
             "running", "trail_running", "treadmill_running", "cycling", "indoor_cycling", "lap_swimming",
             "open_water_swimming", "strength_training", "hiit", "walking", nil,
         ]
         #expect(
-            keys.map(F.activityWorkoutType)
+            keys.map(ActivityText.workoutType)
                 == ["run", "run", "run", "bike", "bike", "swim", "swim", "strength", "hiit", "other", "other"])
     }
 
