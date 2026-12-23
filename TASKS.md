@@ -210,10 +210,11 @@ Decisions (user, 2026-12-22):
 - **Excluded:** completing a plan from the activity page (the PWA offers it only in the review sheet); the finished workout and planned workout pages the links open.
 - **Result (Opus):** diff and screenshots in both modes and large text reviewed; 336 Swift and 30 script tests pass; CI green on `86e0f40`, including A2's review sheet, whose action rows are now shared. Reject, remove rejection and a successful add have unit tests but no UI test on this page.
 
-### T-134 Exercises and records — IN REVIEW
+### T-134 Exercises and records — DONE (2026-12-22)
 - **Scope:** exercise list and detail; add, edit, archive, restore; the records page.
 - **Acceptance:** values match the PWA; a taken name that is archived offers restore; records are labelled as calculated by Adaptiv, not Garmin's.
 - **Excluded:** adding from the exercise catalog (the PWA offers it only in the workout editor's picker, A2); the finished workout that history and record rows open (T-135).
+- **Result (Opus):** diff and screenshots in both modes and large text reviewed; 350 Swift and 30 script tests pass; CI green on `e1f467a`, which also builds the UI tests once for all groups. A tap on a library row opens the exercise's page instead of expanding the row.
 
 ### T-135 Finished workout — IN PROGRESS
 - **Scope:** read-only strength and cardio results (A4-1).
