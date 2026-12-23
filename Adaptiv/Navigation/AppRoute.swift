@@ -18,6 +18,9 @@ enum AppRoute: Hashable {
     case goals
     case newGoal
     case editGoal(UUID)
+    /// The coach's questions for a goal, and the review of a plan it proposed.
+    case planRequest(UUID)
+    case planReview(goalID: UUID, proposalID: UUID)
     case recovery
     case calendar
     case activities
@@ -54,6 +57,8 @@ final class AppNavigator {
     var morePath: [AppRoute] = []
     /// What the Calendar tab shows, like the web app's address.
     var calendar = CalendarSelection()
+    /// Something for a goal's page to say, left by a write; the page takes it.
+    var goalNotice: GoalPageNotice?
 
     /// Shows the Calendar tab at a week or month; a nil date is today.
     func openCalendar(_ mode: CalendarViewMode = .week, date: CalendarDate? = nil) {

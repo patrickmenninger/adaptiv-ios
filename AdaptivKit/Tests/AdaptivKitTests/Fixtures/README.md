@@ -41,6 +41,11 @@ whenever they are recorded again.
 (`garmin-details.tsx`, rendered on 2026-12-22 from `activity-gps`, `activity-no-gps` and `activity-no-hr`), in
 kilometres and in miles. `ActivityParityTests` compares the app with it.
 
+`plan-questionnaire-expected.json` is what the web app's `domain/coaching/questionnaires.ts` says: the questions
+of all nine goal types, what `validateAnswers` gives for made-up answers, `prefill` and `eventDateDiffers`. It was
+made by a Node 24 script that runs that file (with `zod` from the web app's modules and `isRealIsoDate` from its
+goal schema); make it again when the questionnaire changes. `PlanQuestionnaireParityTests` compares the app with it.
+
 `cardio-expected.json` is the same for the cardio builder: form states with the payload or problems the web app's
 `cardio-builder`, `schema` and `plan-issues` modules give for them, its step summaries and preview, and how typed
 digits become times. All of it is made up apart from the states loaded from `workout-cardio.json`.

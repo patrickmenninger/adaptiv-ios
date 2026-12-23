@@ -239,6 +239,25 @@ enum AccessibilityID {
     static func milestoneEdit(_ id: String) -> String { "milestone.edit.\(id)" }
     static func milestoneDelete(_ id: String) -> String { "milestone.delete.\(id)" }
 
+    static let planStart = "plan.start"
+    static let planReview = "plan.review"
+    static let planRetry = "plan.retry"
+    static let planCancelRequest = "plan.cancelRequest"
+    static let planOverview = "plan.overview"
+    static let planCancel = "plan.cancel"
+    static let planCancelReason = "plan.cancel.reason"
+    static let planCancelConfirm = "plan.cancel.confirm"
+    static let planCancelKeep = "plan.cancel.keep"
+    static let planCancelError = "plan.cancel.error"
+    static let planNew = "plan.new"
+    static let planNext = "plan.form.next"
+    static let planBack = "plan.form.back"
+    static let planSend = "plan.form.send"
+    static let planError = "plan.form.error"
+    /// `id` is the question's id.
+    static func planField(_ id: String) -> String { "plan.form.\(id)" }
+    static func planOption(_ id: String, _ value: String) -> String { "plan.form.\(id).\(value)" }
+
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
 }

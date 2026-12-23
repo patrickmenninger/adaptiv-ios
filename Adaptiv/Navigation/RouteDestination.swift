@@ -76,6 +76,8 @@ struct RouteDestination: View {
             GoalFormScreen(goalID: nil)
         case .editGoal(let id):
             GoalFormScreen(goalID: id)
+        case .planRequest(let id):
+            PlanRequestScreen(goalID: id)
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -97,6 +99,8 @@ struct RouteDestination: View {
         case .goals: "Goals"
         case .newGoal: "New goal"
         case .editGoal: "Edit goal"
+        case .planRequest: "Plan with your coach"
+        case .planReview: "Review plan"
         case .recovery: "Recovery"
         case .calendar: "Calendar"
         case .newWorkout: "New workout"

@@ -3,11 +3,6 @@ import SwiftUI
 
 /// The web app's goal page: the goal, its targets, what can be done with it and its milestones.
 struct GoalDetailScreen: View {
-    private struct Notice {
-        let isError: Bool
-        let text: String
-    }
-
     private enum Question {
         case archive, makePrimary
         case deleteMilestone(GoalPage.Milestone)
@@ -28,7 +23,7 @@ struct GoalDetailScreen: View {
     @Environment(AppNavigator.self) private var navigator
     @State private var model: RemoteViewModel<GoalViewData>
     @State private var writer = GoalWriteModel()
-    @State private var notice: Notice?
+    @State private var notice: GoalPageNotice?
     @State private var question: Question?
     @State private var sheet: SheetRequest?
 
@@ -49,12 +44,15 @@ struct GoalDetailScreen: View {
         .navigationTitle("Goal")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
+        // Both: a page that is covered may see the change only once it is back.
+        .onChange(of: navigator.goalNotice) { takeNotice() }
+        .onAppear { takeNotice() }
         .onReturnToForeground { Task { await load() } }
         .sheet(item: $sheet) { request in
             MilestoneFormSheet(
                 isNew: request.milestone == nil, form: request.form, targetDate: request.targetDate,
                 send: { body in await save(body, over: request.milestone) },
-                saved: { notice = Notice(isError: false, text: $0) })
+                saved: { notice = GoalPageNotice(goalID: id, text: $0) })
         }
         .alert(questionTitle, isPresented: isAsking, presenting: question) { asked in
             answers(asked)
@@ -73,8 +71,7 @@ struct GoalDetailScreen: View {
             targets(page)
             actions(page)
             if let notice {
-                NoticeView(tone: notice.isError ? .error : .info, text: notice.text)
-                    .accessibilityIdentifier(AccessibilityID.goalNotice)
+                noticeCard(notice, view: view)
             }
             GoalPlanSection(view: view)
             GoalMilestonesSection(
@@ -87,6 +84,25 @@ struct GoalDetailScreen: View {
         } else {
             LoadingCards(count: 4)
         }
+    }
+
+    @ViewBuilder private func noticeCard(_ notice: GoalPageNotice, view: GoalViewData) -> some View {
+        NoticeView(tone: notice.isError ? .error : .info, text: notice.text)
+            .accessibilityIdentifier(AccessibilityID.goalNotice)
+        if notice.offersNewPlan, view.goalOpen, view.plan == nil {
+            Button("Plan a new one") { navigator.open(.planRequest(id)) }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Theme.structureText)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier(AccessibilityID.planNew)
+        }
+    }
+
+    private func takeNotice() {
+        guard let left = navigator.goalNotice, left.goalID == id else { return }
+        navigator.goalNotice = nil
+        notice = left
+        AccessibilityNotification.Announcement(left.text).post()
     }
 
     @ViewBuilder private func targets(_ page: GoalPage) -> some View {
@@ -241,8 +257,8 @@ struct GoalDetailScreen: View {
     private func perform(_ change: GoalWrite) {
         Task {
             switch await write(change) {
-            case .done(let message): notice = Notice(isError: false, text: message)
-            case .failed(let message): notice = Notice(isError: true, text: message)
+            case .done(let message): notice = GoalPageNotice(goalID: id, text: message)
+            case .failed(let message): notice = GoalPageNotice(goalID: id, isError: true, text: message)
             case .ignored: break
             }
         }
