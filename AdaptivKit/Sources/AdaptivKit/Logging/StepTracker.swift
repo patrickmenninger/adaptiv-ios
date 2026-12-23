@@ -71,17 +71,22 @@ public struct StepAlarm: Sendable, Equatable {
     ) -> StepAlarm? {
         guard intervals.indices.contains(index), let duration = intervals[index].durationS, duration > 0
         else { return nil }
-        var label = ""
-        if intervals.indices.contains(index + 1) {
-            let next = intervals[index + 1]
-            label = [
-                LiveSteps.name(next),
-                next.distanceM.map { UnitFormat.formatSportDistance($0, sport: sport, distanceUnit) },
-                next.durationS.map { DurationText.format(seconds: Double($0)) },
-            ].compactMap { $0 }.joined(separator: " · ")
-            label = jsTrim(String(label.prefix(labelLimit)))
-        }
+        let label = nextLabel(intervals, index: index, distanceUnit: distanceUnit, sport: sport) ?? ""
         return StepAlarm(endsAt: since.addingTimeInterval(Double(duration)), label: label)
+    }
+
+    /// The type, distance and duration of the step after this one, timed or not; nil on the last step.
+    public static func nextLabel(
+        _ intervals: [Interval], index: Int, distanceUnit: DistanceUnit, sport: String? = nil
+    ) -> String? {
+        guard intervals.indices.contains(index + 1) else { return nil }
+        let next = intervals[index + 1]
+        let label = [
+            LiveSteps.name(next),
+            next.distanceM.map { UnitFormat.formatSportDistance($0, sport: sport, distanceUnit) },
+            next.durationS.map { DurationText.format(seconds: Double($0)) },
+        ].compactMap { $0 }.joined(separator: " · ")
+        return jsTrim(String(label.prefix(labelLimit)))
     }
 }
 

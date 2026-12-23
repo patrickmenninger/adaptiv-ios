@@ -138,6 +138,24 @@ public enum SessionSteps {
         return locked
     }
 
+    /// The edit with the done steps as they were before it. They stay first, and so does the repeat being
+    /// done, with its done steps first; without newly done steps the edit comes back unchanged.
+    public static func keepingDone(_ after: [DraftStep], before: [DraftStep], locked: Set<UUID>) -> [DraftStep] {
+        let done = before.filter { locked.contains($0.key) }
+        var open = after.filter { !locked.contains($0.key) }
+        if let was = before.first(where: { step in
+            !locked.contains(step.key) && step.children.contains { locked.contains($0.key) }
+        }) {
+            var repeated = open.first { $0.key == was.key } ?? was
+            repeated.children =
+                was.children.filter { locked.contains($0.key) }
+                + repeated.children.filter { !locked.contains($0.key) }
+            open.removeAll { $0.key == was.key }
+            open.insert(repeated, at: 0)
+        }
+        return done + open
+    }
+
     /// The current interval after an edit: the same one by key, else the first that came after it or is
     /// new, else the end of the list.
     public static func remapCurrent(_ old: [Interval], _ new: [Interval], currentIndex: Int) -> Int {

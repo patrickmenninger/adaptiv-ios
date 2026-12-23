@@ -86,6 +86,13 @@ public enum LiveSteps {
         return (round, rounds)
     }
 
+    /// "Step 2 / 8 · round 1/3".
+    public static func place(_ intervals: [Interval], index: Int) -> String {
+        let step = intervals.indices.contains(index) ? intervals[index] : nil
+        let round = rep(step).map { " · round \($0.round)/\($0.rounds)" } ?? ""
+        return "Step \(index + 1) / \(intervals.count)\(round)"
+    }
+
     private static func isWork(_ step: Interval) -> Bool { step.stepType == "active" }
 
     /// The step's type as a label: "Warm-up", "Recovery".

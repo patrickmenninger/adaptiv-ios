@@ -165,7 +165,7 @@ struct RestRuleTests {
         var log = restLog(superset: true)
         logged(&log, 10, 11)
         #expect(log.restTimer == nil)
-        #expect(RestNotification.desired(log, now: now) == nil)
+        #expect(WorkoutNotification.desired(log, now: now) == nil)
     }
 }
 
@@ -215,10 +215,10 @@ struct RestButtonTests {
 struct WorkoutOutsideTests {
     @Test func theNotificationNamesTheNextSet() throws {
         let log = running()
-        let desired = try #require(RestNotification.desired(log, now: now))
+        let desired = try #require(WorkoutNotification.desired(log, now: now))
         #expect(desired.identifier == "rest.\(u(1).wire)")
-        #expect(RestNotification.sessionId(of: desired.identifier) == u(1))
-        #expect(RestNotification.sessionId(of: "other") == nil)
+        #expect(WorkoutNotification.sessionId(of: desired.identifier) == u(1))
+        #expect(WorkoutNotification.sessionId(of: "other") == nil)
         #expect(desired.title == "Rest over")
         #expect(desired.body == "Next: Squat · Set 2 of 2")
         #expect(desired.endsAt == log.restTimer?.endsAt)
@@ -228,7 +228,7 @@ struct WorkoutOutsideTests {
     @Test func allSetsDone() throws {
         var log = restLog()
         for (block, row) in [(10, 11), (10, 12), (20, 21), (20, 22)] { logged(&log, block, row) }
-        #expect(RestNotification.desired(log, now: now)?.body == "All sets done — finish when ready")
+        #expect(WorkoutNotification.desired(log, now: now)?.body == "All sets done — finish when ready")
         let content = try #require(WorkoutActivityContent.desired(log, now: now))
         #expect(content.next == nil)
         #expect(content.isDone)
@@ -240,7 +240,7 @@ struct WorkoutOutsideTests {
         // A set that is not the one shown.
         typed.patchRow(u(20), u(22)) { $0.weight = "102.5" }
         typed.notes.notes = "Fine"
-        #expect(RestNotification.desired(typed, now: now) == RestNotification.desired(log, now: now))
+        #expect(WorkoutNotification.desired(typed, now: now) == WorkoutNotification.desired(log, now: now))
         #expect(WorkoutActivityContent.desired(typed, now: now) == WorkoutActivityContent.desired(log, now: now))
         let first = WorkoutActivityContent.desired(log, now: now)
         #expect(first == WorkoutActivityContent.desired(log, now: now.addingTimeInterval(3)))
@@ -248,33 +248,33 @@ struct WorkoutOutsideTests {
 
     @Test func whatHappensToTheNotification() throws {
         let log = running()
-        let scheduled = try #require(RestNotification.desired(log, now: now))
+        let scheduled = try #require(WorkoutNotification.desired(log, now: now))
         let later = now.addingTimeInterval(121)
-        #expect(RestNotificationChange.after(previous: nil, log: log, now: now) == .schedule(scheduled))
+        #expect(WorkoutNotificationChange.after(previous: nil, log: log, now: now) == .schedule(scheduled))
 
         // It ran out: the delivered one stays, with the timer still stored or already cleared.
-        #expect(RestNotificationChange.after(previous: scheduled, log: log, now: later) == .keep)
-        #expect(RestNotificationChange.after(previous: nil, log: log, now: later) == .keep)
+        #expect(WorkoutNotificationChange.after(previous: scheduled, log: log, now: later) == .keep)
+        #expect(WorkoutNotificationChange.after(previous: nil, log: log, now: later) == .keep)
         var cleared = log
         cleared.clearEndedRest(now: later)
-        #expect(RestNotificationChange.after(previous: scheduled, log: cleared, now: later) == .keep)
+        #expect(WorkoutNotificationChange.after(previous: scheduled, log: cleared, now: later) == .keep)
 
         var skipped = log
         skipped.skipRest()
-        #expect(RestNotificationChange.after(previous: scheduled, log: skipped, now: now) == .remove)
-        #expect(RestNotificationChange.after(previous: nil, log: skipped, now: now) == .remove)
+        #expect(WorkoutNotificationChange.after(previous: scheduled, log: skipped, now: now) == .remove)
+        #expect(WorkoutNotificationChange.after(previous: nil, log: skipped, now: now) == .remove)
         var unticked = log
         unticked.unlogRow(u(10), u(11))
-        #expect(RestNotificationChange.after(previous: scheduled, log: unticked, now: later) == .remove)
+        #expect(WorkoutNotificationChange.after(previous: scheduled, log: unticked, now: later) == .remove)
         // Shortened to nothing before its time.
         var shortened = log
         shortened.adjustRest(by: -300, now: now)
-        #expect(RestNotificationChange.after(previous: scheduled, log: shortened, now: now) == .remove)
+        #expect(WorkoutNotificationChange.after(previous: scheduled, log: shortened, now: now) == .remove)
 
         var over = log
         over.markOver()
-        #expect(RestNotificationChange.after(previous: scheduled, log: over, now: later) == .remove)
-        #expect(RestNotificationChange.after(previous: scheduled, log: nil, now: later) == .remove)
+        #expect(WorkoutNotificationChange.after(previous: scheduled, log: over, now: later) == .remove)
+        #expect(WorkoutNotificationChange.after(previous: scheduled, log: nil, now: later) == .remove)
     }
 
     @Test func theActivityShowsTheRest() throws {
@@ -306,14 +306,11 @@ struct WorkoutOutsideTests {
         #expect(resumed.clockStart == now.addingTimeInterval(-540))
     }
 
-    @Test func onlyARunningStrengthWorkoutHasAnActivity() {
+    @Test func onlyARunningWorkoutHasAnActivity() {
         var log = running()
         log.markOver()
         #expect(WorkoutActivityContent.desired(log, now: now) == nil)
-        #expect(RestNotification.desired(log, now: now) == nil)
-        var cardio = running()
-        cardio.info?.isStrength = false
-        #expect(WorkoutActivityContent.desired(cardio, now: now) == nil)
+        #expect(WorkoutNotification.desired(log, now: now) == nil)
         var unknown = running()
         unknown.info = nil
         #expect(WorkoutActivityContent.desired(unknown, now: now) == nil)

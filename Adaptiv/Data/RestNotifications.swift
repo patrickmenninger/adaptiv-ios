@@ -13,7 +13,7 @@ protocol RestNotifying: Sendable {
     func permission() async -> RestPermission
     func requestPermission() async
     /// Replaces what is pending or delivered under the same identifier.
-    func schedule(_ notification: RestNotification) async throws
+    func schedule(_ notification: WorkoutNotification) async throws
     /// Pending and delivered.
     func remove(_ identifier: String) async
     /// Of what is pending or delivered.
@@ -42,7 +42,7 @@ struct SystemRestNotifications: RestNotifying {
         }
     }
 
-    func schedule(_ notification: RestNotification) async throws {
+    func schedule(_ notification: WorkoutNotification) async throws {
         let content = UNMutableNotificationContent()
         content.title = notification.title
         content.body = notification.body

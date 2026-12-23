@@ -228,30 +228,30 @@ struct LogShownSetTests {
         #expect(try !press(SessionLogStore(directory: directory), 10, 11))
     }
 
-    @Test func aRunningStrengthLogIsHeld() throws {
+    @Test func aRunningLogIsHeld() throws {
         defer { clean() }
         let store = SessionLogStore(directory: directory)
-        #expect(!store.holdsRunningStrengthLog(u(1)))
+        #expect(!store.holdsRunningLog(u(1)))
         var log = plain()
         try store.write(log, now: now)
-        #expect(store.holdsRunningStrengthLog(u(1)))
+        #expect(store.holdsRunningLog(u(1)))
         log.markOver()
         try store.write(log, now: now)
-        #expect(!store.holdsRunningStrengthLog(u(1)))
+        #expect(!store.holdsRunningLog(u(1)))
     }
 }
 
 struct ActivityPressTests {
     @Test func logWaitsAfterAnAcceptedPress() {
         var presses = ActivityPresses()
-        #expect(presses.allowsLog(u(1), now: now))
+        #expect(presses.allows(u(1), now: now))
         presses.accepted(u(1), now: now)
-        #expect(!presses.allowsLog(u(1), now: now))
-        #expect(!presses.allowsLog(u(1), now: now.addingTimeInterval(1.4)))
-        #expect(presses.allowsLog(u(1), now: now.addingTimeInterval(1.5)))
-        #expect(presses.allowsLog(u(2), now: now))
+        #expect(!presses.allows(u(1), now: now))
+        #expect(!presses.allows(u(1), now: now.addingTimeInterval(1.4)))
+        #expect(presses.allows(u(1), now: now.addingTimeInterval(1.5)))
+        #expect(presses.allows(u(2), now: now))
         // The clock was set back.
-        #expect(presses.allowsLog(u(1), now: now.addingTimeInterval(-60)))
+        #expect(presses.allows(u(1), now: now.addingTimeInterval(-60)))
     }
 }
 

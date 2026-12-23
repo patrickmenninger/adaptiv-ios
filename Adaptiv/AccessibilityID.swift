@@ -295,6 +295,7 @@ enum AccessibilityID {
     static let cardioBack = "cardio.back"
     static let cardioNext = "cardio.next"
     static let cardioStepsToggle = "cardio.steps.toggle"
+    static let cardioNote = "cardio.note"
     static let cardioEdit = "cardio.edit"
     static let cardioEditCancel = "cardio.edit.cancel"
     static let cardioEditSave = "cardio.edit.save"

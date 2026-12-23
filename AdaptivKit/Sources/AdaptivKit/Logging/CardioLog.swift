@@ -102,6 +102,23 @@ extension SessionLog {
         return true
     }
 
+    /// Names the current step and its start, so that a button drawn for another one does nothing.
+    public var currentStepKey: String? {
+        let intervals = intervals
+        let index = currentStepIndex
+        guard intervals.indices.contains(index) else { return nil }
+        let since = tracker.map { String(Int64(Rest.milliseconds($0.since.date))) } ?? "-"
+        return "\(intervals[index].key)|\(since)"
+    }
+
+    /// The alarm of the step being done; nil before a step was started, for an untimed one and for a swim.
+    public var stepAlarm: StepAlarm? {
+        guard let cardio, cardio.sport != "swim", let tracker else { return nil }
+        return StepAlarm.forStep(
+            intervals, index: currentStepIndex, since: tracker.since.date, distanceUnit: cardio.distanceUnit,
+            sport: cardio.sport)
+    }
+
     /// The editor's starting copy.
     public var draftSteps: [DraftStep] {
         if let steps { return steps }
@@ -116,6 +133,13 @@ extension SessionLog {
         newId: () -> UUID = UUID.init
     ) throws(StepProblems) {
         guard var cardio else { throw StepProblems(lines: ["The steps of this workout are not loaded."]) }
+        // A button of the Live Activity may have moved on since the editor opened: what is done by now stays.
+        var after = after
+        if tracker != nil {
+            after = SessionSteps.keepingDone(
+                after, before: before,
+                locked: SessionSteps.lockedKeys(before, intervals: intervals, currentIndex: currentStepIndex))
+        }
         if before == after {
             // Saving also accepts the plan's steps in place of stored ones that could not be read.
             stepsUnreadable = false
@@ -195,6 +219,19 @@ extension SessionLog {
             throw StepProblems(lines: ["A step has a type this version of the app does not know. Finish in the web app."])
         }
         return sent
+    }
+}
+
+extension SessionLogStore {
+    /// "Start step" or "Next" of the Live Activity, in one step: what the app's button does. Nothing happens
+    /// when the current step is not the one the button was drawn for, or there is none after it.
+    /// - Returns: whether the log changed.
+    @discardableResult
+    public func moveShownStep(sessionId: UUID, stepKey: String, now: Date) throws -> Bool {
+        try update(sessionId, now: now) { log in
+            guard !log.isOver, log.currentStepKey == stepKey else { return false }
+            return log.moveStep(.forward, now: now)
+        } ?? false
     }
 }
 

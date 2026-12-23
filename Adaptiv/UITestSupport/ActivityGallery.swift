@@ -17,6 +17,7 @@ struct ActivityGallery: View {
                 lockScreen("Cannot be logged", "unloggable", content: Self.unloggable, isStale: false)
                 island(Self.working, "islandWorking")
                 compact
+                cardio
             }
             .padding(16)
         }
@@ -59,31 +60,88 @@ struct ActivityGallery: View {
             rowKey: UUID())
     }
 
+    @ViewBuilder private var cardio: some View {
+        lockScreen("Timed step", "stepTimed", content: Self.timedStep, isStale: false)
+        lockScreen("Step done", "stepDone", content: Self.timedStep, isStale: true)
+        lockScreen("Step without a duration", "stepUntimed", content: Self.untimedStep, isStale: false)
+        lockScreen("Last step, paused", "stepLast", content: Self.lastStep, isStale: false)
+        lockScreen("Step not started", "stepWaiting", content: Self.waitingStep, isStale: false)
+        island(Self.timedStep, "islandStep")
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array([Self.timedStep, Self.untimedStep].enumerated()), id: \.offset) { _, content in
+                compactRow(content)
+            }
+        }
+        .foregroundStyle(Color.white)
+        .environment(\.colorScheme, .dark)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.gallerySample("compactStep"))
+    }
+
+    private static func running(_ step: WorkoutActivityContent.Step, paused: Int? = nil) -> WorkoutActivityContent {
+        WorkoutActivityContent(
+            title: "Easy Run", clockStart: Date().addingTimeInterval(-754), pausedSeconds: paused, sport: "run",
+            step: step)
+    }
+
+    private static var timedStep: WorkoutActivityContent {
+        running(
+            WorkoutActivityContent.Step(
+                name: "Recover", place: "Step 3 / 8 · round 1/3", target: "zone 2",
+                since: Date().addingTimeInterval(-30), endsAt: Date().addingTimeInterval(90), key: "sample",
+                canMove: true, next: "Active · 800 m"))
+    }
+
+    private static var untimedStep: WorkoutActivityContent {
+        running(
+            WorkoutActivityContent.Step(
+                name: "Run 800 m", place: "Step 2 / 8 · round 1/3", target: "zone 3–4",
+                since: Date().addingTimeInterval(-95), key: "sample", canMove: true, next: "Recovery · 2:00"))
+    }
+
+    private static var lastStep: WorkoutActivityContent {
+        running(
+            WorkoutActivityContent.Step(
+                name: "Cool-down", place: "Step 8 / 8", since: Date().addingTimeInterval(-200), key: "sample",
+                canMove: false),
+            paused: 754)
+    }
+
+    private static var waitingStep: WorkoutActivityContent {
+        running(
+            WorkoutActivityContent.Step(
+                name: "Warm-up", place: "Step 1 / 8", key: "sample", canMove: true, next: "Active · 800 m"))
+    }
+
     /// Roughly the compact island, and the minimal one beside another activity.
     private var compact: some View {
         VStack(alignment: .leading, spacing: 4) {
             heading("Dynamic Island, compact and minimal")
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array([Self.resting, Self.long].enumerated()), id: \.offset) { _, content in
-                    HStack(spacing: 12) {
-                        HStack {
-                            ActivityIslandSymbol(content: content)
-                            Spacer()
-                            ActivityIslandTime(content: content, isStale: false)
-                        }
-                        .padding(.horizontal, 12)
-                        .frame(width: 230, height: 37)
-                        .background(Color.black, in: Capsule())
-                        ActivityIslandMinimal(content: content, isStale: false)
-                            .frame(width: 37, height: 37)
-                            .background(Color.black, in: Circle())
-                    }
+                    compactRow(content)
                 }
             }
             .foregroundStyle(Color.white)
             .environment(\.colorScheme, .dark)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier(AccessibilityID.gallerySample("compact"))
+        }
+    }
+
+    private func compactRow(_ content: WorkoutActivityContent) -> some View {
+        HStack(spacing: 12) {
+            HStack {
+                ActivityIslandSymbol(content: content)
+                Spacer()
+                ActivityIslandTime(content: content, isStale: false)
+            }
+            .padding(.horizontal, 12)
+            .frame(width: 230, height: 37)
+            .background(Color.black, in: Capsule())
+            ActivityIslandMinimal(content: content, isStale: false)
+                .frame(width: 37, height: 37)
+                .background(Color.black, in: Circle())
         }
     }
 

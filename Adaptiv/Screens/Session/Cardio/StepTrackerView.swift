@@ -4,6 +4,8 @@ import SwiftUI
 /// Run, bike and other: the NOW block, the targets, the progress chart and the step list.
 struct StepTrackerView: View {
     let log: SessionLog
+    /// Why there will be no alert at the end of a timed step.
+    let alertNote: String?
     let edit: () -> Void
 
     // Not private: a private property would make the memberwise initializer private.
@@ -32,7 +34,6 @@ struct StepTrackerView: View {
 
     private func now(_ intervals: [Interval], _ index: Int) -> some View {
         let step = intervals[index]
-        let rep = LiveSteps.rep(step).map { " · round \($0.round)/\($0.rounds)" } ?? ""
         let subline = LiveSteps.subline(step, unit: distanceUnit, sport: sport)
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -40,7 +41,7 @@ struct StepTrackerView: View {
                     .font(.caption.weight(.heavy))
                     .foregroundStyle(Theme.accentText)
                 Spacer()
-                Text("Step \(index + 1) / \(intervals.count)\(rep)")
+                Text(LiveSteps.place(intervals, index: index))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityIdentifier(AccessibilityID.cardioNowPlace)
@@ -55,6 +56,12 @@ struct StepTrackerView: View {
                     .foregroundStyle(Theme.muted)
             }
             timer(step)
+            if let alertNote, log.tracker != nil, step.durationS != nil {
+                Text(alertNote)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.muted)
+                    .accessibilityIdentifier(AccessibilityID.cardioNote)
+            }
             targets(step)
             if let notes = step.notes, !notes.isEmpty {
                 Text(notes)

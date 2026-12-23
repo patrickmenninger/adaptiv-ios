@@ -10,8 +10,9 @@ struct UITestActivityPanel: View {
             if let showing = UITestActivities.showing() {
                 WorkoutLockScreenView(
                     content: showing.content, sessionId: showing.sessionId,
-                    // As the system marks it when the rest has ended.
-                    isStale: showing.content.resting.map { $0.endsAt <= context.date } ?? false
+                    // As the system marks it when the rest or the timed step has ended.
+                    isStale: (showing.content.resting?.endsAt ?? showing.content.step?.endsAt)
+                        .map { $0 <= context.date } ?? false
                 )
                 .background(ActivityColor.background)
                 .overlay(Rectangle().strokeBorder(Theme.line))

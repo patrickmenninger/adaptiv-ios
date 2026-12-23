@@ -70,7 +70,7 @@ struct OpensWorkoutLinks: ViewModifier {
         // The answer may be missing or from before the start: a running log of it on this phone is enough.
         let isRunning =
             activeSession.value?.session?.id == id
-            || session.dependencies?.logs.holdsRunningStrengthLog(id) == true
+            || session.dependencies?.logs.holdsRunningLog(id) == true
         if isRunning { navigator.showSession(id) }
     }
 }

@@ -29,6 +29,8 @@ enum ActivityIdentifier {
     static let restOver = "activity.restOver"
     static let logSet = "activity.logSet"
     static let openToLog = "activity.openToLog"
+    static let nextStep = "activity.nextStep"
+    static let stepDone = "activity.stepDone"
 }
 
 /// The countdown of the rest. It ticks by itself.
@@ -149,7 +151,7 @@ struct ActivityNextLine: View {
 
     private var text: String? {
         if let next = content.next { return "Next: \(next)" }
-        return content.isDone ? RestNotification.allDone : nil
+        return content.isDone ? WorkoutNotification.allDone : nil
     }
 }
 
@@ -208,7 +210,179 @@ struct ActivityRestButtons: View {
     }
 }
 
-/// The activity on the Lock Screen: the rest while resting, else the set to do next with its button.
+/// The sport's symbol, as the app draws it.
+enum ActivitySport {
+    static func symbol(_ sport: String) -> String {
+        switch sport {
+        case "run": "figure.run"
+        case "swim": "figure.pool.swim"
+        case "bike": "figure.outdoor.cycle"
+        default: "figure.mixed.cardio"
+        }
+    }
+}
+
+/// The countdown of a timed step, or the time so far of one without a duration. It ticks by itself, also
+/// while the workout is paused. Only for a started step.
+struct ActivityStepClock: View {
+    let step: WorkoutActivityContent.Step
+
+    var body: some View {
+        if let since = step.since {
+            if let endsAt = step.endsAt {
+                Text(timerInterval: since...max(since, endsAt), countsDown: true)
+                    .monospacedDigit()
+            } else {
+                Text(timerInterval: since...since.addingTimeInterval(172_800), countsDown: false)
+                    .monospacedDigit()
+            }
+        }
+    }
+}
+
+/// "Start step" or "Next".
+struct ActivityStepButton: View {
+    let step: WorkoutActivityContent.Step
+    let sessionId: UUID
+
+    var body: some View {
+        Button(intent: NextStepIntent(sessionId: sessionId, stepKey: step.key)) {
+            Text(step.isStarted ? "Next" : "Start step")
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, 18)
+                .frame(minHeight: 44)
+                .background(ActivityColor.structure, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(spoken)
+        .accessibilityIdentifier(ActivityIdentifier.nextStep)
+        .lineLimit(1)
+        .fixedSize()
+    }
+
+    /// Names the step it goes to.
+    private var spoken: String {
+        guard step.isStarted else { return "Start step: \(step.name), \(step.place)" }
+        return step.next.map { "Next step: \($0)" } ?? "Next step"
+    }
+}
+
+/// "Next: Recovery · 2:00", or that this is the last step.
+struct ActivityStepNext: View {
+    let step: WorkoutActivityContent.Step
+
+    var body: some View {
+        if let text {
+            Text(text)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(ActivityColor.muted)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+
+    private var text: String? {
+        if let next = step.next { return "Next: \(next)" }
+        return step.canMove ? nil : WorkoutNotification.lastStep
+    }
+}
+
+/// The place in the steps, with "Paused" before it while the workout is paused.
+struct ActivityStepPlace: View {
+    let content: WorkoutActivityContent
+    let step: WorkoutActivityContent.Step
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if content.pausedSeconds != nil {
+                Text("Paused")
+                    .foregroundStyle(ActivityColor.structureText)
+            }
+            Text(step.place)
+                .foregroundStyle(ActivityColor.muted)
+        }
+        .font(.footnote.weight(.bold))
+        .lineLimit(1)
+        .fixedSize()
+    }
+}
+
+/// The cardio step on the Lock Screen.
+struct ActivityStepBlock: View {
+    let content: WorkoutActivityContent
+    let step: WorkoutActivityContent.Step
+    let sessionId: UUID
+    let isStale: Bool
+
+    private var isOver: Bool { isStale || step.isOver }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
+                Text(step.name)
+                    .font(.headline)
+                    .foregroundStyle(ActivityColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ActivityStepPlace(content: content, step: step)
+            }
+            HStack(spacing: 10) {
+                figure
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if step.canMove {
+                    ActivityStepButton(step: step, sessionId: sessionId)
+                }
+            }
+            .frame(minHeight: 44)
+            if let target = step.target {
+                Text(target)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(ActivityColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            ActivityStepNext(step: step)
+        }
+    }
+
+    /// A step that was not started has neither a countdown nor a time.
+    @ViewBuilder private var figure: some View {
+        if !step.isStarted {
+            Text("Not started")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(ActivityColor.muted)
+                .lineLimit(1)
+        } else if isOver {
+            Text(WorkoutNotification.stepTitle)
+                .font(.title.weight(.heavy))
+                .foregroundStyle(ActivityColor.structureText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityIdentifier(ActivityIdentifier.stepDone)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                ActivityStepClock(step: step)
+                    .font(.largeTitle.weight(.heavy))
+                    .foregroundStyle(ActivityColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    // A timer text takes all the width it is offered.
+                    .frame(maxWidth: 130, alignment: .leading)
+                Text(step.endsAt == nil ? "in step" : "left")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(ActivityColor.muted)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+    }
+}
+
+/// The activity on the Lock Screen: the cardio step, the rest while resting, else the set to do next with
+/// its button.
 struct WorkoutLockScreenView: View {
     let content: WorkoutActivityContent
     let sessionId: UUID
@@ -217,7 +391,9 @@ struct WorkoutLockScreenView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let resting = content.resting, !isStale {
+            if let step = content.step {
+                ActivityStepBlock(content: content, step: step, sessionId: sessionId, isStale: isStale)
+            } else if let resting = content.resting, !isStale {
                 rest(resting)
                 ActivityRestNext(content: content)
             } else {
@@ -235,8 +411,8 @@ struct WorkoutLockScreenView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The system allows 160 points of height.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        // The system allows 160 points of height; a step has one line more.
+        .dynamicTypeSize(...(content.step == nil ? DynamicTypeSize.xxLarge : DynamicTypeSize.xLarge))
     }
 
     @ViewBuilder private func rest(_ resting: WorkoutActivityContent.Resting) -> some View {
@@ -317,6 +493,22 @@ struct ActivityIslandTime: View {
                     // A timer text takes all the width it is offered.
                     .frame(maxWidth: isExpanded ? 110 : 44, alignment: .trailing)
             }
+        } else if let step = content.step {
+            if !step.isStarted {
+                Text("—")
+                    .foregroundStyle(ActivityColor.muted)
+                    .accessibilityLabel("Step not started")
+            } else if isStale || step.isOver {
+                Text("Done")
+                    .fontWeight(.heavy)
+                    .foregroundStyle(ActivityColor.structureText)
+                    .accessibilityLabel(WorkoutNotification.stepTitle)
+            } else {
+                ActivityStepClock(step: step)
+                    .foregroundStyle(ActivityColor.structureText)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: isExpanded ? 110 : (step.endsAt == nil ? 52 : 44), alignment: .trailing)
+            }
         } else {
             ActivityElapsed(content: content)
                 .multilineTextAlignment(.trailing)
@@ -334,7 +526,9 @@ struct ActivityIslandBottom: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let resting = content.resting, !isStale {
+            if let step = content.step {
+                cardio(step)
+            } else if let resting = content.resting, !isStale {
                 ActivityRestNext(content: content)
                 ActivityRestButtons(sessionId: sessionId, timerKey: resting.timerKey)
                     .frame(maxWidth: .infinity, alignment: .trailing)
@@ -347,9 +541,30 @@ struct ActivityIslandBottom: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
+
+    @ViewBuilder private func cardio(_ step: WorkoutActivityContent.Step) -> some View {
+        HStack(spacing: 8) {
+            ActivityStepPlace(content: content, step: step)
+            if let target = step.target {
+                Text(target)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(ActivityColor.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        HStack(spacing: 10) {
+            ActivityStepNext(step: step)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if step.canMove {
+                ActivityStepButton(step: step, sessionId: sessionId)
+            }
+        }
+    }
 }
 
-/// The expanded island's first line: "Rest · Bench Press", "Rest over" or the workout's title.
+/// The expanded island's first line: "Rest · Bench Press", "Rest over", the step's name, "Step done" or the
+/// workout's title.
 struct ActivityIslandTitle: View {
     let content: WorkoutActivityContent
     let isStale: Bool
@@ -363,6 +578,7 @@ struct ActivityIslandTitle: View {
     }
 
     private var text: String {
+        if let step = content.step { return isStale || step.isOver ? WorkoutNotification.stepTitle : step.name }
         guard let resting = content.resting else { return content.title }
         return isStale ? "Rest over" : "Rest · \(resting.label)"
     }
@@ -373,13 +589,19 @@ struct ActivityIslandSymbol: View {
     let content: WorkoutActivityContent
 
     var body: some View {
-        Image(systemName: content.resting == nil ? "dumbbell.fill" : "timer")
+        Image(systemName: name)
             .foregroundStyle(ActivityColor.structureText)
             .accessibilityLabel(content.resting == nil ? "Workout" : "Rest")
     }
+
+    private var name: String {
+        if let sport = content.sport { return ActivitySport.symbol(sport) }
+        return content.resting == nil ? "dumbbell.fill" : "timer"
+    }
 }
 
-/// The island when another activity shares it: the countdown while resting, else the symbol.
+/// The island when another activity shares it: the countdown while resting, the step's clock once it was
+/// started, else the symbol.
 struct ActivityIslandMinimal: View {
     let content: WorkoutActivityContent
     let isStale: Bool
@@ -394,7 +616,15 @@ struct ActivityIslandMinimal: View {
                 // Centred in the circle, unlike the compact island's time.
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 34)
-        } else if content.resting == nil {
+        } else if let step = content.step, step.isStarted, !(isStale || step.isOver) {
+            ActivityStepClock(step: step)
+                .font(.caption2)
+                .foregroundStyle(ActivityColor.structureText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 34)
+        } else if content.resting == nil && !(content.step?.isStarted == true) {
             ActivityIslandSymbol(content: content)
         } else {
             ActivityIslandTime(content: content, isStale: isStale)

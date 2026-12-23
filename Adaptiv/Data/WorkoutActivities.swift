@@ -58,8 +58,8 @@ struct SystemWorkoutActivities: WorkoutActivityHosting {
         state == .active || state == .stale
     }
 
-    /// Stale when the rest ends, which is how the activity changes without the app.
+    /// Stale when the rest or the timed step ends, which is how the activity changes without the app.
     private static func wrapped(_ content: WorkoutActivityContent) -> ActivityContent<WorkoutActivityContent> {
-        ActivityContent(state: content, staleDate: content.resting?.endsAt)
+        ActivityContent(state: content, staleDate: content.resting?.endsAt ?? content.step?.endsAt)
     }
 }

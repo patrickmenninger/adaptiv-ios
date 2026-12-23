@@ -11,8 +11,8 @@ struct CardioSessionScreen: View {
         var draft: CardioDraft
         let intervals: [Interval]
         /// The started step, or nil when none was started (nothing is done, nothing is locked).
-        let currentIndex: Int?
-        let locked: Set<UUID>
+        var currentIndex: Int?
+        var locked: Set<UUID>
     }
 
     let discard: StrengthLoggerScreen.Discard
@@ -22,6 +22,7 @@ struct CardioSessionScreen: View {
     // Not private: a private property would make the memberwise initializer private.
     @Environment(SessionModel.self) var session
     @Environment(DataChanges.self) var changes
+    @Environment(WorkoutCoordinator.self) var workout: WorkoutCoordinator?
     @State private var model: CardioSessionModel
     @State private var step: LoggerFinishPanel.Step?
     @State private var editing: Editing?
@@ -61,6 +62,13 @@ struct CardioSessionScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
         .task(id: timerKey) { await signalEnd() }
+        .task { await model.followLog() }
+        // An open screen of a running workout has its activity and its alert.
+        .task(id: model.log != nil) {
+            if model.log != nil { await workout?.sync(model.sessionId) }
+        }
+        // "Next" on the Lock Screen while the editor is open: what is done by now is read only.
+        .onChange(of: model.log?.tracker) { lockDoneSteps() }
         .sensoryFeedback(.impact(weight: .medium), trigger: moves)
         .sensoryFeedback(.success, trigger: endSignals)
         .onReturnToForeground {
@@ -215,7 +223,7 @@ struct CardioSessionScreen: View {
                 editButton(proxy)
             }
         } else {
-            StepTrackerView(log: log, edit: { startEditing(proxy) })
+            StepTrackerView(log: log, alertNote: workout?.alertNote, edit: { startEditing(proxy) })
         }
     }
 
@@ -375,6 +383,17 @@ struct CardioSessionScreen: View {
                 SessionSteps.lockedKeys(before, intervals: intervals, currentIndex: $0)
             } ?? [])
         show(Self.editorAnchor, at: .top, proxy)
+    }
+
+    /// The open editor after the step tracker moved on beside it.
+    private func lockDoneSteps() {
+        guard var current = editing, let log = model.log, log.tracker != nil else { return }
+        let index = log.currentStepIndex
+        let locked = SessionSteps.lockedKeys(current.before, intervals: current.intervals, currentIndex: index)
+        current.draft.steps = SessionSteps.keepingDone(current.draft.steps, before: current.before, locked: locked)
+        current.currentIndex = index
+        current.locked = locked
+        editing = current
     }
 
     // MARK: - The end of a timed step

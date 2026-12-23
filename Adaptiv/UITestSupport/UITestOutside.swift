@@ -23,7 +23,7 @@ final class UITestNotifications: RestNotifying {
         state.withLock { $0.permission = .allowed }
     }
 
-    func schedule(_ notification: RestNotification) async throws {
+    func schedule(_ notification: WorkoutNotification) async throws {
         state.withLock { _ = $0.scheduled.insert(notification.identifier) }
         UITestMode.record(
             UITestSignal(

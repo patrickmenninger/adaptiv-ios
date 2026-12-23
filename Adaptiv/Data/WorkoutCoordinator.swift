@@ -5,31 +5,30 @@ import UIKit
 import UserNotifications
 import os
 
-/// Keeps the end-of-rest notification and the Live Activity in step with the logs, and is the only
-/// place that touches either.
+/// Keeps the notification at the end of a rest or step and the Live Activity in step with the logs, and is the
+/// only place that touches either.
 ///
 /// Order: every change is one job in a chain, run one after another, and a job reads the stored log
 /// when it runs, not when it was asked for. A slow older job can therefore never put an older state
 /// over a newer one.
 ///
-/// An activity starts while the app is in the foreground, for a strength log that changes or whose
-/// logger is open, or that the server names as running; only once per workout, so that one the athlete
-/// swiped away stays away. It ends when the log ends (finish, discard) or the server says that the
-/// session is not the running one.
+/// An activity starts while the app is in the foreground, for a log that changes or whose screen is open, or
+/// that the server names as running; only once per workout, so that one the athlete swiped away stays away.
+/// It ends when the log ends (finish, discard) or the server says that the session is not the running one.
 @MainActor
 @Observable
 final class WorkoutCoordinator {
-    /// Why there will be no alert at the end of a rest, to be said on the rest bar.
+    /// Why there will be no alert at the end of a rest or step, to be said beside its countdown.
     private(set) var alertNote: String?
 
     @ObservationIgnored private let logs: SessionLogStore
     @ObservationIgnored private let notifications: any RestNotifying
     @ObservationIgnored private let activities: any WorkoutActivityHosting
     @ObservationIgnored private var queue: Task<Void, Never>?
-    @ObservationIgnored private var scheduled: [UUID: RestNotification] = [:]
+    @ObservationIgnored private var scheduled: [UUID: WorkoutNotification] = [:]
     /// Sessions with nothing to remove, so that a write does not remove again.
     @ObservationIgnored private var cleared: Set<UUID> = []
-    /// Sessions whose rest ran out: the delivered notification stays.
+    /// Sessions whose rest or step ran out: the delivered notification stays.
     @ObservationIgnored private var ranOut: Set<UUID> = []
     @ObservationIgnored private var shown: [UUID: WorkoutActivityContent] = [:]
     @ObservationIgnored private var waits: [UUID: (endsAt: Date, task: Task<Void, Never>)] = [:]
@@ -58,6 +57,9 @@ final class WorkoutCoordinator {
         }
         LogSetIntentHandler.perform = { sessionId, blockId, rowKey in
             await coordinator.logSet(sessionId: sessionId, blockId: blockId, rowKey: rowKey)
+        }
+        NextStepIntentHandler.perform = { sessionId, stepKey in
+            await coordinator.nextStep(sessionId: sessionId, stepKey: stepKey)
         }
         return coordinator
     }
@@ -98,7 +100,7 @@ final class WorkoutCoordinator {
     func logSet(sessionId: UUID, blockId: UUID, rowKey: UUID) async {
         let now = Date()
         var isAccepted = false
-        if presses.allowsLog(sessionId, now: now) {
+        if presses.allows(sessionId, now: now) {
             do {
                 isAccepted = try logs.logShownSet(sessionId: sessionId, blockId: blockId, rowKey: rowKey, now: now)
             } catch {
@@ -106,6 +108,21 @@ final class WorkoutCoordinator {
             }
         }
         // Drawn again in every case: the button may be on an old picture.
+        await redraw(sessionId, isAccepted: isAccepted)
+    }
+
+    /// "Start step" or "Next" of the Live Activity. Ignored right after another press, since the next step's
+    /// button appears under the finger.
+    func nextStep(sessionId: UUID, stepKey: String) async {
+        let now = Date()
+        var isAccepted = false
+        if presses.allows(sessionId, now: now) {
+            do {
+                isAccepted = try logs.moveShownStep(sessionId: sessionId, stepKey: stepKey, now: now)
+            } catch {
+                logger.error("Moving a step failed: \(String(describing: type(of: error)), privacy: .public)")
+            }
+        }
         await redraw(sessionId, isAccepted: isAccepted)
     }
 
@@ -148,9 +165,9 @@ final class WorkoutCoordinator {
     private func sessionsOutside() async -> Set<UUID> {
         let identifiers = await notifications.identifiers()
         var sessions = Set(activities.sessions())
-        sessions.formUnion(identifiers.compactMap(RestNotification.sessionId(of:)))
+        sessions.formUnion(identifiers.compactMap(WorkoutNotification.sessionId(of:)))
         sessions.formUnion(scheduled.keys)
-        // A running rest may have no alert yet, such as when notifications were just turned on.
+        // A running rest or step may have no alert yet, such as when notifications were just turned on.
         sessions.formUnion(waits.keys)
         return sessions
     }
@@ -177,7 +194,7 @@ final class WorkoutCoordinator {
         ranOut.remove(sessionId)
         cleared.insert(sessionId)
         shown[sessionId] = nil
-        await notifications.remove(RestNotification.identifier(sessionId))
+        await notifications.remove(WorkoutNotification.identifier(sessionId))
         await activities.end(sessionId)
     }
 
@@ -198,10 +215,10 @@ final class WorkoutCoordinator {
         }
     }
 
-    /// Wakes at the end of the running rest, as long as the app is running.
+    /// Wakes at the end of the running rest or timed step, as long as the app is running: the activity then
+    /// says so. The haptic of a step is the cardio screen's.
     private func watchEnd(_ sessionId: UUID, _ log: SessionLog?, now: Date) {
-        var end: Date?
-        if let log, !log.isOver, let timer = log.restTimer, !timer.isOver(now: now) { end = timer.endsAt }
+        let end = log.flatMap { WorkoutNotification.desired($0, now: now)?.endsAt }
         if waits[sessionId]?.endsAt == end { return }
         waits.removeValue(forKey: sessionId)?.task.cancel()
         guard let end else { return }
@@ -209,7 +226,7 @@ final class WorkoutCoordinator {
             do {
                 try await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow) + 0.05))
             } catch {
-                // Cancelled: the rest was moved or stopped.
+                // Cancelled: the rest or step was moved or stopped.
                 return
             }
             await self.sync(sessionId)
@@ -218,7 +235,7 @@ final class WorkoutCoordinator {
     }
 
     private func applyNotification(_ sessionId: UUID, _ log: SessionLog?, now: Date) async {
-        let change = RestNotificationChange.after(previous: scheduled[sessionId], log: log, now: now)
+        let change = WorkoutNotificationChange.after(previous: scheduled[sessionId], log: log, now: now)
         switch change {
         case .schedule(let notification):
             guard scheduled[sessionId] != notification else { return }
@@ -226,17 +243,19 @@ final class WorkoutCoordinator {
         case .keep:
             ranOut.insert(sessionId)
         case .remove:
-            // After the end of a rest that this launch did not schedule, the delivered one stays too.
-            let isDelivered = ranOut.contains(sessionId) && scheduled[sessionId] == nil && log?.isOver == false
+            // After the end of a rest that this launch did not schedule, the delivered one stays too. Not so
+            // for a step, whose log still says which one has ended.
+            let isDelivered =
+                ranOut.contains(sessionId) && scheduled[sessionId] == nil && log?.isOver == false && log?.cardio == nil
             guard !isDelivered, !cleared.contains(sessionId) else { return }
             scheduled[sessionId] = nil
             ranOut.remove(sessionId)
             cleared.insert(sessionId)
-            await notifications.remove(RestNotification.identifier(sessionId))
+            await notifications.remove(WorkoutNotification.identifier(sessionId))
         }
     }
 
-    private func schedule(_ notification: RestNotification, sessionId: UUID) async {
+    private func schedule(_ notification: WorkoutNotification, sessionId: UUID) async {
         switch await notifications.permission() {
         case .allowed:
             do {
@@ -256,8 +275,8 @@ final class WorkoutCoordinator {
         }
     }
 
-    /// Asked at the first rest, once. Outside the chain, so that the question does not hold up the
-    /// activity.
+    /// Asked at the first rest or timed step, once. Outside the chain, so that the question does not hold up
+    /// the activity.
     private func ask(_ sessionId: UUID) {
         guard !hasAsked, UIApplication.shared.applicationState == .active else { return }
         hasAsked = true
