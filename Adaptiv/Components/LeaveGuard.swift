@@ -21,6 +21,8 @@ private struct LeaveGuard: ViewModifier {
                             isAsking = true
                         } label: {
                             Image(systemName: "chevron.backward")
+                                // As the system's own back button.
+                                .foregroundStyle(Theme.foreground)
                                 .accessibilityLabel("Back")
                         }
                         .disabled(isBusy)

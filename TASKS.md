@@ -153,9 +153,10 @@ Decisions (user, 2026-12-22):
 - **Result (Opus):** diff read; CI green on `498d9dc` (22 UI tests in light and in dark, 246 Swift tests); screenshots reviewed in both modes, large text included. Markers, summaries and totals equal the output of the PWA's own code for the five weeks of the recorded month (`CalendarParityTests`). CI found one bug, fixed: a week that failed to load lost its name.
 - **Not covered:** a Sunday week start has Swift tests but no UI test.
 
-### T-115 Workout detail and actions — IN REVIEW
+### T-115 Workout detail and actions — DONE (2026-12-22)
 - **Scope:** strength and cardio detail; start, reschedule, skip, unskip, delete; the "in progress" screen with Discard (A2-1).
 - **Acceptance:** delete names what is lost; a 409 shows the server's sentence and reloads; an uncertain write reloads before any error is shown.
+- **Result (Opus):** diff read; Build, light UI tests and Secret scan green on `48a0c07`; light screenshots reviewed. Dark mode and large text are checked in T-119.
 
 ### T-116 Strength builder and exercise picker — IN REVIEW
 - **Scope:** create on one or several days, edit, picker with library and catalog.
