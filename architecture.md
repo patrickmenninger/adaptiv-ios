@@ -93,6 +93,13 @@ How the foundation works (A1):
 - **View cache:** `ViewCache` keeps the last answer of each cacheable view as files per user, excluded from backup. Sign-out or another user deletes them. Only types that conform to `CacheableView` can be stored, and Garmin activity views must never conform (adaptiv P34-2).
 - **UI tests:** a Debug-only `URLProtocol` mock answers the app from recorded fixtures. `scripts/build-ipa.sh` fails if the mock is found in a Release app.
 
+How planning works (A2):
+- **Rules in AdaptivKit:** calendar markers, builder drafts, payloads and their problems, day picking and replacing are ports of the PWA's domain code. Swift tests compare them with the output of that code for the same recorded answers.
+- **Writes:** a write is never sent twice. After a lost answer the app reads the view again and says what it found (`PlanSaves`, `TemplateSaves`, `StartRules`); an edit names the revision it was made from. Creating and assigning cannot be checked that way, so the app says where to look instead.
+- **Builders:** one `BuilderShell` holds the loading, day fields, leave question and saving for planned workouts, general workouts and "Start workout"; the strength and cardio screens add their content. A builder is a pushed screen without the tab bar, so no tab can drop a half-filled form.
+- **After a write:** `DataChanges` tells every open screen to read again.
+- **Kept in memory only:** Calendar, workout and general workout answers, since they hold training that came from Garmin.
+
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.
