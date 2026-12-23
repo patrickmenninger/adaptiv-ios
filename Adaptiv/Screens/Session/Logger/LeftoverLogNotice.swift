@@ -48,7 +48,7 @@ struct LeftoverLogNotice: View {
 
     private func check() async {
         guard let dependencies = session.dependencies,
-            case .log(let log) = try? dependencies.logs.read(id), log.info?.isStrength == true
+            case .log(let log) = try? dependencies.logs.read(id), log.info != nil
         else {
             message = nil
             return
@@ -64,8 +64,13 @@ struct LeftoverLogNotice: View {
                 }
             case .live:
                 message = nil
-            case .finishedCardio:
-                message = LeftoverLog.message(log)
+            case .finishedCardio(let view):
+                if LeftoverLog.isSaved(log, in: view) {
+                    dependencies.logs.finished(id)
+                    message = nil
+                } else {
+                    message = LeftoverLog.message(log)
+                }
             }
         } catch {
             // The log stays. The page itself says why it could not be loaded.

@@ -1,8 +1,8 @@
 import AdaptivKit
 import SwiftUI
 
-/// A running strength workout's logger, a running cardio workout's page (logged in the web app for
-/// now), or the finished page of any other.
+/// A running strength workout's logger, a running cardio workout's session, or the finished page of any
+/// other.
 struct SessionScreen: View {
     let id: UUID
 
@@ -17,6 +17,8 @@ struct SessionScreen: View {
     @State var isOver = false
     /// This device holds a strength log of the session, so the logger can open without the server.
     @State var holdsLog = false
+    /// The same for a cardio log.
+    @State var holdsCardio = false
 
     var body: some View {
         Group {
@@ -29,12 +31,19 @@ struct SessionScreen: View {
                     discard: StrengthLoggerScreen.Discard(
                         failure: writer.failure, isRunning: writer.isRunning, ask: { isConfirming = true }),
                     ended: { isOver = true })
+            } else if showsCardio, let logs = session.dependencies?.logs {
+                CardioSessionScreen(
+                    id: id, logs: logs,
+                    discard: StrengthLoggerScreen.Discard(
+                        failure: writer.failure, isRunning: writer.isRunning, ask: { isConfirming = true }),
+                    ended: { isOver = true })
             } else {
                 runningScreen
             }
         }
         .task(id: loadKey) {
             holdsLog = session.dependencies?.logs.holdsStrengthLog(id) == true
+            holdsCardio = session.dependencies?.logs.holdsCardioLog(id) == true
             await load()
         }
         .onReturnToForeground { Task { await load() } }
@@ -50,6 +59,11 @@ struct SessionScreen: View {
         if let running { return running.kind.value == .strength }
         // Until the running workout is known, what is on this device can be logged.
         return model.value == nil && holdsLog
+    }
+
+    private var showsCardio: Bool {
+        if let running { return running.kind.value == .cardio }
+        return model.value == nil && holdsCardio
     }
 
     private var runningScreen: some View {
@@ -102,7 +116,7 @@ struct SessionScreen: View {
                         .font(.title.weight(.bold).monospacedDigit())
                         .foregroundStyle(WorkoutStyle.color(running.workoutType))
                 }
-                Text("Log it in the web app for now.")
+                Text("This version of the app cannot record this workout. Log it in the web app.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
             }

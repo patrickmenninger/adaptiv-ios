@@ -3,8 +3,9 @@ import SwiftUI
 
 /// How the session felt: the web app's "Workout Notes". Tapping the chosen value clears it.
 struct LoggerNotesCard: View {
-    let model: StrengthLoggerModel
     let log: SessionLog
+    /// Changes the notes in the log.
+    let edit: @MainActor ((inout SessionNotesInput) -> Void) -> Void
 
     @Environment(\.dynamicTypeSize) var typeSize
 
@@ -56,7 +57,7 @@ struct LoggerNotesCard: View {
     private var general: Binding<String> {
         Binding(
             get: { log.notes.notes ?? "" },
-            set: { value in model.edit { $0.notes.notes = value.isEmpty ? nil : value } }
+            set: { value in edit { $0.notes = value.isEmpty ? nil : value } }
         ).limited(to: FinishCheck.sessionNote)
     }
 
@@ -77,7 +78,7 @@ struct LoggerNotesCard: View {
                         ForEach(values[start..<min(start + perRow, values.count)], id: \.self) { value in
                             let isOn = selected == value
                             Button {
-                                model.edit { set(&$0.notes, isOn ? nil : value) }
+                                edit { set(&$0, isOn ? nil : value) }
                             } label: {
                                 ratingLabel(text(value), isOn: isOn)
                             }

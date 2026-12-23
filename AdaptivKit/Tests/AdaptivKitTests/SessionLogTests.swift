@@ -150,6 +150,8 @@ struct SessionLogCodingTests {
         broken["rest"] = [u(10).wire: "x", u(11).wire: 5000, "junk": 5]
         var expected = log
         expected.rest = [u(11): 3600]
+        // Steps that cannot be read are remembered, so that Finish does not send the plan's in their place.
+        expected.stepsUnreadable = true
         #expect(try decodes(broken) == expected)
     }
 

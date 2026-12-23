@@ -167,6 +167,8 @@ public struct LogChange: Sendable, Equatable, Identifiable {
     public let reason: String?
     /// Logged sets that undoing the replacement would remove.
     public let replacementLoggedSets: Int
+    /// Changes to cardio steps are read only.
+    public var canDelete = true
 
     public var isReplacement: Bool { replacement != nil }
 

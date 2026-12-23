@@ -27,9 +27,11 @@ struct LoggerChangesList: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier(AccessibilityID.loggerChange(index + 1))
-                    LoggerQuietButton(text: "Delete", color: Theme.danger) { delete(change) }
-                        .accessibilityLabel("Delete \(change.headline)")
-                        .accessibilityIdentifier(AccessibilityID.loggerChangeDelete(index + 1))
+                    if change.canDelete {
+                        LoggerQuietButton(text: "Delete", color: Theme.danger) { delete(change) }
+                            .accessibilityLabel("Delete \(change.headline)")
+                            .accessibilityIdentifier(AccessibilityID.loggerChangeDelete(index + 1))
+                    }
                 }
                 .padding(8)
                 .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))

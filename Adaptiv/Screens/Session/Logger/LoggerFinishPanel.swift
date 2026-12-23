@@ -15,6 +15,8 @@ struct LoggerFinishPanel: View {
     let finish: () -> Void
     let endEarly: (String) -> Void
     let discard: () -> Void
+    /// The question before the finish.
+    var prompt = LoggerText.finishPrompt
 
     // Not private: a private property would make the memberwise initializer private.
     @State var reason = ""
@@ -43,7 +45,7 @@ struct LoggerFinishPanel: View {
 
     private var confirmation: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(LoggerText.finishPrompt)
+            Text(prompt)
                 .font(.subheadline)
                 .foregroundStyle(Theme.foreground)
             primary(isSending ? "Finishing…" : "Confirm finish", AccessibilityID.loggerConfirmFinish, action: finish)

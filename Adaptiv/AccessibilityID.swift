@@ -268,6 +268,43 @@ enum AccessibilityID {
     static func loggerChange(_ change: Int) -> String { "logger.change.\(change)" }
     static func loggerChangeDelete(_ change: Int) -> String { "logger.change.\(change).delete" }
 
+    // The cardio session. The finish panel, the menu and the changes use the logger's ids, and the step
+    // editor the builder's.
+    static let cardioElapsed = "cardio.elapsed"
+    static let cardioStep = "cardio.step"
+    static let cardioRep = "cardio.rep"
+    static let cardioSwum = "cardio.swum"
+    static let cardioPlanned = "cardio.planned"
+    static let cardioNowTitle = "cardio.now.title"
+    static let cardioNowPlace = "cardio.now.place"
+    static let cardioTimer = "cardio.now.timer"
+    static let cardioZones = "cardio.zones"
+    static let cardioTargetPower = "cardio.target.power"
+    static let cardioTargetCadence = "cardio.target.cadence"
+    static let cardioTargetPace = "cardio.target.pace"
+    static let cardioBack = "cardio.back"
+    static let cardioNext = "cardio.next"
+    static let cardioStepsToggle = "cardio.steps.toggle"
+    static let cardioEdit = "cardio.edit"
+    static let cardioEditCancel = "cardio.edit.cancel"
+    static let cardioEditSave = "cardio.edit.save"
+    static let cardioEditReason = "cardio.edit.reason"
+    static let cardioEditConfirm = "cardio.edit.confirm"
+    static let cardioEditError = "cardio.edit.error"
+    static let cardioAddLength = "cardio.swim.add"
+    static let cardioRemoveLength = "cardio.swim.remove"
+    static let cardioUseDistance = "cardio.swim.use"
+    static let cardioSwimDistance = "cardio.swim.distance"
+    static func cardioPool(_ pool: String) -> String { "cardio.swim.pool.\(pool)" }
+    static let cardioResultsToggle = "cardio.results.toggle"
+    /// `field` is "duration", "distance", "avgHr", "maxHr", "avgPower", "avgCadence", "elevation" or "notes".
+    static func cardioResult(_ field: String) -> String { "cardio.results.\(field)" }
+    static let cardioSaveResults = "cardio.results.save"
+    static let cardioResultsStatus = "cardio.results.status"
+    static let cardioNoteToggle = "cardio.note.toggle"
+    /// A row of the step list, by its place from 1.
+    static func cardioRow(_ place: Int) -> String { "cardio.row.\(place)" }
+
     static let leftoverNotice = "leftover.notice"
     static let leftoverRemove = "leftover.remove"
 }

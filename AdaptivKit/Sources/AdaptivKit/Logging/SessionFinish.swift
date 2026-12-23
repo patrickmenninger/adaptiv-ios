@@ -24,7 +24,15 @@ public enum SessionFinish {
                 throw Refusal(message: error.message)
             }
         }
-        let finish = log.finishLog()
+        var steps: [FinishStep]?
+        if log.info?.isStrength != true {
+            do {
+                steps = try log.finishSteps()
+            } catch {
+                throw Refusal(message: error.lines.joined(separator: " "))
+            }
+        }
+        let finish = log.finishLog(steps: steps)
         if let message = refusal(finish, of: log) { throw Refusal(message: message) }
         return FinishBody(outcome: outcome, reason: sent, log: finish)
     }
@@ -87,11 +95,50 @@ public enum LeftoverLog {
         }
     }
 
+    /// The same for a cardio session: its changes, notes, pauses and edited steps.
+    public static func isSaved(_ log: SessionLog, in view: FinishedCardioView) -> Bool {
+        func text(_ value: String?) -> String { jsTrim(value ?? "") }
+        guard Set(log.deviations.map(\.id)).isSubset(of: view.deviations.map(\.id)) else { return false }
+        var mine = log.notes
+        mine.notes = text(mine.notes)
+        var theirs = SessionNotesInput(view.session)
+        theirs.notes = text(theirs.notes)
+        guard mine == theirs, !log.stepsUnreadable else { return false }
+        if !log.events.isEmpty {
+            // The view lists no pauses; the active time shows whether they were stored.
+            guard let ended = view.session.endedAt, let active = view.session.activeDurationS,
+                abs(log.elapsedSeconds(now: ended.date) - active) <= 2
+            else { return false }
+        }
+        guard log.steps != nil else { return true }
+        guard view.doneSteps.edited, let rows = log.editedRows, rows.count == view.doneSteps.steps.count
+        else { return false }
+        let stored = Dictionary(view.doneSteps.steps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return rows.allSatisfy { row in
+            guard let step = stored[row.id] else { return false }
+            let sameDistance =
+                switch (row.distanceM, step.distanceM) {
+                case (nil, nil): true
+                case (let a?, let b?): abs(a - b) < 0.05
+                default: false
+                }
+            return sameDistance && row.parentStepId == step.parentStepId && row.stepType == step.stepType
+                && row.repeatCount == step.repeatCount && row.durationS == step.durationS
+                && row.targets == step.targets && text(row.notes) == text(step.notes)
+                && row.exerciseId == step.exerciseId
+                && (step.position == nil || step.position == row.position)
+        }
+    }
+
     /// The finished session could not be read, so nothing is known about what it holds.
     public static let unchecked =
         "Could not check that the server has everything logged on this phone. It is still stored here."
 
     public static func message(_ log: SessionLog) -> String {
+        if log.info?.isStrength == false {
+            return "This workout is no longer running. Changes, notes or pauses recorded on this phone may not "
+                + "be in it. They are still stored here."
+        }
         let sets = log.blocks.flatMap(\.rows).filter(\.isLogged).count
         let what =
             switch sets {

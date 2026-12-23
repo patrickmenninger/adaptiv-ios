@@ -122,20 +122,43 @@ public enum CardioPlan {
 
     /// The steps in the order they are done: each repeat `repeat_count` times.
     public static func intervals(_ steps: [CardioStep], names: [UUID: String] = [:]) -> [Interval] {
-        func interval(_ step: CardioStep, round: Int?, rounds: Int?) -> Interval {
-            let id = step.id.uuidString.lowercased()
-            return Interval(
-                key: round.map { "\(id):\($0)" } ?? id, stepType: step.stepType.rawValue,
+        intervals(rows: steps.map(SessionStepRow.init), names: names)
+    }
+
+    /// The same for the rows of a running session, whose ids need not be UUIDs.
+    public static func intervals(rows: [SessionStepRow], names: [UUID: String] = [:]) -> [Interval] {
+        func interval(_ step: SessionStepRow, round: Int?, rounds: Int?) -> Interval {
+            Interval(
+                key: round.map { "\(step.id):\($0)" } ?? step.id, stepType: step.stepType.rawValue,
                 durationS: step.durationS, distanceM: step.distanceM, notes: step.notes,
                 targets: PlanTarget.parse(step.targets), round: round, rounds: rounds,
-                movement: movement(step, names))
+                movement: step.exerciseId.map { names[$0] ?? unknownExercise })
         }
-        return children(of: nil, in: steps).flatMap { step -> [Interval] in
+        func children(of parent: String?) -> [SessionStepRow] {
+            rows.filter { $0.parentStepId == parent }.sorted { $0.position < $1.position }
+        }
+        return children(of: nil).flatMap { step -> [Interval] in
             guard step.stepType.value == .repeat else { return [interval(step, round: nil, rounds: nil)] }
-            let inner = children(of: step.id, in: steps)
+            let inner = children(of: step.id)
             let count = max(0, step.repeatCount ?? 0)
             return (0..<count).flatMap { round in inner.map { interval($0, round: round + 1, rounds: count) } }
         }
+    }
+
+    /// The step tree of a running session's rows.
+    public static func tree(rows: [SessionStepRow], names: [UUID: String] = [:]) -> [StepNode] {
+        func children(of parent: String?) -> [SessionStepRow] {
+            rows.filter { $0.parentStepId == parent }.sorted { $0.position < $1.position }
+        }
+        func node(_ step: SessionStepRow) -> StepNode {
+            StepNode(
+                id: UUID(uuidString: step.id) ?? UUID(), stepType: step.stepType.rawValue,
+                repeatCount: step.repeatCount, durationS: step.durationS, distanceM: step.distanceM,
+                notes: step.notes, targets: PlanTarget.parse(step.targets),
+                movement: step.exerciseId.map { names[$0] ?? unknownExercise },
+                children: children(of: step.id).map(node))
+        }
+        return children(of: nil).map(node)
     }
 
     // MARK: - Totals

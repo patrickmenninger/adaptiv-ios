@@ -111,6 +111,13 @@ public final class SessionLogStore: @unchecked Sendable {
         }
     }
 
+    /// Whether this device holds a readable log of a cardio session.
+    public func holdsCardioLog(_ sessionId: UUID) -> Bool {
+        lock.withLock {
+            if case .log(let log)? = try? load(sessionId) { log.info?.isStrength == false } else { false }
+        }
+    }
+
     // MARK: - The start mark
 
     /// Records that this device started the session, before there is a log for it.

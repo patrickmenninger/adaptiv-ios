@@ -197,7 +197,7 @@ jobs:
           workouts="ActivityLinkUITests"
           builders="BuilderUITests CardioBuilderUITests TemplateUITests"
           library="ExerciseUITests FinishedWorkoutUITests"
-          logging="LoggerUITests LoggerChangesUITests"
+          logging="LoggerUITests LoggerChangesUITests CardioSessionUITests"
           case "$GROUP" in
             foundation) select=only; classes="$foundation" ;;
             training) select=only; classes="$training" ;;

@@ -116,11 +116,13 @@ public struct ServerLogState: Sendable, Equatable {
     public var unit: WeightUnit
     public var exercises: [LogExercise]
     public var info: LogSessionInfo?
+    public var cardio: CardioLogPlan?
 
     public init(
         sessionId: UUID, blocks: [SessionBlock] = [], plan: [LivePlanBlock] = [], logged: [LoggedSet] = [],
         notes: SessionNotesInput = SessionNotesInput(), exerciseNotes: [UUID: String] = [:],
-        deviations: [Deviation] = [], unit: WeightUnit, exercises: [LogExercise] = [], info: LogSessionInfo? = nil
+        deviations: [Deviation] = [], unit: WeightUnit, exercises: [LogExercise] = [], info: LogSessionInfo? = nil,
+        cardio: CardioLogPlan? = nil
     ) {
         self.sessionId = sessionId
         self.blocks = blocks
@@ -132,6 +134,7 @@ public struct ServerLogState: Sendable, Equatable {
         self.unit = unit
         self.exercises = exercises
         self.info = info
+        self.cardio = cardio
     }
 
     public init(_ view: LiveStrengthView) {
@@ -148,7 +151,8 @@ public struct ServerLogState: Sendable, Equatable {
             sessionId: view.session.id, notes: SessionNotesInput(view.session), deviations: view.deviations,
             unit: view.units.weight,
             info: LogSessionInfo(
-                isStrength: false, timezone: view.timezone, title: view.plan?.title, session: view.session, events: view.events))
+                isStrength: false, timezone: view.timezone, title: view.plan?.title, session: view.session, events: view.events),
+            cardio: CardioLogPlan(view))
     }
 }
 
@@ -177,6 +181,16 @@ public struct SessionLog: Sendable, Equatable, Codable {
     public var lastBlockId: UUID?
     /// This device started the session, so no other device holds sets the app does not know of.
     public var startedHere: Bool
+    /// Cardio only: the plan, so that the steps can be followed without the server.
+    public var cardio: CardioLogPlan?
+    /// Cardio only: the step being done; nil before the first was started.
+    public var tracker: StepTracker?
+    /// Cardio only: the pool lengths of a swim.
+    public var swim: SwimCounter?
+    /// Cardio only: typed results that have not been saved.
+    public var resultsDraft: CardioResultsForm?
+    /// Edited steps were stored and cannot be read. Finish says so instead of sending the plan's steps.
+    public var stepsUnreadable = false
 
     public init(
         sessionId: UUID, savedAt: Instant, unit: WeightUnit = .kg, exercises: [LogExercise] = [],
@@ -215,10 +229,12 @@ public struct SessionLog: Sendable, Equatable, Codable {
                 reason: change.reason, details: change.rawDetails)
         }
         let used = Set(blocks.map(\.exerciseId))
-        return SessionLog(
+        var log = SessionLog(
             sessionId: server.sessionId, savedAt: Instant(logging: now), unit: server.unit,
             exercises: server.exercises.filter { used.contains($0.id) }, info: server.info,
             blocks: Superset.renumbered(blocks), deviations: deviations, notes: server.notes, startedHere: startedHere)
+        log.cardio = server.cardio
+        return log
     }
 
     public var removals: Removals { Removals(deviations) }
@@ -252,6 +268,7 @@ public struct SessionLog: Sendable, Equatable, Codable {
     private enum CodingKeys: String, CodingKey {
         case version = "v"
         case sessionId, savedAt, unit, exercises, info, blocks, deviations, notes, events, rest, steps, restTimer, lastBlockId, startedHere
+        case cardio, tracker, swim, resultsDraft, stepsUnreadable
     }
 
     /// Rest overrides, edited steps and the timer that cannot be read are dropped and the rest kept.
@@ -278,6 +295,13 @@ public struct SessionLog: Sendable, Equatable, Codable {
         restTimer = try? values.decode(RestTimer.self, forKey: .restTimer)
         lastBlockId = try? values.decode(UUID.self, forKey: .lastBlockId)
         startedHere = (try? values.decode(Bool.self, forKey: .startedHere)) ?? false
+        cardio = try? values.decode(CardioLogPlan.self, forKey: .cardio)
+        tracker = try? values.decode(StepTracker.self, forKey: .tracker)
+        swim = try? values.decode(SwimCounter.self, forKey: .swim)
+        resultsDraft = try? values.decode(CardioResultsForm.self, forKey: .resultsDraft)
+        stepsUnreadable =
+            (steps == nil && values.contains(.steps))
+            || (try? values.decode(Bool.self, forKey: .stepsUnreadable)) == true
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -298,6 +322,11 @@ public struct SessionLog: Sendable, Equatable, Codable {
         try values.encodeIfPresent(restTimer, forKey: .restTimer)
         try values.encodeIfPresent(lastBlockId, forKey: .lastBlockId)
         try values.encode(startedHere, forKey: .startedHere)
+        try values.encodeIfPresent(cardio, forKey: .cardio)
+        try values.encodeIfPresent(tracker, forKey: .tracker)
+        try values.encodeIfPresent(swim, forKey: .swim)
+        try values.encodeIfPresent(resultsDraft, forKey: .resultsDraft)
+        if stepsUnreadable { try values.encode(true, forKey: .stepsUnreadable) }
     }
 }
 

@@ -138,7 +138,7 @@ struct StrengthLoggerScreen: View {
                 LoggerExerciseList(model: model, edits: edits, log: log, state: state)
             }
             addExercise
-            LoggerNotesCard(model: model, log: log)
+            LoggerNotesCard(log: log, edit: { change in _ = model.edit { change(&$0.notes) } })
             if !log.changes.isEmpty {
                 LoggerChangesList(changes: log.changes) { edits.delete($0) }
             }

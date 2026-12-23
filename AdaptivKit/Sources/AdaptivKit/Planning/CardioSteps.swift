@@ -1,7 +1,8 @@
 import Foundation
 
 // Port of `domain/plan/step-list.ts` and the repeat moves of `cardio-builder.ts`, by the step's key.
-// The builder has no locked (done) steps; those belong to the running session.
+// `locked` are the done steps of a running session, which never move and which nothing unlocked may end
+// up above; the builder has none.
 
 /// Where the step is: a top-level step, or the child of the repeat at `parent`.
 private struct StepPlace {
@@ -66,10 +67,29 @@ extension CardioDraft {
         }
     }
 
-    public func canMove(_ key: UUID, by offset: Int) -> Bool {
+    /// Locked itself, or a repeat holding a locked step.
+    private func isFixed(_ step: DraftStep, _ locked: Set<UUID>) -> Bool {
+        locked.contains(step.key) || step.children.contains { locked.contains($0.key) }
+    }
+
+    public func canMove(_ key: UUID, by offset: Int, locked: Set<UUID> = []) -> Bool {
         guard let place = place(key) else { return false }
-        let count = place.parent.map { steps[$0].children.count } ?? steps.count
-        return (0..<count).contains(place.index + offset)
+        let list = place.parent.map { steps[$0].children } ?? steps
+        let other = place.index + offset
+        guard list.indices.contains(other) else { return false }
+        return !isFixed(list[place.index], locked) && !isFixed(list[other], locked)
+    }
+
+    public func canRemove(_ key: UUID, locked: Set<UUID> = []) -> Bool {
+        guard let step = step(key) else { return false }
+        return !isFixed(step, locked)
+    }
+
+    /// The first step of a repeat leaves it upwards, any other downwards; it must not pass a done step.
+    public func canMoveOut(_ key: UUID, locked: Set<UUID> = []) -> Bool {
+        guard let place = place(key), let parent = place.parent, !locked.contains(key) else { return false }
+        let neighbour = place.index == 0 ? parent - 1 : parent + 1
+        return !steps.indices.contains(neighbour) || !isFixed(steps[neighbour], locked)
     }
 
     /// Moves a step one place up (-1) or down (1) within its list; nothing at either end.
@@ -83,14 +103,14 @@ extension CardioDraft {
     }
 
     /// Which repeat next to a top-level step it can join.
-    public func repeatsNextTo(_ key: UUID) -> (above: Bool, below: Bool) {
-        guard let place = place(key), place.parent == nil, !steps[place.index].isRepeat else {
-            return (false, false)
-        }
+    public func repeatsNextTo(_ key: UUID, locked: Set<UUID> = []) -> (above: Bool, below: Bool) {
+        guard let place = place(key), place.parent == nil, !steps[place.index].isRepeat,
+            !locked.contains(key)
+        else { return (false, false) }
         let index = place.index
         return (
-            index > 0 && steps[index - 1].isRepeat,
-            index + 1 < steps.count && steps[index + 1].isRepeat)
+            index > 0 && steps[index - 1].isRepeat && !locked.contains(steps[index - 1].key),
+            index + 1 < steps.count && steps[index + 1].isRepeat && !isFixed(steps[index + 1], locked))
     }
 
     /// Into the repeat above as its last step, or into the one below as its first.
