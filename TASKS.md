@@ -367,11 +367,14 @@ Decisions (user, 2026-12-23):
 - **Result:** `8b343fc`. 764 Swift tests pass, with the PWA code's texts and rings for four seeded and five made-up weeks (`week-widget-expected.json`). Build (all six light UI groups) and Secret scan are green; the preview screenshot was reviewed. Two UI tests passed only on their second attempt: the simulator timed out taking a screenshot in two jobs at the same minute.
 - **To check on the device (T-155):** the size of the smallest text on the Home Screen, a tinted Home Screen, the numbers after a restart, and that the App Group works there.
 
-### T-152 Settings form — IN PROGRESS
+### T-152 Settings form — DONE
 - **Scope:** profile, units, timezone, week start, max heart rate, thresholds, theme; date pickers follow the profile's week start (A2 follow-up).
 - **Acceptance:** the PWA's checks and wording; an untouched threshold is sent back as stored; a conflict asks for a reload; a stored timezone the device does not know is kept; a saved change reaches every screen.
+- **Result:** `d625f65`, `57142b4`. 789 Swift tests and 38 script tests pass; Build (all six light UI groups) and Secret scan are green; screenshots reviewed. The first CI run failed on a scroll helper that tapped a field below the screen; `revealFully` (`FormTestSupport.swift`) replaces it for forms. Sign out stays on More; the PWA's "Rest notifications" section is left out.
+- **To check on the device (T-155):** the theme on sheets and alerts and after a sign-out.
+- **Known:** a load already running when a save finishes could store the old answer as fresh.
 
-### T-153 Coach access, weight and weigh-in — NOT STARTED
+### T-153 Coach access, weight and weigh-in — IN PROGRESS
 - **Scope:** the three coach switches, coach tokens, the weight page, the weigh-in reminder (A6-1).
 - **Acceptance:** automatic changes ask first; a token is shown once and revoking asks first; a day without a weigh-in is a gap; one repeating reminder at most, removed at sign-out; blocked notifications are explained.
 
