@@ -121,6 +121,7 @@ final class ActivityLinkUITests: UITestCase {
                     path(runId), body: try activity("activity-no-gps", link: link("confirmed", source: "logged"))),
                 UITestRoute(path(liftId), fixture: "activity-no-hr", times: 1),
                 UITestRoute(path(liftId), body: added),
+                UITestRoute("GET /v1/views/sessions/\(session)", fixture: "session-cardio"),
             ])
         signIn()
         openActivities()
@@ -139,7 +140,7 @@ final class ActivityLinkUITests: UITestCase {
         let title = app.buttons[AccessibilityID.linkWorkout]
         reveal(title)
         title.tap()
-        require(element(containing: "Workout details come in a later update."), "the session")
+        require(app.buttons[AccessibilityID.finishedTab("workout")], "the session")
         goBack()
         goBack()
 

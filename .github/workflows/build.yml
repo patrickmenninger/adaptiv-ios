@@ -188,7 +188,7 @@ jobs:
           foundation="SignInUITests ProfileUITests"
           training="HistoryUITests ActivityUITests"
           workouts="ActivityLinkUITests"
-          library="ExerciseUITests"
+          library="ExerciseUITests FinishedWorkoutUITests"
           case "$GROUP" in
             foundation) select=only; classes="$foundation" ;;
             training) select=only; classes="$training" ;;

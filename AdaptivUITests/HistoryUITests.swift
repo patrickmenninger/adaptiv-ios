@@ -25,7 +25,8 @@ final class HistoryUITests: UITestCase {
     }
 
     func testListsAndPaging() throws {
-        try launch(.normal)
+        // The newest session is not one of the recorded ones.
+        try launch(.normal, routes: [UITestRoute("GET /v1/views/sessions/\(swim)", fixture: "session-cardio")])
         signIn()
         openHistory()
         require(swimRow, "newest session")
@@ -37,7 +38,7 @@ final class HistoryUITests: UITestCase {
         snap("60-history")
 
         swimRow.tap()
-        require(element(containing: "See it in the web app for now."), "finished workout placeholder")
+        require(app.buttons[AccessibilityID.finishedTab("workout")], "finished workout")
         goBack()
 
         scrollTo(older)

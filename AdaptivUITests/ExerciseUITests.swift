@@ -7,6 +7,7 @@ final class ExerciseUITests: UITestCase {
     private let lunge = "5eed0000-0000-4000-8000-000000000001"
     private let added = "00000000-0000-4000-8000-00000000f001"
     private let session = "8719c337-9387-4e26-a7c5-236147028009"
+    private let recordSession = "b0ea821c-7ca0-4f9e-936d-b0b8a4880229"
 
     private var addButton: XCUIElement { app.buttons[AccessibilityID.exercisesAdd] }
     private var archivedToggle: XCUIElement { app.buttons[AccessibilityID.exercisesArchived] }
@@ -104,7 +105,8 @@ final class ExerciseUITests: UITestCase {
         XCTAssertTrue(history.label.contains("Top set: 6 × 100 kg"), history.label)
         reveal(history)
         history.tap()
-        require(element(containing: "See it in the web app for now."), "finished workout placeholder")
+        require(app.buttons[AccessibilityID.finishedTab("workout")], "finished workout")
+        require(element(containing: "Lower Body Strength"), "its title")
     }
 
     func testAddNameConflictRestoreAndFieldError() throws {
@@ -246,7 +248,10 @@ final class ExerciseUITests: UITestCase {
     }
 
     func testRecords() throws {
-        try launch(.normal)
+        // The record's workout is not one of the recorded ones.
+        try launch(
+            .normal,
+            routes: [UITestRoute("GET /v1/views/sessions/\(recordSession)", fixture: "session-cardio")])
         signIn()
         openFromMore("records")
         require(element(containing: "Garmin workouts count from Wed, Sep 23, 2026."), "start date")
@@ -257,7 +262,7 @@ final class ExerciseUITests: UITestCase {
         snap("96-records")
         reveal(run)
         run.tap()
-        require(element(containing: "See it in the web app for now."), "finished workout placeholder")
+        require(app.buttons[AccessibilityID.finishedTab("workout")], "finished workout")
     }
 
     func testLargeText() throws {

@@ -97,4 +97,15 @@ enum AccessibilityID {
     static func exerciseSession(_ id: String) -> String { "exercise.session.\(id)" }
     /// `group` is a sport, an exercise's id or "exercise"; `line` the effort or kind.
     static func recordLine(_ group: String, _ line: String) -> String { "record.\(group).\(line)" }
+
+    // The finished workout page.
+
+    /// `name` is "workout", "garmin", "insights" or "notes".
+    static func finishedTab(_ name: String) -> String { "finished.tab.\(name)" }
+    /// `id` is the exercise's id in lower case: a closed exercise, and the name of an open one.
+    static func finishedExercise(_ id: String) -> String { "finished.exercise.\(id)" }
+    static func finishedExerciseName(_ id: String) -> String { "finished.exerciseName.\(id)" }
+    static let finishedPlan = "finished.plan"
+    static let finishedActivity = "finished.activity"
+    static let finishedActivities = "finished.activities"
 }

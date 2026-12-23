@@ -33,10 +33,9 @@ struct RouteDestination: View {
             PlaceholderView(
                 title: "Workout in progress", message: "Logging a workout comes in a later update.",
                 hint: "Log it in the web app for now.")
-        case .session:
-            PlaceholderView(
-                title: "Workout", message: "Workout details come in a later update.",
-                hint: "See it in the web app for now.")
+        case .session(let id):
+            FinishedWorkoutScreen(id: id)
+                .id(id)
                 .activeWorkoutBar()
         default:
             PlaceholderView(title: title, message: message)
