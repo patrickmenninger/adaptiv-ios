@@ -10,6 +10,7 @@ final class LoggerEdits {
     enum Sheet: Identifiable, Equatable {
         case add, superset, note
         case replace(UUID)
+        case rest(UUID)
 
         var id: String {
             switch self {
@@ -17,6 +18,7 @@ final class LoggerEdits {
             case .superset: "superset"
             case .note: "note"
             case .replace(let block): "replace.\(block.uuidString)"
+            case .rest(let block): "rest.\(block.uuidString)"
             }
         }
     }

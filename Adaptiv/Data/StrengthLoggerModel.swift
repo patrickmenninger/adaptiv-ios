@@ -125,7 +125,23 @@ final class StrengthLoggerModel {
 
     /// Takes what was logged beside this screen, such as from the Lock Screen.
     func reloadLog() {
-        editor?.reload()
+        guard let shown = editor else { return }
+        var current = shown
+        current.reload()
+        // The screen's own edits come back with only the time of saving changed: nothing to draw again.
+        var same = current.log
+        same.savedAt = shown.log.savedAt
+        if same != shown.log { editor = current }
+    }
+
+    /// Shows what is changed beside this screen while it is open: a button of the Live Activity, or a
+    /// rest that ran out. Runs until cancelled. The screen's own edits change nothing.
+    func followLog() async {
+        let changes = logs.changes(of: sessionId)
+        reloadLog()
+        for await _ in changes {
+            reloadLog()
+        }
     }
 
     /// Earlier sets of exercises the view holds none for, such as one added during the workout. A
@@ -303,6 +319,7 @@ final class StrengthLoggerModel {
         defer { isSending = false }
         do throws(WriteFailure) {
             let result = try await api.finishSession(sessionId, body)
+            logs.noteOver(sessionId)
             if let message = SessionFinish.alreadyFinished(sent: outcome, stored: result.status) {
                 alreadyFinished = message
                 return false

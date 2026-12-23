@@ -72,6 +72,17 @@ struct LoggerPresentations: ViewModifier {
             if let log = model.log {
                 LoggerNoteSheet(edits: edits, log: log)
             }
+        case .rest(let blockId):
+            restSheet(blockId)
+        }
+    }
+
+    @ViewBuilder private func restSheet(_ blockId: UUID) -> some View {
+        if let log = model.log, let block = log.block(blockId) {
+            RestSheet(
+                title: "Rest · \(log.blockName(blockId))", seconds: log.restSeconds(block),
+                note: "Applies to the next sets of this exercise. Stays on this device.",
+                change: { seconds in _ = model.edit { $0.setRest(blockId, seconds: seconds) } })
         }
     }
 

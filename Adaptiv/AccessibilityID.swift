@@ -231,6 +231,16 @@ enum AccessibilityID {
     static let loggerEndEarly = "logger.endEarly"
     static let loggerReason = "logger.reason"
     static let loggerEndConfirm = "logger.endConfirm"
+    static func loggerRest(_ exercise: Int) -> String { "logger.exercise.\(exercise).rest" }
+    static let loggerRestAfterRound = "logger.restAfterRound"
+    static let restBar = "rest.bar"
+    static let restLabel = "rest.label"
+    static let restTime = "rest.time"
+    static let restSubtract = "rest.subtract"
+    static let restAdd = "rest.add"
+    static let restSkip = "rest.skip"
+    static let restNote = "rest.note"
+    static func gallerySample(_ name: String) -> String { "gallery.\(name)" }
     /// A closed exercise.
     static func loggerClosed(_ exercise: Int) -> String { "logger.closed.\(exercise)" }
     /// The name of an open one.

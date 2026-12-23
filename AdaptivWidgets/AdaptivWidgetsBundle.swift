@@ -5,5 +5,6 @@ import WidgetKit
 struct AdaptivWidgetsBundle: WidgetBundle {
     var body: some Widget {
         SpikeWidget()
+        WorkoutLiveActivity()
     }
 }

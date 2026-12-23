@@ -67,10 +67,37 @@ struct LoggerExerciseCard: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.muted)
                 }
+                // At accessibility sizes there is no room beside the name.
+                if typeSize.isAccessibilitySize { restPill }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize { restPill }
             menu
         }
+    }
+
+    /// The rest the next sets of this exercise start; a tap changes it.
+    private var restPill: some View {
+        let text = Rest.text(log.restSeconds(block))
+        return Button {
+            Keyboard.hide()
+            edits.sheet = .rest(block.id)
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "clock")
+                Text(text).monospacedDigit()
+            }
+            .font(.caption.weight(.bold))
+            .foregroundStyle(Theme.muted)
+            .padding(.horizontal, 8)
+            .frame(minHeight: 30)
+            .background(Theme.cell, in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(name): Rest: \(text), change rest")
+        .accessibilityIdentifier(AccessibilityID.loggerRest(number))
     }
 
     private func removedHeader(_ recorded: LogDeviation) -> some View {

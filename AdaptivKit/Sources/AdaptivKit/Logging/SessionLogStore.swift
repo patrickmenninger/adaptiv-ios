@@ -5,6 +5,9 @@ import Foundation
 /// Every write is complete on disk when the call returns, so the app may be killed right after a tap.
 /// The app and a Live Activity intent must share one instance: reading, changing and writing are one
 /// step under its lock. A `transform` must not call the store again.
+///
+/// Observers are told of every change after it is on disk and outside the lock, so they may read the
+/// store. Changes made on several threads may be told out of order: read the store for the latest.
 public final class SessionLogStore: @unchecked Sendable {
     public enum Unreadable: Sendable, Equatable {
         /// Not a log: damaged, or written by something else.
@@ -30,9 +33,39 @@ public final class SessionLogStore: @unchecked Sendable {
     private var ended: Set<UUID> = []
     /// Unreadable files `loadOrCreate` has already reported.
     private var reported: Set<URL> = []
+    private var observers: [UUID: @Sendable (UUID, SessionLog?) -> Void] = [:]
 
     public init(directory: URL) {
         self.directory = directory
+    }
+
+    // MARK: - Observing
+
+    /// - Parameter observer: Gets the session and its new log, nil when the session ended.
+    /// - Returns: what `removeObserver` takes.
+    @discardableResult
+    public func addObserver(_ observer: @escaping @Sendable (UUID, SessionLog?) -> Void) -> UUID {
+        let token = UUID()
+        lock.withLock { observers[token] = observer }
+        return token
+    }
+
+    public func removeObserver(_ token: UUID) {
+        lock.withLock { observers[token] = nil }
+    }
+
+    /// One element after changes of this session; the reader takes the latest from the store.
+    public func changes(of sessionId: UUID) -> AsyncStream<Void> {
+        let (stream, continuation) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let token = addObserver { id, _ in
+            if id == sessionId { continuation.yield() }
+        }
+        continuation.onTermination = { [weak self] _ in self?.removeObserver(token) }
+        return stream
+    }
+
+    private func tell(_ sessionId: UUID, _ log: SessionLog?) {
+        for observer in lock.withLock({ Array(observers.values) }) { observer(sessionId, log) }
     }
 
     // MARK: - Reading and writing
@@ -45,18 +78,20 @@ public final class SessionLogStore: @unchecked Sendable {
 
     /// Replaces the log. Nothing happens for an ended session.
     public func write(_ log: SessionLog, now: Date) throws {
-        try lock.withLock {
-            guard !ended.contains(log.sessionId) else { return }
+        let saved: SessionLog? = try lock.withLock {
+            guard !ended.contains(log.sessionId) else { return nil }
             // A file that cannot be read is moved aside first.
             _ = try load(log.sessionId)
-            try save(log, now: now)
+            return try save(log, now: now)
         }
+        if let saved { tell(log.sessionId, saved) }
     }
 
     /// The stored log, else the one `make` returns, which is stored. An unreadable file is reported and
     /// nothing is made: call again once the athlete has been told. Nil for an ended session.
     public func loadOrCreate(_ sessionId: UUID, now: Date, make: () -> SessionLog) throws -> Read? {
-        try lock.withLock {
+        var created: SessionLog?
+        let read: Read? = try lock.withLock { () -> Read? in
             guard !ended.contains(sessionId) else { return nil }
             let found = try load(sessionId)
             switch found {
@@ -66,10 +101,12 @@ public final class SessionLogStore: @unchecked Sendable {
                 return found
             case .none, .unreadable:
                 let log = make()
-                try save(log, now: now)
+                created = try save(log, now: now)
                 return .log(log)
             }
         }
+        if let created { tell(sessionId, created) }
+        return read
     }
 
     /// Changes the stored log in one step. Nil, and `transform` is not called, when there is no readable
@@ -78,18 +115,23 @@ public final class SessionLogStore: @unchecked Sendable {
     public func update<Result>(
         _ sessionId: UUID, now: Date, _ transform: (inout SessionLog) throws -> Result
     ) throws -> Result? {
-        try lock.withLock {
+        var changed: SessionLog?
+        let result: Result? = try lock.withLock { () -> Result? in
             guard !ended.contains(sessionId), case .log(let old) = try load(sessionId) else { return nil }
             var log = old
             let result = try transform(&log)
-            if log != old { try save(log, now: now) }
+            if log != old { changed = try save(log, now: now) }
             return result
         }
+        if let changed { tell(sessionId, changed) }
+        return result
     }
 
     /// After the server confirmed finish or discard: removes the log and the start mark, and ignores
     /// later writes. A file that was moved aside is kept.
     public func end(_ sessionId: UUID) throws {
+        // Told also when a file cannot be removed: the session has ended.
+        defer { tell(sessionId, nil) }
         try lock.withLock {
             ended.insert(sessionId)
             for file in [fileURL(sessionId), markURL(sessionId)]
@@ -165,11 +207,13 @@ public final class SessionLogStore: @unchecked Sendable {
         #endif
     }
 
-    private func save(_ log: SessionLog, now: Date) throws {
+    @discardableResult
+    private func save(_ log: SessionLog, now: Date) throws -> SessionLog {
         var log = log
         log.savedAt = Instant(logging: now)
         try prepare()
         try JSONEncoder().encode(log).write(to: fileURL(log.sessionId), options: Self.writingOptions)
+        return log
     }
 
     private func load(_ sessionId: UUID) throws -> Read {

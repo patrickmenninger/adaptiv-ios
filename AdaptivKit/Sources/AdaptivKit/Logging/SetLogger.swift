@@ -95,6 +95,5 @@ public enum SetLogger {
     public static func unlogSet(_ log: inout SessionLog, blockId: UUID, rowKey: UUID) {
         guard log.row(blockId, rowKey)?.isLogged == true else { return }
         log.unlogRow(blockId, rowKey)
-        if log.restTimer?.rowKey == rowKey { log.restTimer = nil }
     }
 }

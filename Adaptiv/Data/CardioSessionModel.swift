@@ -285,6 +285,7 @@ final class CardioSessionModel {
         defer { isSending = false }
         do throws(WriteFailure) {
             let result = try await api.finishSession(sessionId, body)
+            logs.noteOver(sessionId)
             if let message = SessionFinish.alreadyFinished(sent: outcome, stored: result.status) {
                 alreadyFinished = message
                 return false

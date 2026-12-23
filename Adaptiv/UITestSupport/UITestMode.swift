@@ -59,6 +59,30 @@ enum UITestMode {
     /// Where the writes the mock receives are appended, if the test asks for them.
     static let writesFile = environment["ADAPTIV_UITEST_WRITES"].map { URL(filePath: $0) }
 
+    /// Where the notifications and activities are appended, if the test asks for them.
+    private static let signalsFile = environment["ADAPTIV_UITEST_SIGNALS"].map { URL(filePath: $0) }
+    private static let signalsLock = OSAllocatedUnfairLock(initialState: ())
+
+    /// As if the athlete had refused notifications.
+    static let alertsAreRefused = environment["ADAPTIV_UITEST_ALERTS_OFF"] == "1"
+
+    /// Show the Live Activity's views instead of the app, for screenshots.
+    static let showsActivityGallery = scenario != nil && environment["ADAPTIV_UITEST_GALLERY"] == "1"
+
+    static func record(_ signal: UITestSignal) {
+        guard let file = signalsFile else { return }
+        signalsLock.withLock { _ in
+            do {
+                var lines = FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : Data()
+                lines.append(try JSONEncoder().encode(signal))
+                lines.append(0x0a)
+                try lines.write(to: file, options: .atomic)
+            } catch {
+                fatalError("UI-test mock: the signal could not be recorded: \(error)")
+            }
+        }
+    }
+
     static let host = "api.example.test"
 
     private static let keychainAccount = "supabase-uitest"

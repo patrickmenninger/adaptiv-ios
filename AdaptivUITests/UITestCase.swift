@@ -20,6 +20,8 @@ class UITestCase: XCTestCase {
     lazy var app = XCUIApplication()
     /// The writes of the last launch, appended by the app's mock.
     private let writesFile = FileManager.default.temporaryDirectory.appending(path: "uitest-writes.jsonl")
+    /// The notifications and activities the last launch would have made.
+    private let signalsFile = FileManager.default.temporaryDirectory.appending(path: "uitest-signals.jsonl")
 
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
@@ -50,9 +52,11 @@ class UITestCase: XCTestCase {
     ///   - staleCache: Treat cached views as old, so that they are shown and fetched again.
     ///   - largeText: Use an accessibility text size.
     ///   - routes: Changes to what the mock answers.
+    ///   - alertsOff: As if notifications had been refused.
+    ///   - gallery: Show the Live Activity's views instead of the app.
     func launch(
         _ scenario: Scenario, reset: Bool = true, staleCache: Bool = false, largeText: Bool = false,
-        routes: [UITestRoute] = []
+        routes: [UITestRoute] = [], alertsOff: Bool = false, gallery: Bool = false
     ) throws {
         app.terminate()
         // The recorded answers are resources of this bundle; the app reads them from the Mac's disk.
@@ -60,17 +64,20 @@ class UITestCase: XCTestCase {
         XCTAssertTrue(
             FileManager.default.fileExists(atPath: fixtures.appending(path: "settings.json").path),
             "settings.json is not in the test bundle")
-        if FileManager.default.fileExists(atPath: writesFile.path) {
-            try FileManager.default.removeItem(at: writesFile)
+        for file in [writesFile, signalsFile] where FileManager.default.fileExists(atPath: file.path) {
+            try FileManager.default.removeItem(at: file)
         }
         var environment = [
             "ADAPTIV_UITEST_SCENARIO": scenario.rawValue,
             "ADAPTIV_UITEST_FIXTURES": fixtures.path,
             "ADAPTIV_UITEST_WRITES": writesFile.path,
+            "ADAPTIV_UITEST_SIGNALS": signalsFile.path,
             "ADAPTIV_UITEST_ROUTES": String(decoding: try JSONEncoder().encode(routes), as: UTF8.self),
         ]
         if reset { environment["ADAPTIV_UITEST_RESET"] = "1" }
         if staleCache { environment["ADAPTIV_UITEST_STALE_CACHE"] = "1" }
+        if alertsOff { environment["ADAPTIV_UITEST_ALERTS_OFF"] = "1" }
+        if gallery { environment["ADAPTIV_UITEST_GALLERY"] = "1" }
         app.launchEnvironment = environment
         app.launchArguments =
             largeText
@@ -84,6 +91,14 @@ class UITestCase: XCTestCase {
         return try String(contentsOf: writesFile, encoding: .utf8)
             .split(separator: "\n")
             .map { try JSONDecoder().decode(UITestWrite.self, from: Data($0.utf8)) }
+    }
+
+    /// The notifications and activities since the last launch, oldest first.
+    func recordedSignals() throws -> [UITestSignal] {
+        guard FileManager.default.fileExists(atPath: signalsFile.path) else { return [] }
+        return try String(contentsOf: signalsFile, encoding: .utf8)
+            .split(separator: "\n")
+            .map { try JSONDecoder().decode(UITestSignal.self, from: Data($0.utf8)) }
     }
 
     // MARK: - Elements
@@ -190,12 +205,15 @@ class UITestCase: XCTestCase {
         row.tap()
     }
 
-    /// Scrolls until the element is clear of the navigation bar and the tab bar.
+    /// Scrolls until the element is clear of the navigation bar, the tab bar and the rest bar.
     func scrollTo(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         require(element, "element to scroll to", file: file, line: line)
+        let restBar = app.descendants(matching: .any).matching(identifier: AccessibilityID.restBar).firstMatch
         for _ in 0..<30 {
             let top = app.navigationBars.firstMatch.frame.maxY
-            let bottom = app.tabBars.firstMatch.frame.minY
+            var bottom = app.tabBars.firstMatch.frame.minY
+            // Its frame is that of its content; the background begins a little higher.
+            if restBar.exists { bottom = min(bottom, restBar.frame.minY - 20) }
             let frame = element.frame
             if frame.minY >= top && frame.maxY <= bottom { return }
             drag(up: frame.maxY > bottom)

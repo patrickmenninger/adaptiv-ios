@@ -30,6 +30,12 @@ struct LoggerExerciseList: View {
                     .font(.caption.weight(.heavy))
                     .foregroundStyle(Theme.structureText)
                     .accessibilityAddTraits(.isHeader)
+                if open, let rest = log.restAfterRound(unit) {
+                    Text(rest)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Theme.muted)
+                        .accessibilityIdentifier(AccessibilityID.loggerRestAfterRound)
+                }
                 members(unit, open: open)
             }
             .padding(.leading, 10)

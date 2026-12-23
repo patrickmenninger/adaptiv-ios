@@ -60,6 +60,7 @@ struct LeftoverLogNotice: View {
                     dependencies.logs.finished(id)
                     message = nil
                 } else {
+                    dependencies.logs.noteOver(id)
                     message = LeftoverLog.message(log)
                 }
             case .live:
@@ -69,6 +70,7 @@ struct LeftoverLogNotice: View {
                     dependencies.logs.finished(id)
                     message = nil
                 } else {
+                    dependencies.logs.noteOver(id)
                     message = LeftoverLog.message(log)
                 }
             }

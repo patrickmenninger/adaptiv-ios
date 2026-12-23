@@ -19,6 +19,7 @@ struct StrengthLoggerScreen: View {
     // Not private: a private property would make the memberwise initializer private.
     @Environment(SessionModel.self) var session
     @Environment(DataChanges.self) var changes
+    @Environment(WorkoutCoordinator.self) var workout: WorkoutCoordinator?
     @State private var model: StrengthLoggerModel
     @State private var edits: LoggerEdits
     @State private var step: LoggerFinishPanel.Step?
@@ -44,6 +45,8 @@ struct StrengthLoggerScreen: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .refreshable { await refresh() }
+            // Above the tab bar; the content scrolls clear of it.
+            .safeAreaInset(edge: .bottom, spacing: 0) { restBar }
             .toolbar { toolbar(proxy) }
             // What opens here must not stay behind the tab bar.
             .onChange(of: edits.form) { _, form in
@@ -58,6 +61,11 @@ struct StrengthLoggerScreen: View {
         .navigationTitle("Workout in progress")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
+        .task { await model.followLog() }
+        // An open logger of a running workout has its activity and its alert.
+        .task(id: model.log != nil) {
+            if model.log != nil { await workout?.sync(model.sessionId) }
+        }
         .onReturnToForeground {
             model.reloadLog()
             Task { await load() }
@@ -75,6 +83,19 @@ struct StrengthLoggerScreen: View {
             Button("Keep", role: .cancel) {}
         } message: {
             Text(model.alreadyFinished ?? "")
+        }
+    }
+
+    @ViewBuilder private var restBar: some View {
+        if model.unreadable == nil, !model.storageFailed, let log = model.log, !log.isOver,
+            let timer = log.restTimer
+        {
+            LoggerRestBar(
+                label: log.restLabel(timer), timer: timer, note: workout?.alertNote,
+                adjust: { seconds in _ = model.edit { $0.adjustRest(by: seconds, now: Date()) } },
+                skip: { _ = model.edit { $0.skipRest() } }
+            )
+            .disabled(model.isSending || discard.isRunning)
         }
     }
 

@@ -191,6 +191,10 @@ public struct SessionLog: Sendable, Equatable, Codable {
     public var resultsDraft: CardioResultsForm?
     /// Edited steps were stored and cannot be read. Finish says so instead of sending the plan's steps.
     public var stepsUnreadable = false
+    /// The server has the session as finished; the log is only kept until it is seen to be saved.
+    public var isOver = false
+    /// A Live Activity was started for this workout, so that one the athlete swiped away stays away.
+    public var hasStartedActivity = false
 
     public init(
         sessionId: UUID, savedAt: Instant, unit: WeightUnit = .kg, exercises: [LogExercise] = [],
@@ -268,7 +272,7 @@ public struct SessionLog: Sendable, Equatable, Codable {
     private enum CodingKeys: String, CodingKey {
         case version = "v"
         case sessionId, savedAt, unit, exercises, info, blocks, deviations, notes, events, rest, steps, restTimer, lastBlockId, startedHere
-        case cardio, tracker, swim, resultsDraft, stepsUnreadable
+        case cardio, tracker, swim, resultsDraft, stepsUnreadable, isOver, hasStartedActivity
     }
 
     /// Rest overrides, edited steps and the timer that cannot be read are dropped and the rest kept.
@@ -302,6 +306,8 @@ public struct SessionLog: Sendable, Equatable, Codable {
         stepsUnreadable =
             (steps == nil && values.contains(.steps))
             || (try? values.decode(Bool.self, forKey: .stepsUnreadable)) == true
+        isOver = (try? values.decode(Bool.self, forKey: .isOver)) ?? false
+        hasStartedActivity = (try? values.decode(Bool.self, forKey: .hasStartedActivity)) ?? false
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -327,6 +333,8 @@ public struct SessionLog: Sendable, Equatable, Codable {
         try values.encodeIfPresent(swim, forKey: .swim)
         try values.encodeIfPresent(resultsDraft, forKey: .resultsDraft)
         if stepsUnreadable { try values.encode(true, forKey: .stepsUnreadable) }
+        if isOver { try values.encode(true, forKey: .isOver) }
+        if hasStartedActivity { try values.encode(true, forKey: .hasStartedActivity) }
     }
 }
 

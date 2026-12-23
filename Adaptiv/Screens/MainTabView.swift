@@ -4,6 +4,7 @@ import SwiftUI
 /// The web app's tab bar: Home, Calendar, Goals, More.
 struct MainTabView: View {
     @Environment(SessionModel.self) private var session
+    @Environment(WorkoutCoordinator.self) private var workout: WorkoutCoordinator?
     // Held here, so that signing out drops all of it.
     @State private var navigator = AppNavigator()
     @State private var changes = DataChanges()
@@ -15,7 +16,13 @@ struct MainTabView: View {
             .environment(changes)
             .environment(activeSession)
             .task(id: loadKey) { await loadActiveSession() }
-            .onReturnToForeground { Task { await loadActiveSession() } }
+            .task { await workout?.reconcile() }
+            .onReturnToForeground {
+                Task {
+                    await workout?.reconcile()
+                    await loadActiveSession()
+                }
+            }
     }
 
     private var tabs: some View {
@@ -73,6 +80,13 @@ struct MainTabView: View {
 
     private func loadActiveSession() async {
         guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
-        await activeSession.load(userId: userId, api: dependencies.api)
+        let revision = changes.revision
+        // Only an answer of the server says what is running; a failed load says nothing. Nor does one asked
+        // for before a write, such as the start of the workout: it would end the new activity.
+        if let answer = await activeSession.load(userId: userId, api: dependencies.api),
+            revision == changes.revision
+        {
+            await workout?.serverRunning(answer.session?.id)
+        }
     }
 }

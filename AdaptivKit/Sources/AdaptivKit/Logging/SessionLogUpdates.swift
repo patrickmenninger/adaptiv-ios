@@ -31,12 +31,13 @@ extension SessionLog {
         }
     }
 
-    /// Back to an open row, its values kept.
+    /// Back to an open row, its values kept. The rest it started stops.
     public mutating func unlogRow(_ blockId: UUID, _ rowKey: UUID) {
         patchRow(blockId, rowKey) { row in
             row.setId = nil
             row.loggedAt = nil
         }
+        if restTimer?.rowKey == rowKey { restTimer = nil }
     }
 
     public mutating func toggleLogged(_ blockId: UUID, _ rowKey: UUID, setId: UUID = UUID(), now: Date) {

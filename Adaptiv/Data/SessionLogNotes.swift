@@ -15,6 +15,16 @@ extension SessionLogStore {
         }
     }
 
+    /// Marks a log that stays on this device as not running any more, which stops its rest, its
+    /// notification and its Live Activity.
+    func noteOver(_ sessionId: UUID) {
+        do {
+            try update(sessionId, now: Date()) { $0.markOver() }
+        } catch {
+            logger.error("Noting an end failed: \(String(describing: type(of: error)), privacy: .public)")
+        }
+    }
+
     /// Removes the log after the server confirmed the end of the session. Later writes are ignored even
     /// when the file cannot be removed.
     func finished(_ sessionId: UUID) {
