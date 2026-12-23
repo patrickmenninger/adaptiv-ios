@@ -99,6 +99,7 @@ public enum LeftoverLog {
             case 1: "1 set logged on this phone"
             default: "\(sets) sets logged on this phone"
             }
-        return "This workout is no longer running. \(what) may not be in it. They are still stored here."
+        let stored = sets == 1 ? "It is" : "They are"
+        return "This workout is no longer running. \(what) may not be in it. \(stored) still stored here."
     }
 }

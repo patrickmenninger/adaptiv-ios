@@ -215,13 +215,14 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Acceptance:** decode tests for both live modes and missing values; the PWA's test cases for the ported modules pass with the same strings; the finish body matches `docs/api.md` (lower-case UUIDs, explicit `null`, exact kg for untouched weights, `steps` only when edited); a log survives save and load, an unreadable file is reported and not overwritten silently, and an ended session's log cannot come back through a late write.
 - **Result (Opus):** diff reviewed; 641 Swift and 31 script tests pass; CI green on `6a5ad3a`. Cleared reps of a logged set are refused, where the web app sends 0. The live and performance fixtures are hand-made from `api.md`; T-129 compares them with real answers.
 
-### T-122 Strength logger — IN PROGRESS
+### T-122 Strength logger — DONE (2026-12-23)
 - **Scope:** the strength screen replaces "in progress" (A2-1): one open exercise, the rest collapsed; sets, reps, weight, RPE, exercise and workout notes, add and remove an extra set, previous performance; pause, finish, end early with a reason, discard; the warning of A3-6.
 - **Excluded:** T-123's exercise changes; the rest timer (T-125).
 - **Acceptance:** nothing is sent until Finish, End early or Discard; a failed finish keeps the log and says so; a refused set is named in plain words; a UI test kills and relaunches the app mid-workout and finds every set and note; loading, empty, error and success states.
 - **Added after T-121 (Opus):** the log also keeps the weight unit, exercise names and library rest defaults, so that a unit change mid-workout cannot misread typed weights and the Live Activity button works offline. Cardio keeps the old "in progress" page until T-124.
+- **Result (Opus):** diff and screenshots 49, 93, 94, 160–171 reviewed; 657 Swift tests, script tests and all seven UI groups green in CI on `6eb7265`. The server answers a repeated finish without storing anything, so the log stays after a finish until the finished session is seen to hold it; otherwise a notice keeps it until the user deletes it.
 
-### T-123 Exercise changes — NOT STARTED
+### T-123 Exercise changes — IN PROGRESS
 - **Scope:** add, replace and remove exercises; remove a planned set with a reason; undo; supersets; reorder; note a change from the plan; the list of changes; previous performance for exercises added mid-workout.
 - **Acceptance:** the recorded deviations equal the PWA's for the same actions; removing or replacing something planned needs a reason, something added does not.
 
