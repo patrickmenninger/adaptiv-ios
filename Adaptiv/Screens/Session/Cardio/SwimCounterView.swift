@@ -139,7 +139,10 @@ struct SwimCounterView: View {
             } label: {
                 Text("Use as result distance")
                     .fontWeight(.semibold)
+                    .multilineTextAlignment(.center)
                     .foregroundStyle(Theme.onPrimary)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(Theme.primary, in: Capsule())
                     .contentShape(Capsule())

@@ -228,13 +228,15 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Result (Opus):** diff and screenshots 160, 172–181 reviewed; 672 Swift and 37 script tests pass locally; CI green on `fdbb68d`, all seven UI groups. "Remove set" for a planned set sits in the exercise's menu, not under every set.
 - **PWA quirk kept:** when a replacement without logged sets is itself replaced, the recorded change still names the first replacement, and undo removes only the change. For the user to decide at close-out, for both clients.
 
-### T-124 Cardio session — IN PROGRESS
+### T-124 Cardio session — DONE (2026-12-23)
 - **Scope:** ports of step-edits, live-steps, tracker-edit, step-alarm and intervals; the step tracker for run, bike and other; the swim length counter; step editing during the workout; results, changes and notes; finish with `steps`.
 - **Acceptance:** the PWA's step-edit, live-step and tracker test cases pass; done steps are locked; an untouched field keeps the plan's exact value; the tracker and swim counter survive a kill.
+- **Result (Opus):** diff and screenshots 182–189 reviewed; 796 Swift tests pass locally; CI green on `196ef0d`, all seven UI groups. `CardioSessionUITests.testAFailedFinishKeepsTheLog` failed once before it reached the log (the simulator did not answer for 80 s) and passed on its repeat; the logs of five runs show the same stalls in the first three tests of almost every group, on every branch. The large-text test runs in T-129. The swim button's text was centred after that run, so T-125's CI checks it.
 
-### T-125 Rest timer and Live Activity — NOT STARTED
+### T-125 Rest timer and Live Activity — IN PROGRESS
 - **Scope:** rest per exercise with an override, the in-app timer (±15 s, Skip), the end-of-rest notification and its permission, `NSSupportsLiveActivities`, the workout activity showing rest, with +30 s and Skip intents.
 - **Acceptance:** one rest state drives the app, the notification and the activity; +30 s moves the notification and Skip cancels it; rest follows the superset rule; unticking the set stops its timer; the app works with notifications or Live Activities turned off; the activity ends with the workout.
+- **Added before the start (Opus):** the log's stored `restTimer` is the one rest state, and one coordinator follows the log store for the notification and the activity. Permission for notifications is asked when the first rest starts. Milestone A6 changes the widget extension at the same time: add new files, and touch its bundle and `project.yml` as little as possible.
 
 ### T-126 Strength Live Activity — NOT STARTED
 - **Scope:** current exercise, set and target on the Lock Screen and in the Dynamic Island; the "Log set" intent (A3-3).
