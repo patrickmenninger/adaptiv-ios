@@ -27,6 +27,9 @@ public struct DayStamp: Sendable, Equatable {
 /// No history, activity, exercise, record or session view is stored either (decision A4-4): `/history`,
 /// `/history/garmin`, `/activities`, `/activities/:id`, `/exercises`, `/exercises/:id`, `/records` and
 /// `/sessions/:id`.
+///
+/// Of Settings (A6) only `/settings` is stored: `/settings/weight`, `/integrations`, `/export` and
+/// `/week-summary` are kept in memory only, and an exported CSV or a new coach token is never a view.
 public protocol CacheableView: APIView, Equatable {
     /// A fixed file name of letters only. A `ViewVariant` adds a suffix to it.
     static var cacheKey: String { get }

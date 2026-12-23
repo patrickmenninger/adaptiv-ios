@@ -26,7 +26,8 @@ public struct Profile: Sendable, Equatable, Decodable {
     public let coachAutoApplyEnabled: Bool
     public let coachNutritionEnabled: Bool
     public let coachWeeklyReviewEnabled: Bool
-    public let updatedAt: Instant
+    /// The text as received: a save must quote it exactly (`SettingsBody.expectedUpdatedAt`).
+    public let updatedAt: String
 
     private enum CodingKeys: String, CodingKey {
         case displayName = "display_name"

@@ -6,6 +6,8 @@ struct UITestRouter: Sendable {
     struct Answer: Sendable {
         var status: Int
         var body: Data
+        /// Over the usual `Content-Type` of JSON.
+        var headers: [String: String] = [:]
     }
 
     /// The directory of the recorded answers.
@@ -38,6 +40,7 @@ struct UITestRouter: Sendable {
         let route = Array(path.dropFirst())
         switch method {
         case "GET" where route.first == "views": return read(Array(route.dropFirst()), query: query)
+        case "GET" where route.first == "export": return exportFile(Array(route.dropFirst()))
         case "POST": return write(route, body: object(body))
         default: return nil
         }
@@ -88,7 +91,7 @@ struct UITestRouter: Sendable {
         case ("coach", 3) where route[1] == "proposals": return proposal(route[2])
         case ("sessions", 2):
             return detail(route[1], key: "session", of: ["session-strength", "session-cardio", "session-garmin"])
-        default: return nil
+        default: return settingsRead(route)
         }
     }
 
@@ -270,7 +273,7 @@ struct UITestRouter: Sendable {
             }
         case ("coach", 4) where route[1] == "memory" && route[3] == "delete":
             return ok(["id": route[2]])
-        default: return nil
+        default: return settingsWrite(route, body: body)
         }
     }
 

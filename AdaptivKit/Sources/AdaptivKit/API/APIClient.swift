@@ -50,8 +50,10 @@ public struct APIClient: Sendable {
 
     /// A `post` that says whether a failed write may have happened. Like `post`, it sends the request
     /// once, or twice if the first answer is 401 (which wrote nothing).
+    ///
+    /// - Parameter timeout: For a route that is slow to answer (`URLSessionTransport.longTimeout`).
     func write<Body: Encodable & Sendable, Response: Decodable & Sendable>(
-        _ path: String, body: Body, as type: Response.Type = Response.self
+        _ path: String, body: Body, timeout: TimeInterval? = nil, as type: Response.Type = Response.self
     ) async throws(WriteFailure) -> Response {
         var request: URLRequest
         do {
@@ -62,6 +64,7 @@ public struct APIClient: Sendable {
         }
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let timeout { request.timeoutInterval = timeout }
 
         let token: AccessToken
         do {
@@ -100,11 +103,18 @@ public struct APIClient: Sendable {
     private func perform<Response: Decodable & Sendable>(
         _ request: URLRequest, as type: Response.Type
     ) async throws -> Response {
-        try Self.decode(type, from: try await performData(request))
+        try Self.decode(type, from: try await performResponse(request).data)
     }
 
-    /// The body of a success answer.
-    private func performData(_ request: URLRequest) async throws -> Data {
+    /// A `GET` whose answer is not JSON: the success response as received.
+    func download(_ path: String, timeout: TimeInterval) async throws -> HTTPResponse {
+        var request = URLRequest(url: try makeURL(base: configuration.apiBaseURL, path: path))
+        request.timeoutInterval = timeout
+        return try await performResponse(request)
+    }
+
+    /// The success answer.
+    private func performResponse(_ request: URLRequest) async throws -> HTTPResponse {
         let token = try await auth.accessToken()
         var response = try await send(request, token: token)
         if response.status == 401 {
@@ -112,7 +122,7 @@ public struct APIClient: Sendable {
             response = try await send(request, token: fresh)
         }
         guard (200..<300).contains(response.status) else { throw APIError.from(response) }
-        return response.data
+        return response
     }
 
     private static func decode<Response: Decodable>(_ type: Response.Type, from data: Data) throws -> Response {
@@ -128,7 +138,7 @@ public struct APIClient: Sendable {
         _ type: View.Type, query: [URLQueryItem] = []
     ) async throws -> (value: View, data: Data) {
         let url = try makeURL(base: configuration.apiBaseURL, path: type.path, query: query)
-        let data = try await performData(URLRequest(url: url))
+        let data = try await performResponse(URLRequest(url: url)).data
         return (try Self.decode(type, from: data), data)
     }
 

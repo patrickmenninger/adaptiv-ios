@@ -6,10 +6,17 @@ import FoundationNetworking
 public struct HTTPResponse: Sendable {
     public let status: Int
     public let data: Data
+    public let headers: [String: String]
 
-    public init(status: Int, data: Data) {
+    public init(status: Int, data: Data, headers: [String: String] = [:]) {
         self.status = status
         self.data = data
+        self.headers = headers
+    }
+
+    /// The value of a header, whatever the case of its name.
+    public func header(_ name: String) -> String? {
+        headers.first { $0.key.caseInsensitiveCompare(name) == .orderedSame }?.value
     }
 }
 
@@ -20,7 +27,13 @@ public protocol HTTPTransport: Sendable {
 
 /// `URLSession` without any on-disk or in-memory HTTP cache, cookies or stored credentials.
 public struct URLSessionTransport: HTTPTransport {
+    /// For the routes that are slow to answer: the function may run for 150 s. A request whose
+    /// `timeoutInterval` is at least this is sent with this limit instead of the usual one.
+    public static let longTimeout: TimeInterval = 180
+
     private let session: URLSession
+    /// A second session, because a session's resource limit also cuts a request that allows more.
+    private let longSession: URLSession
 
     /// - Parameter protocolClasses: `URLProtocol` classes that are asked before the system's own, for
     ///   tests that must not reach a network.
@@ -37,12 +50,23 @@ public struct URLSessionTransport: HTTPTransport {
             configuration.protocolClasses = protocolClasses + (configuration.protocolClasses ?? [])
         }
         session = URLSession(configuration: configuration)
+        configuration.timeoutIntervalForRequest = max(timeout, Self.longTimeout)
+        configuration.timeoutIntervalForResource = max(timeout, Self.longTimeout) * 2
+        longSession = URLSession(configuration: configuration)
+    }
+
+    func session(for request: URLRequest) -> URLSession {
+        request.timeoutInterval >= Self.longTimeout ? longSession : session
     }
 
     public func send(_ request: URLRequest) async throws -> HTTPResponse {
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await session(for: request).data(for: request)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        return HTTPResponse(status: http.statusCode, data: data)
+        var headers: [String: String] = [:]
+        for (name, value) in http.allHeaderFields {
+            if let name = name as? String, let value = value as? String { headers[name] = value }
+        }
+        return HTTPResponse(status: http.statusCode, data: data, headers: headers)
     }
 }
 

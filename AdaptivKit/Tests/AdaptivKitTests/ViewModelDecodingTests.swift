@@ -225,7 +225,7 @@ import Testing
         #expect(profile.cssSPer100m == nil)
         #expect(profile.runThresholdPaceSPerKm == nil)
         #expect(!profile.coachAutoApplyEnabled)
-        #expect(profile.updatedAt == Instant("2026-12-22T16:22:44.446206+00:00"))
+        #expect(profile.updatedAt == "2026-12-22T16:22:44.446206+00:00")
         #expect(settings.coachScopes.count == 4)
         #expect(settings.coachScopes.first == .known(.plansRequests))
         #expect(settings.tokens.count == 2)

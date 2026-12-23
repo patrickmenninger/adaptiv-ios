@@ -199,14 +199,14 @@ private final class UITestURLProtocol: URLProtocol {
         }
 
         guard let delay = change?.delaySeconds else {
-            respond(answer.status, body: answer.body)
+            respond(answer.status, body: answer.body, headers: answer.headers)
             return
         }
         // The loading system allows an answer from any thread; a stopped request gets none.
         nonisolated(unsafe) let loading = self
         DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
             if loading.isStopped.withLock({ $0 }) { return }
-            loading.respond(answer.status, body: answer.body)
+            loading.respond(answer.status, body: answer.body, headers: answer.headers)
         }
     }
 
@@ -255,11 +255,11 @@ private final class UITestURLProtocol: URLProtocol {
         }
     }
 
-    private func respond(_ status: Int, body: Data = Data("{}".utf8)) {
+    private func respond(_ status: Int, body: Data = Data("{}".utf8), headers: [String: String] = [:]) {
         guard let url = request.url,
             let response = HTTPURLResponse(
                 url: url, statusCode: status, httpVersion: "HTTP/1.1",
-                headerFields: ["Content-Type": "application/json"])
+                headerFields: ["Content-Type": "application/json"].merging(headers) { _, new in new })
         else { fatalError("UI-test mock: no response could be made") }
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: body)
