@@ -64,6 +64,7 @@ struct LoggerRestBar: View {
             Text(time)
                 .font(.title.weight(.heavy).monospacedDigit())
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .accessibilityIdentifier(AccessibilityID.restTime)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -86,6 +87,9 @@ struct LoggerRestBar: View {
             .accessibilityLabel("Skip rest")
             .accessibilityIdentifier(AccessibilityID.restSkip)
         }
+        // The label gives way, not the buttons' words.
+        .lineLimit(1)
+        .fixedSize()
     }
 
     private func step(_ text: String, _ spoken: String, _ id: String, by seconds: Int) -> some View {

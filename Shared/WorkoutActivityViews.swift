@@ -176,12 +176,21 @@ struct WorkoutLockScreenView: View {
     }
 }
 
-/// The right side of the Dynamic Island, compact and minimal: the countdown, else the workout's time.
+/// The right side of the Dynamic Island: the countdown, else the workout's time.
 struct ActivityIslandTime: View {
     let content: WorkoutActivityContent
     let isStale: Bool
+    /// The expanded island has room for larger digits.
+    var isExpanded = false
 
     var body: some View {
+        time
+            .lineLimit(1)
+            // "1:02:41" is wider than the compact island's share.
+            .minimumScaleFactor(0.6)
+    }
+
+    @ViewBuilder private var time: some View {
         if let resting = content.resting {
             if isStale {
                 Text("Go")
@@ -193,12 +202,12 @@ struct ActivityIslandTime: View {
                     .foregroundStyle(ActivityColor.structureText)
                     .multilineTextAlignment(.trailing)
                     // A timer text takes all the width it is offered.
-                    .frame(maxWidth: 44)
+                    .frame(maxWidth: isExpanded ? 110 : 44, alignment: .trailing)
             }
         } else {
             ActivityElapsed(content: content)
                 .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 52)
+                .frame(maxWidth: isExpanded ? 110 : 52, alignment: .trailing)
         }
     }
 }

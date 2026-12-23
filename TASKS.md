@@ -233,12 +233,13 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Acceptance:** the PWA's step-edit, live-step and tracker test cases pass; done steps are locked; an untouched field keeps the plan's exact value; the tracker and swim counter survive a kill.
 - **Result (Opus):** diff and screenshots 182–189 reviewed; 796 Swift tests pass locally; CI green on `196ef0d`, all seven UI groups. `CardioSessionUITests.testAFailedFinishKeepsTheLog` failed once before it reached the log (the simulator did not answer for 80 s) and passed on its repeat; the logs of five runs show the same stalls in the first three tests of almost every group, on every branch. The large-text test runs in T-129. The swim button's text was centred after that run, so T-125's CI checks it.
 
-### T-125 Rest timer and Live Activity — IN PROGRESS
+### T-125 Rest timer and Live Activity — DONE
 - **Scope:** rest per exercise with an override, the in-app timer (±15 s, Skip), the end-of-rest notification and its permission, `NSSupportsLiveActivities`, the workout activity showing rest, with +30 s and Skip intents.
 - **Acceptance:** one rest state drives the app, the notification and the activity; +30 s moves the notification and Skip cancels it; rest follows the superset rule; unticking the set stops its timer; the app works with notifications or Live Activities turned off; the activity ends with the workout.
 - **Added before the start (Opus):** the log's stored `restTimer` is the one rest state, and one coordinator follows the log store for the notification and the activity. Permission for notifications is asked when the first rest starts. Milestone A6 changes the widget extension at the same time: add new files, and touch its bundle and `project.yml` as little as possible.
+- **Result (Opus):** diff and screenshots 160–189 and 200–205 reviewed; 819 Swift and 37 script tests pass locally; CI green on `4cb5c21`, now eight UI groups (`logging` was split, it had outgrown its 40 minutes). The screenshots showed wrapped words on the rest bar's buttons and a wrapped time in the expanded island; both were fixed after that run, so the next one checks them. Screenshots 206/207 (large text) run in T-129. Signing out does not end the activity or a pending alert, and an activity iOS ends after 8 hours is not started again. Lock Screen, Dynamic Island, alerts and buttons on a locked phone need the device check.
 
-### T-126 Strength Live Activity — NOT STARTED
+### T-126 Strength Live Activity — IN PROGRESS
 - **Scope:** current exercise, set and target on the Lock Screen and in the Dynamic Island; the "Log set" intent (A3-3).
 - **Acceptance:** "Log set" gives the same log as ticking the set, also when the app was killed, and starts the rest; a second tap cannot log the next set by accident; a set that cannot be logged as it stands opens the app instead.
 

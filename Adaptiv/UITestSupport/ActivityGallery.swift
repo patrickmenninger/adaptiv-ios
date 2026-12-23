@@ -56,7 +56,7 @@ struct ActivityGallery: View {
                 HStack {
                     ActivityIslandTitle(content: content, isStale: false)
                     Spacer()
-                    ActivityIslandTime(content: content, isStale: false)
+                    ActivityIslandTime(content: content, isStale: false, isExpanded: true)
                         .font(.title2.weight(.heavy))
                 }
                 ActivityIslandBottom(content: content, sessionId: Self.session, isStale: false)
