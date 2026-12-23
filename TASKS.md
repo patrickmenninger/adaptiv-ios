@@ -15,9 +15,9 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B5 | adaptiv | Jobs in the Edge Function: Garmin sync, weekly review, MCP, export, log (on dev) | DONE (2026-12-22), except Garmin sync testing, deferred by the user to the end of the migration (adaptiv T-462); needed before the B6 cutover |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
-| A2 | adaptiv-ios | Today, calendar and planning | IN REVIEW (2026-12-22; built and checked on `milestone/A2-planning`; merge, release and device checks wait for the user; run ahead of B6, user decision) |
+| A2 | adaptiv-ios | Today, calendar and planning | IN REVIEW (2026-12-22; merged into `main`, released as 0.1.5 for dev; device checks wait for the user; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
-| A4 | adaptiv-ios | History, activities, exercises and records | IN PROGRESS (started before A2 and A3 are done, user decision 2026-12-22; branched from A2 at T-112) |
+| A4 | adaptiv-ios | History, activities, exercises and records | IN REVIEW (2026-12-22; built and checked on `milestone/A4-history`, which holds A2 as released; merge, release and device checks wait for the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
@@ -189,7 +189,8 @@ Decisions (user, 2026-12-22):
   - The system date pickers (one day in the builder, and Reschedule) start the week as the device's region does, as in the PWA, not as the profile says (A6).
   - A decimal comma ("77,5") is refused, as in the PWA.
   - adaptiv `docs/api.md` says `consistency.percent` is 0 to 100; the API sends a fraction.
-  - `build.yml` was changed here and on `milestone/A4-history`, so it needs a hand merge.
+  - `build.yml` was changed here and on `milestone/A4-history`, so it needed a hand merge (done in T-136).
+- **Released:** `main` fast-forwarded to `4eef650` and Adaptiv 0.1.5 published for dev. The published ipa holds the dev API URL and no UI-test mock, and the SideStore source offers 0.1.5.
 - **On-device checklist (user, after the release):** Home shows today and the week; Calendar week and month, and a day's sheet; plan a strength workout and a run (type a time and a pace, and correct a digit in the middle: the cursor must not jump); edit, reschedule, skip, unskip and delete one; assign a general workout to days; Start workout, then Discard; the same screens in airplane mode show an error, or Home's saved copy.
 
 ## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
@@ -249,5 +250,20 @@ Decisions (user, 2026-12-22):
 - **Differences from the PWA:** the steps are the planned page's ruled list under a "Steps" heading, not collapsible cards; new records that could not be read are said to be so.
 - **Excluded (A3):** editing results, notes or time, saving as a general workout, and the running workout.
 
-### T-136 Close-out (Opus) — IN PROGRESS
+### T-136 Close-out (Opus) — IN REVIEW
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A4 porting tests, docs. Merge, release and device checks need the user.
+- **A2 merged in** at `4eef650`, the commit released as 0.1.5, so the checks below cover both milestones together.
+- **A4 porting tests:**
+  - Every text of the activity page equals the PWA's own rendered page for 3 recorded activities, one without GPS and one without heart rate, in km and in miles (`ActivityParityTests`): pass.
+  - The route has as many points as the stored track (563): pass.
+  - Decode tests for every A4 view, and the ported formatting tests: pass.
+- **This repo:** the full run (51232357180, on `291fa0b`) is green: Build, 534 Swift tests, 37 script tests, UI tests in light and dark mode with large text. One UI test (`HomeUITests.testLargeText`, a screenshot timeout) passed on its second attempt. Secret scan green; gitleaks over the branch finds nothing. A4's screenshots in both modes and large text were reviewed.
+- **adaptiv,** which A4 does not change, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`, without its comparison with real values, which the copy does not have), 3692 web tests (2 skipped), and in `api/` typecheck, build and 620 unit tests pass. The API bundle is 1,899,065 B of the free plan's 2 MB.
+- **Not run for A4:** `supabase test db`, the `api/` local tests and the function smoke test, which need the shared local database; A2 ran them on the same adaptiv commit and they passed (T-119). Also not run: the app beside the PWA in a browser, anything on a device, and iOS 18 (the simulators run iOS 26).
+- **Fixed here:** `-retry-tests-on-failure` leaves out the second attempt when the test runner restarted after a failure. CI now makes it (`scripts/tests-to-repeat.mjs`). A test that failed twice, or a run that did not finish, still fails.
+- **No UI test:** a failed load of an older history page; Reject, Remove rejection and a successful Add on the activity page (unit tests only); the "edit in Exercises" link; the Notes tab has no screenshot.
+- **Follow-ups:**
+  - The builders lack the PWA's "Manage exercises" link, which T-116 left for A4: it has to ask about unsaved changes first.
+  - Adding an exercise whose answer is lost, when the check after it fails too, can say on the next try that the name is taken.
+  - The order of several edited step fields follows the order the server sends them in.
+- **On-device checklist (user, after the release):** the chart, swipe and scrolling checks of T-132; the route looks right; History, a finished strength workout and a finished run; confirm and undo a link on an activity; add, edit, archive and restore an exercise; Records.

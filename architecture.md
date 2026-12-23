@@ -100,6 +100,11 @@ How planning works (A2):
 - **After a write:** `DataChanges` tells every open screen to read again.
 - **Kept in memory only:** Calendar, workout and general workout answers, since they hold training that came from Garmin.
 
+How history and activities work (A4):
+- **Read-only results:** `SessionScreen` shows the running workout, or the finished-workout page of any other session. Editing results is A3.
+- **Rules in AdaptivKit:** charts, route, records, reps and labels are ports of the PWA's code; `ActivityParityTests` compares the activity page with the PWA's own rendered page.
+- **Kept in memory only:** no A4 view conforms to `CacheableView`.
+
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.
