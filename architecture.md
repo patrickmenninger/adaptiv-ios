@@ -113,6 +113,14 @@ How recovery, goals and coach work (A5):
 - **Review text is untrusted:** `ReportMarkdown` ports the PWA's parser to plain blocks. HTML stays text, and links and images are not opened or loaded.
 - **Pending changes:** one shared `CoachModel` feeds the Coach page, the More tab's badge and Home's line (not in the PWA).
 
+How settings, the widget and export work (A6):
+- **Weekly widget:** the app reads the week summary and writes it to the App Group: the week's hours per sport and the timezone, no single activity. The widget never calls the API and holds no session. It is refreshed only when the app runs; once its week has ended it asks to open the app. Sign-out deletes the data.
+- **Weigh-in reminder:** one repeating local notification with a fixed identifier (`WeighInKeeper`), off until turned on and removed at sign-out. The setting lives on the phone, not on the server.
+- **Coach tokens:** a new token is shown once and never stored, cached or logged. Copying keeps it on this device's clipboard for 2 minutes.
+- **Sync:** sent once with a long timeout. The app reads the page again after any answer, a lost one included.
+- **Export:** the CSV bytes from the API go unchanged into a temporary file with complete file protection, which is deleted after sharing and at sign-out.
+- **Kept in memory only:** the weight, integrations and export views. Settings is in the view cache, as since A1.
+
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.

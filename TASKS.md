@@ -381,9 +381,13 @@ Decisions (user, 2026-12-23):
 - **To check on the device (T-155):** iOS asks for permission only when the reminder is turned on; the reminder arrives at the chosen day and time; turning it off and signing out remove it; blocking notifications shows the notice, and its button opens the app's page in iOS Settings; a copied token can be pasted on the iPhone, not on another device, and is gone after 2 minutes.
 - **When A3 is merged:** its notification delegate plays a sound without a banner for every notification while the app is open. The weigh-in (`WeighInReminder.identifier`) should show its banner. A3 also changes the test groups in `build.yml`.
 
-### T-154 Integrations and export — IN PROGRESS
+### T-154 Integrations and export — DONE
 - **Scope:** Garmin and MyNetDiary status, recent syncs, metrics, sync now, key date; CSV export through the share sheet.
 - **Acceptance:** every status, reason and error has the PWA's words; data is read again after any sync answer; a lost sync answer is not resent; the shared file is byte-identical to the API's and is deleted afterwards.
+- **Result:** `3b5296a`, `fa84bf2`. 830 Swift tests and 38 script tests pass; Build (all seven light UI groups) and Secret scan are green; screenshots reviewed. The first CI run did not compile: a new view had the name of one on Home.
+- **Own wording:** lost answers of a sync and of the key date, a failed export list, a file that cannot be saved, and "Not set", "Set date" and "Clear" for the key date.
+- **To check on the device (T-155):** the share sheet shows the file's name; Save to Files and AirDrop get the whole file; cancelling one action and picking another works; sharing survives locking the phone.
+- **Known:** if iOS suspends the app during a sync its answer can be lost; the page then says so and points to Recent syncs.
 
-### T-155 Close-out (Opus) — NOT STARTED
+### T-155 Close-out (Opus) — IN PROGRESS
 - **Scope:** the full UI run with its screenshots reviewed, plan §0.3, A6 porting tests, docs. The `adaptiv` database tests are not run: A6 does not change that repo, and they passed on the same commit in A5. Merge, release and device checks need the user.
