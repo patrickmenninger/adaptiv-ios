@@ -374,11 +374,14 @@ Decisions (user, 2026-12-23):
 - **To check on the device (T-155):** the theme on sheets and alerts and after a sign-out.
 - **Known:** a load already running when a save finishes could store the old answer as fresh.
 
-### T-153 Coach access, weight and weigh-in — IN PROGRESS
+### T-153 Coach access, weight and weigh-in — DONE
 - **Scope:** the three coach switches, coach tokens, the weight page, the weigh-in reminder (A6-1).
 - **Acceptance:** automatic changes ask first; a token is shown once and revoking asks first; a day without a weigh-in is a gap; one repeating reminder at most, removed at sign-out; blocked notifications are explained.
+- **Result:** `c718bdd`, `9b65482`. 812 Swift tests and 38 script tests pass; Build and Secret scan are green; screenshots reviewed. The first CI run cut off the `screens` group at its 40 minutes, so the settings tests have a group of their own (`settings`).
+- **To check on the device (T-155):** iOS asks for permission only when the reminder is turned on; the reminder arrives at the chosen day and time; turning it off and signing out remove it; blocking notifications shows the notice, and its button opens the app's page in iOS Settings; a copied token can be pasted on the iPhone, not on another device, and is gone after 2 minutes.
+- **When A3 is merged:** its notification delegate plays a sound without a banner for every notification while the app is open. The weigh-in (`WeighInReminder.identifier`) should show its banner. A3 also changes the test groups in `build.yml`.
 
-### T-154 Integrations and export — NOT STARTED
+### T-154 Integrations and export — IN PROGRESS
 - **Scope:** Garmin and MyNetDiary status, recent syncs, metrics, sync now, key date; CSV export through the share sheet.
 - **Acceptance:** every status, reason and error has the PWA's words; data is read again after any sync answer; a lost sync answer is not resent; the shared file is byte-identical to the API's and is deleted afterwards.
 
