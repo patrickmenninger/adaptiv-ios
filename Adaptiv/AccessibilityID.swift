@@ -215,7 +215,7 @@ enum AccessibilityID {
     static let sessionError = "session.error"
 
     // The strength logger. `exercise` and `set` are places from 1; `field` is "weight", "reps", "rpe",
-    // "check", "previous", "error" or "remove".
+    // "check", "previous", "error", "remove" or "removed", with "undo" for a removed set.
     static let loggerPause = "logger.pause"
     static let loggerExercises = "logger.exercises"
     static let loggerVolume = "logger.volume"
@@ -242,6 +242,31 @@ enum AccessibilityID {
     }
     /// `field` is "feeling", "fatigue", "rpe" or "pain".
     static func loggerRating(_ field: String, _ value: Int) -> String { "logger.rating.\(field).\(value)" }
+
+    // Changing the workout. `change` is a place in "Changes from the plan", from 1.
+    static let loggerAddExercise = "logger.addExercise"
+    static func loggerMenu(_ exercise: Int) -> String { "logger.exercise.\(exercise).menu" }
+    static func loggerReplaces(_ exercise: Int) -> String { "logger.exercise.\(exercise).replaces" }
+    /// The line of a removed or replaced exercise, which also shows and hides its sets.
+    static func loggerRemoved(_ exercise: Int) -> String { "logger.exercise.\(exercise).removed" }
+    static func loggerUndo(_ exercise: Int) -> String { "logger.exercise.\(exercise).undo" }
+    static let loggerFormReason = "logger.form.reason"
+    static let loggerFormError = "logger.form.error"
+    static let loggerFormConfirm = "logger.form.confirm"
+    static let loggerFormCancel = "logger.form.cancel"
+    static func loggerSupersetPick(_ exercise: Int) -> String { "logger.superset.pick.\(exercise)" }
+    static let loggerSupersetSave = "logger.superset.save"
+    static let loggerReorderDone = "logger.reorder.done"
+    static func loggerReorderName(_ exercise: Int) -> String { "logger.reorder.\(exercise).name" }
+    static func loggerMoveUp(_ exercise: Int) -> String { "logger.reorder.\(exercise).up" }
+    static func loggerMoveDown(_ exercise: Int) -> String { "logger.reorder.\(exercise).down" }
+    static let loggerNoteKind = "logger.note.kind"
+    static let loggerNoteExercise = "logger.note.exercise"
+    static let loggerNoteText = "logger.note.text"
+    static let loggerNoteError = "logger.note.error"
+    static let loggerNoteSave = "logger.note.save"
+    static func loggerChange(_ change: Int) -> String { "logger.change.\(change)" }
+    static func loggerChangeDelete(_ change: Int) -> String { "logger.change.\(change).delete" }
 
     static let leftoverNotice = "leftover.notice"
     static let leftoverRemove = "leftover.remove"

@@ -13,6 +13,8 @@ struct ExercisePickerSheet: View {
     /// One exercise, chosen by tapping it.
     var isSingle = false
     var title = "Add exercises"
+    /// A library exercise that is shown but cannot be chosen: the one being replaced.
+    var excluded: UUID?
 
     @Environment(SessionModel.self) var session
     @Environment(\.dismiss) var dismiss
@@ -150,6 +152,7 @@ struct ExercisePickerSheet: View {
 
     private func row(_ item: PickerItem) -> some View {
         let quantity = selection.quantity(of: item.id)
+        let isExcluded = item.source == .library && item.itemId == excluded
         return HStack(spacing: 4) {
             Button {
                 if isSingle {
@@ -166,7 +169,7 @@ struct ExercisePickerSheet: View {
                         .font(.caption)
                         .foregroundStyle(Theme.muted)
                     if item.source == .library {
-                        Text("In your library")
+                        Text(isExcluded ? "Being replaced" : "In your library")
                             .font(.caption2)
                             .foregroundStyle(Theme.structureText)
                     }
@@ -185,7 +188,8 @@ struct ExercisePickerSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(isAdding)
+            .disabled(isAdding || isExcluded)
+            .opacity(isExcluded ? 0.5 : 1)
             .accessibilityAddTraits(quantity > 0 ? .isSelected : [])
             .accessibilityIdentifier(AccessibilityID.pickerRow(item.name))
             if quantity > 0 {

@@ -20,10 +20,13 @@ struct StrengthLoggerScreen: View {
     @Environment(SessionModel.self) var session
     @Environment(DataChanges.self) var changes
     @State private var model: StrengthLoggerModel
+    @State private var edits: LoggerEdits
     @State private var step: LoggerFinishPanel.Step?
 
     init(id: UUID, logs: SessionLogStore, discard: Discard, ended: @escaping () -> Void) {
-        _model = State(initialValue: StrengthLoggerModel(sessionId: id, logs: logs))
+        let model = StrengthLoggerModel(sessionId: id, logs: logs)
+        _model = State(initialValue: model)
+        _edits = State(initialValue: LoggerEdits(model: model))
         self.discard = discard
         self.ended = ended
     }
@@ -42,7 +45,15 @@ struct StrengthLoggerScreen: View {
             .scrollDismissesKeyboard(.interactively)
             .refreshable { await refresh() }
             .toolbar { toolbar(proxy) }
+            // What opens here must not stay behind the tab bar.
+            .onChange(of: edits.form) { _, form in
+                if form != nil { show(LoggerReasonForm.anchor, at: .center, proxy) }
+            }
+            .onChange(of: edits.isReordering) { _, isReordering in
+                if isReordering { show(LoggerReorderCard.anchor, at: .top, proxy) }
+            }
         }
+        .modifier(LoggerPresentations(model: model, edits: edits))
         .screenBackground()
         .navigationTitle("Workout in progress")
         .navigationBarTitleDisplayMode(.inline)
@@ -113,12 +124,24 @@ struct StrengthLoggerScreen: View {
         let state = LoggerState(log, choice: model.choice)
         Group {
             LoggerHeader(log: log, togglePause: { model.edit { $0.togglePause(now: Date()) } })
+                // Exercises added or swapped in need their earlier sets. On one view, so that it runs once.
+                .onChange(of: log.blocks.map(\.exerciseId)) { loadPerformance() }
             notices(log)
             if log.blocks.isEmpty {
-                EmptyCard(title: "No exercises yet", hint: "Adding exercises comes in a later update.")
+                EmptyCard(title: "No exercises yet", hint: "Add one below.")
             }
-            LoggerExerciseList(model: model, log: log, state: state)
+            if edits.isReordering {
+                LoggerReorderCard(
+                    log: log, state: state, move: { edits.problem = model.move($0, by: $1) },
+                    done: { edits.isReordering = false })
+            } else {
+                LoggerExerciseList(model: model, edits: edits, log: log, state: state)
+            }
+            addExercise
             LoggerNotesCard(model: model, log: log)
+            if !log.changes.isEmpty {
+                LoggerChangesList(changes: log.changes) { edits.delete($0) }
+            }
         }
         .disabled(model.isSending || discard.isRunning)
         .onChange(of: state.activeKey) { _, key in
@@ -138,6 +161,46 @@ struct StrengthLoggerScreen: View {
         }
         .onChange(of: model.failure) { _, failure in
             if failure != nil { showFinishPanel(proxy) }
+        }
+    }
+
+    private var addExercise: some View {
+        Button {
+            Keyboard.hide()
+            edits.sheet = .add
+        } label: {
+            Label("Add Exercise", systemImage: "plus")
+                .fontWeight(.semibold)
+                .foregroundStyle(Theme.foreground)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(AccessibilityID.loggerAddExercise)
+    }
+
+    /// The actions of the workout menu that change the exercises.
+    @ViewBuilder private func changeActions(_ log: SessionLog) -> some View {
+        Button("Add exercise") {
+            Keyboard.hide()
+            edits.sheet = .add
+        }
+        if log.blocks.filter({ $0.supersetId == nil }).count >= 2 {
+            Button("Create superset") {
+                Keyboard.hide()
+                edits.sheet = .superset
+            }
+        }
+        if log.blocks.count >= 2 {
+            Button("Reorder exercises") {
+                Keyboard.hide()
+                edits.isReordering = true
+            }
+        }
+        Button("Note a change from the plan") {
+            Keyboard.hide()
+            edits.sheet = .note
         }
     }
 
@@ -176,6 +239,8 @@ struct StrengthLoggerScreen: View {
         if let log = model.log {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    changeActions(log)
+                    Divider()
                     Button(log.isPaused ? "Resume workout" : "Pause workout") {
                         model.edit { $0.togglePause(now: Date()) }
                     }
@@ -198,9 +263,19 @@ struct StrengthLoggerScreen: View {
     }
 
     private func showFinishPanel(_ proxy: ScrollViewProxy) {
+        show(Self.finishAnchor, at: .bottom, proxy)
+    }
+
+    /// A moment later, when what was just opened has its place.
+    private func show(_ anchor: String, at point: UnitPoint, _ proxy: ScrollViewProxy) {
         Task { @MainActor in
-            withAnimation { proxy.scrollTo(Self.finishAnchor, anchor: .bottom) }
+            withAnimation { proxy.scrollTo(anchor, anchor: point) }
         }
+    }
+
+    private func loadPerformance() {
+        guard let dependencies = session.dependencies else { return }
+        Task { await model.loadPerformance(api: dependencies.api) }
     }
 
     // MARK: - Loading and writing

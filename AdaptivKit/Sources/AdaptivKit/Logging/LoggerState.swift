@@ -52,6 +52,13 @@ public struct LoggerState: Sendable, Equatable {
         return nil
     }
 
+    /// Whether the unit's cards are shown: the open one, one with every exercise removed, and one an
+    /// inline form is about.
+    public func isOpen(_ unit: LoggerFocus.Unit, concerning blockId: UUID? = nil) -> Bool {
+        unit.key == openKey || unit.blocks.allSatisfy { removed.isRemoved($0) }
+            || unit.blocks.contains { $0.id == blockId }
+    }
+
     /// "Bench Press", or "Bench Press · 2" for the second card of an exercise.
     public func name(of block: LogBlock) -> String {
         SessionBlocks.label(names[block.exerciseId] ?? "Unknown exercise", occurrence: occurrences[block.id] ?? 1)
@@ -102,6 +109,26 @@ public enum LoggerText {
     public static func volume(_ stats: SessionStats, unit: WeightUnit) -> String {
         if let kg = stats.volumeKg { return UnitFormat.formatVolume(kg, unit) }
         return stats.logged > 0 ? SessionText.bodyweight : SessionText.missing
+    }
+
+    private static func loggedSets(_ count: Int) -> String {
+        "\(count) logged set\(count == 1 ? "" : "s")"
+    }
+
+    public static func removeQuestion(_ name: String, loggedSets: Int) -> String {
+        "Remove \(name) and its \(Self.loggedSets(loggedSets))?"
+    }
+
+    public static func undoReplaceQuestion(_ replacement: String, loggedSets: Int) -> String {
+        "Undo the replace? \(replacement) and its \(Self.loggedSets(loggedSets)) will be removed."
+    }
+
+    /// The line under a removed or replaced exercise: "Replaced with Leg Press — Knee · 2 logged".
+    public static func removedStatus(replacement: String?, reason: String?, loggedSets: Int) -> String {
+        var text = replacement.map { "Replaced with \($0)" } ?? "Removed"
+        if let reason = reason.map(jsTrim), !reason.isEmpty { text += " — \(reason)" }
+        if loggedSets > 0 { text += " · \(loggedSets) logged" }
+        return text
     }
 
     /// A number as the web app writes it: "7.5", "8".

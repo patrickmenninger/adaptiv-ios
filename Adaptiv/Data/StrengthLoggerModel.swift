@@ -25,6 +25,8 @@ final class StrengthLoggerModel {
     var choice: LoggerFocus.OpenChoice?
     private(set) var performanceFailed = false
     private var loadedPerformance: [UUID: ExercisePerformance] = [:]
+    /// Exercises the picker added to the library after the view was read.
+    private var addedToLibrary: [PickerExercise] = []
 
     @ObservationIgnored private let logs: SessionLogStore
     @ObservationIgnored private var requestedPerformance: Set<UUID> = []
@@ -41,6 +43,13 @@ final class StrengthLoggerModel {
     var saveFailed: Bool { editor?.saveFailed == true }
 
     var planBlocks: [LivePlanBlock] { live.value?.planBlocks ?? [] }
+
+    /// What the exercise picker offers from the library.
+    var library: [PickerExercise] {
+        let read = live.value?.library ?? []
+        let known = Set(read.map(\.id))
+        return read + addedToLibrary.filter { !known.contains($0.id) }
+    }
 
     var performance: [UUID: ExercisePerformance] {
         loadedPerformance.merging(live.value?.performance ?? [:]) { _, fromView in fromView }
@@ -119,8 +128,9 @@ final class StrengthLoggerModel {
         editor?.reload()
     }
 
-    /// Earlier sets of exercises the view holds none for.
-    private func loadPerformance(api: APIClient) async {
+    /// Earlier sets of exercises the view holds none for, such as one added during the workout. A
+    /// failure is only said: logging goes on.
+    func loadPerformance(api: APIClient) async {
         guard let log else { return }
         let missing = PreviousSets.missingIds(
             log.blocks.map(\.exerciseId), known: Set(performance.keys), requested: requestedPerformance)
@@ -179,6 +189,91 @@ final class StrengthLoggerModel {
             break
         }
         return nil
+    }
+
+    // MARK: - Changing the plan
+
+    static let notReplaced = "Could not replace this exercise."
+    private static let whileSending = "The workout is being sent, so nothing was changed. Try again afterwards."
+    private static let notOpen = "The log of this workout is not open, so nothing was changed."
+
+    /// Makes one change. A change that does not apply leaves the log as it was.
+    /// - Returns: nil, or why nothing was changed.
+    private func change(_ failure: String, _ body: (inout SessionLog) -> Bool) -> String? {
+        guard let applied = edit(body) else { return isSending ? Self.whileSending : Self.notOpen }
+        return applied ? nil : failure
+    }
+
+    /// For the updates of the log that say nothing: applied when the log differs.
+    private func update(_ failure: String, _ body: (inout SessionLog) -> Void) -> String? {
+        change(failure) { log in
+            let before = log
+            body(&log)
+            return log != before
+        }
+    }
+
+    private func latestNote(_ exerciseId: UUID) -> String {
+        live.value?.exerciseNotes[exerciseId] ?? ""
+    }
+
+    private func keep(_ picked: [PickerExercise]) {
+        for exercise in picked where !library.contains(where: { $0.id == exercise.id }) {
+            addedToLibrary.append(exercise)
+        }
+    }
+
+    func add(_ picked: [PickerExercise]) -> String? {
+        keep(picked)
+        let notes = Dictionary(picked.map { ($0.id, latestNote($0.id)) }, uniquingKeysWith: { first, _ in first })
+        return update("Could not add the exercise.") { $0.addExercises(picked.map(LogExercise.init), notes: notes) }
+    }
+
+    func replace(_ blockId: UUID, with exercise: PickerExercise, reason: String) -> String? {
+        keep([exercise])
+        let note = latestNote(exercise.id)
+        return change(Self.notReplaced) {
+            $0.replaceExercise(blockId, with: LogExercise(exercise), reason: reason, note: note)
+        }
+    }
+
+    func removeAdded(_ blockId: UUID) -> String? {
+        change("Could not remove this exercise.") { $0.removeAddedBlock(blockId) }
+    }
+
+    func removePlanned(_ blockId: UUID, reason: String) -> String? {
+        change("Could not remove this exercise.") { $0.removePlannedExercise(blockId, reason: reason) }
+    }
+
+    func removePlannedSet(_ blockId: UUID, _ rowKey: UUID, reason: String) -> String? {
+        rowErrors[rowKey] = nil
+        return change("Could not remove this set.") { $0.removePlannedSet(blockId, rowKey, reason: reason) }
+    }
+
+    func undoReplace(_ changeId: UUID) -> String? {
+        change("Could not undo the replace.") { $0.undoReplace(changeId) }
+    }
+
+    func removeChange(_ changeId: UUID) -> String? {
+        update("Could not delete this change.") { $0.removeDeviation(changeId) }
+    }
+
+    func noteChange(_ kind: DeviationKind, plannedExerciseId: UUID?, text: String) -> String? {
+        change("Could not save the note.") {
+            $0.noteChange(kind, plannedExerciseId: plannedExerciseId, text: text)
+        }
+    }
+
+    func createSuperset(_ blockIds: [UUID]) -> String? {
+        update("Could not create the superset.") { $0.createSuperset(blockIds) }
+    }
+
+    func removeFromSuperset(_ blockId: UUID) -> String? {
+        update("Could not remove this exercise from the superset.") { $0.removeFromSuperset(blockId) }
+    }
+
+    func move(_ blockId: UUID, by direction: Int) -> String? {
+        update("Could not move this exercise.") { $0.moveBlock(blockId, by: direction) }
     }
 
     // MARK: - Finishing

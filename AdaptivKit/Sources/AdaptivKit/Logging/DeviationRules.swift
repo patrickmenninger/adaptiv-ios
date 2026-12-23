@@ -27,6 +27,16 @@ public enum DeviationRules {
         return reason
     }
 
+    /// What happened, of a noted change: trimmed, required, at most 1000.
+    public static func requiredNote(_ text: String) throws(ReasonProblem) -> String {
+        let note = jsTrim(text)
+        if note.isEmpty { throw ReasonProblem(message: "Describe the change.") }
+        if note.utf16.count > maxReason {
+            throw ReasonProblem(message: "The description must be at most \(maxReason) characters.")
+        }
+        return note
+    }
+
     private static func detail(_ details: [String: JSONValue], _ key: String) -> String? {
         guard let text = details[key]?.stringValue, !text.isEmpty else { return nil }
         return text

@@ -4,6 +4,7 @@ import SwiftUI
 /// The exercises: one exercise or superset open, the others a line each.
 struct LoggerExerciseList: View {
     let model: StrengthLoggerModel
+    let edits: LoggerEdits
     let log: SessionLog
     let state: LoggerState
 
@@ -19,12 +20,8 @@ struct LoggerExerciseList: View {
         (log.blocks.firstIndex { $0.id == block.id } ?? 0) + 1
     }
 
-    private func isOpen(_ unit: LoggerFocus.Unit) -> Bool {
-        unit.key == state.openKey || unit.blocks.allSatisfy { state.removed.isRemoved($0) }
-    }
-
     @ViewBuilder private func group(_ unit: LoggerFocus.Unit) -> some View {
-        let open = isOpen(unit)
+        let open = state.isOpen(unit, concerning: edits.form?.blockId)
         if unit.supersetId == nil {
             members(unit, open: open)
         } else {
@@ -45,7 +42,8 @@ struct LoggerExerciseList: View {
     private func members(_ unit: LoggerFocus.Unit, open: Bool) -> some View {
         ForEach(unit.blocks) { block in
             if open {
-                LoggerExerciseCard(model: model, log: log, state: state, block: block, number: place(block))
+                LoggerExerciseCard(
+                    model: model, edits: edits, log: log, state: state, block: block, number: place(block))
             } else {
                 closed(block, in: unit)
             }
@@ -55,9 +53,9 @@ struct LoggerExerciseList: View {
     private func closed(_ block: LogBlock, in unit: LoggerFocus.Unit) -> some View {
         let name = state.name(of: block)
         let progress = LoggerFocus.progress(block, removed: state.removed)
-        let isRemoved = state.removed.isRemoved(block)
-        let isDone = !isRemoved && progress.total > 0 && progress.done == progress.total
-        let sub = isRemoved ? "Removed" : summary(block)
+        let removal = log.removal(of: block)
+        let isDone = removal == nil && progress.total > 0 && progress.done == progress.total
+        let sub = removal.map { log.replacementName($0) == nil ? "Removed" : "Replaced" } ?? summary(block)
         let count = "\(progress.done)/\(progress.total)"
         return Button {
             model.choice = LoggerFocus.OpenChoice(forActive: state.activeKey, key: unit.key)

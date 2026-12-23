@@ -82,7 +82,7 @@ final class LoggerUITests: UITestCase {
 
     /// A tap selects what a field holds; the deletes empty it even where it did not.
     private func enter(_ text: String, into element: XCUIElement) {
-        reveal(element)
+        scrollTo(element)
         focus(element)
         let delete = String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8)
         element.typeText(delete + text)
@@ -91,7 +91,7 @@ final class LoggerUITests: UITestCase {
 
     private func note(_ text: String, into identifier: String) {
         let field = anything(identifier)
-        reveal(field)
+        scrollTo(field)
         focus(field)
         field.typeText(text)
         app.buttons["Done"].firstMatch.tap()
