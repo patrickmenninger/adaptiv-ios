@@ -1,5 +1,6 @@
 import AdaptivKit
 import Observation
+import WidgetKit
 import os
 
 /// Which screen the app shows: it follows the auth client's state.
@@ -100,12 +101,20 @@ final class SessionModel {
         }
     }
 
-    /// Clears cached views at sign-out, at a refused refresh and when another user signs in.
+    /// Clears cached views and the widget's numbers at sign-out, at a refused refresh and when another
+    /// user signs in.
     private func followInCache(_ authState: AuthState) async {
         do {
             try await dependencies?.cache.follow(authState)
         } catch {
             logger.error("Clearing the view cache failed: \(String(describing: type(of: error)), privacy: .public)")
+        }
+        do {
+            if try await dependencies?.widget.follow(authState) == true {
+                WidgetCenter.shared.reloadTimelines(ofKind: WeekWidgetKind.name)
+            }
+        } catch {
+            logger.error("Clearing the widget failed: \(String(describing: error), privacy: .public)")
         }
     }
 

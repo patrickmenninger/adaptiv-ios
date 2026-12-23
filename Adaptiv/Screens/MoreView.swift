@@ -1,10 +1,10 @@
 import AdaptivKit
 import SwiftUI
 
-/// The rows of the web app's More page. "Widgets" is left out until the native widget exists.
+/// The rows of the web app's More page.
 private enum MoreDestination: String, Hashable {
     case history, records, coach, coachMemory, workouts, exercises
-    case integrations, export, settings
+    case widgets, integrations, export, settings
 
     var route: AppRoute {
         switch self {
@@ -14,6 +14,7 @@ private enum MoreDestination: String, Hashable {
         case .coachMemory: .coachMemory
         case .workouts: .workouts
         case .exercises: .exercises
+        case .widgets: .widgets
         case .integrations: .integrations
         case .export: .export
         case .settings: .settings
@@ -28,6 +29,7 @@ private enum MoreDestination: String, Hashable {
         case .coachMemory: "What your coach knows"
         case .workouts: "Workouts"
         case .exercises: "Exercises"
+        case .widgets: "Widgets"
         case .integrations: "Integrations"
         case .export: "Export data"
         case .settings: "Settings"
@@ -42,6 +44,7 @@ private enum MoreDestination: String, Hashable {
         case .coachMemory: "Notes your coach keeps about you"
         case .workouts: "Your saved general workouts"
         case .exercises: "Your exercise library"
+        case .widgets: "Your week on your iPhone Home Screen"
         case .integrations: "Garmin sync status"
         case .export: "CSV files of your data"
         case .settings: "Profile, units and coach access"
@@ -54,6 +57,7 @@ private enum MoreDestination: String, Hashable {
         case .records: "flag"
         case .coach, .coachMemory: "bolt"
         case .workouts, .exercises: "dumbbell"
+        case .widgets: "photo"
         case .integrations: "link"
         case .export: "square.and.arrow.down"
         case .settings: "gearshape"
@@ -65,6 +69,7 @@ private enum MoreDestination: String, Hashable {
         case .history: Theme.cSwim
         case .records: Theme.accent
         case .coach, .integrations: Theme.structureText
+        case .widgets: Theme.info
         case .coachMemory, .export: Theme.warn
         case .workouts: Theme.mHrv
         case .exercises: Theme.cLift
@@ -87,7 +92,7 @@ struct MoreView: View {
 
     private let groups = [
         MoreGroup(label: "Training", rows: [.history, .records, .coach, .coachMemory, .workouts, .exercises]),
-        MoreGroup(label: "Data and account", rows: [.integrations, .export, .settings]),
+        MoreGroup(label: "Data and account", rows: [.widgets, .integrations, .export, .settings]),
     ]
 
     var body: some View {

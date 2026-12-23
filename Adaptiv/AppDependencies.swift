@@ -2,20 +2,29 @@ import AdaptivKit
 import Foundation
 
 /// The composition root: the clients the app is built from.
-/// The transport, the session store and the cache directory can be replaced (for UI tests).
+/// The transport, the session store, the cache directory and the widget's file and clock can be
+/// replaced (for UI tests).
 struct AppDependencies: Sendable {
     let environment: AdaptivEnvironment
     let auth: AuthClient
     let api: APIClient
     let cache: ViewCache
+    /// The only writer of what the widget shows.
+    let widget: WidgetSnapshotKeeper
+    /// The time the widget preview is drawn for.
+    let widgetNow: @Sendable () -> Date
 
     init(
         configuration: BundledConfiguration,
         transport: any HTTPTransport,
         sessionStore: any SessionStore,
         cacheDirectory: URL,
-        cacheClock: @escaping @Sendable () -> Date = { Date() }
+        cacheClock: @escaping @Sendable () -> Date = { Date() },
+        widgetStore: any WidgetSnapshotStore,
+        widgetNow: @escaping @Sendable () -> Date = { Date() }
     ) {
+        widget = WidgetSnapshotKeeper(store: widgetStore)
+        self.widgetNow = widgetNow
         environment = configuration.environment
         let auth = AuthClient(
             configuration: configuration.configuration, store: sessionStore, transport: transport)
@@ -48,7 +57,8 @@ struct AppDependencies: Sendable {
                 sessionStore: KeychainSessionStore(
                     account: "supabase-\(configuration.environment.rawValue)"),
                 cacheDirectory: URL.applicationSupportDirectory
-                    .appending(path: "ViewCache", directoryHint: .isDirectory))
+                    .appending(path: "ViewCache", directoryHint: .isDirectory),
+                widgetStore: WidgetSnapshotFile.appGroup())
         }
     }
 }

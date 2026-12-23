@@ -17,6 +17,9 @@ enum AccessibilityID {
     static let profileCard = "more.profile"
     static let errorRetry = "error.retry"
 
+    static let widgetPreview = "widgets.preview"
+    static let widgetSteps = "widgets.steps"
+
     static let activeWorkoutBar = "activeWorkout.bar"
     static let recoveryHero = "home.recovery"
     static let keyNoticeDismiss = "home.keyNotice.dismiss"

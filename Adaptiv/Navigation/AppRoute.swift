@@ -33,7 +33,7 @@ enum AppRoute: Hashable {
     case coachReports(before: String?)
     case coachReport(UUID)
     case coachProposal(UUID)
-    case integrations, export, settings
+    case widgets, integrations, export, settings
 }
 
 extension AppRoute {

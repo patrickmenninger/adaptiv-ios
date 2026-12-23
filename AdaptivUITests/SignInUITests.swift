@@ -38,6 +38,7 @@ final class SignInUITests: UITestCase {
             ("integrations", "Integrations"),
             ("export", "Export data"),
             ("settings", "Settings"),
+            ("widgets", "Widgets"),
         ]
         for (index, (id, title)) in rows.enumerated() {
             let row = app.buttons[AccessibilityID.moreRow(id)]

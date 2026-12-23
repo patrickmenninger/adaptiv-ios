@@ -84,6 +84,8 @@ targets:
         CODE_SIGN_ENTITLEMENTS: AdaptivWidgets/AdaptivWidgets.entitlements
         SKIP_INSTALL: YES
         GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: AdaptivKit
 
   AdaptivUITests:
     type: bundle.ui-testing

@@ -67,14 +67,34 @@ enum UITestMode {
         URL.applicationSupportDirectory.appending(path: "ViewCache-uitest", directoryHint: .isDirectory)
     }
 
+    /// The simulator's build may have no App Group, so the widget's file is the app's own.
+    private static var widgetDirectory: URL {
+        URL.applicationSupportDirectory.appending(path: "Widget-uitest", directoryHint: .isDirectory)
+    }
+
+    /// Noon of the third day of the recorded week, so that the preview shows it on whatever day the
+    /// tests run.
+    private static func widgetClock() -> @Sendable () -> Date {
+        guard let router else { return { Date() } }
+        do {
+            let week = try JSONDecoder().decode(WeekSummaryViewData.self, from: router.fixture("week-summary"))
+            let day = try CalendarMath.addDays(week.weekStart, 2)
+            guard let noon = Instant("\(day)T12:00:00Z")?.date else { fatalError("UI-test mock: no widget time") }
+            return { noon }
+        } catch {
+            fatalError("UI-test mock: the recorded week cannot be read: \(error)")
+        }
+    }
+
     /// Once per launch, however often the dependencies are built.
     private static let resetIfAsked: Void = {
         guard environment["ADAPTIV_UITEST_RESET"] == "1" else { return }
         UserDefaults.standard.removeObject(forKey: KeyNoticeDismissal.defaultsKey)
         do {
             try KeychainSessionStore(account: keychainAccount).clear()
-            if FileManager.default.fileExists(atPath: cacheDirectory.path) {
-                try FileManager.default.removeItem(at: cacheDirectory)
+            for directory in [cacheDirectory, widgetDirectory]
+            where FileManager.default.fileExists(atPath: directory.path) {
+                try FileManager.default.removeItem(at: directory)
             }
         } catch {
             fatalError("UI-test reset failed: \(error)")
@@ -112,7 +132,9 @@ enum UITestMode {
                 transport: URLSessionTransport(timeout: 600, protocolClasses: [UITestURLProtocol.self]),
                 sessionStore: sessionStore,
                 cacheDirectory: cacheDirectory,
-                cacheClock: { Date().addingTimeInterval(clockOffset) }))
+                cacheClock: { Date().addingTimeInterval(clockOffset) },
+                widgetStore: WidgetSnapshotFile(directory: widgetDirectory),
+                widgetNow: widgetClock()))
     }
 }
 

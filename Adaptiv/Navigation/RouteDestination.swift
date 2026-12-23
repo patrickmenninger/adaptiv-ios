@@ -99,6 +99,9 @@ struct RouteDestination: View {
         case .coachMemory:
             CoachMemoryScreen()
                 .activeWorkoutBar()
+        case .widgets:
+            WidgetsScreen()
+                .activeWorkoutBar()
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -135,6 +138,7 @@ struct RouteDestination: View {
         case .workouts: "Workouts"
         case .exercises: "Exercises"
         case .exercise: "Exercise"
+        case .widgets: "Widgets"
         case .integrations: "Integrations"
         case .export: "Export data"
         case .settings: "Settings"

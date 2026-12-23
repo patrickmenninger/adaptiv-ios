@@ -16,6 +16,7 @@ struct MainTabView: View {
             .environment(changes)
             .environment(activeSession)
             .environment(coach)
+            .refreshesWidget(changes: changes, coach: coach)
             .task(id: loadKey) { await loadActiveSession() }
             // On its own, so that Home does not wait for it.
             .task(id: loadKey) { await loadCoach() }
