@@ -17,7 +17,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
 | A2 | adaptiv-ios | Today, calendar and planning | IN REVIEW (2026-12-22; merged into `main`, released as 0.1.5 for dev; device checks wait for the user; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
-| A4 | adaptiv-ios | History, activities, exercises and records | IN REVIEW (2026-12-22; built and checked on `milestone/A4-history`, which holds A2 as released; merge, release and device checks wait for the user; run before A3, user decision) |
+| A4 | adaptiv-ios | History, activities, exercises and records | IN REVIEW (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks wait for the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
@@ -259,6 +259,7 @@ Decisions (user, 2026-12-22):
   - Decode tests for every A4 view, and the ported formatting tests: pass.
 - **This repo:** the full run (51232357180, on `291fa0b`) is green: Build, 534 Swift tests, 37 script tests, UI tests in light and dark mode with large text. One UI test (`HomeUITests.testLargeText`, a screenshot timeout) passed on its second attempt. Secret scan green; gitleaks over the branch finds nothing. A4's screenshots in both modes and large text were reviewed.
 - **adaptiv,** which A4 does not change, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`, without its comparison with real values, which the copy does not have), 3692 web tests (2 skipped), and in `api/` typecheck, build and 620 unit tests pass. The API bundle is 1,899,065 B of the free plan's 2 MB.
+- **Released (2026-12-23):** with the user's approval, `main` fast-forwarded to `4854fe8` and Adaptiv 0.1.6 published for dev. The published ipa holds the dev API URL and no UI-test mock, and the SideStore source offers 0.1.6.
 - **Not run for A4:** `supabase test db`, the `api/` local tests and the function smoke test, which need the shared local database; A2 ran them on the same adaptiv commit and they passed (T-119). Also not run: the app beside the PWA in a browser, anything on a device, and iOS 18 (the simulators run iOS 26).
 - **Fixed here:** `-retry-tests-on-failure` leaves out the second attempt when the test runner restarted after a failure. CI now makes it (`scripts/tests-to-repeat.mjs`). A test that failed twice, or a run that did not finish, still fails.
 - **No UI test:** a failed load of an older history page; Reject, Remove rejection and a successful Add on the activity page (unit tests only); the "edit in Exercises" link; the Notes tab has no screenshot.
