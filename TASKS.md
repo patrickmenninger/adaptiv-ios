@@ -245,13 +245,14 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Added (Opus):** "Log set" is ignored for 1.5 s after another press of the activity took effect, so that a double tap never logs the next set. Tapping the activity opens the running workout (`adaptiv://session/<id>`, not registered as a scheme).
 - **Result (Opus):** diff and screenshots 200, 203–205 and 208–212 reviewed, T-125's two layout fixes with them; 837 Swift and 37 script tests pass locally; CI green on `7a2310f`, all eight UI groups. Three tests, each the first to run in its group, failed on simulator timeouts of 34–82 s and passed on their repeat. The UI tests press the real button on the real Lock Screen view drawn inside the app; the locked phone, a killed app and opening by a tap need the device check. The minimal island's countdown was centred after that run, so T-127's CI checks it.
 
-### T-127 Cardio Live Activity — IN PROGRESS
+### T-127 Cardio Live Activity — IN REVIEW
 - **Scope:** the current step with its countdown and target, a Next intent, and the notification at the end of a timed step.
 - **Acceptance:** app, activity and notification always agree on the step, also after a kill; Next on the last step does nothing harmful; pausing does not cancel the step alarm (PWA rule).
 
-### T-128 Editing finished workouts — NOT STARTED
+### T-128 Editing finished workouts — IN PROGRESS
 - **Scope:** on the finished page: results, notes and time; copy the workout; save it as a general workout.
 - **Acceptance:** each saves through the API, shows errors, and refreshes what it changed; Garmin values are not editable.
+- **Added before the start (Opus):** "Save as a general workout" is new, the PWA has none. It opens the general workout builder filled in by the rules of the server's copy (strength: what was logged as targets; cardio: the steps), so that the user checks and names it before it is saved; no API change.
 
 ### T-129 Close-out (Opus) — NOT STARTED
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A3 porting tests (logging round trip against the PWA's; the kill test), docs, the on-device checklist. Merge, release, device checks and the local database need the user.
