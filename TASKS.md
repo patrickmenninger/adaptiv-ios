@@ -18,7 +18,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | DONE (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks passed, confirmed by the user; run before A3, user decision) |
-| A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
+| A5 | adaptiv-ios | Recovery, goals and coach | IN PROGRESS (approved 2026-12-23; branch `milestone/A5-recovery-coach`; run ahead of A3 and B6, user decision) |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
 
@@ -270,3 +270,49 @@ Decisions (user, 2026-12-22):
   - Adding an exercise whose answer is lost, when the check after it fails too, can say on the next try that the name is taken.
   - The order of several edited step fields follows the order the server sends them in.
 - **On-device checklist (user, after the release):** the chart, swipe and scrolling checks of T-132; the route looks right; History, a finished strength workout and a finished run; confirm and undo a link on an activity; add, edit, archive and restore an exercise; Records.
+
+## Milestone A5 — Recovery, goals and coach (approved 2026-12-23)
+
+Plan: `docs/migration-plan.md` A5, §0.3 and the shared A-milestone rules. Branch `milestone/A5-recovery-coach` from `main` (`8a00558`), in the worktree `.claude/worktrees/A5-recovery-coach`. The go-ahead covers T-140–T-147 without stops, starting before A3 and B6, commits and pushes to this branch, and replacing the local database's demo data for T-140. Merging, releasing and production are not covered. T-120–T-129 are A3's.
+
+`../adaptiv` is read-only for A5: no edits, branch switches or builds there. The **local** database is shared with A3: ask the user before T-147 resets it.
+
+Decisions (user, 2026-12-23):
+- **A5-1** Pending coach changes show as a count on the More tab and its Coach row, and as one line on Home (D-9). The PWA has neither.
+- **A5-2** Stored on the phone, as in the PWA: `/recovery` (health metrics), `/goals`, `/coach`. In memory only: `/recovery/garmin` (P34-2), every detail page, reports and coach memory.
+- **A5-3** Edit goal is a screen of its own, not a form on the goal page.
+- **A5-4** No goal photo (as A2-3) and no "turn on notifications" hint (no push, D-9). Links to Settings and Integrations open their "coming later" screens until A6.
+
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-147.
+
+### T-140 Data layer, fixtures and mock server — IN PROGRESS
+- **Scope:** models, requests and write bodies for `/recovery`, `/recovery/garmin`, `/goals…`, `/coach…`, `/plan-requests…`, `/plans/:id/cancel`, `/plan-proposals…`; recorder cases, fixtures, mock routes; cache rules (A5-2).
+- **Acceptance:** every endpoint decodes from a recorded fixture and with missing values as nil; unknown server values do not fail a decode; every write body equals `docs/api.md` (lower-case ids, explicit nulls); fixtures hold synthetic data only.
+- **Excluded:** screens, display logic, navigation.
+
+### T-141 Recovery — NOT STARTED
+- **Scope:** the Recovery screen: sleep, HRV, tiles, today's values, trends beside training load, 7/30/90 days, metrics Garmin does not provide.
+- **Acceptance:** for 14 seeded days every chart series equals the view JSON; gaps stay gaps; a night sits on its wake-up date; Garmin scores are labelled; a failed training load leaves the rest.
+
+### T-142 Goals — NOT STARTED
+- **Scope:** list, detail, create, edit, status, make primary, milestones.
+- **Acceptance:** roles, day counts, validation and wording match the PWA; an edit names `expected_updated_at` and a conflict asks for a reload; a create is never sent twice.
+
+### T-143 Plan requests and plan card — NOT STARTED
+- **Scope:** questionnaire, request states, retry, cancel request, plan card and overview, cancel plan.
+- **Acceptance:** questions, order, visibility and validation equal the PWA's code for all 9 goal types; another `questionnaireVersion` is refused with a message; blank is unanswered, never 0.
+
+### T-144 Plan review — NOT STARTED
+- **Scope:** review page and its week list (shared with T-146), accept, reject, request changes.
+- **Acceptance:** stale, closed and unreadable plans cannot be accepted; decisions equal the PWA's for the same choices; weeks follow `weekStart`.
+
+### T-145 Coach, reviews and memory — NOT STARTED
+- **Scope:** Coach page, reviews list and page, Markdown, memory, badge and Home line (A5-1).
+- **Acceptance:** Markdown blocks equal the PWA parser's and are never HTML; every paused reason is shown; memory notes delete once.
+
+### T-146 Coach proposals — NOT STARTED
+- **Scope:** proposal page: policy check, before/after, approve, reject, outcome.
+- **Acceptance:** all change types render; a blocked proposal cannot be approved but can be rejected; a lost answer is checked by reading again, never resent.
+
+### T-147 Close-out (Opus) — NOT STARTED
+- **Scope:** the full UI run with its screenshots reviewed, plan §0.3, A5 porting tests (chart values, gaps, overnight sleep, audit rows of approve and reject equal the PWA's from the same reset), docs. Merge, release and device checks need the user.
