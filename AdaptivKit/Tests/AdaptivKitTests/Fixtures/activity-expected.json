@@ -1,0 +1,215 @@
+{
+  "activity-gps": {
+    "subtitle": "Wed, Dec 16 · 6:00 PM (America/New_York)",
+    "sport": "Running",
+    "type": "run",
+    "km": {
+      "metrics": [
+        "Duration: 46:50",
+        "Moving time: 46:50",
+        "Distance: 10.35 km",
+        "Avg pace (calculated): 4:31 /km",
+        "Avg HR: 148 bpm",
+        "Max HR: 178 bpm",
+        "Avg cadence: 171 spm",
+        "Elevation gain: 55 m",
+        "Elevation loss: 74 m",
+        "Calories: 597 kcal"
+      ],
+      "scores": [
+        "Garmin Training Effect: aerobic: 4.1",
+        "Garmin Training Effect: anaerobic: 2.4",
+        "Garmin training load: 122"
+      ],
+      "zones": [
+        "5:44",
+        "11:57",
+        "10:31",
+        "13:23",
+        "6:13"
+      ],
+      "charts": [
+        {
+          "title": "Heart rate",
+          "note": null,
+          "summary": "Heart rate over 47 minutes, from 98 to 178 bpm",
+          "ticks": [
+            "10m",
+            "20m",
+            "30m",
+            "40m"
+          ],
+          "top": "178",
+          "bottom": "98"
+        },
+        {
+          "title": "Pace",
+          "note": "calculated from speed, faster is higher; walking and stops (slower than 11:07 /km) left out",
+          "summary": "Pace over 47 minutes, from 180 to 376 s per km",
+          "ticks": [
+            "10m",
+            "20m",
+            "30m",
+            "40m"
+          ],
+          "top": "3:00",
+          "bottom": "6:16"
+        },
+        {
+          "title": "Altitude",
+          "note": null,
+          "summary": "Altitude over 47 minutes, from 7 to 23 m",
+          "ticks": [
+            "10m",
+            "20m",
+            "30m",
+            "40m"
+          ],
+          "top": "23",
+          "bottom": "7"
+        },
+        {
+          "title": "Cadence",
+          "note": "calculated, steps per minute",
+          "summary": "Cadence over 47 minutes, from 160 to 192 spm",
+          "ticks": [
+            "10m",
+            "20m",
+            "30m",
+            "40m"
+          ],
+          "top": "192",
+          "bottom": "160"
+        }
+      ]
+    },
+    "mi": {
+      "metrics": [
+        "Duration: 46:50",
+        "Moving time: 46:50",
+        "Distance: 6.43 mi",
+        "Avg pace (calculated): 7:17 /mi",
+        "Avg HR: 148 bpm",
+        "Max HR: 178 bpm",
+        "Avg cadence: 171 spm",
+        "Elevation gain: 55 m",
+        "Elevation loss: 74 m",
+        "Calories: 597 kcal"
+      ],
+      "scores": [
+        "Garmin Training Effect: aerobic: 4.1",
+        "Garmin Training Effect: anaerobic: 2.4",
+        "Garmin training load: 122"
+      ],
+      "zones": [
+        "5:44",
+        "11:57",
+        "10:31",
+        "13:23",
+        "6:13"
+      ],
+      "charts": [
+        {
+          "title": "Heart rate",
+          "note": null,
+          "summary": "Heart rate over 47 minutes, from 98 to 178 bpm",
+          "ticks": [
+            "10m",
+            "20m",
+            "30m",
+            "40m"
+          ],
+          "top": "178",
+          "bottom": "98"
+        },
+        {
+          "title": "Pace",
+          "note": "calculated from speed, faster is higher; walking and stops (slower than 17:53 /mi) left out",
+          "summary": "Pace over 47 minutes, from 290 to 605 s per mi",
+          "ticks": [
+            "10m",
+            "20m",
+            "30m",
+            "40m"
+          ],
+          "top": "4:50",
+          "bottom": "10:05"
+        },
+        {
+          "title": "Altitude",
+          "note": null,
+          "summary": "Altitude over 47 minutes, from 7 to 23 m",
+          "ticks": [
+            "10m",
+            "20m",
+            "30m",
+            "40m"
+          ],
+          "top": "23",
+          "bottom": "7"
+        },
+        {
+          "title": "Cadence",
+          "note": "calculated, steps per minute",
+          "summary": "Cadence over 47 minutes, from 160 to 192 spm",
+          "ticks": [
+            "10m",
+            "20m",
+            "30m",
+            "40m"
+          ],
+          "top": "192",
+          "bottom": "160"
+        }
+      ]
+    }
+  },
+  "activity-no-gps": {
+    "subtitle": "Tue, Dec 22 · 12:20 AM (America/New_York)",
+    "sport": "Running",
+    "type": "run",
+    "km": {
+      "metrics": [
+        "Duration: 20:10",
+        "Distance: 3.3 km",
+        "Avg HR: 139 bpm",
+        "Max HR: 159 bpm"
+      ],
+      "scores": [],
+      "zones": [],
+      "charts": []
+    },
+    "mi": {
+      "metrics": [
+        "Duration: 20:10",
+        "Distance: 2.05 mi",
+        "Avg HR: 139 bpm",
+        "Max HR: 159 bpm"
+      ],
+      "scores": [],
+      "zones": [],
+      "charts": []
+    }
+  },
+  "activity-no-hr": {
+    "subtitle": "Mon, Dec 21 · 7:00 PM (America/New_York)",
+    "sport": "Strength training",
+    "type": "strength",
+    "km": {
+      "metrics": [
+        "Duration: 40:00"
+      ],
+      "scores": [],
+      "zones": [],
+      "charts": []
+    },
+    "mi": {
+      "metrics": [
+        "Duration: 40:00"
+      ],
+      "scores": [],
+      "zones": [],
+      "charts": []
+    }
+  }
+}

@@ -32,3 +32,7 @@ recorded workouts (`workout-strength`, `-cardio`, `-completed`): header, stats, 
 words, muscles, delete warning and Garmin line. It was made by a Node 24 script that runs the web app's
 `src/domain` modules, and the small helpers cut out of its `.tsx` files, on the three answers. Make it again
 whenever they are recorded again.
+
+`activity-expected.json` is not an API answer either: it holds the texts of the web app's own activity page
+(`garmin-details.tsx`, rendered on 2026-12-22 from `activity-gps`, `activity-no-gps` and `activity-no-hr`), in
+kilometres and in miles. `ActivityParityTests` compares the app with it.
