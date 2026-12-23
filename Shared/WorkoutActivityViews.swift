@@ -105,7 +105,7 @@ struct ActivitySetBlock: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 Text(current.exercise)
                     .lineLimit(1)
                 Text("· \(current.place)")
@@ -385,7 +385,16 @@ struct ActivityIslandMinimal: View {
     let isStale: Bool
 
     var body: some View {
-        if content.resting == nil {
+        if let resting = content.resting, !isStale {
+            ActivityCountdown(resting: resting)
+                .font(.caption2)
+                .foregroundStyle(ActivityColor.structureText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                // Centred in the circle, unlike the compact island's time.
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 34)
+        } else if content.resting == nil {
             ActivityIslandSymbol(content: content)
         } else {
             ActivityIslandTime(content: content, isStale: isStale)

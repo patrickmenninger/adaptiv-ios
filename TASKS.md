@@ -239,11 +239,13 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Added before the start (Opus):** the log's stored `restTimer` is the one rest state, and one coordinator follows the log store for the notification and the activity. Permission for notifications is asked when the first rest starts. Milestone A6 changes the widget extension at the same time: add new files, and touch its bundle and `project.yml` as little as possible.
 - **Result (Opus):** diff and screenshots 160–189 and 200–205 reviewed; 819 Swift and 37 script tests pass locally; CI green on `4cb5c21`, now eight UI groups (`logging` was split, it had outgrown its 40 minutes). The screenshots showed wrapped words on the rest bar's buttons and a wrapped time in the expanded island; both were fixed after that run, so the next one checks them. Screenshots 206/207 (large text) run in T-129. Signing out does not end the activity or a pending alert, and an activity iOS ends after 8 hours is not started again. Lock Screen, Dynamic Island, alerts and buttons on a locked phone need the device check.
 
-### T-126 Strength Live Activity — IN PROGRESS
+### T-126 Strength Live Activity — DONE
 - **Scope:** current exercise, set and target on the Lock Screen and in the Dynamic Island; the "Log set" intent (A3-3).
 - **Acceptance:** "Log set" gives the same log as ticking the set, also when the app was killed, and starts the rest; a second tap cannot log the next set by accident; a set that cannot be logged as it stands opens the app instead.
+- **Added (Opus):** "Log set" is ignored for 1.5 s after another press of the activity took effect, so that a double tap never logs the next set. Tapping the activity opens the running workout (`adaptiv://session/<id>`, not registered as a scheme).
+- **Result (Opus):** diff and screenshots 200, 203–205 and 208–212 reviewed, T-125's two layout fixes with them; 837 Swift and 37 script tests pass locally; CI green on `7a2310f`, all eight UI groups. Three tests, each the first to run in its group, failed on simulator timeouts of 34–82 s and passed on their repeat. The UI tests press the real button on the real Lock Screen view drawn inside the app; the locked phone, a killed app and opening by a tap need the device check. The minimal island's countdown was centred after that run, so T-127's CI checks it.
 
-### T-127 Cardio Live Activity — NOT STARTED
+### T-127 Cardio Live Activity — IN PROGRESS
 - **Scope:** the current step with its countdown and target, a Next intent, and the notification at the end of a timed step.
 - **Acceptance:** app, activity and notification always agree on the step, also after a kill; Next on the last step does nothing harmful; pausing does not cancel the step alarm (PWA rule).
 
