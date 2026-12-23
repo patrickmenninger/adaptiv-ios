@@ -69,3 +69,8 @@ recordings change. `ProposalParityTests` compares the app with it.
 `cardio-expected.json` is the same for the cardio builder: form states with the payload or problems the web app's
 `cardio-builder`, `schema` and `plan-issues` modules give for them, its step summaries and preview, and how typed
 digits become times. All of it is made up apart from the states loaded from `workout-cardio.json`.
+
+`week-widget-expected.json` is what the web app's own widget code says: `loadWeekSummary` for four weeks of the demo
+seed, and `buildWeekSummary` for made-up weeks (nothing planned, "+N untimed", part-finished, real time, quarter
+hours), each with the texts of `lib/widget/render.tsx` and the arcs of `lib/widget/rings.ts`. It was made on
+2026-12-23 by a Node 24 script that bundles those files with rolldown; make it again when that code changes.

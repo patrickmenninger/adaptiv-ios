@@ -1,0 +1,932 @@
+{
+  "cases": [
+    {
+      "name": "seeded 2026-12-07",
+      "summary": {
+        "weekStart": "2026-12-07",
+        "weekEnd": "2026-12-13",
+        "plannedS": 35400,
+        "completedS": 28200,
+        "leftS": 7200,
+        "percent": 80,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 12000,
+            "completedS": 8400
+          },
+          {
+            "sport": "lift",
+            "plannedS": 8100,
+            "completedS": 8100
+          },
+          {
+            "sport": "swim",
+            "plannedS": 6600,
+            "completedS": 3000
+          },
+          {
+            "sport": "bike",
+            "plannedS": 8700,
+            "completedS": 8700
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 0
+      },
+      "expected": {
+        "days": "Mon – Sun",
+        "percent": "80%",
+        "rows": [
+          [
+            "Run",
+            "2.3",
+            "/ 3.3h"
+          ],
+          [
+            "Lift",
+            "2.3",
+            "/ 2.3h"
+          ],
+          [
+            "Swim",
+            "0.8",
+            "/ 1.8h"
+          ],
+          [
+            "Bike",
+            "2.4",
+            "/ 2.4h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "7.8h",
+        "badge": "2.0h left",
+        "untimed": null,
+        "rings": {
+          "inner": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.3389830508474576
+            },
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0.3389830508474576,
+              "length": 0.2288135593220339
+            },
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0.5677966101694916,
+              "length": 0.1864406779661017
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.7542372881355932,
+              "length": 0.2457627118644068
+            }
+          ],
+          "outer": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.23728813559322035
+            },
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0.3389830508474576,
+              "length": 0.2288135593220339
+            },
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0.5677966101694916,
+              "length": 0.0847457627118644
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.7542372881355932,
+              "length": 0.2457627118644068
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "seeded 2026-12-14",
+      "summary": {
+        "weekStart": "2026-12-14",
+        "weekEnd": "2026-12-20",
+        "plannedS": 33780,
+        "completedS": 31080,
+        "leftS": 0,
+        "percent": 92,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 8880,
+            "completedS": 8880
+          },
+          {
+            "sport": "lift",
+            "plannedS": 11700,
+            "completedS": 9000
+          },
+          {
+            "sport": "swim",
+            "plannedS": 6600,
+            "completedS": 6600
+          },
+          {
+            "sport": "bike",
+            "plannedS": 6600,
+            "completedS": 6600
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 0
+      },
+      "expected": {
+        "days": "Mon – Sun",
+        "percent": "92%",
+        "rows": [
+          [
+            "Run",
+            "2.5",
+            "/ 2.5h"
+          ],
+          [
+            "Lift",
+            "2.5",
+            "/ 3.3h"
+          ],
+          [
+            "Swim",
+            "1.8",
+            "/ 1.8h"
+          ],
+          [
+            "Bike",
+            "1.8",
+            "/ 1.8h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "8.6h",
+        "badge": "0.0h left",
+        "untimed": null,
+        "rings": {
+          "inner": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.26287744227353466
+            },
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0.26287744227353466,
+              "length": 0.3463587921847247
+            },
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0.6092362344582594,
+              "length": 0.19538188277087035
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.8046181172291297,
+              "length": 0.19538188277087035
+            }
+          ],
+          "outer": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.26287744227353466
+            },
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0.26287744227353466,
+              "length": 0.2664298401420959
+            },
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0.6092362344582594,
+              "length": 0.19538188277087035
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.8046181172291297,
+              "length": 0.19538188277087035
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "seeded 2026-12-21",
+      "summary": {
+        "weekStart": "2026-12-21",
+        "weekEnd": "2026-12-27",
+        "plannedS": 46500,
+        "completedS": 12600,
+        "leftS": 32700,
+        "percent": 27,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 16800,
+            "completedS": 4500
+          },
+          {
+            "sport": "lift",
+            "plannedS": 12300,
+            "completedS": 4500
+          },
+          {
+            "sport": "swim",
+            "plannedS": 6600,
+            "completedS": 3600
+          },
+          {
+            "sport": "bike",
+            "plannedS": 10800,
+            "completedS": 0
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 0
+      },
+      "expected": {
+        "days": "Mon – Sun",
+        "percent": "27%",
+        "rows": [
+          [
+            "Run",
+            "1.3",
+            "/ 4.7h"
+          ],
+          [
+            "Lift",
+            "1.3",
+            "/ 3.4h"
+          ],
+          [
+            "Swim",
+            "1.0",
+            "/ 1.8h"
+          ],
+          [
+            "Bike",
+            "0.0",
+            "/ 3.0h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "3.5h",
+        "badge": "9.1h left",
+        "untimed": null,
+        "rings": {
+          "inner": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.36129032258064514
+            },
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0.36129032258064514,
+              "length": 0.2645161290322581
+            },
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0.6258064516129032,
+              "length": 0.14193548387096774
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.7677419354838709,
+              "length": 0.23225806451612904
+            }
+          ],
+          "outer": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.0967741935483871
+            },
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0.36129032258064514,
+              "length": 0.0967741935483871
+            },
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0.6258064516129032,
+              "length": 0.07741935483870968
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "seeded 2026-12-28",
+      "summary": {
+        "weekStart": "2026-12-28",
+        "weekEnd": "2027-01-03",
+        "plannedS": 41700,
+        "completedS": 0,
+        "leftS": 41700,
+        "percent": 0,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 12000,
+            "completedS": 0
+          },
+          {
+            "sport": "lift",
+            "plannedS": 12300,
+            "completedS": 0
+          },
+          {
+            "sport": "swim",
+            "plannedS": 6600,
+            "completedS": 0
+          },
+          {
+            "sport": "bike",
+            "plannedS": 10800,
+            "completedS": 0
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 0
+      },
+      "expected": {
+        "days": "Mon – Sun",
+        "percent": "0%",
+        "rows": [
+          [
+            "Run",
+            "0.0",
+            "/ 3.3h"
+          ],
+          [
+            "Lift",
+            "0.0",
+            "/ 3.4h"
+          ],
+          [
+            "Swim",
+            "0.0",
+            "/ 1.8h"
+          ],
+          [
+            "Bike",
+            "0.0",
+            "/ 3.0h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "0.0h",
+        "badge": "11.6h left",
+        "untimed": null,
+        "rings": {
+          "inner": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.28776978417266186
+            },
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0.28776978417266186,
+              "length": 0.2949640287769784
+            },
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0.5827338129496402,
+              "length": 0.15827338129496402
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.7410071942446043,
+              "length": 0.2589928057553957
+            }
+          ],
+          "outer": []
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "summary": {
+        "weekStart": "2026-11-04",
+        "weekEnd": "2026-11-10",
+        "plannedS": 0,
+        "completedS": 0,
+        "leftS": 0,
+        "percent": null,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "lift",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "swim",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "bike",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 0
+      },
+      "expected": {
+        "days": "Wed – Tue",
+        "percent": "—",
+        "rows": [
+          [
+            "Run",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Lift",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Swim",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Bike",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "0.0h",
+        "badge": "Nothing planned",
+        "untimed": null,
+        "rings": {
+          "inner": [],
+          "outer": []
+        }
+      }
+    },
+    {
+      "name": "untimed only",
+      "summary": {
+        "weekStart": "2026-11-04",
+        "weekEnd": "2026-11-10",
+        "plannedS": 0,
+        "completedS": 0,
+        "leftS": 0,
+        "percent": null,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "lift",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "swim",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "bike",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 2
+      },
+      "expected": {
+        "days": "Wed – Tue",
+        "percent": "—",
+        "rows": [
+          [
+            "Run",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Lift",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Swim",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Bike",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "0.0h",
+        "badge": "Nothing planned",
+        "untimed": "+2 untimed",
+        "rings": {
+          "inner": [],
+          "outer": []
+        }
+      }
+    },
+    {
+      "name": "part-finished and untimed",
+      "summary": {
+        "weekStart": "2026-11-04",
+        "weekEnd": "2026-11-10",
+        "plannedS": 8600,
+        "completedS": 3826.6666666666665,
+        "leftS": 0,
+        "percent": 44,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "lift",
+            "plannedS": 3600,
+            "completedS": 2160
+          },
+          {
+            "sport": "swim",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "bike",
+            "plannedS": 5000,
+            "completedS": 1666.6666666666665
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 1
+      },
+      "expected": {
+        "days": "Wed – Tue",
+        "percent": "44%",
+        "rows": [
+          [
+            "Run",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Lift",
+            "0.6",
+            "/ 1.0h"
+          ],
+          [
+            "Swim",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Bike",
+            "0.5",
+            "/ 1.4h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "1.1h",
+        "badge": "0.0h left",
+        "untimed": "+1 untimed",
+        "rings": {
+          "inner": [
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0,
+              "length": 0.4186046511627907
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.4186046511627907,
+              "length": 0.5813953488372093
+            }
+          ],
+          "outer": [
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0,
+              "length": 0.25116279069767444
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.4186046511627907,
+              "length": 0.19379844961240308
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "real time, all done",
+      "summary": {
+        "weekStart": "2026-11-04",
+        "weekEnd": "2026-11-10",
+        "plannedS": 2700,
+        "completedS": 2700,
+        "leftS": 0,
+        "percent": 100,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "lift",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "swim",
+            "plannedS": 2700,
+            "completedS": 2700
+          },
+          {
+            "sport": "bike",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 0
+      },
+      "expected": {
+        "days": "Wed – Tue",
+        "percent": "100%",
+        "rows": [
+          [
+            "Run",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Lift",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Swim",
+            "0.8",
+            "/ 0.8h"
+          ],
+          [
+            "Bike",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "0.8h",
+        "badge": "0.0h left",
+        "untimed": null,
+        "rings": {
+          "inner": [
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0,
+              "length": 1
+            }
+          ],
+          "outer": [
+            {
+              "sport": "swim",
+              "color": "#22c3e6",
+              "start": 0,
+              "length": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "quarter hours",
+      "summary": {
+        "weekStart": "2026-11-04",
+        "weekEnd": "2026-11-10",
+        "plannedS": 8100,
+        "completedS": 900,
+        "leftS": 7200,
+        "percent": 11,
+        "sports": [
+          {
+            "sport": "run",
+            "plannedS": 900,
+            "completedS": 900
+          },
+          {
+            "sport": "lift",
+            "plannedS": 2700,
+            "completedS": 0
+          },
+          {
+            "sport": "swim",
+            "plannedS": 0,
+            "completedS": 0
+          },
+          {
+            "sport": "bike",
+            "plannedS": 4500,
+            "completedS": 0
+          },
+          {
+            "sport": "other",
+            "plannedS": 0,
+            "completedS": 0
+          }
+        ],
+        "untimedPlans": 0
+      },
+      "expected": {
+        "days": "Wed – Tue",
+        "percent": "11%",
+        "rows": [
+          [
+            "Run",
+            "0.3",
+            "/ 0.3h"
+          ],
+          [
+            "Lift",
+            "0.0",
+            "/ 0.8h"
+          ],
+          [
+            "Swim",
+            "0.0",
+            "/ 0.0h"
+          ],
+          [
+            "Bike",
+            "0.0",
+            "/ 1.3h"
+          ],
+          [
+            "Other",
+            "0.0",
+            "/ 0.0h"
+          ]
+        ],
+        "completed": "0.3h",
+        "badge": "2.0h left",
+        "untimed": null,
+        "rings": {
+          "inner": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.1111111111111111
+            },
+            {
+              "sport": "lift",
+              "color": "#9d7bff",
+              "start": 0.1111111111111111,
+              "length": 0.3333333333333333
+            },
+            {
+              "sport": "bike",
+              "color": "#ffb020",
+              "start": 0.4444444444444444,
+              "length": 0.5555555555555556
+            }
+          ],
+          "outer": [
+            {
+              "sport": "run",
+              "color": "#2fd58a",
+              "start": 0,
+              "length": 0.1111111111111111
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
