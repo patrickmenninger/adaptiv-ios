@@ -10,6 +10,9 @@ struct ExercisePickerSheet: View {
     let loadCatalog: @MainActor () async -> Void
     /// Library rows in the order they were picked, quantities expanded.
     let add: @MainActor ([PickerExercise]) -> Void
+    /// One exercise, chosen by tapping it.
+    var isSingle = false
+    var title = "Add exercises"
 
     @Environment(SessionModel.self) var session
     @Environment(\.dismiss) var dismiss
@@ -57,7 +60,7 @@ struct ExercisePickerSheet: View {
                 addBar(items)
             }
             .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle("Add exercises")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -149,7 +152,11 @@ struct ExercisePickerSheet: View {
         let quantity = selection.quantity(of: item.id)
         return HStack(spacing: 4) {
             Button {
-                selection.toggle(item.id)
+                if isSingle {
+                    commit([item])
+                } else {
+                    selection.toggle(item.id)
+                }
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
@@ -210,24 +217,30 @@ struct ExercisePickerSheet: View {
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.pickerError)
             }
-            Button {
-                commit(selection.expanded(items))
-            } label: {
-                Text(isAdding ? "Adding…" : "Add (\(selection.total))")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Theme.onPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Theme.primary, in: Capsule())
-                    .contentShape(Capsule())
+            if !isSingle {
+                addButton(items)
             }
-            .buttonStyle(.plain)
-            .disabled(selection.total == 0 || isAdding)
-            .opacity(selection.total == 0 || isAdding ? 0.5 : 1)
-            .accessibilityIdentifier(AccessibilityID.pickerAdd)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(Theme.sheet)
+    }
+
+    private func addButton(_ items: [PickerItem]) -> some View {
+        Button {
+            commit(selection.expanded(items))
+        } label: {
+            Text(isAdding ? "Adding…" : "Add (\(selection.total))")
+                .fontWeight(.semibold)
+                .foregroundStyle(Theme.onPrimary)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(Theme.primary, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(selection.total == 0 || isAdding)
+        .opacity(selection.total == 0 || isAdding ? 0.5 : 1)
+        .accessibilityIdentifier(AccessibilityID.pickerAdd)
     }
 
     /// Catalog picks become library rows first. Adding twice is safe, so after a failure the button

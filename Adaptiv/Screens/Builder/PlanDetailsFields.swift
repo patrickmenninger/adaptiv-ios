@@ -15,6 +15,8 @@ struct PlanDetailsFields: View {
     let goals: [IDName]
     let titleError: String?
     let instructionsError: String?
+    /// Cardio workouts choose their sport.
+    var sport: Binding<Sport>?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -26,6 +28,9 @@ struct PlanDetailsFields: View {
             }
             day
             time
+            if let sport {
+                sportField(sport)
+            }
             BuilderField(label: "Goal (optional)") {
                 Picker("Goal", selection: goal) {
                     Text("None").tag(UUID?.none)
@@ -50,6 +55,19 @@ struct PlanDetailsFields: View {
                     .accessibilityLabel("Instructions")
                     .accessibilityIdentifier(AccessibilityID.builderInstructions)
             }
+        }
+    }
+
+    private func sportField(_ sport: Binding<Sport>) -> some View {
+        BuilderField(label: "Sport") {
+            Picker("Sport", selection: sport) {
+                ForEach([Sport.run, .bike, .swim, .other], id: \.self) { value in
+                    Text(value.rawValue.capitalized).tag(value)
+                }
+            }
+            .pickerStyle(.menu)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .accessibilityIdentifier(AccessibilityID.builderSport)
         }
     }
 

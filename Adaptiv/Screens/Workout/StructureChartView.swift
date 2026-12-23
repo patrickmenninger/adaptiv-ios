@@ -6,6 +6,8 @@ struct StructureChartView: View {
     let layout: StructureChart.Layout
     let labels: StructureChart.AxisLabels
     let color: Color
+    /// What the widths that are not planned times come from.
+    var showsCaption = true
 
     // Not private: a private property would make the memberwise initializer private.
     @Environment(\.dynamicTypeSize) var typeSize
@@ -33,7 +35,7 @@ struct StructureChartView: View {
             .accessibilityIdentifier(AccessibilityID.workoutChart)
             axis
             let caption = StructureChart.caption(layout)
-            if !caption.isEmpty {
+            if showsCaption && !caption.isEmpty {
                 Text(caption)
                     .font(.caption2)
                     .foregroundStyle(Theme.muted2)

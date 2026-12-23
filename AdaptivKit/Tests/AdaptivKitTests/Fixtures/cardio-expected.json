@@ -1,0 +1,3142 @@
+{
+ "source": "adaptiv src run on fictional states and the recorded fixtures",
+ "builder": [
+  {
+   "name": "a full run",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "07:30",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "62.5",
+    "instructions": " Go ",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "warmup",
+      "repeat_count": "",
+      "duration": "10:00",
+      "distance": "2",
+      "notes": " easy ",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "hr_zone",
+        "low": "2",
+        "high": "2"
+       }
+      ],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "4",
+      "duration": "",
+      "distance": "",
+      "notes": "fast",
+      "exercise_id": "",
+      "targets": [],
+      "children": [
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "0.8",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [
+         {
+          "key": "t",
+          "metric": "pace_s_per_km",
+          "low": "3:00",
+          "high": "3:10"
+         },
+         {
+          "key": "t",
+          "metric": "rpe",
+          "low": "7",
+          "high": "8"
+         }
+        ],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "recovery",
+        "repeat_count": "",
+        "duration": "1:30",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       }
+      ]
+     },
+     {
+      "key": "k",
+      "step_type": "cooldown",
+      "repeat_count": "",
+      "duration": "1:05:00",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "power_w",
+        "low": "150",
+        "high": "200"
+       },
+       {
+        "key": "t",
+        "metric": "cadence_rpm",
+        "low": "80",
+        "high": "90"
+       },
+       {
+        "key": "t",
+        "metric": "hr_bpm",
+        "low": "120",
+        "high": "130"
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [],
+   "payload": {
+    "kind": "cardio",
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "07:30",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": null,
+    "sport": "run",
+    "instructions": " Go ",
+    "planned_duration_s": 3750,
+    "steps": [
+     {
+      "step_type": "warmup",
+      "duration_s": 600,
+      "distance_m": 2000,
+      "targets": [
+       {
+        "metric": "hr_zone",
+        "low": 2,
+        "high": 2
+       }
+      ],
+      "notes": " easy ",
+      "exercise_id": null
+     },
+     {
+      "step_type": "repeat",
+      "repeat_count": 4,
+      "targets": [],
+      "notes": "fast",
+      "children": [
+       {
+        "step_type": "active",
+        "duration_s": null,
+        "distance_m": 800,
+        "targets": [
+         {
+          "metric": "pace_s_per_km",
+          "low": 180,
+          "high": 190
+         },
+         {
+          "metric": "rpe",
+          "low": 7,
+          "high": 8
+         }
+        ],
+        "notes": null,
+        "exercise_id": null
+       },
+       {
+        "step_type": "recovery",
+        "duration_s": 90,
+        "distance_m": null,
+        "targets": [],
+        "notes": null,
+        "exercise_id": null
+       }
+      ]
+     },
+     {
+      "step_type": "cooldown",
+      "duration_s": 3900,
+      "distance_m": null,
+      "targets": [
+       {
+        "metric": "power_w",
+        "low": 150,
+        "high": 200
+       },
+       {
+        "metric": "cadence_rpm",
+        "low": 80,
+        "high": 90
+       },
+       {
+        "metric": "hr_bpm",
+        "low": 120,
+        "high": 130
+       }
+      ],
+      "notes": null,
+      "exercise_id": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "the same in miles",
+   "units": "mi",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "warmup",
+      "repeat_count": "",
+      "duration": "10:00",
+      "distance": "2",
+      "notes": " easy ",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "hr_zone",
+        "low": "2",
+        "high": "2"
+       }
+      ],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "4",
+      "duration": "",
+      "distance": "",
+      "notes": "fast",
+      "exercise_id": "",
+      "targets": [],
+      "children": [
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "0.8",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [
+         {
+          "key": "t",
+          "metric": "pace_s_per_km",
+          "low": "3:00",
+          "high": "3:10"
+         },
+         {
+          "key": "t",
+          "metric": "rpe",
+          "low": "7",
+          "high": "8"
+         }
+        ],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "recovery",
+        "repeat_count": "",
+        "duration": "1:30",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       }
+      ]
+     },
+     {
+      "key": "k",
+      "step_type": "cooldown",
+      "repeat_count": "",
+      "duration": "1:05:00",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "power_w",
+        "low": "150",
+        "high": "200"
+       },
+       {
+        "key": "t",
+        "metric": "cadence_rpm",
+        "low": "80",
+        "high": "90"
+       },
+       {
+        "key": "t",
+        "metric": "hr_bpm",
+        "low": "120",
+        "high": "130"
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 2, step 1, target 1: Pace must be between 2:00 and 50:00 per km"
+   ],
+   "payload": null
+  },
+  {
+   "name": "a swim in miles",
+   "units": "mi",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "swim",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "8:00",
+      "distance": "400",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "pace_s_per_km",
+        "low": "30:00",
+        "high": "35:00"
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [],
+   "payload": {
+    "kind": "cardio",
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": null,
+    "goal_id": null,
+    "phase_id": null,
+    "sport": "swim",
+    "instructions": null,
+    "steps": [
+     {
+      "step_type": "active",
+      "duration_s": 480,
+      "distance_m": 400,
+      "targets": [
+       {
+        "metric": "pace_s_per_km",
+        "low": 1118.5,
+        "high": 1304.9
+       }
+      ],
+      "notes": null,
+      "exercise_id": null
+     }
+    ],
+    "planned_duration_s": null
+   }
+  },
+  {
+   "name": "movements on other",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "other",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "0:30",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "3",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "targets": [],
+      "children": [
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "0:20",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+        "targets": [],
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [],
+   "payload": {
+    "kind": "cardio",
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": null,
+    "goal_id": null,
+    "phase_id": null,
+    "sport": "other",
+    "instructions": null,
+    "steps": [
+     {
+      "step_type": "active",
+      "duration_s": 30,
+      "distance_m": null,
+      "targets": [],
+      "notes": null,
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18"
+     },
+     {
+      "step_type": "repeat",
+      "repeat_count": 3,
+      "targets": [],
+      "notes": null,
+      "children": [
+       {
+        "step_type": "active",
+        "duration_s": 20,
+        "distance_m": null,
+        "targets": [],
+        "notes": null,
+        "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18"
+       }
+      ]
+     }
+    ],
+    "planned_duration_s": null
+   }
+  },
+  {
+   "name": "movements dropped on bike",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "bike",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "0:30",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "targets": [],
+      "children": []
+     }
+    ]
+   },
+   "lines": [],
+   "payload": {
+    "kind": "cardio",
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": null,
+    "goal_id": null,
+    "phase_id": null,
+    "sport": "bike",
+    "instructions": null,
+    "steps": [
+     {
+      "step_type": "active",
+      "duration_s": 30,
+      "distance_m": null,
+      "targets": [],
+      "notes": null,
+      "exercise_id": null
+     }
+    ],
+    "planned_duration_s": null
+   }
+  },
+  {
+   "name": "nothing at all",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": []
+   },
+   "lines": [],
+   "payload": {
+    "kind": "cardio",
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": null,
+    "goal_id": null,
+    "phase_id": null,
+    "sport": "run",
+    "instructions": null,
+    "steps": [],
+    "planned_duration_s": null
+   }
+  },
+  {
+   "name": "blank title and bad time",
+   "units": "km",
+   "state": {
+    "title": "  ",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "25:00",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "0",
+    "instructions": "",
+    "steps": []
+   },
+   "lines": [
+    "Enter a valid time.",
+    "Enter a title.",
+    "Planned duration must be between 1 second and 24 hours."
+   ],
+   "payload": null
+  },
+  {
+   "name": "long title and instructions",
+   "units": "km",
+   "state": {
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "1441",
+    "instructions": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "steps": []
+   },
+   "lines": [
+    "Title must be 120 characters or fewer.",
+    "Instructions must be 4,000 characters or fewer.",
+    "Planned duration must be between 1 second and 24 hours."
+   ],
+   "payload": null
+  },
+  {
+   "name": "duration that is no number",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "abc",
+    "instructions": "",
+    "steps": []
+   },
+   "lines": [
+    "Planned duration must be between 1 second and 24 hours."
+   ],
+   "payload": null
+  },
+  {
+   "name": "cardio step fields",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "0:00",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "-1",
+      "notes": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "5:75",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "x",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "0",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "25:00:00",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1: duration must be between 1 second and 24 hours",
+    "Step 2: distance must be more than 0",
+    "Step 2: notes must be 1,000 characters or fewer",
+    "Step 3: duration must be between 1 second and 24 hours",
+    "Step 4: distance must be more than 0",
+    "Step 5: distance must be more than 0",
+    "Step 6: duration must be between 1 second and 24 hours"
+   ],
+   "payload": null
+  },
+  {
+   "name": "targets out of range",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "hr_bpm",
+        "low": "10",
+        "high": "20"
+       },
+       {
+        "key": "t",
+        "metric": "pace_s_per_km",
+        "low": "0:10",
+        "high": "0:20"
+       },
+       {
+        "key": "t",
+        "metric": "power_w",
+        "low": "300",
+        "high": "200"
+       },
+       {
+        "key": "t",
+        "metric": "hr_zone",
+        "low": "0",
+        "high": "6"
+       },
+       {
+        "key": "t",
+        "metric": "cadence_rpm",
+        "low": "251",
+        "high": "260"
+       },
+       {
+        "key": "t",
+        "metric": "rpe",
+        "low": "0",
+        "high": "11"
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1, target 1: Heart rate must be between 30 and 230",
+    "Step 1, target 2: Pace must be between 2:00 and 50:00 per km",
+    "Step 1, target 3: the low value must not exceed the high value",
+    "Step 1, target 4: Heart rate zone must be between 1 and 5",
+    "Step 1, target 5: Cadence must be between 0 and 250",
+    "Step 1, target 6: RPE must be between 1 and 10"
+   ],
+   "payload": null
+  },
+  {
+   "name": "low above high and out of range",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "hr_zone",
+        "low": "7",
+        "high": "6"
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1, target 1: the low value must not exceed the high value",
+    "Step 1, target 1: Heart rate zone must be between 1 and 5"
+   ],
+   "payload": null
+  },
+  {
+   "name": "targets empty or unreadable",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "hr_zone",
+        "low": "",
+        "high": "3"
+       },
+       {
+        "key": "t",
+        "metric": "hr_zone",
+        "low": "a",
+        "high": "b"
+       },
+       {
+        "key": "t",
+        "metric": "pace_s_per_km",
+        "low": "7:75",
+        "high": "8:00"
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1, target 1: enter a number",
+    "Step 1, target 2: enter a number",
+    "Step 1, target 3: enter a number"
+   ],
+   "payload": null
+  },
+  {
+   "name": "too many targets",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "rpe",
+        "low": "5",
+        "high": "6"
+       },
+       {
+        "key": "t",
+        "metric": "rpe",
+        "low": "5",
+        "high": "6"
+       },
+       {
+        "key": "t",
+        "metric": "rpe",
+        "low": "5",
+        "high": "6"
+       },
+       {
+        "key": "t",
+        "metric": "rpe",
+        "low": "5",
+        "high": "6"
+       },
+       {
+        "key": "t",
+        "metric": "rpe",
+        "low": "5",
+        "high": "6"
+       },
+       {
+        "key": "t",
+        "metric": "rpe",
+        "low": "5",
+        "high": "6"
+       },
+       {
+        "key": "t",
+        "metric": "rpe",
+        "low": "5",
+        "high": "6"
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1: at most 6 targets"
+   ],
+   "payload": null
+  },
+  {
+   "name": "repeat rules",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "0",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": [
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "0:00",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       }
+      ]
+     },
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "101",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": [
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       }
+      ]
+     },
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": [
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Step 1: repeat count must be a whole number from 1 to 100",
+    "Step 1, step 1: duration must be between 1 second and 24 hours",
+    "Step 2: A repeat needs a repeat count",
+    "Step 2: A repeat needs at least one step",
+    "Step 3: repeat count must be a whole number from 1 to 100",
+    "Step 4: A repeat needs a repeat count"
+   ],
+   "payload": null
+  },
+  {
+   "name": "an empty repeat",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "2",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 2: A repeat needs at least one step"
+   ],
+   "payload": null
+  },
+  {
+   "name": "repeat count that is no number",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "x",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1: repeat count must be a whole number from 1 to 100"
+   ],
+   "payload": null
+  },
+  {
+   "name": "repeat count not whole",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "2.5",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1: repeat count must be a whole number from 1 to 100"
+   ],
+   "payload": null
+  },
+  {
+   "name": "repeat count zero and empty",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "0",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1: repeat count must be a whole number from 1 to 100",
+    "Step 1: A repeat needs at least one step"
+   ],
+   "payload": null
+  },
+  {
+   "name": "empty repeat with bad target",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "2",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "hr_zone",
+        "low": "",
+        "high": ""
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1, target 1: enter a number"
+   ],
+   "payload": null
+  },
+  {
+   "name": "empty repeat with target out of range",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "2",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [
+       {
+        "key": "t",
+        "metric": "hr_zone",
+        "low": "9",
+        "high": "9"
+       }
+      ],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1, target 1: Heart rate zone must be between 1 and 5",
+    "Step 1: A repeat needs at least one step"
+   ],
+   "payload": null
+  },
+  {
+   "name": "empty repeat with long notes",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "Step 1: notes must be 1,000 characters or fewer",
+    "Step 1: A repeat needs a repeat count",
+    "Step 1: A repeat needs at least one step"
+   ],
+   "payload": null
+  },
+  {
+   "name": "a child with a bad value in an empty-count repeat",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": [
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "x",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Step 1, step 1: duration must be between 1 second and 24 hours"
+   ],
+   "payload": null
+  },
+  {
+   "name": "too many steps",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     },
+     {
+      "key": "k",
+      "step_type": "active",
+      "repeat_count": "",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": []
+     }
+    ]
+   },
+   "lines": [
+    "A workout can have at most 50 steps."
+   ],
+   "payload": null
+  },
+  {
+   "name": "too many in a repeat",
+   "units": "km",
+   "state": {
+    "title": "Intervals",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "sport": "run",
+    "planned_duration_min": "",
+    "instructions": "",
+    "steps": [
+     {
+      "key": "k",
+      "step_type": "repeat",
+      "repeat_count": "2",
+      "duration": "",
+      "distance": "",
+      "notes": "",
+      "exercise_id": "",
+      "targets": [],
+      "children": [
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       },
+       {
+        "key": "k",
+        "step_type": "active",
+        "repeat_count": "",
+        "duration": "",
+        "distance": "",
+        "notes": "",
+        "exercise_id": "",
+        "targets": [],
+        "children": []
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Step 1: a repeat can have at most 20 steps"
+   ],
+   "payload": null
+  }
+ ],
+ "loaded": [
+  {
+   "units": "km",
+   "duration": "60",
+   "steps": [
+    {
+     "duration": "",
+     "distance": "2",
+     "repeat": "",
+     "targets": [
+      [
+       "hr_zone",
+       "2",
+       "2"
+      ]
+     ],
+     "children": []
+    },
+    {
+     "duration": "",
+     "distance": "",
+     "repeat": "6",
+     "targets": [],
+     "children": [
+      {
+       "duration": "",
+       "distance": "0.8",
+       "repeat": "",
+       "targets": [
+        [
+         "pace_s_per_km",
+         "3:00",
+         "3:10"
+        ]
+       ],
+       "children": []
+      },
+      {
+       "duration": "1:30",
+       "distance": "",
+       "repeat": "",
+       "targets": [],
+       "children": []
+      }
+     ]
+    },
+    {
+     "duration": "",
+     "distance": "2",
+     "repeat": "",
+     "targets": [
+      [
+       "hr_zone",
+       "1",
+       "2"
+      ]
+     ],
+     "children": []
+    }
+   ],
+   "payload": {
+    "kind": "cardio",
+    "title": "Run Intervals, 6 x 800 m",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "18:00",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "0de0c0de-0000-4000-8000-0000000000a2",
+    "sport": "run",
+    "instructions": "2 km warm-up, 6 x 800 m at 3:00-3:10 per km with a 90 s jog, 2 km cool-down.",
+    "planned_duration_s": 3600,
+    "steps": [
+     {
+      "id": "1679734b-0aca-4381-a923-bf65db8e0aeb",
+      "step_type": "warmup",
+      "duration_s": null,
+      "distance_m": 2000,
+      "targets": [
+       {
+        "metric": "hr_zone",
+        "low": 2,
+        "high": 2
+       }
+      ],
+      "notes": "Easy, build gradually",
+      "exercise_id": null
+     },
+     {
+      "id": "8ab39d37-14e2-4710-8243-f6e800cb2a36",
+      "step_type": "repeat",
+      "repeat_count": 6,
+      "targets": [],
+      "notes": null,
+      "children": [
+       {
+        "id": "ac0972e8-c18f-4bd3-9d62-6faae0e843cc",
+        "step_type": "active",
+        "duration_s": null,
+        "distance_m": 800,
+        "targets": [
+         {
+          "metric": "pace_s_per_km",
+          "low": 180,
+          "high": 190
+         }
+        ],
+        "notes": "Hard, even pace",
+        "exercise_id": null
+       },
+       {
+        "id": "b4a36816-bc7f-456e-b8d2-d53faffed2b6",
+        "step_type": "recovery",
+        "duration_s": 90,
+        "distance_m": null,
+        "targets": [],
+        "notes": "Easy jog",
+        "exercise_id": null
+       }
+      ]
+     },
+     {
+      "id": "3c84ee58-7b20-4c20-997a-bcbe0fdfaab4",
+      "step_type": "cooldown",
+      "duration_s": null,
+      "distance_m": 2000,
+      "targets": [
+       {
+        "metric": "hr_zone",
+        "low": 1,
+        "high": 2
+       }
+      ],
+      "notes": null,
+      "exercise_id": null
+     }
+    ]
+   }
+  },
+  {
+   "units": "mi",
+   "duration": "60",
+   "steps": [
+    {
+     "duration": "",
+     "distance": "1.2427",
+     "repeat": "",
+     "targets": [
+      [
+       "hr_zone",
+       "2",
+       "2"
+      ]
+     ],
+     "children": []
+    },
+    {
+     "duration": "",
+     "distance": "",
+     "repeat": "6",
+     "targets": [],
+     "children": [
+      {
+       "duration": "",
+       "distance": "0.4971",
+       "repeat": "",
+       "targets": [
+        [
+         "pace_s_per_km",
+         "4:50",
+         "5:06"
+        ]
+       ],
+       "children": []
+      },
+      {
+       "duration": "1:30",
+       "distance": "",
+       "repeat": "",
+       "targets": [],
+       "children": []
+      }
+     ]
+    },
+    {
+     "duration": "",
+     "distance": "1.2427",
+     "repeat": "",
+     "targets": [
+      [
+       "hr_zone",
+       "1",
+       "2"
+      ]
+     ],
+     "children": []
+    }
+   ],
+   "payload": {
+    "kind": "cardio",
+    "title": "Run Intervals, 6 x 800 m",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "18:00",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "0de0c0de-0000-4000-8000-0000000000a2",
+    "sport": "run",
+    "instructions": "2 km warm-up, 6 x 800 m at 3:00-3:10 per km with a 90 s jog, 2 km cool-down.",
+    "planned_duration_s": 3600,
+    "steps": [
+     {
+      "id": "1679734b-0aca-4381-a923-bf65db8e0aeb",
+      "step_type": "warmup",
+      "duration_s": null,
+      "distance_m": 1999.9,
+      "targets": [
+       {
+        "metric": "hr_zone",
+        "low": 2,
+        "high": 2
+       }
+      ],
+      "notes": "Easy, build gradually",
+      "exercise_id": null
+     },
+     {
+      "id": "8ab39d37-14e2-4710-8243-f6e800cb2a36",
+      "step_type": "repeat",
+      "repeat_count": 6,
+      "targets": [],
+      "notes": null,
+      "children": [
+       {
+        "id": "ac0972e8-c18f-4bd3-9d62-6faae0e843cc",
+        "step_type": "active",
+        "duration_s": null,
+        "distance_m": 800,
+        "targets": [
+         {
+          "metric": "pace_s_per_km",
+          "low": 180.2,
+          "high": 190.1
+         }
+        ],
+        "notes": "Hard, even pace",
+        "exercise_id": null
+       },
+       {
+        "id": "b4a36816-bc7f-456e-b8d2-d53faffed2b6",
+        "step_type": "recovery",
+        "duration_s": 90,
+        "distance_m": null,
+        "targets": [],
+        "notes": "Easy jog",
+        "exercise_id": null
+       }
+      ]
+     },
+     {
+      "id": "3c84ee58-7b20-4c20-997a-bcbe0fdfaab4",
+      "step_type": "cooldown",
+      "duration_s": null,
+      "distance_m": 1999.9,
+      "targets": [
+       {
+        "metric": "hr_zone",
+        "low": 1,
+        "high": 2
+       }
+      ],
+      "notes": null,
+      "exercise_id": null
+     }
+    ]
+   }
+  }
+ ],
+ "previews": [
+  {
+   "name": "full km",
+   "units": "km",
+   "sport": "run",
+   "steps": [
+    {
+     "key": "k",
+     "step_type": "warmup",
+     "repeat_count": "",
+     "duration": "10:00",
+     "distance": "2",
+     "notes": " easy ",
+     "exercise_id": "",
+     "targets": [
+      {
+       "key": "t",
+       "metric": "hr_zone",
+       "low": "2",
+       "high": "2"
+      }
+     ],
+     "children": []
+    },
+    {
+     "key": "k",
+     "step_type": "repeat",
+     "repeat_count": "4",
+     "duration": "",
+     "distance": "",
+     "notes": "fast",
+     "exercise_id": "",
+     "targets": [],
+     "children": [
+      {
+       "key": "k",
+       "step_type": "active",
+       "repeat_count": "",
+       "duration": "",
+       "distance": "0.8",
+       "notes": "",
+       "exercise_id": "",
+       "targets": [
+        {
+         "key": "t",
+         "metric": "pace_s_per_km",
+         "low": "3:00",
+         "high": "3:10"
+        },
+        {
+         "key": "t",
+         "metric": "rpe",
+         "low": "7",
+         "high": "8"
+        }
+       ],
+       "children": []
+      },
+      {
+       "key": "k",
+       "step_type": "recovery",
+       "repeat_count": "",
+       "duration": "1:30",
+       "distance": "",
+       "notes": "",
+       "exercise_id": "",
+       "targets": [],
+       "children": []
+      }
+     ]
+    },
+    {
+     "key": "k",
+     "step_type": "cooldown",
+     "repeat_count": "",
+     "duration": "1:05:00",
+     "distance": "",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [
+      {
+       "key": "t",
+       "metric": "power_w",
+       "low": "150",
+       "high": "200"
+      },
+      {
+       "key": "t",
+       "metric": "cadence_rpm",
+       "low": "80",
+       "high": "90"
+      },
+      {
+       "key": "t",
+       "metric": "hr_bpm",
+       "low": "120",
+       "high": "130"
+      }
+     ],
+     "children": []
+    }
+   ],
+   "summary": "~1 h 31 min",
+   "totals": {
+    "distanceM": null,
+    "seconds": 5452,
+    "estimated": true
+   },
+   "widths": [
+    36.537,
+    9.012,
+    5.481,
+    9.012,
+    5.481,
+    9.012,
+    5.481,
+    9.012,
+    5.481,
+    237.491
+   ],
+   "cards": [
+    {
+     "title": "Warm-up",
+     "typeLabel": null,
+     "amount": "10:00 • 2 km",
+     "target": {
+      "metric": "hr_zone",
+      "text": "HR Zone 2"
+     }
+    },
+    {
+     "title": "Repeat",
+     "typeLabel": null,
+     "amount": "",
+     "target": null
+    },
+    {
+     "title": "Cool-down",
+     "typeLabel": null,
+     "amount": "1:05:00",
+     "target": {
+      "metric": "power_w",
+      "text": "Power 150–200 W"
+     }
+    }
+   ]
+  },
+  {
+   "name": "full mi",
+   "units": "mi",
+   "sport": "run",
+   "steps": [
+    {
+     "key": "k",
+     "step_type": "warmup",
+     "repeat_count": "",
+     "duration": "10:00",
+     "distance": "2",
+     "notes": " easy ",
+     "exercise_id": "",
+     "targets": [
+      {
+       "key": "t",
+       "metric": "hr_zone",
+       "low": "2",
+       "high": "2"
+      }
+     ],
+     "children": []
+    },
+    {
+     "key": "k",
+     "step_type": "repeat",
+     "repeat_count": "4",
+     "duration": "",
+     "distance": "",
+     "notes": "fast",
+     "exercise_id": "",
+     "targets": [],
+     "children": [
+      {
+       "key": "k",
+       "step_type": "active",
+       "repeat_count": "",
+       "duration": "",
+       "distance": "0.8",
+       "notes": "",
+       "exercise_id": "",
+       "targets": [
+        {
+         "key": "t",
+         "metric": "pace_s_per_km",
+         "low": "3:00",
+         "high": "3:10"
+        },
+        {
+         "key": "t",
+         "metric": "rpe",
+         "low": "7",
+         "high": "8"
+        }
+       ],
+       "children": []
+      },
+      {
+       "key": "k",
+       "step_type": "recovery",
+       "repeat_count": "",
+       "duration": "1:30",
+       "distance": "",
+       "notes": "",
+       "exercise_id": "",
+       "targets": [],
+       "children": []
+      }
+     ]
+    },
+    {
+     "key": "k",
+     "step_type": "cooldown",
+     "repeat_count": "",
+     "duration": "1:05:00",
+     "distance": "",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [
+      {
+       "key": "t",
+       "metric": "power_w",
+       "low": "150",
+       "high": "200"
+      },
+      {
+       "key": "t",
+       "metric": "cadence_rpm",
+       "low": "80",
+       "high": "90"
+      },
+      {
+       "key": "t",
+       "metric": "hr_bpm",
+       "low": "120",
+       "high": "130"
+      }
+     ],
+     "children": []
+    }
+   ],
+   "summary": "~1 h 31 min",
+   "totals": {
+    "distanceM": null,
+    "seconds": 5451.9925,
+    "estimated": true
+   },
+   "widths": [
+    36.537,
+    9.012,
+    5.481,
+    9.012,
+    5.481,
+    9.012,
+    5.481,
+    9.012,
+    5.481,
+    237.491
+   ],
+   "cards": [
+    {
+     "title": "Warm-up",
+     "typeLabel": null,
+     "amount": "10:00 • 2 mi",
+     "target": {
+      "metric": "hr_zone",
+      "text": "HR Zone 2"
+     }
+    },
+    {
+     "title": "Repeat",
+     "typeLabel": null,
+     "amount": "",
+     "target": null
+    },
+    {
+     "title": "Cool-down",
+     "typeLabel": null,
+     "amount": "1:05:00",
+     "target": {
+      "metric": "power_w",
+      "text": "Power 150–200 W"
+     }
+    }
+   ]
+  },
+  {
+   "name": "half typed",
+   "units": "km",
+   "sport": "run",
+   "steps": [
+    {
+     "key": "k",
+     "step_type": "active",
+     "repeat_count": "",
+     "duration": "5:7",
+     "distance": "abc",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [
+      {
+       "key": "t",
+       "metric": "pace_s_per_km",
+       "low": "3:00",
+       "high": ""
+      }
+     ],
+     "children": []
+    },
+    {
+     "key": "k",
+     "step_type": "repeat",
+     "repeat_count": "2.5",
+     "duration": "",
+     "distance": "",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": [
+      {
+       "key": "k",
+       "step_type": "active",
+       "repeat_count": "",
+       "duration": "",
+       "distance": "1",
+       "notes": "",
+       "exercise_id": "",
+       "targets": [],
+       "children": []
+      }
+     ]
+    },
+    {
+     "key": "k",
+     "step_type": "repeat",
+     "repeat_count": "",
+     "duration": "",
+     "distance": "",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": [
+      {
+       "key": "k",
+       "step_type": "active",
+       "repeat_count": "",
+       "duration": "",
+       "distance": "0",
+       "notes": "",
+       "exercise_id": "",
+       "targets": [],
+       "children": []
+      }
+     ]
+    }
+   ],
+   "summary": null,
+   "totals": {
+    "distanceM": null,
+    "seconds": null,
+    "estimated": false
+   },
+   "widths": [
+    115.333,
+    115.333,
+    115.333
+   ],
+   "cards": [
+    {
+     "title": "Active",
+     "typeLabel": null,
+     "amount": "5:7 • abc km",
+     "target": null
+    },
+    {
+     "title": "Repeat",
+     "typeLabel": null,
+     "amount": "",
+     "target": null
+    },
+    {
+     "title": "Repeat",
+     "typeLabel": null,
+     "amount": "",
+     "target": null
+    }
+   ]
+  },
+  {
+   "name": "estimated",
+   "units": "km",
+   "sport": "run",
+   "steps": [
+    {
+     "key": "k",
+     "step_type": "active",
+     "repeat_count": "",
+     "duration": "",
+     "distance": "5",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [
+      {
+       "key": "t",
+       "metric": "pace_s_per_km",
+       "low": "5:00",
+       "high": "5:00"
+      }
+     ],
+     "children": []
+    },
+    {
+     "key": "k",
+     "step_type": "cooldown",
+     "repeat_count": "",
+     "duration": "6:00",
+     "distance": "1",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": []
+    }
+   ],
+   "summary": "6 km · ~31 min",
+   "totals": {
+    "distanceM": 6000,
+    "seconds": 1860,
+    "estimated": true
+   },
+   "widths": [
+    280.645,
+    67.355
+   ],
+   "cards": [
+    {
+     "title": "Active",
+     "typeLabel": null,
+     "amount": "5 km",
+     "target": {
+      "metric": "pace_s_per_km",
+      "text": "Pace 5:00 /km"
+     }
+    },
+    {
+     "title": "Cool-down",
+     "typeLabel": null,
+     "amount": "6:00 • 1 km",
+     "target": null
+    }
+   ]
+  },
+  {
+   "name": "swim",
+   "units": "km",
+   "sport": "swim",
+   "steps": [
+    {
+     "key": "k",
+     "step_type": "active",
+     "repeat_count": "",
+     "duration": "",
+     "distance": "400",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": []
+    },
+    {
+     "key": "k",
+     "step_type": "active",
+     "repeat_count": "",
+     "duration": "20:00",
+     "distance": "1100",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": []
+    }
+   ],
+   "summary": "1,500 m",
+   "totals": {
+    "distanceM": 1500,
+    "seconds": null,
+    "estimated": false
+   },
+   "widths": [
+    13.385,
+    334.615
+   ],
+   "cards": [
+    {
+     "title": "Active",
+     "typeLabel": null,
+     "amount": "400 m",
+     "target": null
+    },
+    {
+     "title": "Active",
+     "typeLabel": null,
+     "amount": "20:00 • 1100 m",
+     "target": null
+    }
+   ]
+  },
+  {
+   "name": "long",
+   "units": "km",
+   "sport": "bike",
+   "steps": [
+    {
+     "key": "k",
+     "step_type": "active",
+     "repeat_count": "",
+     "duration": "45:00",
+     "distance": "",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": []
+    },
+    {
+     "key": "k",
+     "step_type": "active",
+     "repeat_count": "",
+     "duration": "30:00",
+     "distance": "",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": []
+    }
+   ],
+   "summary": "1 h 15 min",
+   "totals": {
+    "distanceM": null,
+    "seconds": 4500,
+    "estimated": false
+   },
+   "widths": [
+    208.8,
+    139.2
+   ],
+   "cards": [
+    {
+     "title": "Active",
+     "typeLabel": null,
+     "amount": "45:00",
+     "target": null
+    },
+    {
+     "title": "Active",
+     "typeLabel": null,
+     "amount": "30:00",
+     "target": null
+    }
+   ]
+  },
+  {
+   "name": "timed only",
+   "units": "km",
+   "sport": "run",
+   "steps": [
+    {
+     "key": "k",
+     "step_type": "active",
+     "repeat_count": "",
+     "duration": "10:00",
+     "distance": "2",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": []
+    },
+    {
+     "key": "k",
+     "step_type": "recovery",
+     "repeat_count": "",
+     "duration": "1:30",
+     "distance": "",
+     "notes": "",
+     "exercise_id": "",
+     "targets": [],
+     "children": []
+    }
+   ],
+   "summary": "12 min",
+   "totals": {
+    "distanceM": null,
+    "seconds": 690,
+    "estimated": false
+   },
+   "widths": [
+    302.609,
+    45.391
+   ],
+   "cards": [
+    {
+     "title": "Active",
+     "typeLabel": null,
+     "amount": "10:00 • 2 km",
+     "target": null
+    },
+    {
+     "title": "Recovery",
+     "typeLabel": null,
+     "amount": "1:30",
+     "target": null
+    }
+   ]
+  },
+  {
+   "name": "empty",
+   "units": "km",
+   "sport": "run",
+   "steps": [],
+   "summary": null,
+   "totals": {
+    "distanceM": null,
+    "seconds": null,
+    "estimated": false
+   },
+   "widths": [],
+   "cards": []
+  }
+ ],
+ "digits": [
+  {
+   "input": "",
+   "text": ""
+  },
+  {
+   "input": "0",
+   "text": ""
+  },
+  {
+   "input": "1",
+   "text": "0:01"
+  },
+  {
+   "input": "10",
+   "text": "0:10"
+  },
+  {
+   "input": "100",
+   "text": "1:00"
+  },
+  {
+   "input": "75",
+   "text": "0:75"
+  },
+  {
+   "input": "0:05",
+   "text": "0:05"
+  },
+  {
+   "input": "1:0",
+   "text": "0:10"
+  },
+  {
+   "input": "ab1x2",
+   "text": "0:12"
+  },
+  {
+   "input": "5:00",
+   "text": "5:00"
+  },
+  {
+   "input": "1234",
+   "text": "12:34"
+  },
+  {
+   "input": "13000",
+   "text": "1:30:00"
+  },
+  {
+   "input": "123456",
+   "text": "12:34:56"
+  },
+  {
+   "input": "12:34:567",
+   "text": "12:34:56"
+  },
+  {
+   "input": "00012",
+   "text": "0:12"
+  }
+ ]
+}

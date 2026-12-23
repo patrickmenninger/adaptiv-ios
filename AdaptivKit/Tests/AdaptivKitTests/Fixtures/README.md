@@ -29,3 +29,7 @@ recorded workouts (`workout-strength`, `-cardio`, `-completed`): header, stats, 
 words, muscles, delete warning and Garmin line. It was made by a Node 24 script that runs the web app's
 `src/domain` modules, and the small helpers cut out of its `.tsx` files, on the three answers. Make it again
 whenever they are recorded again.
+
+`cardio-expected.json` is the same for the cardio builder: form states with the payload or problems the web app's
+`cardio-builder`, `schema` and `plan-issues` modules give for them, its step summaries and preview, and how typed
+digits become times. All of it is made up apart from the states loaded from `workout-cardio.json`.

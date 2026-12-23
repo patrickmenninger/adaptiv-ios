@@ -20,8 +20,11 @@ struct RouteDestination: View {
         // The builders have no active-workout bar: nothing is opened over unsaved changes.
         case .newWorkoutType(.strength, let date):
             StrengthBuilderScreen(target: .create(date))
+        case .newWorkoutType(let type, let date):
+            // Every other type is named after its sport.
+            CardioBuilderScreen(model: .cardio(Sport(rawValue: type.rawValue) ?? .other, .create(date)))
         case .editWorkout(let id):
-            StrengthBuilderScreen(target: .edit(id))
+            EditWorkoutScreen(id: id)
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -60,7 +63,6 @@ struct RouteDestination: View {
         case .template: "General workouts come in a later update."
         case .activity: "Activities come in a later update."
         case .goal: "Goal details come in a later update."
-        case .newWorkoutType: "Planning a cardio workout comes in a later update."
         default: "This screen comes in a later update."
         }
     }

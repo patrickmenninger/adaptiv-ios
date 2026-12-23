@@ -163,11 +163,13 @@ Decisions (user, 2026-12-22):
 - **Differences from the PWA:** an untouched duration keeps its stored seconds (the PWA rounds to 0.1 minute); the form is checked in the app first, with the server's words; the builder hides the tab bar, so that no tab can drop the form; the links to exercise pages and the library come in A4.
 - **No UI test:** a 409 while saving, and creating on several days (both have Swift tests for their rules only).
 
-### T-117 Cardio builder — IN PROGRESS
+### T-117 Cardio builder — IN REVIEW
 - **Scope:** steps, repeats, targets, units; create and edit.
 - **Acceptance:** as T-116; conversions equal the PWA.
+- **Differences from the PWA:** an untouched distance, pace or duration is sent back as stored (the PWA rounds it in miles); target metrics this build does not know are kept (the PWA drops them); a workout with an unknown sport cannot be edited here.
+- **No UI test:** moving steps, and the exercise of a step in "other" workouts (their rules have Swift tests).
 
-### T-118 Templates and Start workout sheet — NOT STARTED
+### T-118 Templates and Start workout sheet — IN PROGRESS
 - **Scope:** list, detail, create, edit, archive, restore, assign with conflicts, start; the Start workout sheet on Home and Calendar.
 - **Acceptance:** conflicts offer add or replace; nothing starts while a workout is running.
 

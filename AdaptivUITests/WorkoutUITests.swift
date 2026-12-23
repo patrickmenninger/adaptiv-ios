@@ -47,7 +47,7 @@ final class WorkoutUITests: UITestCase {
         snap("85-workout-cardio-end")
 
         app.buttons[AccessibilityID.workoutEdit].tap()
-        require(element(containing: "Editing a workout comes in a later update."), "edit screen")
+        require(app.textFields[AccessibilityID.builderTitle], "the cardio builder")
     }
 
     func testCompletedWorkout() throws {

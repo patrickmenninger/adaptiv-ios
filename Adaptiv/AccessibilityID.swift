@@ -97,6 +97,14 @@ enum AccessibilityID {
     static let builderReload = "builder.reload"
     static let restDone = "builder.rest.done"
 
+    static let builderSport = "builder.sport"
+    static let builderTotal = "builder.total"
+    static let builderPreview = "builder.preview"
+    static let builderAddStep = "builder.addStep"
+    static let builderAddRepeat = "builder.addRepeat"
+    /// `step` is its place from 1, for a repeat's step "2.1". `field` names a part of its card.
+    static func builderStep(_ step: String, _ field: String) -> String { "builder.step.\(step).\(field)" }
+
     /// `date` is "YYYY-MM-DD".
     static func builderDay(_ date: String) -> String { "builder.day.\(date)" }
     /// `exercise` is its place from 1.
