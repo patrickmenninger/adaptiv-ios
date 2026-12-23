@@ -181,38 +181,3 @@ struct FinishedInsightsTab: View {
         .accessibilityLabel("\(name): \(figures.sets) sets, \(figures.reps) reps, volume \(figures.volume)")
     }
 }
-
-/// How the session felt, read-only: only what was entered.
-struct FinishedNotesTab: View {
-    let workout: FinishedWorkout
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeading(title: "Workout notes") { EmptyView() }
-            VStack(alignment: .leading, spacing: 12) {
-                if workout.notes.isEmpty && workout.generalNotes == nil {
-                    Text(FinishedWorkout.noNotesText)
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.muted)
-                }
-                ForEach(workout.notes) { field in
-                    FinishedFieldRow(field: field)
-                }
-                if let text = workout.generalNotes {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("General Notes")
-                            .font(.footnote)
-                            .foregroundStyle(Theme.muted)
-                        Text(text)
-                            .font(.subheadline)
-                            .foregroundStyle(Theme.foreground)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
-        }
-    }
-}

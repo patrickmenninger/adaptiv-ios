@@ -194,7 +194,7 @@ jobs:
           status=0
           foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
           training="HistoryUITests ActivityUITests"
-          workouts="ActivityLinkUITests"
+          workouts="ActivityLinkUITests EditFinishedUITests"
           builders="BuilderUITests CardioBuilderUITests TemplateUITests"
           library="ExerciseUITests FinishedWorkoutUITests"
           logging="LoggerUITests RestTimerUITests"

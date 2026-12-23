@@ -5,6 +5,10 @@ import SwiftUI
 struct FinishedWorkoutTab: View {
     let workout: FinishedWorkout
     @Binding var openUnit: String?
+    /// Nil where no results can be entered.
+    let results: FinishedResultsModel?
+    @Binding var isResultsOpen: Bool
+    let saveResults: () -> Void
     // Not private, or the memberwise initializer would be.
     @Environment(\.dynamicTypeSize) var typeSize
     @ScaledMetric var repWidth: CGFloat = 30
@@ -26,7 +30,12 @@ struct FinishedWorkoutTab: View {
                 if let reps = cardio.reps { repsSection(reps) }
                 lines
                 if let steps = cardio.steps { stepsSection(steps, sport: cardio.sport) }
-                results(cardio.results)
+                resultsSection(cardio.results)
+                if let results {
+                    CardioResultsCard(
+                        model: results, isOpen: $isResultsOpen,
+                        title: results.saved == nil ? "Enter results" : "Edit results", save: saveResults)
+                }
             }
             if let plan = workout.plan { planCard(plan) }
             if !workout.changes.isEmpty { changes }
@@ -248,7 +257,7 @@ struct FinishedWorkoutTab: View {
 
     // MARK: - Results
 
-    private func results(_ results: FinishedCardio.Results?) -> some View {
+    private func resultsSection(_ results: FinishedCardio.Results?) -> some View {
         section("Results") {
             VStack(alignment: .leading, spacing: 8) {
                 if let results {

@@ -62,6 +62,8 @@ struct BuilderData: Sendable {
 @Observable
 final class BuilderModel<Draft: BuilderDraft> {
     let target: BuilderTarget
+    /// What a new general workout is filled in with.
+    let seed: TemplateSeed?
     /// The kind of workout this builder edits.
     private let kind: WorkoutKind
     private(set) var phase = BuilderPhase.loading
@@ -90,9 +92,11 @@ final class BuilderModel<Draft: BuilderDraft> {
     init(
         target: BuilderTarget, kind: WorkoutKind, blank: @escaping (CalendarDate) -> Draft,
         stored: @escaping (WorkoutPlan, Units) -> Draft,
-        general: @escaping (WorkoutDraft, Units, CalendarDate) -> Draft?, loaded: BuilderData? = nil
+        general: @escaping (WorkoutDraft, Units, CalendarDate) -> Draft?, loaded: BuilderData? = nil,
+        seed: TemplateSeed? = nil
     ) {
         self.target = target
+        self.seed = seed
         self.kind = kind
         self.blank = blank
         self.stored = stored
@@ -212,6 +216,14 @@ final class BuilderModel<Draft: BuilderDraft> {
             }
             template = loaded
             draft = made
+        } else if let seed {
+            guard let made = general(seed.workout, planning.units, planning.today) else {
+                phase = .unsupported(
+                    message: "This version of the app cannot save this workout.",
+                    hint: "Until then, use the web app.")
+                return
+            }
+            draft = made
         } else if case .create(let date) = target {
             draft = blank(date ?? planning.today)
         } else {
@@ -223,22 +235,24 @@ final class BuilderModel<Draft: BuilderDraft> {
 }
 
 extension BuilderModel where Draft == StrengthDraft {
-    static func strength(_ target: BuilderTarget, loaded: BuilderData? = nil) -> BuilderModel<StrengthDraft> {
+    static func strength(
+        _ target: BuilderTarget, loaded: BuilderData? = nil, seed: TemplateSeed? = nil
+    ) -> BuilderModel<StrengthDraft> {
         BuilderModel<StrengthDraft>(
             target: target, kind: .strength, blank: { StrengthDraft.new(on: $0) },
             stored: { StrengthDraft($0, unit: $1.weight) },
-            general: { StrengthDraft(template: $0, units: $1, date: $2) }, loaded: loaded)
+            general: { StrengthDraft(template: $0, units: $1, date: $2) }, loaded: loaded, seed: seed)
     }
 }
 
 extension BuilderModel where Draft == CardioDraft {
     /// - Parameter sport: Of a new workout; an edit takes the stored one.
     static func cardio(
-        _ sport: Sport, _ target: BuilderTarget, loaded: BuilderData? = nil
+        _ sport: Sport, _ target: BuilderTarget, loaded: BuilderData? = nil, seed: TemplateSeed? = nil
     ) -> BuilderModel<CardioDraft> {
         BuilderModel<CardioDraft>(
             target: target, kind: .cardio, blank: { CardioDraft.new(sport, on: $0) },
             stored: { CardioDraft($0, units: $1) },
-            general: { CardioDraft(template: $0, units: $1, date: $2) }, loaded: loaded)
+            general: { CardioDraft(template: $0, units: $1, date: $2) }, loaded: loaded, seed: seed)
     }
 }

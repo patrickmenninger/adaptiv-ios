@@ -108,6 +108,16 @@ enum AccessibilityID {
     static let finishedPlan = "finished.plan"
     static let finishedActivity = "finished.activity"
     static let finishedActivities = "finished.activities"
+    static let finishedMenu = "finished.menu"
+    /// `name` is "editTime", "copy" or "template".
+    static func finishedAction(_ name: String) -> String { "finished.menu.\(name)" }
+    static let finishedNotesStatus = "finished.notes.status"
+    static let finishedNotesRetry = "finished.notes.retry"
+    static let editTimeStart = "finished.editTime.start"
+    static let editTimeDuration = "finished.editTime.duration"
+    static let editTimeReason = "finished.editTime.reason"
+    static let editTimeSave = "finished.editTime.save"
+    static let copyConfirm = "finished.copy.confirm"
 
     static let workoutMenu = "workout.menu"
     static let workoutStart = "workout.start"

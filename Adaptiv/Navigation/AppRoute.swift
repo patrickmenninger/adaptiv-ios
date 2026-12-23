@@ -13,6 +13,8 @@ enum AppRoute: Hashable {
     /// The types of a new general workout, and the builder for one of them.
     case newTemplate
     case newTemplateType(PlanType)
+    /// The builder of a new general workout, filled in from a finished one.
+    case newTemplateFrom(TemplateSeed)
     case editTemplate(UUID)
     case editWorkout(UUID)
     case goals
@@ -25,6 +27,18 @@ enum AppRoute: Hashable {
     case newWorkoutType(PlanType, CalendarDate?)
     case history, records, coach, coachMemory, workouts, exercises
     case integrations, export, settings
+}
+
+/// What a finished workout hands to the builder. One per session, which is what it is told apart by.
+struct TemplateSeed: Hashable {
+    let sessionId: UUID
+    let workout: WorkoutDraft
+
+    static func == (lhs: TemplateSeed, rhs: TemplateSeed) -> Bool { lhs.sessionId == rhs.sessionId }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(sessionId)
+    }
 }
 
 extension AppRoute {

@@ -9,6 +9,8 @@ struct MainTabView: View {
     @State private var navigator = AppNavigator()
     @State private var changes = DataChanges()
     @State private var activeSession = RemoteViewModel<ActiveSessionViewData>()
+    @State private var finishedEdits = FinishedEdits()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         tabs
@@ -17,6 +19,11 @@ struct MainTabView: View {
             .environment(navigator)
             .environment(changes)
             .environment(activeSession)
+            .environment(finishedEdits)
+            // Before the app is suspended, which it may not come back from.
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { finishedEdits.flush() }
+            }
             .task(id: loadKey) { await loadActiveSession() }
             .task { await workout?.reconcile() }
             .onReturnToForeground {

@@ -2,11 +2,12 @@ import AdaptivKit
 import SwiftUI
 import UIKit
 
-/// "Results (optional)": saved on its own, when Save results is pressed. What was typed stays until the
-/// server has it.
+/// The results typed by hand: saved on their own, when Save results is pressed. What was typed stays
+/// until the server has it.
 struct CardioResultsCard: View {
-    let model: CardioSessionModel
+    let model: any CardioResultsEditing
     @Binding var isOpen: Bool
+    var title = "Results (optional)"
     let save: () -> Void
 
     var body: some View {
@@ -37,7 +38,7 @@ struct CardioResultsCard: View {
             isOpen.toggle()
         } label: {
             HStack {
-                Text("Results (optional)")
+                Text(title)
                     .font(.headline)
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -3,11 +3,28 @@ import SwiftUI
 
 /// How the session felt: the web app's "Workout Notes". Tapping the chosen value clears it.
 struct LoggerNotesCard: View {
-    let log: SessionLog
-    /// Changes the notes in the log.
+    let notes: SessionNotesInput
+    /// Changes the notes.
     let edit: @MainActor ((inout SessionNotesInput) -> Void) -> Void
+    /// The text field lost the keyboard.
+    let textLeft: @MainActor () -> Void
 
     @Environment(\.dynamicTypeSize) var typeSize
+    @FocusState private var isTyping: Bool
+
+    init(
+        notes: SessionNotesInput, edit: @escaping @MainActor ((inout SessionNotesInput) -> Void) -> Void,
+        textLeft: @escaping @MainActor () -> Void = {}
+    ) {
+        self.notes = notes
+        self.edit = edit
+        self.textLeft = textLeft
+    }
+
+    /// The notes of a running session's log.
+    init(log: SessionLog, edit: @escaping @MainActor ((inout SessionNotesInput) -> Void) -> Void) {
+        self.init(notes: log.notes, edit: edit)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -16,18 +33,18 @@ struct LoggerNotesCard: View {
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             ratings(
-                "Feeling", "feeling", 1...5, selected: log.notes.feeling, text: SessionText.feeling,
+                "Feeling", "feeling", 1...5, selected: notes.feeling, text: SessionText.feeling,
                 spoken: SessionText.feeling
             ) { notes, value in notes.feeling = value }
             ratings(
-                "Fatigue", "fatigue", 1...5, selected: log.notes.fatigue, text: { String($0) },
+                "Fatigue", "fatigue", 1...5, selected: notes.fatigue, text: { String($0) },
                 spoken: SessionText.fatigue
             ) { notes, value in notes.fatigue = value }
             ratings(
                 effortTitle, "rpe", 1...10, selected: wholeEffort, text: { String($0) }, spoken: { "RPE \($0)" }
             ) { notes, value in notes.perceivedEffortRpe = value.map(Double.init) }
             ratings(
-                "Pain", "pain", 0...5, selected: log.notes.painLevel, text: { String($0) }, spoken: SessionText.pain
+                "Pain", "pain", 0...5, selected: notes.painLevel, text: { String($0) }, spoken: SessionText.pain
             ) { notes, value in notes.painLevel = value }
             Text("General Notes")
                 .font(.subheadline)
@@ -37,6 +54,10 @@ struct LoggerNotesCard: View {
                 .font(.footnote)
                 .lineLimit(1...8)
                 .builderInput()
+                .focused($isTyping)
+                .onChange(of: isTyping) { _, isTyping in
+                    if !isTyping { textLeft() }
+                }
                 .accessibilityLabel("General notes")
                 .accessibilityIdentifier(AccessibilityID.loggerSessionNotes)
         }
@@ -45,18 +66,18 @@ struct LoggerNotesCard: View {
     }
 
     private var wholeEffort: Int? {
-        log.notes.perceivedEffortRpe.flatMap { $0 == $0.rounded() ? Int($0) : nil }
+        notes.perceivedEffortRpe.flatMap { $0 == $0.rounded() ? Int($0) : nil }
     }
 
     /// A half step, set elsewhere, has no button and is named here.
     private var effortTitle: String {
-        guard let rpe = log.notes.perceivedEffortRpe, wholeEffort == nil else { return "Session RPE" }
+        guard let rpe = notes.perceivedEffortRpe, wholeEffort == nil else { return "Session RPE" }
         return "Session RPE (\(LoggerText.number(rpe)))"
     }
 
     private var general: Binding<String> {
         Binding(
-            get: { log.notes.notes ?? "" },
+            get: { notes.notes ?? "" },
             set: { value in edit { $0.notes = value.isEmpty ? nil : value } }
         ).limited(to: FinishCheck.sessionNote)
     }

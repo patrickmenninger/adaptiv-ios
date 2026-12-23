@@ -343,7 +343,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
         } else if let id = await saver.createTemplate(workout, api: api, changes: changes) {
             isSaved = true
             changes.changed()
-            navigator.close(.newTemplate)
+            navigator.close(model.seed.map { AppRoute.newTemplateFrom($0) } ?? .newTemplate)
             navigator.open(.template(id))
         }
         announceFailure()

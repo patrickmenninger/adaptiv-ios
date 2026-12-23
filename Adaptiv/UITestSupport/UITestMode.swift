@@ -222,7 +222,7 @@ private final class UITestURLProtocol: URLProtocol {
         let change = Self.change(method: method, path: segments)
         if change?.hang == true { return }
 
-        let answer: UITestRouter.Answer
+        var answer: UITestRouter.Answer
         if let change, change.status != nil || change.fixture != nil || change.body != nil {
             let data =
                 change.fixture.map { router.fixture($0) } ?? change.body.map { Data($0.utf8) } ?? Data("{}".utf8)
@@ -233,15 +233,51 @@ private final class UITestURLProtocol: URLProtocol {
             fatalError("UI-test mock: unmatched request \(method) /\(path)")
         }
 
+        // As the server: what was saved on a session is what is read afterwards.
+        if answer.status == 200 {
+            answer.body = Self.remember(method: method, path: segments, body: body, answer: answer.body)
+        }
+        let sent = answer
+
         guard let delay = change?.delaySeconds else {
-            respond(answer.status, body: answer.body)
+            respond(sent.status, body: sent.body)
             return
         }
         // The loading system allows an answer from any thread; a stopped request gets none.
         nonisolated(unsafe) let loading = self
         DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
             if loading.isStopped.withLock({ $0 }) { return }
-            loading.respond(answer.status, body: answer.body)
+            loading.respond(sent.status, body: sent.body)
+        }
+    }
+
+    /// The notes and results saved on each session, as JSON.
+    private static let savedOnSessions = OSAllocatedUnfairLock(initialState: [String: [String: Data]]())
+
+    private static func remember(method: String, path: [String], body: String, answer: Data) -> Data {
+        if method == "POST", path.count == 4, path[1] == "sessions", path[3] == "notes" || path[3] == "cardio-results" {
+            let saved = Data(body.utf8)
+            savedOnSessions.withLock { $0[path[2].lowercased(), default: [:]][path[3]] = saved }
+            return answer
+        }
+        guard method == "GET", path.count == 4, path[1] == "views", path[2] == "sessions",
+            let saved = savedOnSessions.withLock({ $0[path[3].lowercased()] })
+        else { return answer }
+        do {
+            guard var view = try JSONSerialization.jsonObject(with: answer) as? [String: Any] else { return answer }
+            if let notes = saved["notes"],
+                let fields = try JSONSerialization.jsonObject(with: notes) as? [String: Any]
+            {
+                var session = view["session"] as? [String: Any] ?? [:]
+                session.merge(fields) { _, new in new }
+                view["session"] = session
+            }
+            if let results = saved["cardio-results"] {
+                view["results"] = try JSONSerialization.jsonObject(with: results)
+            }
+            return try JSONSerialization.data(withJSONObject: view)
+        } catch {
+            fatalError("UI-test mock: a saved session could not be read back: \(error)")
         }
     }
 

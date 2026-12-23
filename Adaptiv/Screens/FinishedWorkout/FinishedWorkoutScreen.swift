@@ -1,7 +1,7 @@
 import AdaptivKit
 import SwiftUI
 
-/// The page of a finished workout, read-only: the web app's `sessions/[id]`. Kept in memory only.
+/// The page of a finished workout: the web app's `sessions/[id]`. Kept in memory only.
 struct FinishedWorkoutScreen: View {
     enum Tab: String, CaseIterable {
         case workout, garmin, insights, notes
@@ -11,13 +11,34 @@ struct FinishedWorkoutScreen: View {
 
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
+    @Environment(AppNavigator.self) private var navigator
+    @Environment(FinishedEdits.self) private var edits
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: RemoteViewModel<FinishedWorkoutPage>
     @State private var tab = Tab.workout
     /// The open exercise or superset; nil opens the first.
     @State private var openUnit: String?
+    @State private var isResultsOpen = false
+    @State private var sheet: ActionSheet?
+    /// Why the workout cannot be saved as a general one.
+    @State private var refusal: String?
+
+    private let id: UUID
+
+    private enum ActionSheet: Identifiable {
+        case editTime(FinishedActions.EditTime)
+        case copy(String)
+
+        var id: String {
+            switch self {
+            case .editTime: "editTime"
+            case .copy: "copy"
+            }
+        }
+    }
 
     init(id: UUID) {
+        self.id = id
         // Worked out where it is fetched, once per answer: a recording has thousands of samples.
         _model = State(
             initialValue: RemoteViewModel(fetch: { api in
@@ -32,12 +53,88 @@ struct FinishedWorkoutScreen: View {
             }
             .padding(16)
         }
+        .scrollDismissesKeyboard(.interactively)
         .refreshable { await refresh() }
         .screenBackground()
         .navigationTitle("Workout")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let actions {
+                ToolbarItem(placement: .topBarTrailing) { menu(actions) }
+            }
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Done") { Keyboard.hide() }
+            }
+        }
+        .sheet(item: $sheet) { sheet in
+            switch sheet {
+            case .editTime(let editTime):
+                EditTimeSheet(sessionId: id, editTime: editTime)
+            case .copy(let text):
+                CopyWorkoutSheet(sessionId: id, text: text) { new in
+                    self.sheet = nil
+                    changes.changed()
+                    navigator.open(.session(new))
+                }
+            }
+        }
+        .alert(
+            "Cannot save this workout",
+            isPresented: Binding(get: { refusal != nil }, set: { if !$0 { refusal = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(refusal ?? "")
+        }
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
+        .onDisappear { edits.notes(id)?.flush() }
+    }
+
+    private var actions: FinishedActions? {
+        if case .finished(let workout)? = model.state.value { workout.actions } else { nil }
+    }
+
+    private func menu(_ actions: FinishedActions) -> some View {
+        Menu {
+            if let editTime = actions.editTime {
+                Button {
+                    sheet = .editTime(editTime)
+                } label: {
+                    Label("Edit time", systemImage: "clock")
+                }
+                .accessibilityIdentifier(AccessibilityID.finishedAction("editTime"))
+            }
+            Button {
+                sheet = .copy(actions.copyText)
+            } label: {
+                Label("Copy workout", systemImage: "doc.on.doc")
+            }
+            .accessibilityIdentifier(AccessibilityID.finishedAction("copy"))
+            if let template = actions.template {
+                Button {
+                    save(template)
+                } label: {
+                    Label("Save as a general workout", systemImage: "square.and.arrow.down")
+                }
+                .accessibilityIdentifier(AccessibilityID.finishedAction("template"))
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .accessibilityLabel("Workout actions")
+        }
+        .accessibilityIdentifier(AccessibilityID.finishedMenu)
+    }
+
+    /// Opens the builder filled in, so that it is checked and named before it is saved.
+    private func save(_ template: FinishedActions.Template) {
+        switch template {
+        case .ready(let workout):
+            navigator.open(.newTemplateFrom(TemplateSeed(sessionId: id, workout: workout)))
+        case .refused(let message):
+            refusal = message
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -65,10 +162,13 @@ struct FinishedWorkoutScreen: View {
         header(workout.header)
         tabs
         switch tab {
-        case .workout: FinishedWorkoutTab(workout: workout, openUnit: $openUnit)
+        case .workout:
+            FinishedWorkoutTab(
+                workout: workout, openUnit: $openUnit, results: edits.results(id),
+                isResultsOpen: $isResultsOpen, saveResults: { saveResults() })
         case .garmin: FinishedGarminTab(garmin: workout.garmin)
         case .insights: FinishedInsightsTab(content: workout.content)
-        case .notes: FinishedNotesTab(workout: workout)
+        case .notes: FinishedNotesTab(model: edits.notes(id))
         }
         Text(workout.timezoneNote)
             .font(.footnote)
@@ -150,7 +250,20 @@ struct FinishedWorkoutScreen: View {
 
     private func load() async {
         guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
-        await model.load(userId: userId, api: dependencies.api)
+        let marks = edits.marks(id)
+        guard case .finished(let workout)? = await model.load(userId: userId, api: dependencies.api) else { return }
+        edits.loaded(id, workout.actions, since: marks, api: dependencies.api, changes: changes)
+    }
+
+    private func saveResults() {
+        guard let results = edits.results(id), let dependencies = session.dependencies else { return }
+        Keyboard.hide()
+        Task {
+            await results.save(api: dependencies.api, changes: changes)
+            if let status = results.resultsStatus {
+                AccessibilityNotification.Announcement(status.text).post()
+            }
+        }
     }
 
     /// Not tied to the gesture's task, which SwiftUI may cancel when the page redraws.

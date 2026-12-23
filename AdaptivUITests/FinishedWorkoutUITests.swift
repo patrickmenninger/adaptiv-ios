@@ -121,7 +121,9 @@ final class FinishedWorkoutUITests: UITestCase {
         choose("garmin")
         require(element(containing: "No Garmin activity linked"), "no activity")
         choose("notes")
-        require(element(containing: "Session RPE: 9"), "notes")
+        let effort = app.buttons[AccessibilityID.loggerRating("rpe", 9)]
+        require(effort, "notes")
+        XCTAssertTrue(effort.isSelected)
 
         choose("workout")
         scrollTo(closed(squat))
