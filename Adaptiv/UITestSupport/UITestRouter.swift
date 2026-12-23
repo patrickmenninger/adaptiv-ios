@@ -72,6 +72,8 @@ struct UITestRouter: Sendable {
         case ("recovery", 1): return recovery("recovery", query: query)
         case ("recovery", 2) where route[1] == "garmin": return recovery("recovery-garmin", query: query)
         case ("goals", 1): return ok(fixture("goals"))
+        // A new goal shows as a recorded one with its id.
+        case ("goals", 2) where route[1] == Self.newId: return newGoal()
         case ("goals", 2):
             return detail(route[1], key: "goal", of: ["goal-with-plan", "goal-with-request", "goal-with-review"])
         case ("goals", 3) where route[2] == "plan":
@@ -135,6 +137,14 @@ struct UITestRouter: Sendable {
                 "proposal-revise", "proposal-edit", "proposal-remove", "proposal-create", "proposal-blocked",
                 "proposal-decided",
             ])
+    }
+
+    private func newGoal() -> Answer {
+        var view = object(fixture("goal-with-request"))
+        var goal = view["goal"] as? [String: Any] ?? [:]
+        goal["id"] = Self.newId
+        view["goal"] = goal
+        return ok(json(view))
     }
 
     private func exercises(archived: Bool) -> Answer {

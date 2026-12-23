@@ -16,6 +16,8 @@ enum AppRoute: Hashable {
     case editTemplate(UUID)
     case editWorkout(UUID)
     case goals
+    case newGoal
+    case editGoal(UUID)
     case recovery
     case calendar
     case activities

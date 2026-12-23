@@ -64,6 +64,18 @@ struct RouteDestination: View {
             CardioBuilderScreen(model: .cardio(Sport(rawValue: type.rawValue) ?? .other, .createTemplate))
         case .editTemplate(let id):
             EditTemplateScreen(id: id)
+        case .goals:
+            GoalsScreen()
+                .activeWorkoutBar()
+        case .goal(let id):
+            GoalDetailScreen(id: id)
+                .id(id)
+                .activeWorkoutBar()
+        // Forms have no active-workout bar, as the builders.
+        case .newGoal:
+            GoalFormScreen(goalID: nil)
+        case .editGoal(let id):
+            GoalFormScreen(goalID: id)
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -83,6 +95,8 @@ struct RouteDestination: View {
         case .editWorkout: "Edit workout"
         case .newWorkoutType(let type, _): "New \(type.label.lowercased()) workout"
         case .goals: "Goals"
+        case .newGoal: "New goal"
+        case .editGoal: "Edit goal"
         case .recovery: "Recovery"
         case .calendar: "Calendar"
         case .newWorkout: "New workout"
@@ -99,10 +113,5 @@ struct RouteDestination: View {
         }
     }
 
-    private var message: String {
-        switch route {
-        case .goal: "Goal details come in a later update."
-        default: "This screen comes in a later update."
-        }
-    }
+    private var message: String { "This screen comes in a later update." }
 }

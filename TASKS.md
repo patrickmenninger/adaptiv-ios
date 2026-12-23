@@ -296,11 +296,11 @@ Decisions (user, 2026-12-23):
 - **Scope:** the Recovery screen: sleep, HRV, tiles, today's values, trends beside training load, 7/30/90 days, metrics Garmin does not provide.
 - **Acceptance:** for 14 seeded days every chart series equals the view JSON; gaps stay gaps; a night sits on its wake-up date; Garmin scores are labelled; a failed training load leaves the rest.
 
-### T-142 Goals — IN PROGRESS
+### T-142 Goals — IN REVIEW (CI)
 - **Scope:** list, detail, create, edit, status, make primary, milestones.
 - **Acceptance:** roles, day counts, validation and wording match the PWA; an edit names `expected_updated_at` and a conflict asks for a reload; a create is never sent twice.
 
-### T-143 Plan requests and plan card — NOT STARTED
+### T-143 Plan requests and plan card — IN PROGRESS
 - **Scope:** questionnaire, request states, retry, cancel request, plan card and overview, cancel plan.
 - **Acceptance:** questions, order, visibility and validation equal the PWA's code for all 9 goal types; another `questionnaireVersion` is refused with a message; blank is unanswered, never 0.
 

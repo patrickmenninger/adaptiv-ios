@@ -37,7 +37,7 @@ struct MainTabView: View {
 
             Tab("Goals", systemImage: "target", value: AppTab.goals) {
                 stack($navigator.goalsPath) {
-                    PlaceholderView(title: "Goals", message: "Goals come in a later update.")
+                    GoalsScreen()
                 }
             }
             .accessibilityIdentifier(AccessibilityID.tabGoals)

@@ -211,6 +211,34 @@ enum AccessibilityID {
     /// `id` is the planned workout's id in lower case.
     static func assignReplace(_ id: String) -> String { "assign.replace.\(id)" }
 
+    static let goalNew = "goals.new"
+    static let goalsClosed = "goals.closed"
+    /// `id` is the goal's id in lower case.
+    static func goalRow(_ id: String) -> String { "goals.row.\(id)" }
+    static let goalEdit = "goal.edit"
+    static let goalMakePrimary = "goal.makePrimary"
+    static let goalNotice = "goal.notice"
+    /// `name` is the status to change to, for example "paused".
+    static func goalStatus(_ name: String) -> String { "goal.status.\(name)" }
+
+    static let goalFormName = "goal.form.name"
+    static let goalFormType = "goal.form.type"
+    static let goalFormPriority = "goal.form.priority"
+    static let goalFormDistance = "goal.form.distance"
+    static let goalFormFinishTime = "goal.form.finishTime"
+    static let goalFormSave = "goal.form.save"
+    static let goalFormError = "goal.form.error"
+    static let goalFormReload = "goal.form.reload"
+
+    static let milestoneAdd = "milestone.add"
+    static let milestoneName = "milestone.name"
+    static let milestoneSave = "milestone.save"
+    static let milestoneCancel = "milestone.cancel"
+    static let milestoneError = "milestone.error"
+    /// `id` is the milestone's id in lower case.
+    static func milestoneEdit(_ id: String) -> String { "milestone.edit.\(id)" }
+    static func milestoneDelete(_ id: String) -> String { "milestone.delete.\(id)" }
+
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
 }

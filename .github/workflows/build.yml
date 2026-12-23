@@ -193,7 +193,7 @@ jobs:
           set -o pipefail
           status=0
           foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
-          training="HistoryUITests ActivityUITests"
+          training="HistoryUITests ActivityUITests GoalsUITests"
           workouts="ActivityLinkUITests RecoveryUITests"
           builders="BuilderUITests CardioBuilderUITests TemplateUITests"
           library="ExerciseUITests FinishedWorkoutUITests"
