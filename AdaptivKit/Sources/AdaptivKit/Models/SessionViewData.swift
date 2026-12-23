@@ -6,8 +6,8 @@ import Foundation
 public enum SessionViewData: Sendable, Equatable, Decodable {
     case finishedStrength(FinishedStrengthView)
     case finishedCardio(FinishedCardioView)
-    /// A session in progress or paused. Only what is needed to recognise it; the logger is not here.
-    case live(LiveSessionSummary)
+    /// A session in progress or paused.
+    case live(LiveSessionView)
 
     private enum CodingKeys: String, CodingKey {
         case mode
@@ -19,41 +19,12 @@ public enum SessionViewData: Sendable, Equatable, Decodable {
         switch mode {
         case "finished_strength": self = .finishedStrength(try FinishedStrengthView(from: decoder))
         case "finished_cardio": self = .finishedCardio(try FinishedCardioView(from: decoder))
-        case "live_strength", "live_cardio": self = .live(try LiveSessionSummary(from: decoder))
+        case "live_strength": self = .live(.strength(try LiveStrengthView(from: decoder)))
+        case "live_cardio": self = .live(.cardio(try LiveCardioView(from: decoder)))
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .mode, in: values, debugDescription: "Unknown session mode")
         }
-    }
-}
-
-public struct LiveSessionSummary: Sendable, Equatable, Identifiable, Decodable {
-    public let id: UUID
-    public let kind: ServerValue<WorkoutKind>
-    public let status: ServerValue<SessionStatus>
-    public let planTitle: String?
-
-    private enum CodingKeys: String, CodingKey {
-        case session, plan
-    }
-
-    private struct Info: Decodable {
-        let id: UUID
-        let kind: ServerValue<WorkoutKind>
-        let status: ServerValue<SessionStatus>
-    }
-
-    private struct Plan: Decodable {
-        let title: String
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        let info = try values.decode(Info.self, forKey: .session)
-        id = info.id
-        kind = info.kind
-        status = info.status
-        planTitle = try values.decodeIfPresent(Plan.self, forKey: .plan)?.title
     }
 }
 

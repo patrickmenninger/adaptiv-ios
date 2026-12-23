@@ -1,0 +1,114 @@
+{
+  "mode": "live_cardio",
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "deviations": [],
+  "session": {
+    "id": "00000000-0000-4000-8000-000000009002",
+    "planned_workout_id": "00000000-0000-4000-8000-000000009102",
+    "kind": "cardio",
+    "source": "logged",
+    "status": "paused",
+    "status_reason": null,
+    "started_at": "2026-12-22T18:00:00+00:00",
+    "ended_at": null,
+    "active_duration_s": null,
+    "plan_revision_used": 1,
+    "perceived_effort_rpe": null,
+    "feeling": null,
+    "fatigue": null,
+    "pain_level": null,
+    "notes": null
+  },
+  "events": [
+    {
+      "event": "start",
+      "at": "2026-12-22T18:00:00+00:00"
+    },
+    {
+      "event": "pause",
+      "at": "2026-12-22T18:12:00+00:00"
+    }
+  ],
+  "plan": {
+    "id": "00000000-0000-4000-8000-000000009102",
+    "title": "Easy Run",
+    "sport": "run",
+    "planned_duration_s": null
+  },
+  "steps": [
+    {
+      "id": "00000000-0000-4000-8000-000000000501",
+      "parent_step_id": null,
+      "position": 0,
+      "step_type": "warmup",
+      "repeat_count": null,
+      "duration_s": 600,
+      "distance_m": null,
+      "targets": [],
+      "notes": null,
+      "exercise_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000502",
+      "parent_step_id": null,
+      "position": 1,
+      "step_type": "repeat",
+      "repeat_count": 3,
+      "duration_s": null,
+      "distance_m": null,
+      "targets": [],
+      "notes": null,
+      "exercise_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000503",
+      "parent_step_id": "00000000-0000-4000-8000-000000000502",
+      "position": 0,
+      "step_type": "active",
+      "repeat_count": null,
+      "duration_s": null,
+      "distance_m": 800,
+      "targets": [
+        {
+          "metric": "hr_zone",
+          "low": 3,
+          "high": 4
+        }
+      ],
+      "notes": "Steady",
+      "exercise_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000504",
+      "parent_step_id": "00000000-0000-4000-8000-000000000502",
+      "position": 1,
+      "step_type": "recovery",
+      "repeat_count": null,
+      "duration_s": 120,
+      "distance_m": null,
+      "targets": [],
+      "notes": null,
+      "exercise_id": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000505",
+      "parent_step_id": null,
+      "position": 2,
+      "step_type": "cooldown",
+      "repeat_count": null,
+      "duration_s": null,
+      "distance_m": null,
+      "targets": [],
+      "notes": null,
+      "exercise_id": null
+    }
+  ],
+  "results": null,
+  "movementNames": {},
+  "library": []
+}

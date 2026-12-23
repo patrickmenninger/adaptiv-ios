@@ -436,27 +436,6 @@ private let samplesFull = """
         #expect(details.fromPosition == 1 && details.toPosition == nil)
     }
 
-    @Test(arguments: ["live_strength", "live_cardio"])
-    func live(mode: String) throws {
-        let json = """
-            {"mode":"\(mode)","session":{"id":"\(id1)","kind":"cardio","status":"paused"},
-            "plan":{"id":"\(id2)","title":"Made-up"}}
-            """
-        guard case .live(let summary) = try read(SessionViewData.self, json) else {
-            Issue.record("Not live")
-            return
-        }
-        #expect(summary.id == uuid1 && summary.status == .known(.paused) && summary.planTitle == "Made-up")
-        let bare = """
-            {"mode":"\(mode)","session":{"id":"\(id1)","kind":"cardio","status":"in_progress"},"plan":null}
-            """
-        guard case .live(let unplanned) = try read(SessionViewData.self, bare) else {
-            Issue.record("Not live")
-            return
-        }
-        #expect(unplanned.planTitle == nil)
-    }
-
     @Test func unknownModeFails() {
         #expect(throws: DecodingError.self) { _ = try read(SessionViewData.self, #"{"mode":"live_yoga"}"#) }
     }

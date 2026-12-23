@@ -15,7 +15,14 @@ workouts are found from the list answers. `catalog.json` is cut to its first 40 
 
 The dates are those of the recording day, so tests that compare them change when the files are recorded again.
 
-Cases the seed does not have (missing data, unknown values, a running session) are made in the tests by
+`session-live-strength.json`, `session-live-cardio.json` and `performance.json` were **written by hand** from the
+types in adaptiv's `docs/api.md`, not recorded: a running session needs writes, and the database was not to be
+used. Their values are made up (ids such as `00000000-0000-4000-8000-000000000101`; the exercises and their library
+rows are those of `planning.json`). `recording.json` does not list them. When a live answer can be seen, compare
+it with these. The recorder can read `performance.json` (a plain read), so the next recording replaces the
+hand-made one; it cannot make the two live sessions.
+
+Cases the seed does not have (missing data, unknown values) are made in the tests by
 editing these files in memory, not stored here.
 
 The UI tests bundle these files too and serve them from the app's mock (`Adaptiv/UITestSupport`).

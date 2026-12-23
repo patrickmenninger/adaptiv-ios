@@ -6,12 +6,12 @@ import Foundation
 /// Holds Garmin activity data, so it is only kept in memory (rule P34-2).
 public enum FinishedWorkoutPage: Sendable, Equatable {
     /// In progress or paused: not shown as finished.
-    case running(LiveSessionSummary)
+    case running(LiveSessionView)
     case finished(FinishedWorkout)
 
     public init(_ data: SessionViewData) {
         switch data {
-        case .live(let summary): self = .running(summary)
+        case .live(let live): self = .running(live)
         case .finishedStrength(let view): self = .finished(FinishedWorkout(view))
         case .finishedCardio(let view): self = .finished(FinishedWorkout(view))
         }

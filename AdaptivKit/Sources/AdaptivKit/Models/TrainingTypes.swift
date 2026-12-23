@@ -126,7 +126,7 @@ public struct LoggedSet: Sendable, Equatable, Identifiable, Decodable {
 }
 
 /// Entered by hand on a cardio session.
-public struct CardioResults: Sendable, Equatable, Decodable {
+public struct CardioResults: Sendable, Equatable, Codable {
     public let durationS: Int?
     public let distanceM: Double?
     public let avgHrBpm: Int?
@@ -135,6 +135,33 @@ public struct CardioResults: Sendable, Equatable, Decodable {
     public let avgCadence: Int?
     public let elevationGainM: Double?
     public let notes: String?
+
+    public init(
+        durationS: Int? = nil, distanceM: Double? = nil, avgHrBpm: Int? = nil, maxHrBpm: Int? = nil,
+        avgPowerW: Int? = nil, avgCadence: Int? = nil, elevationGainM: Double? = nil, notes: String? = nil
+    ) {
+        self.durationS = durationS
+        self.distanceM = distanceM
+        self.avgHrBpm = avgHrBpm
+        self.maxHrBpm = maxHrBpm
+        self.avgPowerW = avgPowerW
+        self.avgCadence = avgCadence
+        self.elevationGainM = elevationGainM
+        self.notes = notes
+    }
+
+    /// Every field is sent, `null` for one not entered: the write replaces them all.
+    public func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(durationS, forKey: .durationS)
+        try values.encode(distanceM, forKey: .distanceM)
+        try values.encode(avgHrBpm, forKey: .avgHrBpm)
+        try values.encode(maxHrBpm, forKey: .maxHrBpm)
+        try values.encode(avgPowerW, forKey: .avgPowerW)
+        try values.encode(avgCadence, forKey: .avgCadence)
+        try values.encode(elevationGainM, forKey: .elevationGainM)
+        try values.encode(notes, forKey: .notes)
+    }
 
     private enum CodingKeys: String, CodingKey {
         case notes

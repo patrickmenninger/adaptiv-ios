@@ -1,0 +1,254 @@
+{
+  "mode": "live_strength",
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "deviations": [],
+  "session": {
+    "id": "00000000-0000-4000-8000-000000009001",
+    "planned_workout_id": "00000000-0000-4000-8000-000000009101",
+    "kind": "strength",
+    "source": "logged",
+    "status": "in_progress",
+    "status_reason": null,
+    "started_at": "2026-12-22T17:00:00+00:00",
+    "ended_at": null,
+    "active_duration_s": null,
+    "plan_revision_used": 1,
+    "perceived_effort_rpe": null,
+    "feeling": null,
+    "fatigue": null,
+    "pain_level": null,
+    "notes": null
+  },
+  "events": [
+    {
+      "event": "start",
+      "at": "2026-12-22T17:00:00+00:00"
+    }
+  ],
+  "plan": {
+    "id": "00000000-0000-4000-8000-000000009101",
+    "title": "Full Body Strength",
+    "sport": null
+  },
+  "planBlocks": [
+    {
+      "planned_exercise_id": "00000000-0000-4000-8000-000000000201",
+      "exercise_id": "b84cc078-dd99-408e-a808-1f1d65afa4cb",
+      "rest_s": 180,
+      "sets": [
+        {
+          "planned_set_id": "00000000-0000-4000-8000-000000000301",
+          "reps": 5,
+          "weight_kg": 100,
+          "rpe": 8
+        },
+        {
+          "planned_set_id": "00000000-0000-4000-8000-000000000302",
+          "reps": 5,
+          "weight_kg": 100,
+          "rpe": 8
+        },
+        {
+          "planned_set_id": "00000000-0000-4000-8000-000000000303",
+          "reps": 5,
+          "weight_kg": 100,
+          "rpe": 8
+        }
+      ]
+    },
+    {
+      "planned_exercise_id": "00000000-0000-4000-8000-000000000202",
+      "exercise_id": "5914883f-5c17-467b-bbc6-be85ca65f072",
+      "rest_s": null,
+      "sets": [
+        {
+          "planned_set_id": "00000000-0000-4000-8000-000000000304",
+          "reps": 10,
+          "weight_kg": null,
+          "rpe": null
+        },
+        {
+          "planned_set_id": "00000000-0000-4000-8000-000000000305",
+          "reps": null,
+          "weight_kg": 60,
+          "rpe": null
+        }
+      ]
+    },
+    {
+      "planned_exercise_id": "00000000-0000-4000-8000-000000000203",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": 120,
+      "sets": [
+        {
+          "planned_set_id": "00000000-0000-4000-8000-000000000306",
+          "reps": 8,
+          "weight_kg": 70,
+          "rpe": 7.5
+        },
+        {
+          "planned_set_id": "00000000-0000-4000-8000-000000000307",
+          "reps": 8,
+          "weight_kg": 70,
+          "rpe": null
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "id": "00000000-0000-4000-8000-000000000101",
+      "exercise_id": "b84cc078-dd99-408e-a808-1f1d65afa4cb",
+      "planned_exercise_id": "00000000-0000-4000-8000-000000000201",
+      "position": 0,
+      "superset_id": null,
+      "notes": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "exercise_id": "5914883f-5c17-467b-bbc6-be85ca65f072",
+      "planned_exercise_id": "00000000-0000-4000-8000-000000000202",
+      "position": 1,
+      "superset_id": "00000000-0000-4000-8000-000000000150",
+      "notes": "Pause at the top"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000103",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "planned_exercise_id": "00000000-0000-4000-8000-000000000203",
+      "position": 2,
+      "superset_id": "00000000-0000-4000-8000-000000000150",
+      "notes": null
+    }
+  ],
+  "sets": [
+    {
+      "id": "00000000-0000-4000-8000-000000000401",
+      "session_exercise_id": "00000000-0000-4000-8000-000000000101",
+      "exercise_id": "b84cc078-dd99-408e-a808-1f1d65afa4cb",
+      "planned_exercise_id": "00000000-0000-4000-8000-000000000201",
+      "planned_set_id": "00000000-0000-4000-8000-000000000301",
+      "position": 0,
+      "reps": 5,
+      "weight_kg": 100,
+      "rpe": 8,
+      "completed_at": "2026-12-22T17:05:00+00:00"
+    }
+  ],
+  "performance": {
+    "b84cc078-dd99-408e-a808-1f1d65afa4cb": {
+      "sessions": [
+        {
+          "sessionId": "00000000-0000-4000-8000-000000000801",
+          "date": "2026-12-10",
+          "sets": [
+            {
+              "reps": 5,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            {
+              "reps": 5,
+              "weight_kg": 102.5,
+              "rpe": null
+            }
+          ]
+        },
+        {
+          "sessionId": "00000000-0000-4000-8000-000000000802",
+          "date": "2026-12-03",
+          "sets": [
+            {
+              "reps": 5,
+              "weight_kg": 97.5,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "best": {
+        "reps": 5,
+        "weight_kg": 102.5,
+        "e1rm": 119.6,
+        "date": "2026-12-10"
+      }
+    },
+    "5914883f-5c17-467b-bbc6-be85ca65f072": {
+      "sessions": [
+        {
+          "sessionId": "00000000-0000-4000-8000-000000000803",
+          "date": "2026-12-10",
+          "sets": [
+            {
+              "reps": 10,
+              "weight_kg": null,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "best": null
+    }
+  },
+  "exerciseNotes": {
+    "b84cc078-dd99-408e-a808-1f1d65afa4cb": "Belt on the last set"
+  },
+  "library": [
+    {
+      "id": "b84cc078-dd99-408e-a808-1f1d65afa4cb",
+      "name": "Back Squat",
+      "category": "lower",
+      "equipment": "barbell",
+      "default_rest_s": 180,
+      "primary_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "glutes",
+        "hamstrings",
+        "lower_back"
+      ],
+      "catalog_id": "8ce7bdf0-932c-4e9a-afa5-1da03a0bbf22",
+      "archived_at": null
+    },
+    {
+      "id": "5914883f-5c17-467b-bbc6-be85ca65f072",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "default_rest_s": 120,
+      "primary_muscles": [
+        "middle_back"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "lats",
+        "shoulders"
+      ],
+      "catalog_id": "40797e13-07a3-4fb4-ae74-a994cdfc5b6f",
+      "archived_at": null
+    },
+    {
+      "id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "default_rest_s": 150,
+      "primary_muscles": [
+        "chest"
+      ],
+      "secondary_muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "catalog_id": "8d555a5d-abc1-4b5c-b4fc-3eae0a8d614a",
+      "archived_at": null
+    }
+  ]
+}

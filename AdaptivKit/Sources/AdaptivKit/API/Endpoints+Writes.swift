@@ -43,6 +43,28 @@ extension APIClient {
         try await write("v1/sessions/\(id.wire)/discard", body: EmptyBody())
     }
 
+    /// Sends the whole log. Safe to repeat: a finished session answers with its stored status.
+    public func finishSession(_ id: UUID, _ body: FinishBody) async throws(WriteFailure) -> FinishResult {
+        try await write("v1/sessions/\(id.wire)/finish", body: body)
+    }
+
+    public func saveSessionNotes(_ id: UUID, _ notes: SessionNotesInput) async throws(WriteFailure) -> IDResult {
+        try await write("v1/sessions/\(id.wire)/notes", body: notes)
+    }
+
+    public func saveSessionTimes(_ id: UUID, _ body: TimesBody) async throws(WriteFailure) -> IDResult {
+        try await write("v1/sessions/\(id.wire)/times", body: body)
+    }
+
+    public func saveCardioResults(_ id: UUID, _ results: CardioResults) async throws(WriteFailure) -> IDResult {
+        try await write("v1/sessions/\(id.wire)/cardio-results", body: results)
+    }
+
+    /// A new workout for today from a finished session.
+    public func copySession(_ id: UUID) async throws(WriteFailure) -> SessionStarted {
+        try await write("v1/sessions/\(id.wire)/copy", body: EmptyBody())
+    }
+
     // MARK: - General workouts
 
     public func createTemplate(_ body: TemplateBody) async throws(WriteFailure) -> IDResult {

@@ -209,7 +209,7 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 
 **Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light-mode UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-129 (`full` input).
 
-### T-121 Logging engine — IN PROGRESS
+### T-121 Logging engine — IN REVIEW
 - **Scope:** AdaptivKit only, plus fixtures, recorder rows and mock routes. Live strength and cardio view models (replacing `LiveSessionSummary`), the performance view, the write calls start (if missing), finish, notes, times, cardio results and copy; Swift ports of `src/domain/sessions/` local-log, blocks, superset, next-set, next-set-label, logger-focus, previous, rest, weight-limit, finish-payload and session stats; a file-backed log store.
 - **Excluded:** screens; cardio step editing, live-step text and tracker (T-124); notifications and ActivityKit.
 - **Acceptance:** decode tests for both live modes and missing values; the PWA's test cases for the ported modules pass with the same strings; the finish body matches `docs/api.md` (lower-case UUIDs, explicit `null`, exact kg for untouched weights, `steps` only when edited); a log survives save and load, an unreadable file is reported and not overwritten silently, and an ended session's log cannot come back through a late write.

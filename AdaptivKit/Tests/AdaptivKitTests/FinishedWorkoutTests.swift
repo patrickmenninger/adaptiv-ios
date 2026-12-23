@@ -543,15 +543,11 @@ import Testing
     }
 
     @Test func aRunningSessionIsNotFinished() throws {
-        let data = try edited("session-strength") { object in
-            object["mode"] = "live_strength"
-            edit(&object, "session") { $0["status"] = "in_progress" }
-        }
-        let page = FinishedWorkoutPage(try decoded(SessionViewData.self, from: data))
-        guard case .running(let summary) = page else {
+        let page = FinishedWorkoutPage(try decoded(SessionViewData.self, from: fixture("session-live-strength")))
+        guard case .running(let live) = page else {
             Issue.record("Shown as finished")
             return
         }
-        #expect(summary.planTitle == "Lower Body Strength")
+        #expect(live.planTitle == "Full Body Strength")
     }
 }

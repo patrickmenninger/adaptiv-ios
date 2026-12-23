@@ -69,8 +69,13 @@ struct UITestRouter: Sendable {
         case ("exercises", 1): return exercises(archived: query["archived"] == "1")
         case ("exercises", 2): return exercise(route[1], query: query)
         case ("records", 1): return ok(fixture("records"))
+        case ("performance", 1): return ok(fixture("performance"))
         case ("sessions", 2):
-            return detail(route[1], key: "session", of: ["session-strength", "session-cardio", "session-garmin"])
+            let names = [
+                "session-strength", "session-cardio", "session-garmin", "session-live-strength",
+                "session-live-cardio",
+            ]
+            return detail(route[1], key: "session", of: names)
         default: return nil
         }
     }
@@ -144,8 +149,15 @@ struct UITestRouter: Sendable {
             }
         case ("sessions", 2) where route[1] == "start":
             return ok(["session_id": Self.newSessionId])
-        case ("sessions", 3) where route[2] == "discard":
-            return ok(["id": route[1]])
+        case ("sessions", 3):
+            switch route[2] {
+            case "discard", "notes", "times", "cardio-results": return ok(["id": route[1]])
+            case "finish":
+                let status = body["outcome"] as? String == "incomplete" ? "incomplete" : "completed"
+                return ok(["id": route[1], "status": status])
+            case "copy": return ok(created)
+            default: return nil
+            }
         case ("templates", 2) where route[1] == "create":
             return ok(["id": Self.newId])
         case ("templates", 3):

@@ -1,6 +1,6 @@
 import Foundation
 
-public enum DeviationKind: String, Hashable, Sendable {
+public enum DeviationKind: String, Hashable, Sendable, Codable, CaseIterable {
     case removedExercise = "removed_exercise"
     case removedSet = "removed_set"
     case reducedWeight = "reduced_weight"
@@ -21,6 +21,8 @@ public struct Deviation: Sendable, Equatable, Identifiable, Decodable {
     public let reason: String?
     /// Only the documented keys; usually all nil.
     public let details: DeviationDetails
+    /// Every key as received, so that a change made elsewhere is sent back with Finish unaltered.
+    public let rawDetails: [String: JSONValue]
 
     private enum CodingKeys: String, CodingKey {
         case id, kind, reason, details
@@ -38,6 +40,7 @@ public struct Deviation: Sendable, Equatable, Identifiable, Decodable {
         plannedCardioStepId = try values.decodeIfPresent(UUID.self, forKey: .plannedCardioStepId)
         reason = try values.decodeIfPresent(String.self, forKey: .reason)
         details = (try? values.decode(DeviationDetails.self, forKey: .details)) ?? DeviationDetails()
+        rawDetails = (try? values.decode([String: JSONValue].self, forKey: .details)) ?? [:]
     }
 }
 

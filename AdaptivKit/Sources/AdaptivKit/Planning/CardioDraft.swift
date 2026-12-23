@@ -3,7 +3,7 @@ import Foundation
 // Port of `domain/plan/cardio-builder.ts`: the cardio builder's form, where every number is the text
 // that was typed. Stored values are metric; distances and paces are typed in the profile's units.
 
-public struct DraftTarget: Sendable, Equatable, Identifiable {
+public struct DraftTarget: Sendable, Equatable, Identifiable, Codable {
     /// Only for the screen; not sent.
     public var key: UUID
     public var metric: ServerValue<TargetMetric>
@@ -53,7 +53,7 @@ public struct DraftTarget: Sendable, Equatable, Identifiable {
     }
 }
 
-public struct DraftStep: Sendable, Equatable, Identifiable {
+public struct DraftStep: Sendable, Equatable, Identifiable, Codable {
     public var key: UUID
     /// The stored row; nil for a new one.
     public var rowId: UUID?
