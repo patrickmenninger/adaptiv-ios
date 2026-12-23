@@ -52,6 +52,13 @@ workout's lines, the decision bodies and refusals for some choices, phase length
 Node 24 script that runs `domain/coaching/plan-proposal.ts` and the format functions `weeks.tsx` calls; make it
 again when those files are recorded again. `PlanReviewParityTests` compares the app with it.
 
+`coach-expected.json` is what the web app's own code says about made-up coach data: the blocks its
+`domain/coaching/report-markdown.ts` reads from the texts in the file (the recorded report among them), the subject,
+targets and goal of made-up proposals (`proposal-diff.ts`, `proposal-targets.ts`), the labels, the order of
+recommendations (`recommendations.ts`), the "Covers … written …" line (`report-body.tsx`) and the cursor
+(`report-list.ts`). It was made by a Node 24 script that bundles those files with rolldown from the web app's
+modules; make it again when they or `coach-report.json` change. `CoachParityTests` compares the app with it.
+
 `cardio-expected.json` is the same for the cardio builder: form states with the payload or problems the web app's
 `cardio-builder`, `schema` and `plan-issues` modules give for them, its step summaries and preview, and how typed
 digits become times. All of it is made up apart from the states loaded from `workout-cardio.json`.

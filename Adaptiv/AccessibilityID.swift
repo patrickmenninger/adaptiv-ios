@@ -275,6 +275,22 @@ enum AccessibilityID {
     /// `start` is the week's first day.
     static func planWeek(_ start: String) -> String { "plan.review.week.\(start)" }
 
+    static let homeCoachPending = "home.coachPending"
+    static let coachStatusLink = "coach.status.link"
+    static let coachFullReport = "coach.fullReport"
+    static let coachOlderReviews = "coach.olderReviews"
+    static let coachMemoryLink = "coach.memoryLink"
+    /// `id` is the proposal's or the review's id in lower case.
+    static func coachProposal(_ id: String) -> String { "coach.proposal.\(id)" }
+    static func coachReview(_ id: String) -> String { "coach.review.\(id)" }
+    static let coachMemoryNotice = "coach.memory.notice"
+    static let coachMemoryError = "coach.memory.error"
+    static let coachMemoryRetired = "coach.memory.retired"
+    /// `id` is the note's id in lower case.
+    static func coachMemoryDelete(_ id: String) -> String { "coach.memory.delete.\(id)" }
+    static func coachMemoryConfirm(_ id: String) -> String { "coach.memory.confirm.\(id)" }
+    static func coachMemoryKeep(_ id: String) -> String { "coach.memory.keep.\(id)" }
+
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
 }

@@ -81,6 +81,20 @@ struct RouteDestination: View {
         case .planReview(let goalID, let proposalID):
             PlanReviewScreen(goalID: goalID, proposalID: proposalID)
                 .id(proposalID)
+        case .coach:
+            CoachScreen()
+                .activeWorkoutBar()
+        case .coachReports(let before):
+            CoachReportsScreen(before: before)
+                .id(before)
+                .activeWorkoutBar()
+        case .coachReport(let id):
+            CoachReportScreen(id: id)
+                .id(id)
+                .activeWorkoutBar()
+        case .coachMemory:
+            CoachMemoryScreen()
+                .activeWorkoutBar()
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -111,6 +125,9 @@ struct RouteDestination: View {
         case .records: "Records"
         case .coach: "Coach"
         case .coachMemory: "What your coach knows"
+        case .coachReports: "Coach reviews"
+        case .coachReport: "Coach review"
+        case .coachProposal: "Proposed change"
         case .workouts: "Workouts"
         case .exercises: "Exercises"
         case .exercise: "Exercise"

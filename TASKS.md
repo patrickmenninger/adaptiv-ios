@@ -308,11 +308,11 @@ Decisions (user, 2026-12-23):
 - **Scope:** review page and its week list (shared with T-146), accept, reject, request changes.
 - **Acceptance:** stale, closed and unreadable plans cannot be accepted; decisions equal the PWA's for the same choices; weeks follow `weekStart`.
 
-### T-145 Coach, reviews and memory — IN PROGRESS
+### T-145 Coach, reviews and memory — IN REVIEW (CI)
 - **Scope:** Coach page, reviews list and page, Markdown, memory, badge and Home line (A5-1).
 - **Acceptance:** Markdown blocks equal the PWA parser's and are never HTML; every paused reason is shown; memory notes delete once.
 
-### T-146 Coach proposals — NOT STARTED
+### T-146 Coach proposals — IN PROGRESS
 - **Scope:** proposal page: policy check, before/after, approve, reject, outcome.
 - **Acceptance:** all change types render; a blocked proposal cannot be approved but can be rejected; a lost answer is checked by reading again, never resent.
 

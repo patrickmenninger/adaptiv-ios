@@ -194,7 +194,7 @@ jobs:
           status=0
           foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
           training="HistoryUITests ActivityUITests GoalsUITests"
-          workouts="ActivityLinkUITests RecoveryUITests PlanRequestUITests"
+          workouts="ActivityLinkUITests RecoveryUITests PlanRequestUITests CoachUITests"
           builders="BuilderUITests CardioBuilderUITests TemplateUITests"
           library="ExerciseUITests FinishedWorkoutUITests PlanReviewUITests"
           case "$GROUP" in

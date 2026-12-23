@@ -29,6 +29,10 @@ enum AppRoute: Hashable {
     /// The builder for a type chosen on "New workout".
     case newWorkoutType(PlanType, CalendarDate?)
     case history, records, coach, coachMemory, workouts, exercises
+    /// The weekly reviews, from the newest or from a cursor, and one of them.
+    case coachReports(before: String?)
+    case coachReport(UUID)
+    case coachProposal(UUID)
     case integrations, export, settings
 }
 

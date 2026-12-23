@@ -6,6 +6,8 @@ public struct ReportRow: Sendable, Equatable, Identifiable, Decodable {
     public let dataWindowStart: CalendarDate
     public let dataWindowEnd: CalendarDate
     public let generatedAt: Instant
+    /// `generatedAt` as received: the cursor for older reviews needs every digit.
+    public let generatedAtText: String
     public let summary: String
 
     private enum CodingKeys: String, CodingKey {
@@ -13,6 +15,16 @@ public struct ReportRow: Sendable, Equatable, Identifiable, Decodable {
         case dataWindowStart = "data_window_start"
         case dataWindowEnd = "data_window_end"
         case generatedAt = "generated_at"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        dataWindowStart = try values.decode(CalendarDate.self, forKey: .dataWindowStart)
+        dataWindowEnd = try values.decode(CalendarDate.self, forKey: .dataWindowEnd)
+        generatedAt = try values.decode(Instant.self, forKey: .generatedAt)
+        generatedAtText = try values.decode(String.self, forKey: .generatedAt)
+        summary = try values.decode(String.self, forKey: .summary)
     }
 }
 

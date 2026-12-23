@@ -8,14 +8,21 @@ struct MainTabView: View {
     @State private var navigator = AppNavigator()
     @State private var changes = DataChanges()
     @State private var activeSession = RemoteViewModel<ActiveSessionViewData>()
+    @State private var coach = CoachModel()
 
     var body: some View {
         tabs
             .environment(navigator)
             .environment(changes)
             .environment(activeSession)
+            .environment(coach)
             .task(id: loadKey) { await loadActiveSession() }
-            .onReturnToForeground { Task { await loadActiveSession() } }
+            // On its own, so that Home does not wait for it.
+            .task(id: loadKey) { await loadCoach() }
+            .onReturnToForeground {
+                Task { await loadActiveSession() }
+                Task { await loadCoach() }
+            }
     }
 
     private var tabs: some View {
@@ -47,6 +54,8 @@ struct MainTabView: View {
                     MoreView()
                 }
             }
+            // The changes waiting for a decision; none shows no badge.
+            .badge(coach.pendingCount)
             .accessibilityIdentifier(AccessibilityID.tabMore)
         }
         // The active tab uses the text colour; tappable text inside each tab uses `structure-text`.
@@ -74,5 +83,10 @@ struct MainTabView: View {
     private func loadActiveSession() async {
         guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
         await activeSession.load(userId: userId, api: dependencies.api)
+    }
+
+    private func loadCoach() async {
+        guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
+        await coach.load(userId: userId, dependencies: dependencies, revision: changes.revision)
     }
 }
