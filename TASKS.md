@@ -222,11 +222,13 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Added after T-121 (Opus):** the log also keeps the weight unit, exercise names and library rest defaults, so that a unit change mid-workout cannot misread typed weights and the Live Activity button works offline. Cardio keeps the old "in progress" page until T-124.
 - **Result (Opus):** diff and screenshots 49, 93, 94, 160–171 reviewed; 657 Swift tests, script tests and all seven UI groups green in CI on `6eb7265`. The server answers a repeated finish without storing anything, so the log stays after a finish until the finished session is seen to hold it; otherwise a notice keeps it until the user deletes it.
 
-### T-123 Exercise changes — IN PROGRESS
+### T-123 Exercise changes — DONE (2026-12-23)
 - **Scope:** add, replace and remove exercises; remove a planned set with a reason; undo; supersets; reorder; note a change from the plan; the list of changes; previous performance for exercises added mid-workout.
 - **Acceptance:** the recorded deviations equal the PWA's for the same actions; removing or replacing something planned needs a reason, something added does not.
+- **Result (Opus):** diff and screenshots 160, 172–181 reviewed; 672 Swift and 37 script tests pass locally; CI green on `fdbb68d`, all seven UI groups. "Remove set" for a planned set sits in the exercise's menu, not under every set.
+- **PWA quirk kept:** when a replacement without logged sets is itself replaced, the recorded change still names the first replacement, and undo removes only the change. For the user to decide at close-out, for both clients.
 
-### T-124 Cardio session — NOT STARTED
+### T-124 Cardio session — IN PROGRESS
 - **Scope:** ports of step-edits, live-steps, tracker-edit, step-alarm and intervals; the step tracker for run, bike and other; the swim length counter; step editing during the workout; results, changes and notes; finish with `steps`.
 - **Acceptance:** the PWA's step-edit, live-step and tracker test cases pass; done steps are locked; an untouched field keeps the plan's exact value; the tracker and swim counter survive a kill.
 
