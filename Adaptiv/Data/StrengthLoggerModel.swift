@@ -184,7 +184,9 @@ final class StrengthLoggerModel {
     // MARK: - Finishing
 
     /// Sends the whole log. Safe to repeat, so a failed try can be made again.
-    /// - Returns: whether the session is finished and its log removed from this device.
+    /// The log stays here: the server gives the same answer for a session that was finished elsewhere and
+    /// then stores nothing. `LeftoverLogNotice` removes it once the finished session is seen to hold it.
+    /// - Returns: whether the session is finished.
     func finish(_ outcome: FinishOutcome, reason: String?, api: APIClient, changes: DataChanges) async -> Bool {
         guard !isSending, editor != nil else { return false }
         // A save that failed earlier is tried again first.
@@ -210,7 +212,6 @@ final class StrengthLoggerModel {
                 alreadyFinished = message
                 return false
             }
-            logs.finished(sessionId)
             changes.changed()
             return true
         } catch {

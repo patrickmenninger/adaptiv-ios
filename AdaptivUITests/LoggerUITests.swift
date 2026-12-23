@@ -21,10 +21,29 @@ final class LoggerUITests: UITestCase {
     }
 
     /// The first read is the running session, every later one the finished one.
-    private func finishedAfterwards() throws -> [UITestRoute] {
+    /// - Parameter storesLog: Whether it holds what the logger sends, or was finished elsewhere with other sets.
+    private func finishedAfterwards(storesLog: Bool = true) throws -> [UITestRoute] {
+        var live: [String: Any] = [:]
+        _ = try changedAnswer("session-live-strength") { live = $0 }
         let finished = try changedAnswer("session-strength") { view in
             var session = view["session"] as? [String: Any] ?? [:]
             session["id"] = Self.sessionId
+            if storesLog {
+                for field in ["perceived_effort_rpe", "feeling", "fatigue", "pain_level", "notes"] {
+                    session[field] = NSNull()
+                }
+                // The logger fills in the last note of an exercise that has none, and sends it.
+                let earlier = live["exerciseNotes"] as? [String: String] ?? [:]
+                view["blocks"] = (live["blocks"] as? [[String: Any]] ?? []).map { block in
+                    var block = block
+                    if block["notes"] is NSNull, let id = block["exercise_id"] as? String, let note = earlier[id] {
+                        block["notes"] = note
+                    }
+                    return block
+                }
+                view["sets"] = live["sets"]
+                view["deviations"] = live["deviations"]
+            }
             view["session"] = session
         }
         return [
@@ -174,6 +193,19 @@ final class LoggerUITests: UITestCase {
         let writes = try recordedWrites()
         XCTAssertEqual(writes.map(\.path), ["/v1/sessions/\(Self.sessionId)/finish"])
         XCTAssertTrue(writes[0].body.contains("\"completed\""), writes[0].body)
+    }
+
+    /// The server answers a finish of an already finished session as if it had worked, and stores nothing.
+    func testSetsTheServerDoesNotHoldAreKept() throws {
+        try openLogger(routes: try finishedAfterwards(storesLog: false))
+        tap(finish)
+        tap(confirmFinish)
+        let notice = anything(AccessibilityID.leftoverNotice)
+        require(notice, "the log that is only here")
+        snap("171-logger-leftover-log")
+        app.buttons[AccessibilityID.leftoverRemove].tap()
+        app.alerts.buttons["Delete"].tap()
+        requireGone(notice, "the deleted log")
     }
 
     func testAFailedFinishKeepsTheLog() throws {

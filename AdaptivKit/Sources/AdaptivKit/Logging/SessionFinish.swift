@@ -76,6 +76,7 @@ public enum LeftoverLog {
         let stored = Set(view.sets.map(\.id))
         let logged = log.blocks.flatMap(\.rows).compactMap(\.setId)
         guard logged.allSatisfy(stored.contains) else { return false }
+        guard Set(log.deviations.map(\.id)).isSubset(of: view.deviations.map(\.id)) else { return false }
         var mine = log.notes
         mine.notes = text(mine.notes)
         var theirs = SessionNotesInput(view.session)
@@ -85,6 +86,10 @@ public enum LeftoverLog {
             text(block.notes) == text(view.blocks.first { $0.id == block.id }?.notes)
         }
     }
+
+    /// The finished session could not be read, so nothing is known about what it holds.
+    public static let unchecked =
+        "Could not check that the server has everything logged on this phone. It is still stored here."
 
     public static func message(_ log: SessionLog) -> String {
         let sets = log.blocks.flatMap(\.rows).filter(\.isLogged).count

@@ -1,9 +1,9 @@
 import AdaptivKit
 import SwiftUI
 
-/// Above a finished workout whose log is still on this device, such as after a finish whose answer got
-/// lost, or when it was finished elsewhere. A log the server holds all of is removed quietly; anything
-/// else stays until the athlete removes it.
+/// Above a finished workout whose log is still on this device: after every finish, and when it was
+/// finished elsewhere. A log the server holds all of is removed quietly; anything else stays until the
+/// athlete removes it.
 struct LeftoverLogNotice: View {
     let id: UUID
 
@@ -68,8 +68,8 @@ struct LeftoverLogNotice: View {
                 message = LeftoverLog.message(log)
             }
         } catch {
-            // Not found, or not reachable: the log stays and is named.
-            if UserFacingError(error) != nil { message = LeftoverLog.message(log) }
+            // The log stays. The page itself says why it could not be loaded.
+            if UserFacingError(error) != nil { message = LeftoverLog.unchecked }
         }
     }
 

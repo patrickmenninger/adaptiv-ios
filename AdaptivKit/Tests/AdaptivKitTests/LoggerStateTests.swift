@@ -145,6 +145,12 @@ struct SessionFinishTests {
             })
         log.notes = SessionNotesInput(view.session)
         #expect(LeftoverLog.isSaved(log, in: view))
+        var changed = log
+        changed.deviations = [LogDeviation(kind: .removedSet, reason: "Tired")]
+        #expect(!LeftoverLog.isSaved(changed, in: view))
+        var noted = log
+        noted.notes.notes = "Only here"
+        #expect(!LeftoverLog.isSaved(noted, in: view))
         log.addBlocks([logBlock(1, [logRow(11, logged: true)])])
         #expect(!LeftoverLog.isSaved(log, in: view))
         #expect(LeftoverLog.message(log).contains("may not be in it"))
