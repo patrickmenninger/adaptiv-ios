@@ -209,16 +209,23 @@ class UITestCase: XCTestCase {
     func scrollTo(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         require(element, "element to scroll to", file: file, line: line)
         let restBar = app.descendants(matching: .any).matching(identifier: AccessibilityID.restBar).firstMatch
+        var last = ""
+        var stuck = 0
         for _ in 0..<30 {
             let top = app.navigationBars.firstMatch.frame.maxY
             var bottom = app.tabBars.firstMatch.frame.minY
-            // Its frame is that of its content; the background begins a little higher.
-            if restBar.exists { bottom = min(bottom, restBar.frame.minY - 20) }
+            // Less than the 16 points the content ends above the bar, or its last button never counts as clear.
+            if restBar.exists { bottom = min(bottom, restBar.frame.minY - 8) }
             let frame = element.frame
             if frame.minY >= top && frame.maxY <= bottom { return }
+            // A slow simulator can drop a drag, but not five in a row: the content is at its end.
+            let place = "the element is at \(frame.minY)–\(frame.maxY), free are \(top)–\(bottom)"
+            stuck = place == last ? stuck + 1 : 0
+            last = place
+            if stuck == 5 { break }
             drag(up: frame.maxY > bottom)
         }
-        XCTFail("Could not scroll to the element", file: file, line: line)
+        XCTFail("Could not scroll to the element: \(last)", file: file, line: line)
     }
 
     /// Moves the content up (to see what is below) or down, without a fling.
