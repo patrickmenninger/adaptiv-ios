@@ -11,6 +11,8 @@ private struct WidgetRefresh: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(model)
+            // The week's first day is the profile's, so date pickers need no request of their own.
+            .environment(\.profileWeekStart, model.snapshot?.profileWeekStart)
             .task(id: loadKey) { await refresh() }
             .onReturnToForeground { Task { await refresh() } }
     }

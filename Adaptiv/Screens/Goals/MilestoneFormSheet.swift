@@ -85,8 +85,7 @@ struct MilestoneFormSheet: View {
         BuilderField(label: "Date", error: problems[.date]) {
             DatePicker("Date", selection: date, displayedComponents: .date)
                 .labelsHidden()
-                .environment(\.calendar, PickerValues.calendar)
-                .environment(\.timeZone, .gmt)
+                .pickerCalendar()
         }
         BuilderField(label: "Kind") {
             Picker("Kind", selection: $form.kind) {

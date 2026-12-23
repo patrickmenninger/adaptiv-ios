@@ -59,6 +59,21 @@ private func setClock(_ clock: TestClock, to date: Date) {
         #expect(try #require(await f.cache.read(SettingsViewData.self, ticket: ticket)).isFresh)
     }
 
+    @Test func removedCopyIsGoneInEveryVariant() async throws {
+        let f = CacheFixture()
+        defer { f.remove() }
+        let ticket = try await f.signIn()
+        try await f.cache.remove(SettingsViewData.self, ticket: ticket)
+        try await f.cache.store(try fixture("settings"), as: SettingsViewData.self, ticket: ticket)
+        try await f.cache.store(
+            try fixture("recovery-7"), as: RecoveryViewData.self, variant: .range(.week), ticket: ticket)
+        try await f.cache.remove(RecoveryViewData.self, ticket: ticket)
+        #expect(await f.cache.read(RecoveryViewData.self, variant: .range(.week), ticket: ticket) == nil)
+        #expect(await f.cache.read(SettingsViewData.self, ticket: ticket) != nil)
+        try await f.cache.remove(SettingsViewData.self, ticket: ticket)
+        #expect(await f.cache.read(SettingsViewData.self, ticket: ticket) == nil)
+    }
+
     @Test func roundTripKeepsTheBytes() async throws {
         let f = CacheFixture()
         defer { f.remove() }

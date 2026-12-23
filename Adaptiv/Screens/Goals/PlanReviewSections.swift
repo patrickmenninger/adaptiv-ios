@@ -157,8 +157,7 @@ struct PlanReviewMilestones: View {
             .accessibilityIdentifier(AccessibilityID.planMilestone(milestone.id))
             DatePicker("Date", selection: date(milestone), in: range(milestone), displayedComponents: .date)
                 .font(.subheadline)
-                .environment(\.calendar, PickerValues.calendar)
-                .environment(\.timeZone, .gmt)
+                .pickerCalendar()
                 .disabled(!isKept)
         }
         .padding(16)

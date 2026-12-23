@@ -90,6 +90,7 @@ enum UITestMode {
     private static let resetIfAsked: Void = {
         guard environment["ADAPTIV_UITEST_RESET"] == "1" else { return }
         UserDefaults.standard.removeObject(forKey: KeyNoticeDismissal.defaultsKey)
+        UserDefaults.standard.removeObject(forKey: ThemeChoice.defaultsKey)
         do {
             try KeychainSessionStore(account: keychainAccount).clear()
             for directory in [cacheDirectory, widgetDirectory]

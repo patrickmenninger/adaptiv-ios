@@ -102,6 +102,9 @@ struct RouteDestination: View {
         case .widgets:
             WidgetsScreen()
                 .activeWorkoutBar()
+        // A form, so without the active-workout bar.
+        case .settings:
+            SettingsScreen()
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()

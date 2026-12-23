@@ -89,8 +89,7 @@ struct GoalFormFields: View {
                     displayedComponents: .date
                 )
                 .labelsHidden()
-                .environment(\.calendar, PickerValues.calendar)
-                .environment(\.timeZone, .gmt)
+                .pickerCalendar()
             }
         }
     }

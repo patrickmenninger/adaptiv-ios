@@ -114,12 +114,25 @@ public actor ViewCache {
     /// variant of the view is marked.
     public func markOutdated<View: CacheableView>(_ type: View.Type, ticket: CacheTicket) throws {
         guard isCurrent(ticket) else { return }
-        let folder = fileURL(userId: ticket.userId, key: type.cacheKey).deletingLastPathComponent()
-        guard FileManager.default.fileExists(atPath: folder.path) else { return }
-        for name in try FileManager.default.contentsOfDirectory(atPath: folder.path)
-        where name == "\(type.cacheKey).json" || name.hasPrefix("\(type.cacheKey)-") {
-            try markOutdated(file: folder.appendingPathComponent(name, isDirectory: false))
+        for file in try files(of: type, userId: ticket.userId) {
+            try markOutdated(file: file)
         }
+    }
+
+    /// Deletes the copy, because showing what it holds would be wrong. Every variant is deleted.
+    public func remove<View: CacheableView>(_ type: View.Type, ticket: CacheTicket) throws {
+        guard isCurrent(ticket) else { return }
+        for file in try files(of: type, userId: ticket.userId) {
+            try FileManager.default.removeItem(at: file)
+        }
+    }
+
+    private func files<View: CacheableView>(of type: View.Type, userId: String) throws -> [URL] {
+        let folder = fileURL(userId: userId, key: type.cacheKey).deletingLastPathComponent()
+        guard FileManager.default.fileExists(atPath: folder.path) else { return [] }
+        return try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            .filter { $0 == "\(type.cacheKey).json" || $0.hasPrefix("\(type.cacheKey)-") }
+            .map { folder.appendingPathComponent($0, isDirectory: false) }
     }
 
     private func markOutdated(file: URL) throws {

@@ -16,6 +16,9 @@ public struct WidgetSnapshot: Sendable, Equatable, Codable {
         self.week = week
     }
 
+    /// The profile's week start, which the saved week begins on.
+    public var profileWeekStart: WeekStart? { WeekStart(rawValue: week.weekStart.weekday) }
+
     public func encoded() throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys

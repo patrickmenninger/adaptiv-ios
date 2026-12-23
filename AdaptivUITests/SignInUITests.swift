@@ -46,6 +46,9 @@ final class SignInUITests: UITestCase {
             row.tap()
             let bar = app.navigationBars[title]
             require(bar, "\(title) screen")
+            if id == "settings" {
+                require(app.buttons[AccessibilityID.settingsSave], "the settings form")
+            }
             snap(String(format: "%02d-more-%@", index + 7, id))
             bar.buttons.firstMatch.tap()
             require(app.navigationBars["More"], "More after \(title)")

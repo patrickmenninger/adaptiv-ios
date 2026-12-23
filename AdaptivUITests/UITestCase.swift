@@ -241,7 +241,7 @@ class UITestCase: XCTestCase {
     }
 
     /// Whether the background is dark, read at the left edge, where no screen has content. Nil if unreadable.
-    private func isDark(_ shot: XCUIScreenshot) -> Bool? {
+    func isDark(_ shot: XCUIScreenshot) -> Bool? {
         guard let image = shot.image.cgImage,
             let edge = image.cropping(to: CGRect(x: 2, y: image.height / 2, width: 1, height: 1))
         else { return nil }

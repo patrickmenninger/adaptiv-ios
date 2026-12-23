@@ -9,21 +9,29 @@ import os
 final class ProfileModel {
     private(set) var state = ViewState<SettingsViewData>()
     private var userId: String?
+    /// The revision the content was last fetched at.
+    @ObservationIgnored private var fetchedRevision = 0
 
-    func load(userId: String, dependencies: AppDependencies, force: Bool = false) async {
+    func load(userId: String, dependencies: AppDependencies, revision: Int, force: Bool = false) async {
         if userId != self.userId {
             state.reset()
             self.userId = userId
+            fetchedRevision = 0
         }
+        let changed = revision != fetchedRevision
         let loader = ViewLoader<SettingsViewData>(api: dependencies.api, cache: dependencies.cache)
         await loader.load(
             userId: userId,
-            force: force,
+            force: force || changed,
             onCacheFailure: { error in
                 Logger(subsystem: "Adaptiv", category: "cache")
                     .error("Saving a view failed: \(String(describing: type(of: error)), privacy: .public)")
             },
             apply: { event in
+                switch event {
+                case .fetched, .failed: self.fetchedRevision = revision
+                default: break
+                }
                 self.state.apply(event)
             })
     }
@@ -32,6 +40,7 @@ final class ProfileModel {
 /// Who is signed in, with the units and timezone the app shows things in.
 struct ProfileCard: View {
     @Environment(SessionModel.self) private var session
+    @Environment(DataChanges.self) private var changes
     @State private var model = ProfileModel()
 
     var body: some View {
@@ -41,7 +50,7 @@ struct ProfileCard: View {
                 VStack(spacing: 0) {
                     content(email: email)
                 }
-                .task(id: userId) { await load(userId: userId) }
+                .task(id: LoadKey(userId: userId, revision: changes.revision)) { await load(userId: userId) }
             }
         }
         .accessibilityElement(children: .contain)
@@ -97,7 +106,7 @@ struct ProfileCard: View {
 
     private func load(userId: String, force: Bool = false) async {
         guard let dependencies = session.dependencies else { return }
-        await model.load(userId: userId, dependencies: dependencies, force: force)
+        await model.load(userId: userId, dependencies: dependencies, revision: changes.revision, force: force)
     }
 
     private func retry() {

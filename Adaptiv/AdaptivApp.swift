@@ -8,6 +8,7 @@ struct AdaptivApp: App {
         WindowGroup {
             RootView()
                 .environment(session)
+                .appTheme()
         }
     }
 }

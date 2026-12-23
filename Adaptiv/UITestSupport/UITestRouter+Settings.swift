@@ -31,7 +31,7 @@ extension UITestRouter {
         switch (route.first, route.count) {
         case ("settings", 2):
             switch route[1] {
-            case "update": return made(["updated_at": "2026-01-01T00:00:00.000001+00:00"])
+            case "update": return made(["updated_at": "2027-01-01T00:00:00.000001+00:00"])
             case "coach-auto-apply", "coach-weekly-review", "coach-nutrition":
                 return made(["enabled": body["enabled"] as? Bool ?? false])
             default: return nil

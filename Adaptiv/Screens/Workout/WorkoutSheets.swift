@@ -111,8 +111,7 @@ struct RescheduleSheet: View {
             DatePicker("New date", selection: $day, displayedComponents: .date)
                 .datePickerStyle(.graphical)
                 .labelsHidden()
-                .environment(\.calendar, Self.calendar)
-                .environment(\.timeZone, .gmt)
+                .pickerCalendar()
                 .accessibilityIdentifier(AccessibilityID.rescheduleDate)
             ReasonField(
                 label: "Reason for change (your coach sees this)", limit: WorkoutWrites.rescheduleReasonLimit,

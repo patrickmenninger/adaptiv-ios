@@ -97,8 +97,7 @@ struct PlanQuestionField: View {
                 displayedComponents: .date
             )
             .labelsHidden()
-            .environment(\.calendar, PickerValues.calendar)
-            .environment(\.timeZone, .gmt)
+            .pickerCalendar()
             .accessibilityIdentifier(AccessibilityID.planField(question.id))
         } else {
             Button("Choose a date") { form.set(form.minEventDate.description, for: question.id) }

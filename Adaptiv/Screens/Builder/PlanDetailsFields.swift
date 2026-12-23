@@ -122,8 +122,7 @@ struct PlanDetailsFields: View {
             BuilderField(label: "Date") {
                 DatePicker("Date", selection: date, displayedComponents: .date)
                     .labelsHidden()
-                    .environment(\.calendar, PickerValues.calendar)
-                    .environment(\.timeZone, .gmt)
+                    .pickerCalendar()
                 if allowsSeveralDays {
                     link("Plan on several days", identifier: AccessibilityID.builderDays) {
                         days = [details.date]
@@ -156,8 +155,7 @@ struct PlanDetailsFields: View {
             .frame(minHeight: 44)
             if !details.time.isEmpty {
                 DatePicker("Time", selection: clock, displayedComponents: .hourAndMinute)
-                    .environment(\.calendar, PickerValues.calendar)
-                    .environment(\.timeZone, .gmt)
+                    .pickerCalendar()
             }
         }
     }
