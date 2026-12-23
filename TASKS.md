@@ -355,12 +355,13 @@ Decisions (user, 2026-12-23):
 
 **Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-155.
 
-### T-150 Data layer — IN PROGRESS
+### T-150 Data layer — DONE
 - **Scope:** models and calls for `/settings/weight`, `/integrations`, `/export`, `/export/:dataset` and `/week-summary`; the settings, coach switch, coach token, key-date and sync writes; recorder rows, fixtures, mock routes.
 - **Excluded:** screens, display text, the App Group, notifications.
 - **Acceptance:** a decode test per endpoint, including missing and unknown values; write bodies equal `docs/api.md` (explicit nulls, `updated_at` sent back unchanged); CSV bytes are returned untouched with the server's file name; sync and export have a long timeout and a sync is never resent; a new token appears in no description or log and cannot be cached; none of the new views is stored in `ViewCache`.
+- **Result:** `50d8dda`. 745 Swift tests and 38 script tests pass; Build (all six light UI groups) and Secret scan are green. `ExerciseUITests.testEditAndArchive` failed once and passed on its automatic second attempt; T-150 changes no exercise code.
 
-### T-151 Weekly widget — NOT STARTED
+### T-151 Weekly widget — IN PROGRESS
 - **Scope:** the week summary in the App Group, written by the app; the medium widget in place of the spike; a Widgets page with a live preview.
 - **Acceptance:** numbers, percent, rings and texts equal the PWA's code for 3 seeded weeks and the "+N untimed" and part-finished cases; a past week is never shown as this week, also across time zones; sign-out clears it; a failed load keeps the last numbers; loading and error states on the page.
 
