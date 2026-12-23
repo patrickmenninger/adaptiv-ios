@@ -15,7 +15,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B5 | adaptiv | Jobs in the Edge Function: Garmin sync, weekly review, MCP, export, log (on dev) | DONE (2026-12-22), except Garmin sync testing, deferred by the user to the end of the migration (adaptiv T-462); needed before the B6 cutover |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
-| A2 | adaptiv-ios | Today, calendar and planning | IN REVIEW (2026-12-22; built and checked on `milestone/A2-planning`; merge, release and device checks wait for the user; run ahead of B6, user decision) |
+| A2 | adaptiv-ios | Today, calendar and planning | IN REVIEW (2026-12-22; merged into `main`, released as 0.1.5 for dev; device checks wait for the user; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | NOT STARTED |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
@@ -190,4 +190,5 @@ Decisions (user, 2026-12-22):
   - A decimal comma ("77,5") is refused, as in the PWA.
   - adaptiv `docs/api.md` says `consistency.percent` is 0 to 100; the API sends a fraction.
   - `build.yml` was changed here and on `milestone/A4-history`, so it needs a hand merge.
+- **Released:** `main` fast-forwarded to `4eef650` and Adaptiv 0.1.5 published for dev. The published ipa holds the dev API URL and no UI-test mock, and the SideStore source offers 0.1.5.
 - **On-device checklist (user, after the release):** Home shows today and the week; Calendar week and month, and a day's sheet; plan a strength workout and a run (type a time and a pace, and correct a digit in the middle: the cursor must not jump); edit, reschedule, skip, unskip and delete one; assign a general workout to days; Start workout, then Discard; the same screens in airplane mode show an error, or Home's saved copy.
