@@ -41,7 +41,7 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 | Updates need a higher version | SideStore offers an update only when `CFBundleShortVersionString` increases; it ignores the build number (`InstalledApp.hasUpdate`). Releases use `<major>.<minor>.<build>`. |
 | 10 App IDs per 7 days | Avoid changing bundle IDs; install and reinstall carefully during spikes. |
 | No Push Notifications capability | No remote notifications and no push-updated Live Activities. Everything is driven by the app on the device. |
-| Capabilities are limited | App Groups (to share data with the extension) and HealthKit under SideStore: App Groups verified in T-101; HealthKit is tested in A3.5. |
+| Capabilities are limited | App Groups (to share data with the extension) and HealthKit under SideStore: App Groups verified in T-101; HealthKit is not used (user decision, 2026-12-23). |
 | Re-signing renames IDs | SideStore gives the app `<bundle>.<TEAMID>`, the extension `<bundle>.<TEAMID>.widgets` and each app group `<group>.<TEAMID>`, and reads the requested groups from the binary's code-signature entitlements (verified in SideStore's source, 2026-12-17). So builds are ad-hoc signed with entitlements, and code never hardcodes the group ID: `Shared/AppGroup.swift` resolves it at runtime from `embedded.mobileprovision`, falling back to the bundle-ID suffix. |
 
 One-time setup the user does on Windows: install SideStore (iloader), create the pairing file, install WireGuard and import SideStore's exported tunnel config, sign in with the Apple ID inside SideStore (docs/sidestore-setup.md). Claude never handles the Apple ID password.
@@ -108,8 +108,8 @@ How history and activities work (A4):
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.
-- **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that calls the API.
-- **Cardio intervals:** each step's countdown ticks on its own, but advancing to the next step at the right time needs the app to be running. Option A: an iPhone `HKWorkoutSession` (iOS 26) keeps the app alive during the workout. Option B, the fallback: a local notification at each step end, with the activity advancing when the app next runs or a button is tapped. A3.5 decides (spike first).
+- **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that updates the local log on the device, like ticking the set in the app; nothing is sent until Finish. While resting, the same activity shows the rest countdown (one activity per workout).
+- **Cardio intervals:** each step's countdown ticks on its own. A local notification fires when a timed step ends, and the user taps Next (in the app or on the activity, a `LiveActivityIntent`) to advance, as in the PWA. Steps do not advance by themselves while the phone is locked: that would need an iPhone `HKWorkoutSession`, and HealthKit was dropped (user decision, 2026-12-23).
 
 ## 7. Backend notes (Supabase Edge Function, D-4)
 
@@ -132,7 +132,7 @@ The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.
 |---|---|
 | Apple keeps removing apps SideStore depends on (LocalDevVPN, 2026-12-10) | WireGuard is the replacement. If on-device refresh breaks entirely, fall back to reinstalling with iloader from the PC once a week (whether that keeps app data is unverified). Nothing in the app or backend depends on SideStore itself. |
 | SideStore may not sign the extension or App Group correctly | Resolved by T-101: both work on the device. |
-| Cardio step changes while the app is in the background | A3.5 spike (§6). |
+| Cardio step changes while the app is in the background | Resolved without background running: a notification at each timed step end and a Next button (§6). |
 | Edge Function cold starts (7.6 s first call in T-437) | T-441 measures them; a pg_cron keep-warm ping if needed. The app shows cached data first (A1). |
 | No local simulator | The GitHub macOS runner has simulators: a CI UI-test job screenshots every screen against a fixture mock API for review (plan P-10). Keep logic in AdaptivKit with tests; on-device checklists only for Live Activities, notifications and the widget. |
 | CI simulators run iOS 26 only | The minimum is iOS 18, but behaviour there is not tested; on-device checks cover only the user's iOS version. |

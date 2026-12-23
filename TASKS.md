@@ -15,8 +15,8 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B5 | adaptiv | Jobs in the Edge Function: Garmin sync, weekly review, MCP, export, log (on dev) | DONE (2026-12-22), except Garmin sync testing, deferred by the user to the end of the migration (adaptiv T-462); needed before the B6 cutover |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
-| A2 | adaptiv-ios | Today, calendar and planning | IN REVIEW (2026-12-22; merged into `main`, released as 0.1.5 for dev; device checks wait for the user; run ahead of B6, user decision) |
-| A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
+| A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
+| A3 | adaptiv-ios | Logging and Live Activities | IN PROGRESS (approved 2026-12-23; runs ahead of B6, user decision) |
 | A4 | adaptiv-ios | History, activities, exercises and records | IN REVIEW (2026-12-22; built and checked on `milestone/A4-history`, which holds A2 as released; merge, release and device checks wait for the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
@@ -37,7 +37,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 |---|---|---|
 | T-101 | SideStore pipeline: XcodeGen app + widget extension + App Group, unsigned CI build, ad-hoc signing with entitlements, GitHub Release, SideStore source on Pages, install, refresh and update on the phone | DONE |
 | T-102 | Rest-timer Live Activity | Moved to A3.3 |
-| T-103 | Cardio step advance in the background (`HKWorkoutSession` under SideStore) | Moved to A3.5 |
+| T-103 | Cardio step advance in the background (`HKWorkoutSession` under SideStore) | Dropped: HealthKit is not used (user decision, 2026-12-23) |
 | T-104 | Workers free-plan check | Moved to B1.5 and B5.2; Workers dropped 2026-12-18 (D-4) |
 | T-105 | Swift toolchain on Windows and AdaptivKit | Moved to A1.1 (T-106) |
 
@@ -176,14 +176,14 @@ Decisions (user, 2026-12-22):
 - **As the PWA:** the Start sheet offers the five types and "Replace" for today's planned workouts; planned and general workouts start from their own screens. General workouts are stored without row ids, so an edit has none to keep.
 - **No UI test:** creating, editing, archiving and restoring a general workout, and starting from the calendar's day sheet.
 
-### T-119 Close-out (Opus) — IN REVIEW
+### T-119 Close-out (Opus) — DONE (2026-12-23)
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.
 - **Checks (2026-12-22):**
   - A2 porting tests, on the local database: seven creates (strength and cardio), a reschedule and a skip with AdaptivKit's own request bodies give exactly the calendar JSON (week and month) that the PWA's actions give from the same reset. The calendar view follows `week_start` 0 and 1. The markers of a whole recorded month equal the PWA's code (`CalendarParityTests`).
   - adaptiv, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`), `supabase test db` (2386), and in `api/` typecheck, build, 620 unit tests, 133 local tests and the function smoke test pass. `npm test`: 3691 pass, 1 fails, the `report-markdown` speed test as at B4 and A1 (1335 ms against 1000).
   - This repo, on `933048a`: the full run (51216398940) is green: Build, 391 Swift tests, 27 script tests, UI tests in light and dark mode with large text. Secret scan green; gitleaks over the branch finds nothing. The dark and large-text screenshots of T-115 to T-118 were reviewed.
   - The API bundle is 1,899,065 B of the free plan's 2 MB (1,009,371 B at A1).
-- **Not run:** anything on a device, and iOS 18 (the simulators run iOS 26).
+- **Not run in CI:** iOS 18 (the simulators run iOS 26).
 - **Found and fixed here:** the cardio edit test matched two "Edit" buttons, so menu items are now found by identifier. That failed test was not repeated by `-retry-tests-on-failure`, because the test runner restarted first.
 - **Follow-ups:**
   - The system date pickers (one day in the builder, and Reschedule) start the week as the device's region does, as in the PWA, not as the profile says (A6).
@@ -192,6 +192,59 @@ Decisions (user, 2026-12-22):
   - `build.yml` was changed here and on `milestone/A4-history`, so it needed a hand merge (done in T-136).
 - **Released:** `main` fast-forwarded to `4eef650` and Adaptiv 0.1.5 published for dev. The published ipa holds the dev API URL and no UI-test mock, and the SideStore source offers 0.1.5.
 - **On-device checklist (user, after the release):** Home shows today and the week; Calendar week and month, and a day's sheet; plan a strength workout and a run (type a time and a pace, and correct a digit in the middle: the cursor must not jump); edit, reschedule, skip, unskip and delete one; assign a general workout to days; Start workout, then Discard; the same screens in airplane mode show an error, or Home's saved copy.
+- **On-device checks, confirmed by the user (2026-12-23):** every item above passed on 0.1.5. The build of `main` at `4eef650` (51237485722) is green.
+
+## Milestone A3 — Logging and Live Activities (approved 2026-12-23)
+
+Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branch `milestone/A3-logging` from `main` at `4854fe8`, in the worktree `.claude/worktrees/A3-logging`. The go-ahead covers T-121–T-129 without stops, and commits and pushes to this branch. Merging, releasing, production and resets of the **local** database are not covered: ask the user. `../adaptiv` is read-only for A3.
+
+**Decisions (user, 2026-12-23, unless marked Opus):**
+- **A3-1** No HealthKit and no `HKWorkoutSession` spike (T-120 dropped). Cardio steps advance by a tap on Next, as in the PWA; a notification fires when a timed step ends.
+- **A3-2** One Live Activity per workout. The strength one shows the rest countdown while resting, else the next set.
+- **A3-3** "Log set" does what ticking the set in the app does, with the values already filled in, and changes only the local log. It never calls the API.
+- **A3-4** Rest buttons: −15 s and +15 s in the app, as in the PWA; +30 s and Skip on the Live Activity.
+- **A3-5** An unfinished log is kept until the session is finished or discarded. The PWA drops it after 48 hours.
+- **A3-6** A running session with no log on this device that this device did not start shows a warning: its sets may exist only where it was started.
+- **A3-7** (Opus) The log is a file in the app's own container, not the App Group: a `LiveActivityIntent` runs in the app's process. Its file protection is "until first unlock", so that intents work on a locked phone. It holds no Garmin data (P34-2) and is excluded from backup.
+
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light-mode UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-129 (`full` input).
+
+### T-121 Logging engine — IN PROGRESS
+- **Scope:** AdaptivKit only, plus fixtures, recorder rows and mock routes. Live strength and cardio view models (replacing `LiveSessionSummary`), the performance view, the write calls start (if missing), finish, notes, times, cardio results and copy; Swift ports of `src/domain/sessions/` local-log, blocks, superset, next-set, next-set-label, logger-focus, previous, rest, weight-limit, finish-payload and session stats; a file-backed log store.
+- **Excluded:** screens; cardio step editing, live-step text and tracker (T-124); notifications and ActivityKit.
+- **Acceptance:** decode tests for both live modes and missing values; the PWA's test cases for the ported modules pass with the same strings; the finish body matches `docs/api.md` (lower-case UUIDs, explicit `null`, exact kg for untouched weights, `steps` only when edited); a log survives save and load, an unreadable file is reported and not overwritten silently, and an ended session's log cannot come back through a late write.
+
+### T-122 Strength logger — NOT STARTED
+- **Scope:** the strength screen replaces "in progress" (A2-1): one open exercise, the rest collapsed; sets, reps, weight, RPE, exercise and workout notes, add and remove an extra set, previous performance; pause, finish, end early with a reason, discard; the warning of A3-6.
+- **Excluded:** T-123's exercise changes; the rest timer (T-125).
+- **Acceptance:** nothing is sent until Finish, End early or Discard; a failed finish keeps the log and says so; a refused set is named in plain words; a UI test kills and relaunches the app mid-workout and finds every set and note; loading, empty, error and success states.
+
+### T-123 Exercise changes — NOT STARTED
+- **Scope:** add, replace and remove exercises; remove a planned set with a reason; undo; supersets; reorder; note a change from the plan; the list of changes; previous performance for exercises added mid-workout.
+- **Acceptance:** the recorded deviations equal the PWA's for the same actions; removing or replacing something planned needs a reason, something added does not.
+
+### T-124 Cardio session — NOT STARTED
+- **Scope:** ports of step-edits, live-steps, tracker-edit, step-alarm and intervals; the step tracker for run, bike and other; the swim length counter; step editing during the workout; results, changes and notes; finish with `steps`.
+- **Acceptance:** the PWA's step-edit, live-step and tracker test cases pass; done steps are locked; an untouched field keeps the plan's exact value; the tracker and swim counter survive a kill.
+
+### T-125 Rest timer and Live Activity — NOT STARTED
+- **Scope:** rest per exercise with an override, the in-app timer (±15 s, Skip), the end-of-rest notification and its permission, `NSSupportsLiveActivities`, the workout activity showing rest, with +30 s and Skip intents.
+- **Acceptance:** one rest state drives the app, the notification and the activity; +30 s moves the notification and Skip cancels it; rest follows the superset rule; unticking the set stops its timer; the app works with notifications or Live Activities turned off; the activity ends with the workout.
+
+### T-126 Strength Live Activity — NOT STARTED
+- **Scope:** current exercise, set and target on the Lock Screen and in the Dynamic Island; the "Log set" intent (A3-3).
+- **Acceptance:** "Log set" gives the same log as ticking the set, also when the app was killed, and starts the rest; a second tap cannot log the next set by accident; a set that cannot be logged as it stands opens the app instead.
+
+### T-127 Cardio Live Activity — NOT STARTED
+- **Scope:** the current step with its countdown and target, a Next intent, and the notification at the end of a timed step.
+- **Acceptance:** app, activity and notification always agree on the step, also after a kill; Next on the last step does nothing harmful; pausing does not cancel the step alarm (PWA rule).
+
+### T-128 Editing finished workouts — NOT STARTED
+- **Scope:** on the finished page: results, notes and time; copy the workout; save it as a general workout.
+- **Acceptance:** each saves through the API, shows errors, and refreshes what it changed; Garmin values are not editable.
+
+### T-129 Close-out (Opus) — NOT STARTED
+- **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A3 porting tests (logging round trip against the PWA's; the kill test), docs, the on-device checklist. Merge, release, device checks and the local database need the user.
 
 ## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
 

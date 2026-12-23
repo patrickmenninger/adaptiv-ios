@@ -247,11 +247,11 @@ Work items:
 - A3.2 Cardio session: live steps and results entry.
 - A3.3 Rest timer: local notification at rest end (P-7), and the **rest-timer Live Activity** (was T-102) with +30 s and skip `LiveActivityIntent`s.
 - A3.4 **Active strength workout Live Activity**: current exercise, set and target, with a "log set" intent that updates the local draft.
-- A3.5 Cardio intervals: first the T-103 spike (an iPhone `HKWorkoutSession` under SideStore keeps the app alive in the background?), then the **cardio Live Activity** using what the spike proves, or the notification fallback (`architecture.md` §6).
+- A3.5 Cardio intervals: the **cardio Live Activity** with a Next button, and a local notification when a timed step ends (`architecture.md` §6). The T-103 `HKWorkoutSession` spike was dropped with HealthKit (user decision, 2026-12-23).
 Porting tests: the shared list, plus:
 - **Logging round trip:** log a seeded workout in the app (UI test against the dev Worker, or the API client in a test); the resulting session, history and records JSON equals the PWA-logged reference from B3's round-trip test.
 - The draft survives the app being killed mid-workout (UI test: terminate and relaunch).
-- On the device: the rest Live Activity counts down on the Lock Screen and in the Dynamic Island, +30 s and skip work while the phone is locked, and the end-of-rest notification fires with the phone locked. The strength Live Activity's "log set" works from the Lock Screen. The cardio activity advances steps per the spike's outcome.
+- On the device: the rest Live Activity counts down on the Lock Screen and in the Dynamic Island, +30 s and skip work while the phone is locked, and the end-of-rest notification fires with the phone locked. The strength Live Activity's "log set" works from the Lock Screen. The cardio activity advances with Next while the phone is locked, and a notification fires when a timed step ends.
 
 ### A4 — History, activities, exercises and records
 **Depends on:** A3.
