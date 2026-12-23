@@ -25,6 +25,21 @@ struct RouteDestination: View {
             CardioBuilderScreen(model: .cardio(Sport(rawValue: type.rawValue) ?? .other, .create(date)))
         case .editWorkout(let id):
             EditWorkoutScreen(id: id)
+        case .workouts:
+            TemplateListScreen()
+                .activeWorkoutBar()
+        case .template(let id):
+            TemplateDetailScreen(id: id)
+                .activeWorkoutBar()
+        case .newTemplate:
+            NewTemplateScreen()
+                .activeWorkoutBar()
+        case .newTemplateType(.strength):
+            StrengthBuilderScreen(target: .createTemplate)
+        case .newTemplateType(let type):
+            CardioBuilderScreen(model: .cardio(Sport(rawValue: type.rawValue) ?? .other, .createTemplate))
+        case .editTemplate(let id):
+            EditTemplateScreen(id: id)
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -39,6 +54,8 @@ struct RouteDestination: View {
         case .goal: "Goal"
         case .exercise: "Exercise"
         case .template: "General workout"
+        case .newTemplate, .newTemplateType: "New workout"
+        case .editTemplate: "Edit workout"
         case .editWorkout: "Edit workout"
         case .newWorkoutType(let type, _): "New \(type.label.lowercased()) workout"
         case .goals: "Goals"
@@ -60,7 +77,6 @@ struct RouteDestination: View {
     private var message: String {
         switch route {
         case .exercise: "Exercise pages come in a later update."
-        case .template: "General workouts come in a later update."
         case .activity: "Activities come in a later update."
         case .goal: "Goal details come in a later update."
         default: "This screen comes in a later update."

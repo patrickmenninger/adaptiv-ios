@@ -7,6 +7,22 @@ enum BuilderTarget: Hashable {
     /// With the day it was asked for; nil is today.
     case create(CalendarDate?)
     case edit(UUID)
+    /// A general workout, which has no day.
+    case createTemplate
+    case editTemplate(UUID)
+    /// Started at once from the "Start workout" sheet; it may take the place of one planned today.
+    case adhoc([StartRules.Replaceable])
+
+    var isTemplate: Bool {
+        switch self {
+        case .createTemplate, .editTemplate: true
+        case .create, .edit, .adhoc: false
+        }
+    }
+
+    var isAdhoc: Bool {
+        if case .adhoc = self { true } else { false }
+    }
 }
 
 enum BuilderPhase: Equatable {
@@ -21,6 +37,8 @@ enum BuilderPhase: Equatable {
 struct BuilderData: Sendable {
     let planning: PlanningViewData
     let plan: WorkoutPlan?
+    /// The general workout when one is edited.
+    var template: TemplateDetailViewData.Template?
 
     static func load(_ target: BuilderTarget, api: APIClient) async throws -> BuilderData {
         async let context = api.planning()
@@ -28,9 +46,13 @@ struct BuilderData: Sendable {
         if case .edit(let id) = target {
             view = try await api.read(ViewRequest<WorkoutViewData>.workout(id))
         }
+        var general: TemplateDetailViewData?
+        if case .editTemplate(let id) = target {
+            general = try await api.read(ViewRequest<TemplateDetailViewData>.template(id))
+        }
         let planning = try await context
         try Task.checkCancellation()
-        return BuilderData(planning: planning, plan: view?.workout)
+        return BuilderData(planning: planning, plan: view?.workout, template: general?.template)
     }
 }
 
@@ -46,6 +68,10 @@ final class BuilderModel<Draft: BuilderDraft> {
     private(set) var planning: PlanningViewData?
     /// The workout being edited, as loaded: an edit names its revision.
     private(set) var plan: WorkoutPlan?
+    /// The general workout being edited, as loaded.
+    private(set) var template: TemplateDetailViewData.Template?
+    /// Of a workout started at once: the one planned today that it takes the place of.
+    var replaces: UUID?
     var draft: Draft
     /// The days when planning on several; nil uses the one date of the draft.
     var days: [CalendarDate]?
@@ -58,16 +84,19 @@ final class BuilderModel<Draft: BuilderDraft> {
     @ObservationIgnored private var request = 0
     @ObservationIgnored private let blank: (CalendarDate) -> Draft
     @ObservationIgnored private let stored: (WorkoutPlan, Units) -> Draft
+    @ObservationIgnored private let general: (WorkoutDraft, Units, CalendarDate) -> Draft?
 
     /// - Parameter loaded: What was already read, so that it is not asked for again.
     init(
         target: BuilderTarget, kind: WorkoutKind, blank: @escaping (CalendarDate) -> Draft,
-        stored: @escaping (WorkoutPlan, Units) -> Draft, loaded: BuilderData? = nil
+        stored: @escaping (WorkoutPlan, Units) -> Draft,
+        general: @escaping (WorkoutDraft, Units, CalendarDate) -> Draft?, loaded: BuilderData? = nil
     ) {
         self.target = target
         self.kind = kind
         self.blank = blank
         self.stored = stored
+        self.general = general
         draft = blank(CalendarDate.epoch)
         if let loaded { start(loaded) }
     }
@@ -167,8 +196,26 @@ final class BuilderModel<Draft: BuilderDraft> {
             }
             plan = workout
             draft = stored(workout, planning.units)
+        } else if let loaded = data.template {
+            if loaded.archivedAt != nil {
+                phase = .unsupported(
+                    message: "Cannot edit this workout",
+                    hint: "This workout is archived and can't be edited. Restore it first.")
+                return
+            }
+            guard loaded.kind.value == kind, let made = general(loaded.payload, planning.units, planning.today)
+            else {
+                phase = .unsupported(
+                    message: "This version of the app cannot edit this workout.",
+                    hint: "Until then, use the web app.")
+                return
+            }
+            template = loaded
+            draft = made
         } else if case .create(let date) = target {
             draft = blank(date ?? planning.today)
+        } else {
+            draft = blank(planning.today)
         }
         initial = draft.payload(units: planning.units)
         phase = .ready
@@ -179,7 +226,8 @@ extension BuilderModel where Draft == StrengthDraft {
     static func strength(_ target: BuilderTarget, loaded: BuilderData? = nil) -> BuilderModel<StrengthDraft> {
         BuilderModel<StrengthDraft>(
             target: target, kind: .strength, blank: { StrengthDraft.new(on: $0) },
-            stored: { StrengthDraft($0, unit: $1.weight) }, loaded: loaded)
+            stored: { StrengthDraft($0, unit: $1.weight) },
+            general: { StrengthDraft(template: $0, units: $1, date: $2) }, loaded: loaded)
     }
 }
 
@@ -190,6 +238,7 @@ extension BuilderModel where Draft == CardioDraft {
     ) -> BuilderModel<CardioDraft> {
         BuilderModel<CardioDraft>(
             target: target, kind: .cardio, blank: { CardioDraft.new(sport, on: $0) },
-            stored: { CardioDraft($0, units: $1) }, loaded: loaded)
+            stored: { CardioDraft($0, units: $1) },
+            general: { CardioDraft(template: $0, units: $1, date: $2) }, loaded: loaded)
     }
 }

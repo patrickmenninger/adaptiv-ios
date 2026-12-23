@@ -4,6 +4,16 @@ import SwiftUI
 /// The fields around a workout's content that every builder of a dated workout has: title, day or
 /// days, time, goal, planned duration and instructions.
 struct PlanDetailsFields: View {
+    /// Which fields a workout has.
+    enum Scope {
+        /// Planned on a day.
+        case dated
+        /// A general workout: no day, time or goal.
+        case template
+        /// Started at once.
+        case titleOnly
+    }
+
     @Binding var details: PlanDetails
     /// The days when planning on several; nil is the one date of the details.
     @Binding var days: [CalendarDate]?
@@ -17,6 +27,7 @@ struct PlanDetailsFields: View {
     let instructionsError: String?
     /// Cardio workouts choose their sport.
     var sport: Binding<Sport>?
+    var scope = Scope.dated
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -26,35 +37,49 @@ struct PlanDetailsFields: View {
                     .accessibilityLabel("Title")
                     .accessibilityIdentifier(AccessibilityID.builderTitle)
             }
-            day
-            time
-            if let sport {
+            if scope == .dated {
+                day
+                time
+            }
+            if scope != .titleOnly, let sport {
                 sportField(sport)
             }
-            BuilderField(label: "Goal (optional)") {
-                Picker("Goal", selection: goal) {
-                    Text("None").tag(UUID?.none)
-                    ForEach(goals) { goal in
-                        Text(goal.name).tag(UUID?.some(goal.id))
-                    }
+            if scope == .dated {
+                goalField
+            }
+            if scope != .titleOnly {
+                durationAndInstructions
+            }
+        }
+    }
+
+    private var goalField: some View {
+        BuilderField(label: "Goal (optional)") {
+            Picker("Goal", selection: goal) {
+                Text("None").tag(UUID?.none)
+                ForEach(goals) { goal in
+                    Text(goal.name).tag(UUID?.some(goal.id))
                 }
-                .pickerStyle(.menu)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
-            BuilderField(label: "Planned duration, minutes (optional)") {
-                TextField("", text: $details.durationMinutes)
-                    .keyboardType(.decimalPad)
-                    .builderInput()
-                    .accessibilityLabel("Planned duration, minutes")
-                    .accessibilityIdentifier(AccessibilityID.builderDuration)
-            }
-            BuilderField(label: "Instructions (optional)", error: instructionsError) {
-                TextField("", text: $details.instructions.limited(to: PlanDetails.instructionsLimit), axis: .vertical)
-                    .lineLimit(2...6)
-                    .builderInput()
-                    .accessibilityLabel("Instructions")
-                    .accessibilityIdentifier(AccessibilityID.builderInstructions)
-            }
+            .pickerStyle(.menu)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder private var durationAndInstructions: some View {
+        BuilderField(label: "Planned duration, minutes (optional)") {
+            TextField("", text: $details.durationMinutes)
+                .keyboardType(.decimalPad)
+                .builderInput()
+                .accessibilityLabel("Planned duration, minutes")
+                .accessibilityIdentifier(AccessibilityID.builderDuration)
+        }
+        BuilderField(label: "Instructions (optional)", error: instructionsError) {
+            TextField("", text: $details.instructions.limited(to: PlanDetails.instructionsLimit), axis: .vertical)
+                .lineLimit(2...6)
+                .builderInput()
+                .accessibilityLabel("Instructions")
+                .accessibilityIdentifier(AccessibilityID.builderInstructions)
         }
     }
 

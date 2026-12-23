@@ -251,4 +251,23 @@ extension CardioDraft {
     }
 }
 
-extension CardioDraft: BuilderDraft {}
+extension CardioDraft: BuilderDraft {
+    public func template(units: Units, names: [UUID: String]) throws(PlanProblems) -> WorkoutDraft {
+        let draft = try workout(units: units, names: names).workout
+        // As the web app's general workouts: the step total counts too. The server adds it up.
+        if case .cardio(_, let steps) = draft.content, draft.plannedDurationS == nil,
+            (PlanSaves.total(steps) ?? 0) > 86_400
+        {
+            throw PlanProblems(lines: ["Total duration must not exceed 24 hours"])
+        }
+        return draft
+    }
+
+    public var emptied: CardioDraft {
+        var draft = self
+        draft.steps = []
+        draft.details.durationMinutes = ""
+        draft.details.loadedDuration = nil
+        return draft
+    }
+}

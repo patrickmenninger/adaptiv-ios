@@ -33,7 +33,7 @@ final class SignInUITests: UITestCase {
             ("records", "Records"),
             ("coach", "Coach"),
             ("coachMemory", "What your coach knows"),
-            ("workouts", "Workouts"),
+            ("workouts", "My workouts"),
             ("exercises", "Exercises"),
             ("integrations", "Integrations"),
             ("export", "Export data"),

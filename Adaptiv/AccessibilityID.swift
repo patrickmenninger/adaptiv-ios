@@ -126,6 +126,36 @@ enum AccessibilityID {
     /// `name` is the exercise's name.
     static func pickerRow(_ name: String) -> String { "picker.row.\(name)" }
 
+    static let startWorkout = "start.button"
+    static let startRunning = "start.running"
+    static let startClose = "start.close"
+    static let startEmpty = "builder.startEmpty"
+    static let startAsExtra = "builder.replace.none"
+    /// `id` is the planned workout's id in lower case.
+    static func startReplace(_ id: String) -> String { "builder.replace.\(id)" }
+
+    static let templateNew = "templates.new"
+    static let templateShowArchived = "templates.showArchived"
+    /// `id` is the general workout's id in lower case.
+    static func templateRow(_ id: String) -> String { "templates.row.\(id)" }
+    static let templateMenu = "template.menu"
+    static let templateStart = "template.start"
+    static let templateAssign = "template.assign"
+    static let templateRestore = "template.restore"
+    static let templateError = "template.error"
+    static let templateAdded = "template.added"
+    static let templateViewCalendar = "template.viewCalendar"
+    static let templateOlder = "template.older"
+    static let templateNewest = "template.newest"
+
+    static let assignSubmit = "assign.submit"
+    static let assignBack = "assign.back"
+    static let assignError = "assign.error"
+    /// `date` is "YYYY-MM-DD".
+    static func assignExtra(_ date: String) -> String { "assign.extra.\(date)" }
+    /// `id` is the planned workout's id in lower case.
+    static func assignReplace(_ id: String) -> String { "assign.replace.\(id)" }
+
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
 }

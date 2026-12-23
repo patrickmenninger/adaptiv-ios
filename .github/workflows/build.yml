@@ -156,7 +156,7 @@ jobs:
           set -o pipefail
           status=0
           foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
-          builders="BuilderUITests CardioBuilderUITests"
+          builders="BuilderUITests CardioBuilderUITests TemplateUITests"
           case "$GROUP" in
             foundation) flag=only; classes="$foundation" ;;
             builders) flag=only; classes="$builders" ;;

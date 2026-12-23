@@ -170,9 +170,11 @@ Decisions (user, 2026-12-22):
 - **Differences from the PWA:** an untouched distance, pace or duration is sent back as stored (the PWA rounds it in miles); target metrics this build does not know are kept (the PWA drops them); a workout with an unknown sport cannot be edited here.
 - **No UI test:** moving steps, and the exercise of a step in "other" workouts (their rules have Swift tests).
 
-### T-118 Templates and Start workout sheet — IN PROGRESS
+### T-118 Templates and Start workout sheet — IN REVIEW
 - **Scope:** list, detail, create, edit, archive, restore, assign with conflicts, start; the Start workout sheet on Home and Calendar.
 - **Acceptance:** conflicts offer add or replace; nothing starts while a workout is running.
+- **As the PWA:** the Start sheet offers the five types and "Replace" for today's planned workouts; planned and general workouts start from their own screens. General workouts are stored without row ids, so an edit has none to keep.
+- **No UI test:** creating, editing, archiving and restoring a general workout, and starting from the calendar's day sheet.
 
-### T-119 Close-out (Opus) — NOT STARTED
+### T-119 Close-out (Opus) — IN PROGRESS
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.

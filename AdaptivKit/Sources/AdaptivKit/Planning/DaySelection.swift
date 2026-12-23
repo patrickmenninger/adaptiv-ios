@@ -36,8 +36,8 @@ public enum DaySelection {
     }
 
     /// The spoken name of a day button.
-    public static func dayLabel(_ date: CalendarDate, today: Bool) -> String {
-        fullDate(date) + (today ? ", today" : "")
+    public static func dayLabel(_ date: CalendarDate, today: Bool, planned: Bool = false) -> String {
+        fullDate(date) + (today ? ", today" : "") + (planned ? ", already planned" : "")
     }
 
     public static func countLabel(_ count: Int) -> String {

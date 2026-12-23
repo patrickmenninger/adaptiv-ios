@@ -49,9 +49,12 @@ struct CardioBuilderScreen: View {
     }
 
     private var title: String {
-        if case .edit = model.target { return "Edit workout" }
         // As the web app, after the type that was chosen, also when the sport is changed.
-        return "New \(chosenSport.rawValue) workout"
+        switch model.target {
+        case .edit, .editTemplate: return "Edit workout"
+        case .create, .createTemplate: return "New \(chosenSport.rawValue) workout"
+        case .adhoc: return "Start \(chosenSport.rawValue) workout"
+        }
     }
 
     private var sport: Binding<Sport> {

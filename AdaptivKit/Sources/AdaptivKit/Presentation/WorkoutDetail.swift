@@ -118,7 +118,7 @@ public struct WorkoutDetail: Sendable, Equatable {
         statusLabel = HomeText.statusLabel(workout.status.rawValue, replaced: view.replaced)
 
         let time = TimeFormat.formatTime12(workout.scheduledTime)
-        let isUnplanned = workout.origin.value == .adhoc || workout.origin.value == .garmin
+        let isUnplanned = workout.origin.value?.isUnplanned == true
         if isStrength {
             var day = DateText.formatCalendarDate(workout.scheduledDate.description)
             if let time { day += " \(time)" }
@@ -181,8 +181,13 @@ public struct WorkoutDetail: Sendable, Equatable {
     }
 
     private static func strength(_ view: WorkoutViewData) -> Strength {
-        let library = Dictionary(view.exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let planned = view.workout.plannedExercises.sorted { $0.position < $1.position }
+        strength(view.workout.plannedExercises, library: view.exercises, unit: view.units.weight)
+    }
+
+    /// Also a general workout's exercises (`TemplateDetail`).
+    static func strength(_ rows: [PlannedExercise], library known: [PlanExercise], unit: WeightUnit) -> Strength {
+        let library = Dictionary(known.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let planned = rows.sorted { $0.position < $1.position }
         let exercises = planned.map { exercise in
             let known = library[exercise.exerciseId]
             let tags = known.map { [categoryLabel($0.category.rawValue), $0.equipment] } ?? []
@@ -194,7 +199,7 @@ public struct WorkoutDetail: Sendable, Equatable {
                 instructions: exercise.instructions.flatMap { $0.isEmpty ? nil : $0 },
                 rest: exercise.restS.map(StrengthPlan.rest),
                 sets: exercise.plannedSets.sorted { $0.position < $1.position }
-                    .map { StrengthPlan.setSummary($0, unit: view.units.weight) })
+                    .map { StrengthPlan.setSummary($0, unit: unit) })
         }
         let muscles = MuscleSummary(
             planned.map { exercise in
@@ -206,22 +211,28 @@ public struct WorkoutDetail: Sendable, Equatable {
                     sets: exercise.plannedSets.count)
             })
         return Strength(
-            stats: StrengthPlan.stats(planned, unit: view.units.weight), exercises: exercises, muscles: muscles)
+            stats: StrengthPlan.stats(planned, unit: unit), exercises: exercises, muscles: muscles)
     }
 
     private static func cardio(_ view: WorkoutViewData) -> Cardio {
-        let workout = view.workout
-        let sport = workout.sport?.rawValue
-        let unit = UnitFormat.displayDistanceUnit(sport: sport, view.units.distance)
-        let steps = workout.plannedCardioSteps
-        let names = names(view.exercises)
+        cardio(
+            view.workout.plannedCardioSteps, sport: view.workout.sport?.rawValue,
+            plannedDurationS: view.workout.plannedDurationS, library: view.exercises, units: view.units)
+    }
+
+    /// Also a general workout's steps (`TemplateDetail`).
+    static func cardio(
+        _ steps: [CardioStep], sport: String?, plannedDurationS: Int?, library: [PlanExercise], units: Units
+    ) -> Cardio {
+        let unit = UnitFormat.displayDistanceUnit(sport: sport, units.distance)
+        let names = names(library)
         let tree = CardioPlan.tree(steps, names: names)
         let intervals = CardioPlan.intervals(steps, names: names)
         let totals = CardioPlan.totals(
-            steps, plannedDurationS: workout.plannedDurationS, distanceUnit: unit, sport: sport)
+            steps, plannedDurationS: plannedDurationS, distanceUnit: unit, sport: sport)
         // A typed planned time is an estimate unless the steps add up to it.
         let isEstimated =
-            workout.plannedDurationS != nil && CardioPlan.computedDuration(tree) != workout.plannedDurationS
+            plannedDurationS != nil && CardioPlan.computedDuration(tree) != plannedDurationS
         var stats: [Stat] = []
         if totals.distance != CardioPlan.missing { stats.append(split("Distance", totals.distance)) }
         if totals.duration != CardioPlan.missing {
@@ -231,9 +242,9 @@ public struct WorkoutDetail: Sendable, Equatable {
         return Cardio(
             stats: stats, tree: tree,
             chart: StructureChart.layout(
-                intervals.map(StructureChart.Step.init), plannedTotalS: workout.plannedDurationS.map(Double.init)),
+                intervals.map(StructureChart.Step.init), plannedTotalS: plannedDurationS.map(Double.init)),
             labels: StructureChart.axisLabels(tree, unit: unit, sport: sport),
-            distanceUnit: unit, paceUnit: view.units.pace, overlayNote: CardioPlan.overlayNote(sport: sport))
+            distanceUnit: unit, paceUnit: units.pace, overlayNote: CardioPlan.overlayNote(sport: sport))
     }
 
     /// "10 km" is the value "10" and the unit "km"; a value without a unit stays whole.

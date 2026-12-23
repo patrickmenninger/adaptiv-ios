@@ -42,7 +42,11 @@ struct StrengthBuilderScreen: View {
     }
 
     private var title: String {
-        if case .edit = model.target { "Edit workout" } else { "New strength workout" }
+        switch model.target {
+        case .edit, .editTemplate: "Edit workout"
+        case .create, .createTemplate: "New strength workout"
+        case .adhoc: "Start strength workout"
+        }
     }
 
     private var unit: WeightUnit { model.units?.weight ?? .kg }

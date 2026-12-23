@@ -53,7 +53,7 @@ public enum PlanSaves {
         }
     }
 
-    private static func text(_ value: String?) -> String? {
+    static func text(_ value: String?) -> String? {
         value.map(jsTrim).flatMap { $0.isEmpty ? nil : $0 }
     }
 
@@ -101,7 +101,7 @@ public enum PlanSaves {
     }
 
     /// The server's sum of the steps: nil as soon as one step has no time.
-    private static func total(_ steps: [InputStep]) -> Int? {
+    static func total(_ steps: [InputStep]) -> Int? {
         if steps.isEmpty { return nil }
         var sum = 0
         for step in steps {

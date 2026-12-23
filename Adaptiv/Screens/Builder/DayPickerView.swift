@@ -7,17 +7,20 @@ struct DayPickerView: View {
     let weekStart: WeekStart
     let selected: [CalendarDate]
     let toggle: (CalendarDate) -> Void
+    /// Days that get a dot: the workout is already planned there.
+    let planned: Set<CalendarDate>
 
     @State private var month: CalendarDate
 
     init(
         today: CalendarDate, weekStart: WeekStart, openAt: CalendarDate, selected: [CalendarDate],
-        toggle: @escaping (CalendarDate) -> Void
+        planned: Set<CalendarDate> = [], toggle: @escaping (CalendarDate) -> Void
     ) {
         self.today = today
         self.weekStart = weekStart
         self.selected = selected
         self.toggle = toggle
+        self.planned = planned
         _month = State(initialValue: DaySelection.monthStart(openAt))
     }
 
@@ -92,10 +95,18 @@ struct DayPickerView: View {
                         Circle().strokeBorder(Theme.accent, lineWidth: 1)
                     }
                 }
+                .overlay(alignment: .bottom) {
+                    if planned.contains(date) {
+                        Circle()
+                            .fill(isSelected ? Theme.onPrimary : Theme.structureText)
+                            .frame(width: 5, height: 5)
+                            .padding(.bottom, 5)
+                    }
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(DaySelection.dayLabel(date, today: isToday))
+        .accessibilityLabel(DaySelection.dayLabel(date, today: isToday, planned: planned.contains(date)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier(AccessibilityID.builderDay(date.description))
     }

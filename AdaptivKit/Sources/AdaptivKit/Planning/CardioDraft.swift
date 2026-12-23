@@ -178,7 +178,7 @@ public struct CardioDraft: Sendable, Equatable {
 
     /// Stored targets that fail the web app's schema are left out. A metric this build does not know
     /// is kept, so that an edit does not remove it.
-    private static func targets(_ stored: [CardioTarget], pace: PaceUnit) -> [DraftTarget] {
+    static func targets(_ stored: [CardioTarget], pace: PaceUnit) -> [DraftTarget] {
         stored.compactMap { target in
             guard target.metric.value != nil else {
                 return DraftTarget(
