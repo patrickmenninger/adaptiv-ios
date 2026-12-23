@@ -20,12 +20,12 @@ struct FinishedWorkoutTab: View {
                 lines
                 FinishedExerciseList(strength: strength, openUnit: $openUnit)
             case .cardio(let cardio):
-                // Part 2: the plan versus actual stats go here.
+                stats(cardio.summary, caption: cardio.summaryCaption)
                 records
-                // Part 2: the structure chart with the Garmin pace line goes here.
+                if let structure = cardio.structure { structureSection(structure) }
                 if let reps = cardio.reps { repsSection(reps) }
                 lines
-                // Part 2: the steps as done go here.
+                if let steps = cardio.steps { stepsSection(steps, sport: cardio.sport) }
                 results(cardio.results)
             }
             if let plan = workout.plan { planCard(plan) }
@@ -50,12 +50,12 @@ struct FinishedWorkoutTab: View {
 
     // MARK: - Summary
 
-    private func stats(_ stats: [DoneStat]) -> some View {
+    private func stats(_ stats: [DoneStat], caption: String? = nil) -> some View {
         let layout =
             typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        return layout {
+        let columns = layout {
             ForEach(stats) { stat in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stat.label)
@@ -73,6 +73,14 @@ struct FinishedWorkoutTab: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(stat))
+            }
+        }
+        return VStack(alignment: .leading, spacing: 8) {
+            columns
+            if let caption {
+                Text(caption)
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted2)
             }
         }
     }
@@ -122,16 +130,38 @@ struct FinishedWorkoutTab: View {
         }
     }
 
+    // MARK: - Structure and steps
+
+    private func structureSection(_ structure: FinishedCardio.Structure) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeading(title: "Structure") { aside(structure.aside) }
+            StructureChartView(
+                layout: structure.layout, labels: structure.labels, color: WorkoutStyle.color(workout.header.type),
+                line: structure.line, lineLabel: structure.lineLabel, showsCaption: false)
+            if let flag = structure.flag {
+                NoticeView(tone: .info, text: flag)
+            }
+        }
+    }
+
+    private func stepsSection(_ steps: FinishedCardio.Steps, sport: String?) -> some View {
+        section("Steps") {
+            PlanStepList(
+                tree: steps.tree, distanceUnit: steps.distanceUnit, paceUnit: steps.paceUnit, sport: sport,
+                color: WorkoutStyle.color(workout.header.type))
+        }
+    }
+
     // MARK: - Reps
 
     private func repsSection(_ reps: FinishedCardio.Reps) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             switch reps {
             case .message(let text):
-                SectionHeading(title: "Reps") { repsAside("Garmin laps") }
+                SectionHeading(title: "Reps") { aside("Garmin laps") }
                 NoticeView(tone: .info, text: text)
             case .table(let table):
-                SectionHeading(title: "Reps") { repsAside(table.aside) }
+                SectionHeading(title: "Reps") { aside(table.aside) }
                 repTable(table.reps)
                 Text(table.footnote)
                     .font(.caption)
@@ -140,7 +170,7 @@ struct FinishedWorkoutTab: View {
         }
     }
 
-    private func repsAside(_ text: String) -> some View {
+    private func aside(_ text: String) -> some View {
         Text(text)
             .font(.caption.weight(.bold))
             .foregroundStyle(Theme.muted2)
@@ -249,12 +279,12 @@ struct FinishedWorkoutTab: View {
     // MARK: - Plan, changes and coach
 
     private func planCard(_ plan: FinishedWorkout.PlanCard) -> some View {
-        section("Plan vs actual") {
+        let route: AppRoute = plan.templateId.map(AppRoute.template) ?? .workout(plan.planId)
+        return section("Plan vs actual") {
             VStack(alignment: .leading, spacing: 12) {
                 muted(plan.text)
-                // A plan from a general workout opens itself too, until that page has a route.
-                NavigationLink(value: AppRoute.workout(plan.planId)) {
-                    Text("View planned workout")
+                NavigationLink(value: route) {
+                    Text(plan.linkLabel)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(QuietButtonStyle())
@@ -271,7 +301,6 @@ struct FinishedWorkoutTab: View {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(workout.changes) { change in
                     VStack(alignment: .leading, spacing: 2) {
-                        // Part 2: a change to a cardio step gets its own words.
                         Text([change.label, change.target].compactMap { $0 }.joined(separator: " · "))
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(Theme.foreground)

@@ -413,9 +413,9 @@ public struct FinishedCardioView: Sendable, Equatable, Decodable {
     }
 
     public struct PacePoint: Sendable, Equatable, Decodable {
-        /// Seconds.
+        /// Across the chart's width, 0 to 1.
         public let t: Double
-        /// 0 to 1, higher is faster.
+        /// 0 (bottom) to 1, higher is faster.
         public let y: Double
     }
 

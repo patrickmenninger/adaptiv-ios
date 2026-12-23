@@ -41,6 +41,21 @@ final class FinishedWorkoutUITests: UITestCase {
         scrollTo(element(containing: text))
     }
 
+    /// The recorded cardio session with a recovery that was made longer.
+    private func changedCardio() throws -> String {
+        try changedAnswer("session-cardio") {
+            $0["deviations"] = [
+                [
+                    "id": "00000000-0000-4000-8000-00000000d002", "kind": "other",
+                    "details": [
+                        "change": "edited_step", "step": ["step_type": "recovery", "duration_s": 90],
+                        "fields": ["duration_s": ["from": 90, "to": 120]],
+                    ],
+                ]
+            ]
+        }
+    }
+
     /// The recorded strength session with a superset, a replaced and an extra exercise and changes.
     private func changedStrength() throws -> String {
         try changedAnswer("session-strength") {
@@ -102,6 +117,9 @@ final class FinishedWorkoutUITests: UITestCase {
         require(element(containing: "Calculated from logged sets: reps × weight."), "volume")
         require(element(containing: "Total: 13 sets, 125 reps, volume 11,995 kg"), "totals")
         snap("34-finished-insights")
+        require(element(containing: "Muscles worked"), "muscles")
+        show("3 primary · 10 secondary · 8")
+        snap("102-finished-muscles")
 
         choose("garmin")
         require(element(containing: "No Garmin activity linked"), "no activity")
@@ -117,18 +135,28 @@ final class FinishedWorkoutUITests: UITestCase {
     }
 
     func testCardioAndGarmin() throws {
-        try launch(.normal)
+        try launch(
+            .normal,
+            routes: [UITestRoute("GET /v1/views/sessions/\(cardio)", body: try changedCardio())])
         signIn()
         openHistory()
         open(cardio)
         require(element(containing: "Wed 16 Dec · 6:00 PM"), "date")
+        require(element(containing: "Time: 46:50, plan 1:00:00"), "plan against actual")
+        require(element(containing: "Actual values are from the linked Garmin activity."), "source")
+        let chart = element(containing: "Line: Garmin pace, higher is faster.")
+        scrollTo(chart)
+        snap("100-finished-cardio-top")
         require(element(containing: "target 3:00–3:10 /km · Garmin laps"), "reps")
         let miss = element(containing: "Rep 5, pace 3:12, heart rate 176, outside the target pace")
         scrollTo(miss)
         snap("35-finished-reps")
+        show("Easy, build gradually")
+        snap("101-finished-steps")
         show("Pace (calculated): 4:31 /km")
         require(element(containing: "Entered manually"), "results")
         snap("36-finished-results")
+        show("Recovery: 1:30 → 2:00")
         choose("insights")
         require(element(containing: "Calc. pace: 4:31 /km"), "actual values")
         goBack()

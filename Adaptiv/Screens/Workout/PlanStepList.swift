@@ -3,7 +3,9 @@ import SwiftUI
 
 /// The plan's steps as a ruled list, with a repeat's steps under a line at its left.
 struct PlanStepList: View {
-    let cardio: WorkoutDetail.Cardio
+    let tree: [StepNode]
+    let distanceUnit: DistanceUnit
+    let paceUnit: PaceUnit
     let sport: String?
     let color: Color
 
@@ -11,13 +13,13 @@ struct PlanStepList: View {
     @Environment(\.dynamicTypeSize) var typeSize
 
     var body: some View {
-        if cardio.tree.isEmpty {
+        if tree.isEmpty {
             Text("No steps planned.")
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(cardio.tree) { step in
+                ForEach(tree) { step in
                     Group {
                         if step.stepType == "repeat" {
                             repeatBlock(step)
@@ -65,7 +67,7 @@ struct PlanStepList: View {
 
     private func row(_ step: StepNode, dotted: Bool) -> some View {
         let text = CardioPlan.rowText(
-            step, sport: sport, distanceUnit: cardio.distanceUnit, paceUnit: cardio.paceUnit)
+            step, sport: sport, distanceUnit: distanceUnit, paceUnit: paceUnit)
         let isWork = StructureChart.Kind(stepType: step.stepType) == .work
         let layout =
             typeSize.isAccessibilitySize

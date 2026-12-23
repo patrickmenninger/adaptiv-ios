@@ -146,7 +146,9 @@ struct WorkoutContent: View {
         }
         VStack(alignment: .leading, spacing: 6) {
             sectionHeader("Steps", aside: nil)
-            PlanStepList(cardio: cardio, sport: detail.sport, color: color)
+            PlanStepList(
+                tree: cardio.tree, distanceUnit: cardio.distanceUnit, paceUnit: cardio.paceUnit, sport: detail.sport,
+                color: color)
         }
         card("Workout Notes") {
             Text(detail.instructions ?? "No notes")

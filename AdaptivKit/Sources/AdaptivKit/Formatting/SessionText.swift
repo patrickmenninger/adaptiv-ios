@@ -278,6 +278,52 @@ public enum SessionText {
         )
     }
 
+    /// Distance, time and average heart rate of the server's actual values, each over the plan's figure
+    /// or where the value came from; and a sentence saying where they all came from.
+    public static func completedCardioStats(
+        sport: String?, actuals: FinishedCardioView.Actuals, planDistance: String?, planDuration: String?,
+        distanceUnit: DistanceUnit
+    ) -> (stats: [DoneStat], caption: String?) {
+        let distance = actuals.distance.map {
+            splitUnit(UnitFormat.formatSportDistance(JSNumber.round($0.value), sport: sport, distanceUnit))
+        }
+        // The plan's unit is dropped when it is the actual's ("plan 10" under "10.2 km").
+        let planned = planDistance.map { plan in
+            let parts = splitUnit(plan)
+            return parts.unit == distance?.unit ? parts.value : plan
+        }
+        func sub(_ plan: String?, _ actual: PickedValue?) -> String {
+            plan.map { "plan \($0)" } ?? actual?.from.rawValue ?? "not recorded"
+        }
+        let stats = [
+            DoneStat(
+                label: "Distance", value: distance?.value ?? missing, unit: distance?.unit ?? "",
+                sub: sub(planned, actuals.distance)),
+            DoneStat(
+                label: "Time",
+                value: actuals.time.map { DurationText.format(seconds: JSNumber.round($0.value)) } ?? missing,
+                unit: "", sub: sub(planDuration, actuals.time)),
+            DoneStat(
+                label: "Avg HR", value: actuals.hr.map { JSNumber.string(JSNumber.round($0.value)) } ?? missing,
+                unit: "", sub: actuals.hr.map { "bpm · \($0.from.rawValue)" } ?? "not recorded"),
+        ]
+        let found = [("distance", actuals.distance), ("time", actuals.time), ("avg HR", actuals.hr)]
+            .compactMap { name, value in value.map { (name: name, from: $0.from) } }
+        let caption: String? =
+            if let first = found.first {
+                if found.contains(where: { $0.from != first.from }) {
+                    "Actual values: \(found.map { "\($0.name) \($0.from.rawValue)" }.joined(separator: ", "))."
+                } else if first.from == .known(.garmin) {
+                    "Actual values are from the linked Garmin activity."
+                } else {
+                    "Actual values are as logged by you."
+                }
+            } else {
+                nil
+            }
+        return (stats, caption)
+    }
+
     /// A rep's bar in percent of the fastest: never below 12, and none without a pace.
     public static func repBarPercent(pace: Double?, fastest: Double?) -> Double {
         guard let pace, let fastest, pace > 0 else { return 0 }

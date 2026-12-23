@@ -107,8 +107,10 @@ struct FinishedInsightsTab: View {
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .card()
-            // Part 2: the muscles worked go here.
-            if case .cardio = content {
+            switch content {
+            case .strength(let strength):
+                MusclesSection(summary: strength.muscles, title: "Muscles worked", linksToExercises: true)
+            case .cardio:
                 Text("Muscles worked are shown for strength workouts.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)

@@ -53,6 +53,17 @@ public struct MuscleSummary: Sendable, Equatable {
         }
     }
 
+    /// The server's sums of a finished workout; a muscle this build does not know is left out.
+    public init(_ muscles: FinishedStrengthView.Muscles) {
+        rows = muscles.rows.compactMap { row in
+            row.muscle.value.map {
+                Row(muscle: $0, primarySets: row.primarySets, secondarySets: row.secondarySets)
+            }
+        }
+        unknown = muscles.unknown
+        isEmpty = muscles.empty
+    }
+
     public init(_ blocks: [Block]) {
         var primarySets: [Muscle: Int] = [:]
         var secondarySets: [Muscle: Int] = [:]

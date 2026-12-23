@@ -47,6 +47,9 @@ public struct FinishedWorkout: Sendable, Equatable {
         public let planId: UUID
         /// Nil for a plan that was not made from a general workout.
         public let templateId: UUID?
+
+        /// A plan from a general workout opens that one.
+        public var linkLabel: String { templateId == nil ? "View planned workout" : "View general workout" }
     }
 
     public struct Change: Sendable, Equatable, Identifiable {
@@ -167,7 +170,7 @@ public struct FinishedWorkout: Sendable, Equatable {
         }
         self.content = content
         self.plan = plan.map { Self.planCard($0, planAt: planAt) }
-        changes = deviations.map { Self.change($0, plan: plan, nameOf: nameOf) }
+        changes = deviations.map { Self.change($0, plan: plan, nameOf: nameOf, units: units) }
         self.recommendations = Self.sorted(recommendations)
         if let linkStatus, let activity {
             let summary = SessionText.garminSummary(
@@ -207,7 +210,9 @@ public struct FinishedWorkout: Sendable, Equatable {
         return PlanCard(text: text, planId: plan.id, templateId: plan.templateId)
     }
 
-    private static func change(_ deviation: Deviation, plan: PlanNow?, nameOf: (UUID) -> String) -> Change {
+    private static func change(
+        _ deviation: Deviation, plan: PlanNow?, nameOf: (UUID) -> String, units: Units
+    ) -> Change {
         let exercise = plan?.plannedExercises.first { planned in
             planned.id == deviation.plannedExerciseId
                 || planned.plannedSets.contains { $0.id == deviation.plannedSetId }
@@ -217,8 +222,11 @@ public struct FinishedWorkout: Sendable, Equatable {
             return nameOf(planned.exerciseId) + (index.map { " · set \($0 + 1)" } ?? "")
         }
         let reason = deviation.reason
+        // A change to a cardio step has words of its own.
+        let step = SessionText.describeStepChange(
+            deviation.details, distanceUnit: units.distance, paceUnit: units.pace, sport: plan?.sport?.rawValue)
         return Change(
-            id: deviation.id, label: SessionText.deviationLabel(deviation.kind), target: target,
+            id: deviation.id, label: step ?? SessionText.deviationLabel(deviation.kind), target: target,
             reason: reason?.isEmpty == false ? reason : nil)
     }
 
@@ -333,6 +341,8 @@ public struct FinishedStrength: Sendable, Equatable {
     }
 
     public let stats: [DoneStat]
+    /// Sets per muscle, calculated by the server.
+    public let muscles: MuscleSummary
     public let emptyText: String?
     public let units: [Unit]
     public let volume: [VolumeRow]
@@ -348,6 +358,7 @@ public struct FinishedStrength: Sendable, Equatable {
             ? SessionText.garminStrengthStats(activeDurationS: view.session.activeDurationS)
             : SessionText.finishedStrengthStats(view.sets, activeDurationS: view.session.activeDurationS, unit: weight)
         stats = SessionText.strengthDoneStats(totals, fromGarmin: isGarmin)
+        muscles = MuscleSummary(view.muscles)
 
         let built = Self.exercises(view, isGarmin: isGarmin)
         emptyText = built.emptyText
@@ -512,7 +523,7 @@ public struct FinishedStrength: Sendable, Equatable {
     }
 }
 
-/// The cardio part of part 1: the reps, the entered results and the Insights values.
+/// The cardio part: plan against actual, the chart, the reps, the steps, the results and Insights.
 public struct FinishedCardio: Sendable, Equatable {
     public struct Rep: Sendable, Equatable, Identifiable {
         /// The lap's index.
@@ -545,6 +556,35 @@ public struct FinishedCardio: Sendable, Equatable {
         public let notes: String?
     }
 
+    /// The steps as done over their chart, with the server's Garmin pace line.
+    public struct Structure: Sendable, Equatable {
+        public let layout: StructureChart.Layout
+        public let labels: StructureChart.AxisLabels
+        /// What the bars and the line are.
+        public let aside: String
+        /// In the layout's box; empty without a line.
+        public let line: [StructureChart.Point]
+        /// The line in words; nil without one.
+        public let lineLabel: String?
+        /// Why there is no line.
+        public let flag: String?
+    }
+
+    public struct Steps: Sendable, Equatable {
+        public let tree: [StepNode]
+        public let distanceUnit: DistanceUnit
+        public let paceUnit: PaceUnit
+    }
+
+    public let sport: String?
+    /// Distance, time and average heart rate against the plan.
+    public let summary: [DoneStat]
+    /// Where the actual values came from; nil without any.
+    public let summaryCaption: String?
+    /// Nil without steps.
+    public let structure: Structure?
+    /// Nil without the plan as it was, unless the steps were edited.
+    public let steps: Steps?
     /// Nil when the plan has no reps.
     public let reps: Reps?
     /// Nil when none were entered.
@@ -553,6 +593,32 @@ public struct FinishedCardio: Sendable, Equatable {
 
     init(_ view: FinishedCardioView) {
         let sport = view.plan?.sport?.rawValue
+        self.sport = sport
+        let unit = UnitFormat.displayDistanceUnit(sport: sport, view.units.distance)
+        // The plan's own figures, also when the steps were edited during the session.
+        let planned = view.planAt.map {
+            CardioPlan.totals(
+                Self.cardioSteps($0.workout.steps), plannedDurationS: $0.workout.plannedDurationS,
+                distanceUnit: unit, sport: sport)
+        }
+        let done = SessionText.completedCardioStats(
+            sport: sport, actuals: view.actuals,
+            planDistance: planned.flatMap { $0.distance == CardioPlan.missing ? nil : $0.distance },
+            planDuration: planned.flatMap { $0.duration == CardioPlan.missing ? nil : $0.duration },
+            distanceUnit: view.units.distance)
+        summary = done.stats
+        summaryCaption = done.caption
+
+        let names = Dictionary(view.exercises.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let doneSteps = Self.cardioSteps(view.doneSteps.steps)
+        let tree = CardioPlan.tree(doneSteps, names: names)
+        structure = Self.structure(
+            view, intervals: CardioPlan.intervals(doneSteps, names: names),
+            labels: StructureChart.axisLabels(tree, unit: unit, sport: sport))
+        steps =
+            view.planAt != nil || view.doneSteps.edited
+            ? Steps(tree: tree, distanceUnit: unit, paceUnit: view.units.pace) : nil
+
         reps = Self.reps(view.reps, paceUnit: view.units.pace)
         results = view.results.map {
             Self.results($0, sport: sport, distanceUnit: view.units.distance, paceUnit: view.units.pace)
@@ -564,6 +630,50 @@ public struct FinishedCardio: Sendable, Equatable {
             FinishedWorkout.Field(label: "Duration", value: values.duration),
             FinishedWorkout.Field(label: "Calc. pace", value: values.pace),
         ]
+    }
+
+    /// The session's steps in the shape of a plan's. An added step's id is not a UUID, so it gets one here.
+    private static func cardioSteps(_ steps: [SessionStep]) -> [CardioStep] {
+        var ids: [String: UUID] = [:]
+        func uuid(_ id: String) -> UUID {
+            if let known = ids[id] { return known }
+            let new = UUID(uuidString: id) ?? UUID()
+            ids[id] = new
+            return new
+        }
+        // Steps without a position are already in order.
+        return steps.enumerated().map { index, step in
+            CardioStep(
+                id: uuid(step.id), parentStepId: step.parentStepId.map(uuid), position: step.position ?? index,
+                stepType: step.stepType, repeatCount: step.repeatCount, durationS: step.durationS,
+                distanceM: step.distanceM, notes: step.notes, targets: step.targets, exerciseId: step.exerciseId)
+        }
+    }
+
+    private static func structure(
+        _ view: FinishedCardioView, intervals: [Interval], labels: StructureChart.AxisLabels
+    ) -> Structure? {
+        if intervals.isEmpty { return nil }
+        let edited = view.doneSteps.edited
+        // Edited steps carry their own times, so the plan's total is only for an unedited session.
+        let layout = StructureChart.layout(
+            intervals.map(StructureChart.Step.init), height: 104,
+            plannedTotalS: edited ? nil : view.planAt?.workout.plannedDurationS.map(Double.init))
+        var line = StructureChart.linePoints(view.paceLine ?? [], in: layout)
+        if line.count < 2 { line = [] }
+        var aside = edited ? "bars = your steps" : "bars = plan"
+        if !line.isEmpty { aside += " · line = Garmin pace" }
+        // A ride has no pace, so nothing to explain.
+        let flag: String? =
+            switch view.plan?.sport?.rawValue == "bike" ? nil : view.paceFlag?.value {
+            case .notConfirmed?: "Garmin activity match not confirmed yet"
+            case .notLinked?: "Not linked to a Garmin activity"
+            case .noSamples?: "No Garmin pace samples for this activity"
+            case nil: nil
+            }
+        return Structure(
+            layout: layout, labels: labels, aside: aside, line: line,
+            lineLabel: line.isEmpty ? nil : "Line: Garmin pace, higher is faster.", flag: flag)
     }
 
     private static func reps(_ result: RepsResult, paceUnit: PaceUnit) -> Reps? {

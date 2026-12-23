@@ -1,7 +1,7 @@
 import Foundation
 
 // Port of `domain/sessions/structure-chart.ts` and of the summary and caption of
-// `components/structure-chart.tsx`, for a plan: no progress states and no pace line.
+// `components/structure-chart.tsx`: no progress states.
 
 /// One bar per step in the order done: width is time, height the intensity of its target.
 public enum StructureChart {
@@ -64,6 +64,26 @@ public enum StructureChart {
         public let unknownCount: Int
         /// Steps timed from the planned total (a part of `estimatedCount`).
         public let fromTotalCount: Int
+    }
+
+    /// A point of the line over the bars, in the layout's box.
+    public struct Point: Sendable, Equatable {
+        public let x: Double
+        public let y: Double
+
+        public init(x: Double, y: Double) {
+            self.x = x
+            self.y = y
+        }
+    }
+
+    /// The server's line in the layout's box: `t` 0 to 1 is across the width, `y` 0 (bottom) to 1 (top
+    /// of the bars). Outside values are clamped and a value that is no number is left out.
+    public static func linePoints(_ line: [FinishedCardioView.PacePoint], in layout: Layout) -> [Point] {
+        let area = layout.height - topPad
+        return line.filter { $0.t.isFinite && $0.y.isFinite }.map {
+            Point(x: clamp($0.t, 0, 1) * layout.width, y: layout.height - clamp($0.y, 0, 1) * area)
+        }
     }
 
     public static let neutralIntensity = 0.25

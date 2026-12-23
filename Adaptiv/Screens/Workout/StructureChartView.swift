@@ -6,6 +6,10 @@ struct StructureChartView: View {
     let layout: StructureChart.Layout
     let labels: StructureChart.AxisLabels
     let color: Color
+    /// Drawn over the bars, in the layout's box.
+    var line: [StructureChart.Point] = []
+    var lineLabel: String?
+    var showsCaption = true
 
     // Not private: a private property would make the memberwise initializer private.
     @Environment(\.dynamicTypeSize) var typeSize
@@ -26,14 +30,22 @@ struct StructureChartView: View {
                         context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
                     }
                 }
+                if let first = line.first {
+                    var path = Path()
+                    path.move(to: CGPoint(x: first.x, y: first.y))
+                    for point in line.dropFirst() { path.addLine(to: CGPoint(x: point.x, y: point.y)) }
+                    context.stroke(
+                        path, with: .color(Theme.foreground), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                }
             }
             .aspectRatio(layout.width / layout.height, contentMode: .fit)
             .accessibilityElement()
-            .accessibilityLabel(StructureChart.summary(layout))
+            .accessibilityLabel(
+                [StructureChart.summary(layout), lineLabel].compactMap { $0 }.joined(separator: ". "))
             .accessibilityIdentifier(AccessibilityID.workoutChart)
             axis
             let caption = StructureChart.caption(layout)
-            if !caption.isEmpty {
+            if showsCaption && !caption.isEmpty {
                 Text(caption)
                     .font(.caption2)
                     .foregroundStyle(Theme.muted2)

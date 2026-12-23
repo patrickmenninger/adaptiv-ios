@@ -4,13 +4,16 @@ import SwiftUI
 /// The body diagram (decorative) and the list of sets per muscle that says the same.
 struct MusclesSection: View {
     let summary: MuscleSummary
+    var title = "Muscles targeted"
+    /// The exercises without muscle data lead to the library, where they are set.
+    var linksToExercises = false
 
     // Not private: a private property would make the memberwise initializer private.
     @Environment(\.dynamicTypeSize) var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Muscles targeted")
+            Text(title)
                 .font(.headline)
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
@@ -27,15 +30,32 @@ struct MusclesSection: View {
                     list
                 }
                 if !summary.unknown.isEmpty {
-                    Text("Muscles not set for: \(summary.unknown.joined(separator: ", "))")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.muted)
+                    unknown
                 }
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
+    }
+
+    @ViewBuilder private var unknown: some View {
+        let text = "Muscles not set for: \(summary.unknown.joined(separator: ", "))"
+        if linksToExercises {
+            NavigationLink(value: AppRoute.exercises) {
+                Text("\(text) — \(Text("edit in Exercises").underline())")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(Theme.muted)
+        }
     }
 
     private var list: some View {
