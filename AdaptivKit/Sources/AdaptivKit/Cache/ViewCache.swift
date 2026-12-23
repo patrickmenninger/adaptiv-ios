@@ -98,9 +98,11 @@ public actor ViewCache {
     // MARK: - Entries
 
     /// Stores the bytes a view was decoded from. Does nothing for a ticket that is no longer current.
-    public func store<View: CacheableView>(_ body: Data, as type: View.Type, ticket: CacheTicket) throws {
+    public func store<View: CacheableView>(
+        _ body: Data, as type: View.Type, variant: ViewVariant<View>? = nil, ticket: CacheTicket
+    ) throws {
         guard isCurrent(ticket) else { return }
-        let file = fileURL(userId: ticket.userId, key: type.cacheKey)
+        let file = fileURL(userId: ticket.userId, key: Self.key(type, variant))
         let manager = FileManager.default
         try manager.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try prepareDirectory(directory)
@@ -108,19 +110,29 @@ public actor ViewCache {
         try JSONEncoder().encode(entry).write(to: file, options: writingOptions)
     }
 
-    /// Keeps the copy but marks it as no longer fresh, because a write changed what it shows.
+    /// Keeps the copy but marks it as no longer fresh, because a write changed what it shows. Every
+    /// variant of the view is marked.
     public func markOutdated<View: CacheableView>(_ type: View.Type, ticket: CacheTicket) throws {
         guard isCurrent(ticket) else { return }
-        let file = fileURL(userId: ticket.userId, key: type.cacheKey)
-        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        let folder = fileURL(userId: ticket.userId, key: type.cacheKey).deletingLastPathComponent()
+        guard FileManager.default.fileExists(atPath: folder.path) else { return }
+        for name in try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        where name == "\(type.cacheKey).json" || name.hasPrefix("\(type.cacheKey)-") {
+            try markOutdated(file: folder.appendingPathComponent(name, isDirectory: false))
+        }
+    }
+
+    private func markOutdated(file: URL) throws {
         var entry = try JSONDecoder().decode(Entry.self, from: Data(contentsOf: file))
         entry.outdated = true
         try JSONEncoder().encode(entry).write(to: file, options: writingOptions)
     }
 
-    public func read<View: CacheableView>(_ type: View.Type, ticket: CacheTicket) -> CachedView<View>? {
+    public func read<View: CacheableView>(
+        _ type: View.Type, variant: ViewVariant<View>? = nil, ticket: CacheTicket
+    ) -> CachedView<View>? {
         guard isCurrent(ticket) else { return nil }
-        let file = fileURL(userId: ticket.userId, key: type.cacheKey)
+        let file = fileURL(userId: ticket.userId, key: Self.key(type, variant))
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         let moment = now()
         guard let data = try? Data(contentsOf: file),
@@ -157,6 +169,10 @@ public actor ViewCache {
     /// Hex of the id's bytes, so no id can name a path outside the directory.
     static func directoryName(for userId: String) -> String {
         "u" + userId.utf8.map { String($0 >> 4, radix: 16) + String($0 & 0x0f, radix: 16) }.joined()
+    }
+
+    private static func key<View: CacheableView>(_ type: View.Type, _ variant: ViewVariant<View>?) -> String {
+        variant.map { "\(type.cacheKey)-\($0.name)" } ?? type.cacheKey
     }
 
     private func fileURL(userId: String, key: String) -> URL {

@@ -1,0 +1,72 @@
+{
+  "today": "2026-12-23",
+  "goals": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000012",
+      "name": "Parity Winter Strength",
+      "goal_type": "strength",
+      "priority": "secondary",
+      "status": "completed",
+      "start_date": null,
+      "target_date": "2026-11-23",
+      "goal_milestones": []
+    },
+    {
+      "id": "0de0c0de-0000-4000-8000-000000000001",
+      "name": "Half Ironman",
+      "goal_type": "half_ironman",
+      "priority": "primary",
+      "status": "active",
+      "start_date": null,
+      "target_date": "2027-03-01",
+      "goal_milestones": [
+        {
+          "date": "2026-12-02"
+        },
+        {
+          "date": "2027-01-08"
+        },
+        {
+          "date": "2027-01-30"
+        },
+        {
+          "date": "2027-02-13"
+        }
+      ]
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000011",
+      "name": "Parity Autumn 10k",
+      "goal_type": "5k_10k",
+      "priority": "secondary",
+      "status": "active",
+      "start_date": null,
+      "target_date": "2027-03-23",
+      "goal_milestones": [
+        {
+          "date": "2027-02-06"
+        }
+      ]
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000013",
+      "name": "Parity Spring Half",
+      "goal_type": "half_marathon",
+      "priority": "secondary",
+      "status": "active",
+      "start_date": null,
+      "target_date": "2027-04-02",
+      "goal_milestones": []
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000010",
+      "name": "Parity Gravel Century",
+      "goal_type": "cycling_event",
+      "priority": "secondary",
+      "status": "active",
+      "start_date": null,
+      "target_date": "2027-04-22",
+      "goal_milestones": []
+    }
+  ]
+}

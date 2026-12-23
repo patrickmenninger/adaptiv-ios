@@ -227,6 +227,38 @@ private func setClock(_ clock: TestClock, to date: Date) {
     @Test func storedViewNames() {
         #expect(HomeViewData.cacheKey == "home")
         #expect(SettingsViewData.cacheKey == "settings")
+        #expect(RecoveryViewData.cacheKey == "recovery")
+        #expect(GoalsViewData.cacheKey == "goals")
+        #expect(CoachViewData.cacheKey == "coach")
+        #expect(RecoveryViewData.freshness == 10 * 60)
+        #expect(GoalsViewData.freshness == 60 * 60 && CoachViewData.freshness == 60 * 60)
+    }
+
+    @Test func goalsAndCoachAreStored() async throws {
+        let f = CacheFixture()
+        defer { f.remove() }
+        let ticket = try await f.signIn()
+        try await f.cache.store(fixture("goals"), as: GoalsViewData.self, ticket: ticket)
+        try await f.cache.store(fixture("coach"), as: CoachViewData.self, ticket: ticket)
+        #expect(await f.cache.read(GoalsViewData.self, ticket: ticket)?.value.goals.count == 5)
+        #expect(await f.cache.read(CoachViewData.self, ticket: ticket)?.value.pending.count == 15)
+    }
+
+    @Test func oneRecoveryRangeIsNeverShownForAnother() async throws {
+        let f = CacheFixture()
+        defer { f.remove() }
+        let ticket = try await f.signIn()
+        let week = ViewVariant<RecoveryViewData>.range(.week)
+        let month = ViewVariant<RecoveryViewData>.range(.month)
+        try await f.cache.store(fixture("recovery-7"), as: RecoveryViewData.self, variant: week, ticket: ticket)
+        #expect(await f.cache.read(RecoveryViewData.self, variant: month, ticket: ticket) == nil)
+        #expect(await f.cache.read(RecoveryViewData.self, ticket: ticket) == nil)
+        try await f.cache.store(fixture("recovery-30"), as: RecoveryViewData.self, variant: month, ticket: ticket)
+        #expect(await f.cache.read(RecoveryViewData.self, variant: week, ticket: ticket)?.value.range == 7)
+        #expect(await f.cache.read(RecoveryViewData.self, variant: month, ticket: ticket)?.value.range == 30)
+        try await f.cache.markOutdated(RecoveryViewData.self, ticket: ticket)
+        #expect(await f.cache.read(RecoveryViewData.self, variant: week, ticket: ticket)?.isFresh == false)
+        #expect(await f.cache.read(RecoveryViewData.self, variant: month, ticket: ticket)?.isFresh == false)
     }
 }
 
@@ -355,6 +387,19 @@ private func settingsReply(name: String = "Alex") throws -> HTTPResponse {
         #expect(await result.names == ["fetching", "cancelled"])
         #expect(await result.state.content == nil)
         #expect(f.files.files.isEmpty)
+    }
+
+    @Test func variantIsAskedForAndStoredApart() async throws {
+        let files = CacheFixture()
+        defer { files.remove() }
+        let body = String(decoding: try fixture("recovery-7"), as: UTF8.self)
+        let harness = Harness { _ in reply(200, body) }
+        let loader = ViewLoader<RecoveryViewData>(api: harness.api, cache: files.cache, variant: .range(.week))
+        _ = try await files.signIn()
+        await loader.load(userId: "user-1") { _ in }
+        let url = await harness.transport.apiRequests.first?.url
+        #expect(url?.query == "range=7")
+        #expect(files.files.map { $0.split(separator: "/").last } == ["recovery-7.json"])
     }
 
     @Test func stateStartsLoadingAndResets() throws {

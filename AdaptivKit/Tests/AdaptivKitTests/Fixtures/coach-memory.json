@@ -1,0 +1,57 @@
+{
+  "timezone": "America/New_York",
+  "notes": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000080",
+      "category": "training_response",
+      "title": "Handles two hard days a week",
+      "body": "Fictional note.",
+      "evidence_from": "2026-11-23",
+      "evidence_to": "2026-12-21",
+      "updated_at": "2026-12-23T07:40:03.375048+00:00",
+      "status": "active",
+      "retired_reason": null,
+      "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+      "goalName": "Half Ironman"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000081",
+      "category": "injury",
+      "title": "Shoulder gets sore with heavy pressing",
+      "body": "Fictional note.",
+      "evidence_from": "2026-12-13",
+      "evidence_to": "2026-12-20",
+      "updated_at": "2026-12-23T07:40:03.375048+00:00",
+      "status": "active",
+      "retired_reason": null,
+      "goal_id": null,
+      "goalName": null
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000082",
+      "category": "preferences",
+      "title": "Prefers morning lifting",
+      "body": "Fictional note.",
+      "evidence_from": null,
+      "evidence_to": null,
+      "updated_at": "2026-12-23T07:40:03.375048+00:00",
+      "status": "active",
+      "retired_reason": null,
+      "goal_id": null,
+      "goalName": null
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000083",
+      "category": "schedule",
+      "title": "Travels on Fridays",
+      "body": "Fictional note.",
+      "evidence_from": "2026-10-24",
+      "evidence_to": "2026-11-13",
+      "updated_at": "2026-12-23T07:40:03.375048+00:00",
+      "status": "retired",
+      "retired_reason": "No longer true (fictional).",
+      "goal_id": null,
+      "goalName": null
+    }
+  ]
+}

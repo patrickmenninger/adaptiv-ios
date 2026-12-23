@@ -20,11 +20,15 @@ public struct DayStamp: Sendable, Equatable {
 /// Battery) may be stored. `ViewCache` only accepts types that conform here, so an activity view
 /// cannot be stored by mistake.
 ///
+/// Of Recovery, goals and the coach (decision A5-2) only the three tab views are stored: `/recovery`,
+/// `/goals` and `/coach`. `/recovery/garmin`, every goal, plan, report and proposal page and coach
+/// memory are kept in memory only.
+///
 /// No history, activity, exercise, record or session view is stored either (decision A4-4): `/history`,
 /// `/history/garmin`, `/activities`, `/activities/:id`, `/exercises`, `/exercises/:id`, `/records` and
 /// `/sessions/:id`.
 public protocol CacheableView: APIView, Equatable {
-    /// A fixed file name of letters only.
+    /// A fixed file name of letters only. A `ViewVariant` adds a suffix to it.
     static var cacheKey: String { get }
     /// For this long after saving, a cached copy is shown without fetching.
     static var freshness: TimeInterval { get }
@@ -41,6 +45,38 @@ extension HomeViewData: CacheableView {
     /// The web app's fresh time for Home (rule P34-3).
     public static var freshness: TimeInterval { 15 * 60 }
     public var dayStamp: DayStamp? { DayStamp(today: today, timezone: timezone) }
+}
+
+/// One of several answers a view has, told apart by its query. Each is stored under its own name, so
+/// that one is never shown for another.
+public struct ViewVariant<View: CacheableView>: Sendable, Equatable {
+    /// Letters and digits only.
+    let name: String
+    let query: [URLQueryItem]
+}
+
+extension ViewVariant where View == RecoveryViewData {
+    public static func range(_ range: RecoveryRange) -> Self {
+        Self(name: String(range.rawValue), query: ViewRequest<RecoveryViewData>.recovery(range).query)
+    }
+}
+
+// The web app's fresh times (`VIEW_POLICY`). Recovery, goals and the coach have no `dayStamp`: their
+// answers do not hold both a `today` and a timezone, and the web app treats them the same way.
+
+extension RecoveryViewData: CacheableView {
+    public static var cacheKey: String { "recovery" }
+    public static var freshness: TimeInterval { 10 * 60 }
+}
+
+extension GoalsViewData: CacheableView {
+    public static var cacheKey: String { "goals" }
+    public static var freshness: TimeInterval { 60 * 60 }
+}
+
+extension CoachViewData: CacheableView {
+    public static var cacheKey: String { "coach" }
+    public static var freshness: TimeInterval { 60 * 60 }
 }
 
 extension SettingsViewData: CacheableView {

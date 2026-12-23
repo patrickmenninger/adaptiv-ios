@@ -15,6 +15,10 @@ workouts are found from the list answers. `catalog.json` is cut to its first 40 
 
 The dates are those of the recording day, so tests that compare them change when the files are recorded again.
 
+The recovery, goal, plan and coach files need adaptiv's `supabase/seed-parity.sql` on top of the demo
+seed. The ids of the goals, proposals and reports are found from the list answers; `proposal-*.json` are one of
+each kind of change, and `plan-review*.json` a reviewable, a stale and an unreadable plan.
+
 Cases the seed does not have (missing data, unknown values, a running session) are made in the tests by
 editing these files in memory, not stored here.
 

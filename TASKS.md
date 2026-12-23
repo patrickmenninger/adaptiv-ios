@@ -285,12 +285,14 @@ Decisions (user, 2026-12-23):
 
 **Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-147.
 
-### T-140 Data layer, fixtures and mock server — IN PROGRESS
+### T-140 Data layer, fixtures and mock server — IN REVIEW (CI)
 - **Scope:** models, requests and write bodies for `/recovery`, `/recovery/garmin`, `/goals…`, `/coach…`, `/plan-requests…`, `/plans/:id/cancel`, `/plan-proposals…`; recorder cases, fixtures, mock routes; cache rules (A5-2).
 - **Acceptance:** every endpoint decodes from a recorded fixture and with missing values as nil; unknown server values do not fail a decode; every write body equals `docs/api.md` (lower-case ids, explicit nulls); fixtures hold synthetic data only.
 - **Excluded:** screens, display logic, navigation.
+- **Result (Opus):** diff read against `docs/api.md`; 578 Swift tests (Windows) and 38 script tests pass. 23 new fixtures from the synthetic seed; none of the older ones was recorded again.
+- **For later tasks:** Recovery is cached per range (`ViewVariant`); a plan with a kind of workout this build does not know has no `plan`, so it must never be acceptable; the mock knows only the recorded ids.
 
-### T-141 Recovery — NOT STARTED
+### T-141 Recovery — IN PROGRESS
 - **Scope:** the Recovery screen: sleep, HRV, tiles, today's values, trends beside training load, 7/30/90 days, metrics Garmin does not provide.
 - **Acceptance:** for 14 seeded days every chart series equals the view JSON; gaps stay gaps; a night sits on its wake-up date; Garmin scores are labelled; a failed training load leaves the rest.
 

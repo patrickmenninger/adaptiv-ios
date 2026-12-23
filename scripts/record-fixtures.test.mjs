@@ -55,7 +55,7 @@ test("arguments", () => {
 test("records only views", () => {
   for (const { path, file } of ENDPOINTS) {
     assert.match(path, /^\/v1\/views\//);
-    assert.match(file, /^[a-z-]+\.json$/);
+    assert.match(file, /^[a-z0-9-]+\.json$/);
   }
 });
 
@@ -109,8 +109,55 @@ function fakeTraining(path, { noHr = true } = {}) {
   return undefined;
 }
 
+/** The goal, plan and coach views of the fake API; undefined for any other path. */
+function fakeCoaching(path, { stale = true } = {}) {
+  const proposal = (status, diff, extra = {}) => ({
+    state: "proposal", proposal: { status }, diff, canApprove: status === "pending", blockers: [], affectedWorkouts: [], ...extra,
+  });
+  const revise = (changes, replacement) => ({ ok: true, type: "revise", items: [{ changes, replacement }] });
+  const proposals = {
+    edit: proposal("pending", revise([1], {})),
+    change: proposal("pending", revise([1], null)),
+    remove: proposal("pending", { ok: true, type: "remove" }),
+    add: proposal("pending", { ok: true, type: "create" }),
+    stuck: proposal("pending", revise([1], null), { canApprove: false, blockers: ["changed"] }),
+    done: proposal("applied", null, { affectedWorkouts: [{}] }),
+  };
+  const reviews = {
+    n1: { proposal: { id: "n1" }, reviewable: true, stale: null, plan: { milestones: [{}] }, superseded: { trimmed: [], removed: [] } },
+    n2: { reviewable: true, stale: stale ? {} : null, plan: { milestones: [] }, superseded: { trimmed: [{}], removed: [] } },
+    n3: { reviewable: false, stale: null, plan: null, superseded: null },
+  };
+  const goals = {
+    g1: { plan: {}, request: null },
+    g2: { plan: null, request: { status: "pending", proposal_id: null } },
+    g3: { plan: null, request: { status: "proposed", proposal_id: "n1" } },
+  };
+  if (path === "/v1/views/goals") return { goals: Object.keys(goals).map((id) => ({ id })) };
+  if (path === "/v1/views/coach") {
+    const row = (id, type = "move_workout") => ({ id, change_type: type });
+    return {
+      pending: [row("stuck"), ...["n1", "n2", "n3"].map((id) => row(id, "new_plan")), ...["edit", "change", "remove", "add"].map((id) => row(id))],
+      decided: [row("done")],
+      blocked: { stuck: "changed" },
+    };
+  }
+  if (path === "/v1/views/coach/reports") return { rows: [{ id: "short" }, { id: "long" }] };
+  let id = /^\/v1\/views\/goals\/([^/]+)$/.exec(path)?.[1];
+  if (id) return goals[id];
+  id = /^\/v1\/views\/goals\/([^/]+)\/plan$/.exec(path)?.[1];
+  if (id) return { state: id === "g1" ? "form" : "request_open" };
+  id = /^\/v1\/views\/goals\/[^/]+\/plan\/(.+)$/.exec(path)?.[1];
+  if (id) return reviews[id];
+  id = /^\/v1\/views\/coach\/proposals\/(.+)$/.exec(path)?.[1];
+  if (id) return id.startsWith("n") ? { state: "plan_review", proposalId: id, goalId: "g3" } : proposals[id];
+  id = /^\/v1\/views\/coach\/reports\/(.+)$/.exec(path)?.[1];
+  if (id) return { report: { body_md: id === "long" ? "# long report" : "" } };
+  return undefined;
+}
+
 /** A fake API holding the least the recorder needs. */
-function fakeApi({ linked = true, repeat = true, noHr = true } = {}) {
+function fakeApi({ linked = true, repeat = true, noHr = true, stale = true } = {}) {
   const entries = [
     entry("s1", "2026-03-03", "strength"),
     entry("c1", "2026-03-02", "cardio"),
@@ -122,7 +169,7 @@ function fakeApi({ linked = true, repeat = true, noHr = true } = {}) {
   const asked = [];
   const get = async (path) => {
     asked.push(path);
-    const training = fakeTraining(path, { noHr });
+    const training = fakeTraining(path, { noHr }) ?? fakeCoaching(path, { stale });
     if (training) return training;
     if (path === "/v1/views/catalog") return { items: Array.from({ length: CATALOG_LIMIT + 5 }, (_, i) => ({ i })) };
     if (path.startsWith("/v1/views/calendar?view=month&date=")) return { entries: [] };
@@ -186,6 +233,26 @@ test("finds the history, activity, exercise and session ids", async () => {
   assert.equal(gps.lat.length, SAMPLE_LIMIT);
   assert.equal(gps.t_s.length, SAMPLE_LIMIT);
   assert.equal(gps.laps.length, 1);
+});
+
+test("finds the goal, plan, proposal and report ids", async () => {
+  const rows = await collect(fakeApi().get);
+  const paths = Object.fromEntries(rows.map((row) => [row.file, row.path]));
+  assert.equal(paths["recovery-7.json"], "/v1/views/recovery?range=7");
+  assert.equal(paths["goal-with-plan.json"], "/v1/views/goals/g1");
+  assert.equal(paths["goal-with-request.json"], "/v1/views/goals/g2");
+  assert.equal(paths["goal-with-review.json"], "/v1/views/goals/g3");
+  assert.equal(paths["plan-request-form.json"], "/v1/views/goals/g1/plan");
+  assert.equal(paths["plan-request-open.json"], "/v1/views/goals/g2/plan");
+  assert.equal(paths["plan-review.json"], "/v1/views/goals/g3/plan/n1");
+  assert.equal(paths["plan-review-stale.json"], "/v1/views/goals/g3/plan/n2");
+  assert.equal(paths["plan-review-unreadable.json"], "/v1/views/goals/g3/plan/n3");
+  for (const [file, id] of [["edit", "edit"], ["revise", "change"], ["remove", "remove"], ["create", "add"], ["blocked", "stuck"], ["decided", "done"], ["plan", "n1"]]) {
+    assert.equal(paths[`proposal-${file}.json`], `/v1/views/coach/proposals/${id}`, file);
+  }
+  assert.equal(paths["coach-report.json"], "/v1/views/coach/reports/long");
+  assert.equal(new Set(rows.map((row) => row.file)).size, rows.length);
+  await assert.rejects(collect(fakeApi({ stale: false }).get), /supersedes phases/);
 });
 
 test("names the missing case", async () => {

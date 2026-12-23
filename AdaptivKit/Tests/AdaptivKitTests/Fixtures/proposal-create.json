@@ -1,0 +1,73 @@
+{
+  "state": "proposal",
+  "proposal": {
+    "id": "5eed0000-0000-4000-8000-000000000608",
+    "change_type": "extend_plan",
+    "classification": "major",
+    "status": "pending",
+    "rationale": "Fictional rationale for extend plan.",
+    "created_at": "2026-12-23T06:08:03.375048+00:00",
+    "decided_at": null,
+    "decision_note": null,
+    "applied_revision": null
+  },
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "targets": [],
+  "policyRules": [
+    {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+    },
+    {
+      "id": "change_type_eligible",
+      "passed": false,
+      "reason": "Fictional policy reason"
+    }
+  ],
+  "diff": {
+    "ok": true,
+    "type": "create",
+    "workouts": [
+      {
+        "kind": "cardio",
+        "scheduled_date": "2027-01-08",
+        "title": "Parity Extension Run",
+        "planned_duration_s": 1800,
+        "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+        "sport": "run",
+        "steps": [
+          {
+            "step_type": "active",
+            "duration_s": 1800
+          }
+        ]
+      },
+      {
+        "kind": "cardio",
+        "scheduled_date": "2027-01-09",
+        "title": "Parity Extension Ride",
+        "planned_duration_s": 3600,
+        "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+        "sport": "bike",
+        "steps": [
+          {
+            "step_type": "active",
+            "duration_s": 3600
+          }
+        ]
+      }
+    ]
+  },
+  "exercises": [],
+  "blockers": [],
+  "canApprove": true,
+  "canReject": true,
+  "affectedWorkouts": []
+}

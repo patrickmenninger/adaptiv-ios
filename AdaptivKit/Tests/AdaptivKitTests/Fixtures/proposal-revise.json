@@ -1,0 +1,82 @@
+{
+  "state": "proposal",
+  "proposal": {
+    "id": "5eed0000-0000-4000-8000-000000000604",
+    "change_type": "replace_exercise",
+    "classification": "minor",
+    "status": "pending",
+    "rationale": "Fictional rationale for replace exercise.",
+    "created_at": "2026-12-23T06:04:03.375048+00:00",
+    "decided_at": null,
+    "decision_note": null,
+    "applied_revision": null
+  },
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "targets": [
+    "5eed0000-0000-4000-8000-000000000030"
+  ],
+  "policyRules": [
+    {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+    },
+    {
+      "id": "change_type_eligible",
+      "passed": true,
+      "reason": "Fictional policy reason"
+    }
+  ],
+  "diff": {
+    "ok": true,
+    "type": "revise",
+    "items": [
+      {
+        "workoutId": "5eed0000-0000-4000-8000-000000000030",
+        "title": "Parity Target Strength",
+        "date": "2026-12-26",
+        "changes": [
+          {
+            "label": "Exercise swapped",
+            "before": "Barbell Row",
+            "after": "Pull-ups"
+          }
+        ],
+        "replacement": null
+      }
+    ]
+  },
+  "exercises": [
+    {
+      "id": "3bc85be7-839b-4c69-806e-0079b4fbf4ac",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "instructions": null
+    },
+    {
+      "id": "987bd382-cc83-45ac-bc03-b587a9303b4d",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "instructions": null
+    },
+    {
+      "id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "instructions": null
+    }
+  ],
+  "blockers": [],
+  "canApprove": true,
+  "canReject": true,
+  "affectedWorkouts": []
+}

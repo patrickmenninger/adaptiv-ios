@@ -1,0 +1,18 @@
+{
+  "state": "form",
+  "goal": {
+    "id": "0de0c0de-0000-4000-8000-000000000001",
+    "name": "Half Ironman",
+    "goal_type": "half_ironman",
+    "start_date": null,
+    "target_date": "2027-03-01"
+  },
+  "questionnaireVersion": 2,
+  "initial": {
+    "target_mode": "event",
+    "event_date": "2027-03-01"
+  },
+  "prefilledFrom": "goal",
+  "today": "2026-12-23",
+  "minEventDate": "2026-12-24"
+}

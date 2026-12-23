@@ -65,11 +65,17 @@ public enum ViewEvent<View: CacheableView>: Sendable, Equatable {
 public struct ViewLoader<View: CacheableView>: Sendable {
     private let api: APIClient
     private let cache: ViewCache
+    private let variant: ViewVariant<View>?
     private let now: @Sendable () -> Date
 
-    public init(api: APIClient, cache: ViewCache, now: @escaping @Sendable () -> Date = { Date() }) {
+    /// - Parameter variant: Which of the view's answers is loaded, such as Recovery's range.
+    public init(
+        api: APIClient, cache: ViewCache, variant: ViewVariant<View>? = nil,
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) {
         self.api = api
         self.cache = cache
+        self.variant = variant
         self.now = now
     }
 
@@ -84,13 +90,13 @@ public struct ViewLoader<View: CacheableView>: Sendable {
     ) async {
         // Taken before the request, so an answer that arrives after a sign-out is not stored.
         let ticket = await cache.ticket(for: userId)
-        if let ticket, let cached = await cache.read(View.self, ticket: ticket) {
+        if let ticket, let cached = await cache.read(View.self, variant: variant, ticket: ticket) {
             await apply(.cached(cached))
             if cached.isFresh && !force { return }
         }
         await apply(.fetching)
         do {
-            let (value, data) = try await api.fetch(View.self)
+            let (value, data) = try await api.fetch(View.self, query: variant?.query ?? [])
             try Task.checkCancellation()
             if let ticket {
                 guard await cache.isCurrent(ticket) else {
@@ -98,7 +104,7 @@ public struct ViewLoader<View: CacheableView>: Sendable {
                     return
                 }
                 do {
-                    try await cache.store(data, as: View.self, ticket: ticket)
+                    try await cache.store(data, as: View.self, variant: variant, ticket: ticket)
                 } catch {
                     onCacheFailure(error)
                 }

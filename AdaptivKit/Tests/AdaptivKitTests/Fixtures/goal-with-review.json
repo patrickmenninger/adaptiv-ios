@@ -1,0 +1,65 @@
+{
+  "today": "2026-12-23",
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km"
+  },
+  "goal": {
+    "id": "5eed0000-0000-4000-8000-000000000011",
+    "name": "Parity Autumn 10k",
+    "goal_type": "5k_10k",
+    "priority": "secondary",
+    "status": "active",
+    "start_date": null,
+    "target_date": "2027-03-23",
+    "notes": "Fictional goal with a proposed plan to review.",
+    "updated_at": "2026-12-23T07:40:03.375048+00:00",
+    "goal_milestones": [
+      {
+        "id": "6c8556af-e825-4238-8806-a96915fe69d3",
+        "date": "2027-02-06",
+        "kind": "race",
+        "name": "Parity tune-up 5 km",
+        "notes": null,
+        "goal_id": "5eed0000-0000-4000-8000-000000000011"
+      }
+    ],
+    "target_metrics": {
+      "target_finish_time_s": 2700
+    },
+    "image": {
+      "src": "/goals/5k-10k-default-v1.webp",
+      "alt": "Runners on a stadium track"
+    }
+  },
+  "role": "secondary",
+  "primaries": [
+    {
+      "id": "0de0c0de-0000-4000-8000-000000000001",
+      "name": "Half Ironman",
+      "priority": "primary",
+      "status": "active",
+      "start_date": null,
+      "target_date": "2027-03-01"
+    }
+  ],
+  "primaryWithPlan": {
+    "name": "Half Ironman"
+  },
+  "progress": {
+    "daysToTarget": 90,
+    "milestonesTotal": 1,
+    "milestonesPast": 0
+  },
+  "goalOpen": true,
+  "request": {
+    "id": "5eed0000-0000-4000-8000-000000000091",
+    "status": "proposed",
+    "feedback": null,
+    "proposal_id": "5eed0000-0000-4000-8000-000000000700"
+  },
+  "startState": null,
+  "showPlanRequest": true,
+  "plan": null
+}

@@ -149,3 +149,40 @@ public struct IDName: Sendable, Equatable, Identifiable, Decodable {
     public let id: UUID
     public let name: String
 }
+
+public enum GoalStatus: String, Hashable, Sendable {
+    case active, paused, completed, archived
+}
+
+public enum GoalPriority: String, Hashable, Sendable {
+    case primary, secondary
+}
+
+/// The kind of change a coach proposal makes.
+public enum ChangeType: String, Hashable, Sendable {
+    case reduceVolume = "reduce_volume"
+    case reduceIntensity = "reduce_intensity"
+    case swapWorkouts = "swap_workouts"
+    case moveWorkout = "move_workout"
+    case replaceExercise = "replace_exercise"
+    case addWorkout = "add_workout"
+    case removeWorkout = "remove_workout"
+    case editWorkout = "edit_workout"
+    case newPlan = "new_plan"
+    case extendPlan = "extend_plan"
+}
+
+public enum ProposalClassification: String, Hashable, Sendable {
+    case minor, major
+}
+
+public enum ProposalStatus: String, Hashable, Sendable {
+    case pending
+    case autoApplied = "auto_applied"
+    case approved, rejected, applied, failed, superseded, expired
+}
+
+/// The state of a plan request.
+public enum RequestStatus: String, Hashable, Sendable {
+    case pending, claimed, proposed, accepted, rejected, failed, cancelled
+}
