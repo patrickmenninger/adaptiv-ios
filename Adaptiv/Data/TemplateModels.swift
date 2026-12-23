@@ -39,19 +39,24 @@ final class TemplateActionModel {
     var failure: String?
 
     /// - Returns: the running session, or nil with `failure` set.
-    func start(_ id: UUID, api: APIClient, changes: DataChanges) async -> UUID? {
+    func start(_ id: UUID, api: APIClient, logs: SessionLogStore, changes: DataChanges) async -> UUID? {
         guard running == nil else { return nil }
         running = .start
         failure = nil
         defer { running = nil }
 
         do throws(WriteFailure) {
-            return try await api.startTemplate(id).sessionId
+            let sessionId = try await api.startTemplate(id).sessionId
+            logs.noteStarted(sessionId)
+            return sessionId
         } catch {
             var message = error.userFacingError.message
             if case .uncertain = error {
                 do {
-                    if let session = StartRules.started(try await api.activeSession()) { return session }
+                    if let session = StartRules.started(try await api.activeSession()) {
+                        logs.noteStarted(session)
+                        return session
+                    }
                     message = StartRules.notStarted
                 } catch {
                     message = StartRules.unsure

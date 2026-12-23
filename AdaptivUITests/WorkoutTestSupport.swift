@@ -43,3 +43,12 @@ extension UITestCase {
         item.tap()
     }
 }
+
+extension UITestCase {
+    /// The logger's "Workout options". A toolbar menu may not carry its identifier.
+    var loggerMenu: XCUIElement {
+        app.navigationBars.buttons.matching(
+            NSPredicate(format: "identifier == %@ OR label == %@", AccessibilityID.loggerOptions, "Workout options")
+        ).firstMatch
+    }
+}

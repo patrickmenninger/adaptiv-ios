@@ -14,11 +14,11 @@ private let blocks = [serverBlock(10, exercise: 100, planned: 20, position: 0)]
 
 private func server(
     blocks server: [SessionBlock] = blocks, plan planned: [LivePlanBlock] = [plan], logged: [LoggedSet] = [],
-    exerciseNotes: [UUID: String] = [:], deviations: [Deviation] = []
+    exerciseNotes: [UUID: String] = [:], deviations: [Deviation] = [], unit: WeightUnit = .kg
 ) -> ServerLogState {
     ServerLogState(
         sessionId: u(1), blocks: server, plan: planned, logged: logged, exerciseNotes: exerciseNotes,
-        deviations: deviations, unit: .kg)
+        deviations: deviations, unit: unit)
 }
 
 private func initial() -> SessionLog { SessionLog.initial(server(), now: now) }
@@ -82,9 +82,9 @@ struct SessionLogInitialTests {
         #expect(log.blocks[0].notes == "Seat at 4")
         let own = [serverBlock(10, exercise: 100, planned: 20, position: 0, notes: "Mine")]
         #expect(SessionLog.initial(server(blocks: own, exerciseNotes: prefill), now: now).blocks[0].notes == "Mine")
-        #expect(log.finishLog(unit: .kg).blocks[0].notes == "Seat at 4")
+        #expect(log.finishLog().blocks[0].notes == "Seat at 4")
         log.setBlockNote(u(10), "  ")
-        #expect(log.finishLog(unit: .kg).blocks[0].notes == nil)
+        #expect(log.finishLog().blocks[0].notes == nil)
     }
 }
 
@@ -155,10 +155,10 @@ struct SessionLogCodingTests {
 
     @Test func aStrengthLogNeverSendsSteps() {
         var log = initial()
-        #expect(log.finishLog(unit: .kg, steps: []).steps == nil)
+        #expect(log.finishLog(steps: []).steps == nil)
         log.steps = [step]
-        #expect(log.finishLog(unit: .kg).steps == nil)
-        #expect(log.finishLog(unit: .kg, steps: []).steps == [])
+        #expect(log.finishLog().steps == nil)
+        #expect(log.finishLog(steps: []).steps == [])
     }
 }
 
@@ -282,14 +282,14 @@ struct SessionLogFinishPayloadTests {
     private let at2 = moment("2026-11-03T10:15:00Z")
 
     @Test func emitsOnlyLoggedRowsInOrderWithKgWeights() {
-        var log = initial()
+        var log = SessionLog.initial(server(unit: .lb), now: now)
         log.logRow(u(10), u(31), setId: u(71), now: at2)
         log.logRow(u(10), u(30), setId: u(70), now: at1)
         log.addRow(u(10), LogRow(key: u(80), setId: u(72), reps: "10", weight: "225", loggedAt: Instant(at2)))
         log.addRow(u(10), LogRow(key: u(81), reps: "10"))
         log.addBlocks([logBlock(11, exercise: 101, notes: "  felt good  ")])
         log.notes = SessionNotesInput(feeling: 4, notes: "  hello  ")
-        let sent = log.finishLog(unit: .lb)
+        let sent = log.finishLog()
         #expect(sent.blocks.map(\.id) == [u(10), u(11)])
         #expect(sent.blocks.map(\.position) == [0, 1])
         #expect(sent.blocks[0].sets.map(\.id) == [u(70), u(71), u(72)])
@@ -313,14 +313,14 @@ struct SessionLogFinishPayloadTests {
         log.addDeviation(LogDeviation(id: u(50), kind: .other, reason: "  "))
         log.pause(now: at1, serverStatus: .inProgress)
         log.resume(now: at2, serverStatus: .inProgress)
-        let sent = log.finishLog(unit: .kg)
+        let sent = log.finishLog()
         #expect(sent.blocks[0].sets[0].weightKg == 102.5)
         #expect(sent.deviations[0].reason == nil)
         #expect(sent.events == [LogEvent(event: .pause, at: Instant(at1)), LogEvent(event: .resume, at: Instant(at2))])
     }
 
     @Test func sendsAnEmptyCardioLog() {
-        let sent = SessionLog.initial(server(blocks: [], plan: []), now: now).finishLog(unit: .kg)
+        let sent = SessionLog.initial(server(blocks: [], plan: []), now: now).finishLog()
         #expect(sent == FinishLog())
     }
 
@@ -328,7 +328,7 @@ struct SessionLogFinishPayloadTests {
         var log = initial()
         log.logRow(u(10), u(30), setId: u(70), now: at1)
         log.patchRow(u(10), u(30)) { $0.reps = "abc" }
-        #expect(!FinishCheck.problems(log.finishLog(unit: .kg)).isEmpty)
+        #expect(!FinishCheck.problems(log.finishLog()).isEmpty)
     }
 
     /// Not in the web app, which sends 0 reps.
@@ -337,7 +337,7 @@ struct SessionLogFinishPayloadTests {
             sessionId: u(1), savedAt: Instant(logging: moment("2026-11-03T10:00:00Z")),
             blocks: [logBlock(1, [logRow(11, logged: true, reps: " ", weight: "80")])])
         #expect(
-            FinishCheck.message(log.finishLog(unit: .kg), unit: .kg)
+            FinishCheck.message(log.finishLog(), unit: .kg)
                 == "Exercise 1, set 1: reps must be a whole number from 0 to 1000")
     }
 
@@ -345,13 +345,13 @@ struct SessionLogFinishPayloadTests {
         var log = initial()
         log.addBlocks([logBlock(11, exercise: 101), logBlock(12, exercise: 102)])
         log.createSuperset([u(10), u(12)], id: u(90))
-        let sent = log.finishLog(unit: .kg)
+        let sent = log.finishLog()
         #expect(sent.blocks.map(\.id) == [u(10), u(12), u(11)])
         #expect(sent.blocks.map(\.supersetId) == [u(90), u(90), nil])
         #expect(FinishCheck.problems(sent).isEmpty)
         log.removeFromSuperset(u(12))
-        #expect(log.finishLog(unit: .kg).blocks.allSatisfy { $0.supersetId == nil })
-        #expect(FinishCheck.problems(log.finishLog(unit: .kg)).isEmpty)
+        #expect(log.finishLog().blocks.allSatisfy { $0.supersetId == nil })
+        #expect(FinishCheck.problems(log.finishLog()).isEmpty)
     }
 
     @Test func aTwoMemberSupersetDissolvesAndAGroupMovesTogether() {
@@ -361,7 +361,7 @@ struct SessionLogFinishPayloadTests {
         #expect(log.blocks.map(\.id) == [u(10), u(11), u(12)])
         log.moveBlock(u(10), by: 1)
         #expect(log.blocks.map(\.id) == [u(11), u(12), u(10)])
-        #expect(FinishCheck.problems(log.finishLog(unit: .kg)).isEmpty)
+        #expect(FinishCheck.problems(log.finishLog()).isEmpty)
         log.removeBlock(u(11))
         #expect(log.blocks.map(\.supersetId) == [nil, nil])
     }
@@ -416,7 +416,7 @@ struct SessionLogReplaceTests {
         replace(&log)
         #expect(log.blocks.map(\.supersetId) == [u(90), u(90), u(90), nil])
         log.logRow(u(10), u(30), setId: u(70), now: start)
-        let sent = log.finishLog(unit: .kg)
+        let sent = log.finishLog()
         #expect(sent.deviations[0].details == details)
         #expect(FinishCheck.problems(sent).isEmpty)
     }

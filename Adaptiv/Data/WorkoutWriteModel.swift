@@ -21,7 +21,8 @@ final class WorkoutWriteModel {
 
     /// The caller tells `DataChanges` about a saved write once it has left what must not reload.
     func perform(
-        _ command: WorkoutCommand, userId: String, api: APIClient, workout: WorkoutModel, changes: DataChanges
+        _ command: WorkoutCommand, userId: String, api: APIClient, logs: SessionLogStore,
+        workout: WorkoutModel, changes: DataChanges
     ) async -> WorkoutWriteResult {
         guard running == nil else { return .failed }
         running = command
@@ -30,6 +31,7 @@ final class WorkoutWriteModel {
 
         do throws(WriteFailure) {
             let sessionId = try await send(command, id: workout.id, api: api)
+            if let sessionId { logs.noteStarted(sessionId) }
             if case .delete = command {
                 workout.markDeleted()
             } else {
@@ -47,6 +49,7 @@ final class WorkoutWriteModel {
                     workout.markDeleted()
                 }
             }
+            if case .done(let started?) = result { logs.noteStarted(started) }
             if result == .failed {
                 failure = Failure(command: command, message: error.userFacingError.message)
             }

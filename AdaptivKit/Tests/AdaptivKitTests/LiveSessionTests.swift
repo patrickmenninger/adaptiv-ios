@@ -129,7 +129,7 @@ struct SessionWriteTests {
         log.logRow(u(10), u(31), setId: UUID(uuidString: "ABCDEF00-0000-4000-8000-000000000071") ?? UUID(), now: start)
         log.pause(now: start, serverStatus: .inProgress)
         log.addDeviation(LogDeviation(id: u(50), kind: .other, details: ["b": .int(2), "a": .string("x")]))
-        let body = FinishBody(outcome: .completed, log: log.finishLog(unit: .lb))
+        let body = FinishBody(outcome: .completed, log: log.finishLog())
         let id = "00000000-0000-4000-8000-000000000"
         let at = "2026-12-22T17:00:00.000000Z"
         let expected = [

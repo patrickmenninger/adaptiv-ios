@@ -14,13 +14,14 @@ struct SetLoggerTests {
         }
     }
 
-    private func log(_ blocks: [LogBlock]) -> SessionLog {
-        SessionLog(sessionId: u(1), savedAt: Instant(now), blocks: blocks)
+    private func log(_ blocks: [LogBlock], unit: WeightUnit = .kg) -> SessionLog {
+        SessionLog(
+            sessionId: u(1), savedAt: Instant(now), unit: unit, exercises: library.map(LogExercise.init),
+            blocks: blocks)
     }
 
-    private func tick(_ log: inout SessionLog, _ block: Int, _ row: Int, unit: WeightUnit = .kg) -> SetLogger.Outcome {
-        SetLogger.logSet(
-            &log, blockId: u(block), rowKey: u(row), unit: unit, library: library, setId: u(70), now: now)
+    private func tick(_ log: inout SessionLog, _ block: Int, _ row: Int) -> SetLogger.Outcome {
+        SetLogger.logSet(&log, blockId: u(block), rowKey: u(row), setId: u(70), now: now)
     }
 
     private func row(_ key: Int, _ reps: String = "5", _ weight: String = "100", _ rpe: String = "") -> LogRow {
@@ -48,8 +49,7 @@ struct SetLoggerTests {
         _ = tick(&value, 1, 11)
         let before = value
         let later = SetLogger.logSet(
-            &value, blockId: u(1), rowKey: u(11), unit: .kg, library: library, setId: u(71),
-            now: now.addingTimeInterval(30))
+            &value, blockId: u(1), rowKey: u(11), setId: u(71), now: now.addingTimeInterval(30))
         #expect(later == .alreadyLogged)
         #expect(value == before)
     }
@@ -110,6 +110,38 @@ struct SetLoggerTests {
         value.restTimer = RestTimer(endsAtMs: 1, total: 1)
         #expect(tick(&value, 1, 11) == .logged(.init(rest: nil, nextLabel: "", unitFinished: true)))
         #expect(value.restTimer == nil)
+    }
+
+    /// The weight is checked and sent in the unit it was typed in.
+    @Test func readsWeightsInTheLogsUnit() {
+        var pounds = log([logBlock(1, [row(11, "5", "2000")], exercise: 1001)], unit: .lb)
+        guard case .logged = tick(&pounds, 1, 11) else {
+            Issue.record("Not logged")
+            return
+        }
+        #expect(pounds.finishLog().blocks[0].sets[0].weightKg == 907.18)
+        var kilos = log([logBlock(1, [row(11, "5", "2000")], exercise: 1001)])
+        #expect(tick(&kilos, 1, 11) == .refused("Weight must be 0 to 1,000 kg"))
+    }
+
+    /// What the "Log set" intent does: the log is read from disk and nothing else is known.
+    @Test func logsASetFromTheStoredLogAlone() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("adaptiv-intent-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try SessionLogStore(directory: directory)
+            .write(log([logBlock(1, [row(11), row(12)], exercise: 1001)]), now: now)
+
+        let store = SessionLogStore(directory: directory)
+        let outcome = try store.update(u(1), now: now) {
+            SetLogger.logSet(&$0, blockId: u(1), rowKey: u(11), now: now)
+        }
+        guard case .logged(let logged) = outcome else {
+            Issue.record("Not logged")
+            return
+        }
+        #expect(logged.rest?.total == 150 && logged.rest?.name == "Bench Press")
+        #expect(logged.nextLabel == "Bench Press · Set 2 of 2")
     }
 
     @Test func untickingStopsItsOwnTimerOnly() {

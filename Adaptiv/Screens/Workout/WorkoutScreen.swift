@@ -178,7 +178,8 @@ struct WorkoutScreen: View {
         guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
         Task {
             let result = await writer.perform(
-                command, userId: userId, api: dependencies.api, workout: model, changes: changes)
+                command, userId: userId, api: dependencies.api, logs: dependencies.logs, workout: model,
+                changes: changes)
             guard case .done(let sessionId) = result else {
                 // The workout is gone, so the screen says so and no popup stays over it.
                 if model.state.value == nil {

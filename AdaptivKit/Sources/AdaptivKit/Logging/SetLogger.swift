@@ -53,23 +53,23 @@ public enum SetLogger {
         rpe >= 1 && rpe <= 10 && (rpe * 2).truncatingRemainder(dividingBy: 1) == 0
     }
 
-    /// Logs the row that is named, never another: validates it, records it, and starts the rest.
+    /// Logs the row that is named, never another: validates it, records it, and starts the rest. It needs
+    /// only the log, so it works without the server.
     public static func logSet(
-        _ log: inout SessionLog, blockId: UUID, rowKey: UUID, unit: WeightUnit, library: [PickerExercise],
-        setId: UUID = UUID(), now: Date
+        _ log: inout SessionLog, blockId: UUID, rowKey: UUID, setId: UUID = UUID(), now: Date
     ) -> Outcome {
         guard let block = log.block(blockId), let row = log.row(blockId, rowKey) else { return .notFound }
         if row.isLogged { return .alreadyLogged }
         if log.removals.isRemoved(block) || log.removals.isRemoved(row) { return .notFound }
         do {
-            _ = try validate(row, unit: unit)
+            _ = try validate(row, unit: log.unit)
         } catch {
             return .refused(error.message)
         }
         log.logRow(blockId, rowKey, setId: setId, now: now)
         log.lastBlockId = blockId
 
-        let exercises = Dictionary(library.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let exercises = Dictionary(log.exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let removed = log.removals
         let next = NextSet.label(log.blocks, justLogged: blockId, removed: removed) {
             exercises[$0.exerciseId]?.name ?? "Exercise"

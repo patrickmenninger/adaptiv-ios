@@ -67,14 +67,21 @@ enum UITestMode {
         URL.applicationSupportDirectory.appending(path: "ViewCache-uitest", directoryHint: .isDirectory)
     }
 
+    private static var logDirectory: URL {
+        URL.applicationSupportDirectory.appending(path: "SessionLogs-uitest", directoryHint: .isDirectory)
+    }
+
+    private static let logs = SessionLogStore(directory: logDirectory)
+
     /// Once per launch, however often the dependencies are built.
     private static let resetIfAsked: Void = {
         guard environment["ADAPTIV_UITEST_RESET"] == "1" else { return }
         UserDefaults.standard.removeObject(forKey: KeyNoticeDismissal.defaultsKey)
         do {
             try KeychainSessionStore(account: keychainAccount).clear()
-            if FileManager.default.fileExists(atPath: cacheDirectory.path) {
-                try FileManager.default.removeItem(at: cacheDirectory)
+            for directory in [cacheDirectory, logDirectory]
+            where FileManager.default.fileExists(atPath: directory.path) {
+                try FileManager.default.removeItem(at: directory)
             }
         } catch {
             fatalError("UI-test reset failed: \(error)")
@@ -112,6 +119,7 @@ enum UITestMode {
                 transport: URLSessionTransport(timeout: 600, protocolClasses: [UITestURLProtocol.self]),
                 sessionStore: sessionStore,
                 cacheDirectory: cacheDirectory,
+                logs: logs,
                 cacheClock: { Date().addingTimeInterval(clockOffset) }))
     }
 }

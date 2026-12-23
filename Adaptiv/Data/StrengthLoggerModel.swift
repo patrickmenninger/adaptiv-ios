@@ -1,0 +1,229 @@
+import AdaptivKit
+import Foundation
+import Observation
+import os
+
+/// The strength logger of one running session: its log on this device, the live view it came from and
+/// the one write that sends it. Every change is on disk at once; nothing is sent before Finish.
+@MainActor
+@Observable
+final class StrengthLoggerModel {
+    let sessionId: UUID
+    private(set) var editor: SessionLogEditor?
+    private(set) var live = RemoteState<LiveStrengthView>()
+    /// A log was there and cannot be read: said before a new one is started.
+    private(set) var unreadable: SessionLogStore.Unreadable?
+    /// The stored log could not even be opened; it is left alone.
+    private(set) var storageFailed = false
+    /// Why the last Finish or End early did not happen.
+    private(set) var failure: String?
+    /// The session was finished with another outcome: said before the log is removed.
+    var alreadyFinished: String?
+    private(set) var isSending = false
+    /// Why a set could not be ticked, by row.
+    private(set) var rowErrors: [UUID: String] = [:]
+    var choice: LoggerFocus.OpenChoice?
+    private(set) var performanceFailed = false
+    private var loadedPerformance: [UUID: ExercisePerformance] = [:]
+
+    @ObservationIgnored private let logs: SessionLogStore
+    @ObservationIgnored private var requestedPerformance: Set<UUID> = []
+    /// The refusal of `failure` is about the log, so a change of the log takes it away.
+    @ObservationIgnored private var failureIsAboutLog = false
+    @ObservationIgnored private let logger = Logger(subsystem: "Adaptiv", category: "session-log")
+
+    init(sessionId: UUID, logs: SessionLogStore) {
+        self.sessionId = sessionId
+        self.logs = logs
+    }
+
+    var log: SessionLog? { editor?.log }
+    var saveFailed: Bool { editor?.saveFailed == true }
+
+    var planBlocks: [LivePlanBlock] { live.value?.planBlocks ?? [] }
+
+    var performance: [UUID: ExercisePerformance] {
+        loadedPerformance.merging(live.value?.performance ?? [:]) { _, fromView in fromView }
+    }
+
+    // MARK: - Loading
+
+    /// What this device holds, which needs no server.
+    func openStored() {
+        guard editor == nil, unreadable == nil else { return }
+        do {
+            switch try logs.read(sessionId) {
+            case .log(let log): editor = SessionLogEditor(store: logs, log: log)
+            case .unreadable(let reason, _): unreadable = reason
+            case .none: break
+            }
+            storageFailed = false
+        } catch {
+            logger.error("Reading a log failed: \(String(describing: type(of: error)), privacy: .public)")
+            storageFailed = true
+        }
+    }
+
+    /// - Returns: false when the server says that this session is no longer a running strength workout.
+    func load(api: APIClient) async -> Bool {
+        openStored()
+        let request = live.begin()
+        do {
+            let data = try await api.read(ViewRequest<SessionViewData>.session(sessionId))
+            try Task.checkCancellation()
+            guard case .live(.strength(let view)) = data else { return false }
+            live.succeed(view, request: request)
+            openStored()
+            if editor != nil {
+                edit { $0.refresh(from: view) }
+            } else if unreadable == nil, !storageFailed {
+                create(from: view)
+            }
+        } catch {
+            live.fail(UserFacingError(error), request: request)
+        }
+        await loadPerformance(api: api)
+        return true
+    }
+
+    private func initialLog(_ view: LiveStrengthView) -> SessionLog {
+        SessionLog.initial(ServerLogState(view), startedHere: logs.wasStartedHere(sessionId), now: Date())
+    }
+
+    private func create(from view: LiveStrengthView) {
+        // Before the store is asked: what it calls back must not call it again.
+        let new = initialLog(view)
+        do {
+            switch try logs.loadOrCreate(sessionId, now: Date(), make: { new }) {
+            case .log(let log): editor = SessionLogEditor(store: logs, log: log)
+            case .unreadable(let reason, _): unreadable = reason
+            case .some(.none), nil: break
+            }
+        } catch {
+            logger.error("Saving a new log failed: \(String(describing: type(of: error)), privacy: .public)")
+            editor = SessionLogEditor(store: logs, log: new, saveFailed: true)
+        }
+    }
+
+    /// After the athlete has been told that the old log cannot be read.
+    func startNewLog() {
+        guard let view = live.value, unreadable != nil else { return }
+        var new = SessionLogEditor(store: logs, log: initialLog(view), saveFailed: true)
+        new.edit(now: Date()) { _ in }
+        editor = new
+        unreadable = nil
+    }
+
+    /// Takes what was logged beside this screen, such as from the Lock Screen.
+    func reloadLog() {
+        editor?.reload()
+    }
+
+    /// Earlier sets of exercises the view holds none for.
+    private func loadPerformance(api: APIClient) async {
+        guard let log else { return }
+        let missing = PreviousSets.missingIds(
+            log.blocks.map(\.exerciseId), known: Set(performance.keys), requested: requestedPerformance)
+        guard !missing.isEmpty else { return }
+        let asked = Array(missing.prefix(50))
+        requestedPerformance.formUnion(asked)
+        do {
+            let view = try await api.read(
+                ViewRequest<PerformanceViewData>.performance(session: sessionId, exercises: asked))
+            loadedPerformance.merge(view.performance) { _, new in new }
+            performanceFailed = false
+        } catch {
+            requestedPerformance.subtract(asked)
+            if UserFacingError(error) != nil { performanceFailed = true }
+        }
+    }
+
+    // MARK: - Editing
+
+    @discardableResult
+    func edit<Result>(_ change: (inout SessionLog) -> Result) -> Result? {
+        // Nothing is changed while the log is on its way: it would not be in what was sent.
+        guard !isSending, var current = editor else { return nil }
+        let before = current.log
+        let result = current.edit(now: Date(), change)
+        editor = current
+        if failureIsAboutLog, current.log != before { failure = nil }
+        return result
+    }
+
+    /// A typed value of a set.
+    func patch(_ blockId: UUID, _ rowKey: UUID, _ change: (inout LogRow) -> Void) {
+        rowErrors[rowKey] = nil
+        edit { $0.patchRow(blockId, rowKey, change) }
+    }
+
+    /// The check of a set: logs an open row, unlogs a logged one.
+    /// - Returns: why the set cannot be logged.
+    @discardableResult
+    func toggle(_ blockId: UUID, _ rowKey: UUID) -> String? {
+        guard let row = log?.row(blockId, rowKey) else { return nil }
+        if row.isLogged {
+            edit { SetLogger.unlogSet(&$0, blockId: blockId, rowKey: rowKey) }
+            return nil
+        }
+        let outcome = edit { SetLogger.logSet(&$0, blockId: blockId, rowKey: rowKey, now: Date()) }
+        switch outcome {
+        case .refused(let message):
+            rowErrors[rowKey] = message
+            return message
+        case .logged(let logged):
+            rowErrors[rowKey] = nil
+            // The open card moves on to the next exercise.
+            if logged.unitFinished { choice = nil }
+        case .alreadyLogged, .notFound, nil:
+            break
+        }
+        return nil
+    }
+
+    // MARK: - Finishing
+
+    /// Sends the whole log. Safe to repeat, so a failed try can be made again.
+    /// - Returns: whether the session is finished and its log removed from this device.
+    func finish(_ outcome: FinishOutcome, reason: String?, api: APIClient, changes: DataChanges) async -> Bool {
+        guard !isSending, editor != nil else { return false }
+        // A save that failed earlier is tried again first.
+        if saveFailed { edit { _ in } }
+        guard let log else { return false }
+        failure = nil
+        failureIsAboutLog = false
+
+        let body: FinishBody
+        do throws(SessionFinish.Refusal) {
+            body = try SessionFinish.body(log, outcome: outcome, reason: reason)
+        } catch {
+            failure = error.message
+            failureIsAboutLog = true
+            return false
+        }
+
+        isSending = true
+        defer { isSending = false }
+        do throws(WriteFailure) {
+            let result = try await api.finishSession(sessionId, body)
+            if let message = SessionFinish.alreadyFinished(sent: outcome, stored: result.status) {
+                alreadyFinished = message
+                return false
+            }
+            logs.finished(sessionId)
+            changes.changed()
+            return true
+        } catch {
+            failure = SessionFinish.failureMessage(error)
+            // The session may be finished or gone: the running workout is read again.
+            if error.requiresReload { changes.changed() }
+            return false
+        }
+    }
+
+    /// The athlete has read that the session was finished before.
+    func dropLog(changes: DataChanges) {
+        logs.finished(sessionId)
+        changes.changed()
+    }
+}

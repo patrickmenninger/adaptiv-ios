@@ -4,7 +4,8 @@ import XCTest
 /// large text.
 final class HomeUITests: UITestCase {
     private static let liftId = "40de002f-f8b4-4901-9dbc-ba43e5992124"
-    private static let sessionId = "00000000-0000-4000-8000-0000000000aa"
+    /// The session of "session-live-strength".
+    private static let sessionId = "00000000-0000-4000-8000-000000009001"
 
     private var recovery: XCUIElement { app.buttons[AccessibilityID.recoveryHero] }
     private var reviewRow: XCUIElement { app.buttons[AccessibilityID.reviewRow] }
@@ -138,8 +139,7 @@ final class HomeUITests: UITestCase {
         openTab("More")
         require(bar, "workout bar on More")
         bar.tap()
-        require(element(containing: "Log it in the web app for now."), "workout in progress screen")
-        require(app.buttons[AccessibilityID.sessionDiscard], "discard button")
+        require(app.buttons[AccessibilityID.loggerFinish], "the logger")
         requireGone(bar, "workout bar on its own screen")
         snap("49-workout-in-progress")
     }

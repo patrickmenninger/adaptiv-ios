@@ -204,11 +204,11 @@ public struct FinishLog: Sendable, Equatable, Encodable {
 }
 
 extension SessionLog {
-    /// Only logged rows become sets; positions count from 0; blank notes and reasons are `null`; an
-    /// untouched loaded weight keeps its exact kg, else the typed value is converted. Cleared reps are not a
-    /// number, which the check refuses; the web app sends 0. `steps` are the
-    /// session's final step rows, sent only when the log has its own.
-    public func finishLog(unit: WeightUnit, steps finalSteps: [FinishStep]? = nil) -> FinishLog {
+    /// Weights are read in the log's unit. Only logged rows become sets; positions count from 0; blank notes
+    /// and reasons are `null`; an untouched loaded weight keeps its exact kg, else the typed value is
+    /// converted. Cleared reps are not a number, which the check refuses; the web app sends 0. `steps` are
+    /// the session's final step rows, sent only when the log has its own.
+    public func finishLog(steps finalSteps: [FinishStep]? = nil) -> FinishLog {
         func text(_ value: String?) -> String? {
             let trimmed = jsTrim(value ?? "")
             return trimmed.isEmpty ? nil : trimmed

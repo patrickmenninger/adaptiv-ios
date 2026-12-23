@@ -44,6 +44,65 @@ public struct LogEvent: Sendable, Equatable, Codable {
     }
 }
 
+/// The name and library rest of an exercise in the log, so that a set can be logged without the server.
+public struct LogExercise: Sendable, Equatable, Identifiable, Codable {
+    public var id: UUID
+    public var name: String
+    public var defaultRestS: Int?
+
+    public init(id: UUID, name: String, defaultRestS: Int? = nil) {
+        self.id = id
+        self.name = name
+        self.defaultRestS = defaultRestS
+    }
+
+    public init(_ exercise: PickerExercise) {
+        self.init(id: exercise.id, name: exercise.name, defaultRestS: exercise.defaultRestS)
+    }
+}
+
+/// What the logger's header needs of the session, as the server last said it.
+public struct LogSessionInfo: Sendable, Equatable, Codable {
+    public struct Event: Sendable, Equatable, Codable {
+        public var event: String
+        public var at: Instant
+
+        public init(event: String, at: Instant) {
+            self.event = event
+            self.at = at
+        }
+    }
+
+    public var isStrength: Bool
+    /// The profile's timezone, in which the start is dated.
+    public var timezone: String?
+    /// The plan's title; nil without a plan.
+    public var title: String?
+    public var startedAt: Instant
+    public var isPaused: Bool
+    /// The server's own start, pause and resume.
+    public var events: [Event]
+
+    public init(
+        isStrength: Bool, timezone: String? = nil, title: String? = nil, startedAt: Instant,
+        isPaused: Bool = false, events: [Event] = []
+    ) {
+        self.isStrength = isStrength
+        self.timezone = timezone
+        self.title = title
+        self.startedAt = startedAt
+        self.isPaused = isPaused
+        self.events = events
+    }
+
+    init(isStrength: Bool, timezone: String, title: String?, session: SessionInfo, events: [SessionEvent]) {
+        self.init(
+            isStrength: isStrength, timezone: timezone, title: title, startedAt: session.startedAt,
+            isPaused: session.status.value == .paused,
+            events: events.map { Event(event: $0.event.rawValue, at: $0.at) })
+    }
+}
+
 /// What the live view holds of the server's state: the starting point of a log.
 public struct ServerLogState: Sendable, Equatable {
     public var sessionId: UUID
@@ -55,11 +114,13 @@ public struct ServerLogState: Sendable, Equatable {
     public var exerciseNotes: [UUID: String]
     public var deviations: [Deviation]
     public var unit: WeightUnit
+    public var exercises: [LogExercise]
+    public var info: LogSessionInfo?
 
     public init(
         sessionId: UUID, blocks: [SessionBlock] = [], plan: [LivePlanBlock] = [], logged: [LoggedSet] = [],
         notes: SessionNotesInput = SessionNotesInput(), exerciseNotes: [UUID: String] = [:],
-        deviations: [Deviation] = [], unit: WeightUnit
+        deviations: [Deviation] = [], unit: WeightUnit, exercises: [LogExercise] = [], info: LogSessionInfo? = nil
     ) {
         self.sessionId = sessionId
         self.blocks = blocks
@@ -69,19 +130,25 @@ public struct ServerLogState: Sendable, Equatable {
         self.exerciseNotes = exerciseNotes
         self.deviations = deviations
         self.unit = unit
+        self.exercises = exercises
+        self.info = info
     }
 
     public init(_ view: LiveStrengthView) {
         self.init(
             sessionId: view.session.id, blocks: view.blocks, plan: view.planBlocks, logged: view.sets,
             notes: SessionNotesInput(view.session), exerciseNotes: view.exerciseNotes, deviations: view.deviations,
-            unit: view.units.weight)
+            unit: view.units.weight, exercises: view.library.map(LogExercise.init),
+            info: LogSessionInfo(
+                isStrength: true, timezone: view.timezone, title: view.plan?.title, session: view.session, events: view.events))
     }
 
     public init(_ view: LiveCardioView) {
         self.init(
             sessionId: view.session.id, notes: SessionNotesInput(view.session), deviations: view.deviations,
-            unit: view.units.weight)
+            unit: view.units.weight,
+            info: LogSessionInfo(
+                isStrength: false, timezone: view.timezone, title: view.plan?.title, session: view.session, events: view.events))
     }
 }
 
@@ -91,6 +158,11 @@ public struct SessionLog: Sendable, Equatable, Codable {
     public let sessionId: UUID
     /// Set by the store on every write.
     public var savedAt: Instant
+    /// The unit the weights were typed in. It stays when the profile's unit changes during the workout.
+    public let unit: WeightUnit
+    /// The exercises of the blocks.
+    public var exercises: [LogExercise]
+    public var info: LogSessionInfo?
     /// Empty for cardio.
     public var blocks: [LogBlock]
     public var deviations: [LogDeviation]
@@ -107,12 +179,16 @@ public struct SessionLog: Sendable, Equatable, Codable {
     public var startedHere: Bool
 
     public init(
-        sessionId: UUID, savedAt: Instant, blocks: [LogBlock] = [], deviations: [LogDeviation] = [],
+        sessionId: UUID, savedAt: Instant, unit: WeightUnit = .kg, exercises: [LogExercise] = [],
+        info: LogSessionInfo? = nil, blocks: [LogBlock] = [], deviations: [LogDeviation] = [],
         notes: SessionNotesInput = SessionNotesInput(), events: [LogEvent] = [], rest: [UUID: Int] = [:],
         steps: [DraftStep]? = nil, restTimer: RestTimer? = nil, lastBlockId: UUID? = nil, startedHere: Bool = false
     ) {
         self.sessionId = sessionId
         self.savedAt = savedAt
+        self.unit = unit
+        self.exercises = exercises
+        self.info = info
         self.blocks = blocks
         self.deviations = deviations
         self.notes = notes
@@ -138,18 +214,44 @@ public struct SessionLog: Sendable, Equatable, Codable {
                 plannedSetId: change.plannedSetId, plannedCardioStepId: change.plannedCardioStepId,
                 reason: change.reason, details: change.rawDetails)
         }
+        let used = Set(blocks.map(\.exerciseId))
         return SessionLog(
-            sessionId: server.sessionId, savedAt: Instant(logging: now), blocks: Superset.renumbered(blocks),
-            deviations: deviations, notes: server.notes, startedHere: startedHere)
+            sessionId: server.sessionId, savedAt: Instant(logging: now), unit: server.unit,
+            exercises: server.exercises.filter { used.contains($0.id) }, info: server.info,
+            blocks: Superset.renumbered(blocks), deviations: deviations, notes: server.notes, startedHere: startedHere)
     }
 
     public var removals: Removals { Removals(deviations) }
+
+    public func exercise(_ id: UUID) -> LogExercise? {
+        exercises.first { $0.id == id }
+    }
+
+    /// Keeps what a set of these exercises needs; known ones are renamed.
+    public mutating func remember(_ added: [LogExercise]) {
+        for exercise in added {
+            if let index = exercises.firstIndex(where: { $0.id == exercise.id }) {
+                exercises[index] = exercise
+            } else {
+                exercises.append(exercise)
+            }
+        }
+    }
+
+    /// Takes the names, rest defaults and clock of a freshly loaded live view. What was logged, and the
+    /// unit it was typed in, stay.
+    public mutating func refresh(from view: LiveStrengthView) {
+        guard view.session.id == sessionId else { return }
+        let used = Set(blocks.map(\.exerciseId))
+        remember(view.library.filter { used.contains($0.id) }.map(LogExercise.init))
+        info = ServerLogState(view).info
+    }
 
     // MARK: - Coding
 
     private enum CodingKeys: String, CodingKey {
         case version = "v"
-        case sessionId, savedAt, blocks, deviations, notes, events, rest, steps, restTimer, lastBlockId, startedHere
+        case sessionId, savedAt, unit, exercises, info, blocks, deviations, notes, events, rest, steps, restTimer, lastBlockId, startedHere
     }
 
     /// Rest overrides, edited steps and the timer that cannot be read are dropped and the rest kept.
@@ -161,6 +263,9 @@ public struct SessionLog: Sendable, Equatable, Codable {
         }
         sessionId = try values.decode(UUID.self, forKey: .sessionId)
         savedAt = try values.decode(Instant.self, forKey: .savedAt)
+        unit = try values.decode(WeightUnit.self, forKey: .unit)
+        exercises = try values.decode([LogExercise].self, forKey: .exercises)
+        info = try? values.decode(LogSessionInfo.self, forKey: .info)
         blocks = try values.decode([LogBlock].self, forKey: .blocks)
         deviations = try values.decode([LogDeviation].self, forKey: .deviations)
         notes = try values.decode(SessionNotesInput.self, forKey: .notes)
@@ -180,6 +285,9 @@ public struct SessionLog: Sendable, Equatable, Codable {
         try values.encode(Self.version, forKey: .version)
         try values.encode(sessionId, forKey: .sessionId)
         try values.encode(savedAt, forKey: .savedAt)
+        try values.encode(unit, forKey: .unit)
+        try values.encode(exercises, forKey: .exercises)
+        try values.encodeIfPresent(info, forKey: .info)
         try values.encode(blocks, forKey: .blocks)
         try values.encode(deviations, forKey: .deviations)
         try values.encode(notes, forKey: .notes)

@@ -99,6 +99,18 @@ public final class SessionLogStore: @unchecked Sendable {
         }
     }
 
+    /// Whether this device holds something of a strength session: a log, or one that cannot be read and
+    /// still has to be reported.
+    public func holdsStrengthLog(_ sessionId: UUID) -> Bool {
+        lock.withLock {
+            switch try? load(sessionId) {
+            case .log(let log): log.info?.isStrength == true
+            case .unreadable: true
+            case .some(.none), nil: false
+            }
+        }
+    }
+
     // MARK: - The start mark
 
     /// Records that this device started the session, before there is a log for it.

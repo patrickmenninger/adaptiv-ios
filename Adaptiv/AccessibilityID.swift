@@ -213,4 +213,36 @@ enum AccessibilityID {
 
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
+
+    // The strength logger. `exercise` and `set` are places from 1; `field` is "weight", "reps", "rpe",
+    // "check", "previous", "error" or "remove".
+    static let loggerPause = "logger.pause"
+    static let loggerExercises = "logger.exercises"
+    static let loggerVolume = "logger.volume"
+    static let loggerOptions = "logger.options"
+    static let loggerElsewhere = "logger.elsewhere"
+    static let loggerOffline = "logger.offline"
+    static let loggerSaveFailed = "logger.saveFailed"
+    static let loggerStartNewLog = "logger.startNewLog"
+    static let loggerSessionNotes = "logger.sessionNotes"
+    static let loggerFinish = "logger.finish"
+    static let loggerConfirmFinish = "logger.confirmFinish"
+    static let loggerKeepGoing = "logger.keepGoing"
+    static let loggerEndEarly = "logger.endEarly"
+    static let loggerReason = "logger.reason"
+    static let loggerEndConfirm = "logger.endConfirm"
+    /// A closed exercise.
+    static func loggerClosed(_ exercise: Int) -> String { "logger.closed.\(exercise)" }
+    /// The name of an open one.
+    static func loggerName(_ exercise: Int) -> String { "logger.exercise.\(exercise)" }
+    static func loggerNotes(_ exercise: Int) -> String { "logger.exercise.\(exercise).notes" }
+    static func loggerAddSet(_ exercise: Int) -> String { "logger.exercise.\(exercise).addSet" }
+    static func loggerSet(_ exercise: Int, _ set: Int, _ field: String) -> String {
+        "logger.exercise.\(exercise).set.\(set).\(field)"
+    }
+    /// `field` is "feeling", "fatigue", "rpe" or "pain".
+    static func loggerRating(_ field: String, _ value: Int) -> String { "logger.rating.\(field).\(value)" }
+
+    static let leftoverNotice = "leftover.notice"
+    static let leftoverRemove = "leftover.remove"
 }

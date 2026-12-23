@@ -1,0 +1,92 @@
+import AdaptivKit
+import SwiftUI
+
+/// How the session felt: the web app's "Workout Notes". Tapping the chosen value clears it.
+struct LoggerNotesCard: View {
+    let model: StrengthLoggerModel
+    let log: SessionLog
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Workout Notes")
+                .font(.headline)
+                .foregroundStyle(Theme.foreground)
+                .accessibilityAddTraits(.isHeader)
+            ratings(
+                "Feeling", "feeling", 1...5, selected: log.notes.feeling, text: SessionText.feeling,
+                spoken: SessionText.feeling
+            ) { notes, value in notes.feeling = value }
+            ratings(
+                "Fatigue", "fatigue", 1...5, selected: log.notes.fatigue, text: { String($0) },
+                spoken: SessionText.fatigue
+            ) { notes, value in notes.fatigue = value }
+            ratings(
+                effortTitle, "rpe", 1...10, selected: wholeEffort, text: { String($0) }, spoken: { "RPE \($0)" }
+            ) { notes, value in notes.perceivedEffortRpe = value.map(Double.init) }
+            ratings(
+                "Pain", "pain", 0...5, selected: log.notes.painLevel, text: { String($0) }, spoken: SessionText.pain
+            ) { notes, value in notes.painLevel = value }
+            Text("General Notes")
+                .font(.subheadline)
+                .foregroundStyle(Theme.muted)
+                .accessibilityHidden(true)
+            TextField("Add any additional notes about the workout...", text: general, axis: .vertical)
+                .font(.footnote)
+                .lineLimit(1...8)
+                .builderInput()
+                .accessibilityLabel("General notes")
+                .accessibilityIdentifier(AccessibilityID.loggerSessionNotes)
+        }
+        .padding(12)
+        .card()
+    }
+
+    private var wholeEffort: Int? {
+        log.notes.perceivedEffortRpe.flatMap { $0 == $0.rounded() ? Int($0) : nil }
+    }
+
+    /// A half step, set elsewhere, has no button and is named here.
+    private var effortTitle: String {
+        guard let rpe = log.notes.perceivedEffortRpe, wholeEffort == nil else { return "Session RPE" }
+        return "Session RPE (\(LoggerText.number(rpe)))"
+    }
+
+    private var general: Binding<String> {
+        Binding(
+            get: { log.notes.notes ?? "" },
+            set: { value in model.edit { $0.notes.notes = value.isEmpty ? nil : value } }
+        ).limited(to: FinishCheck.sessionNote)
+    }
+
+    private func ratings(
+        _ title: String, _ field: String, _ range: ClosedRange<Int>, selected: Int?, text: @escaping (Int) -> String,
+        spoken: @escaping (Int) -> String, set: @escaping (inout SessionNotesInput, Int?) -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(Theme.muted)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 4)], spacing: 4) {
+                ForEach(Array(range), id: \.self) { value in
+                    let isOn = selected == value
+                    Button {
+                        model.edit { set(&$0.notes, isOn ? nil : value) }
+                    } label: {
+                        Text(text(value))
+                            .font(.subheadline.weight(isOn ? .bold : .regular))
+                            .foregroundStyle(isOn ? Theme.onWorkout : Theme.foreground)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .background(isOn ? Theme.structure : Theme.cell, in: Capsule())
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(title): \(spoken(value))")
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    .accessibilityIdentifier(AccessibilityID.loggerRating(field, value))
+                }
+            }
+        }
+    }
+}

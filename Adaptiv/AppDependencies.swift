@@ -8,15 +8,19 @@ struct AppDependencies: Sendable {
     let auth: AuthClient
     let api: APIClient
     let cache: ViewCache
+    /// The logs of running workouts: one instance in the app, shared with whatever else logs a set.
+    let logs: SessionLogStore
 
     init(
         configuration: BundledConfiguration,
         transport: any HTTPTransport,
         sessionStore: any SessionStore,
         cacheDirectory: URL,
+        logs: SessionLogStore,
         cacheClock: @escaping @Sendable () -> Date = { Date() }
     ) {
         environment = configuration.environment
+        self.logs = logs
         let auth = AuthClient(
             configuration: configuration.configuration, store: sessionStore, transport: transport)
         self.auth = auth
@@ -33,6 +37,10 @@ struct AppDependencies: Sendable {
             })
     }
 
+    /// Beside the view cache, not in it: signing out clears that, and a log is kept (A3-5).
+    static let liveLogs = SessionLogStore(
+        directory: URL.applicationSupportDirectory.appending(path: "SessionLogs", directoryHint: .isDirectory))
+
     static func live() -> Result<AppDependencies, ConfigurationError> {
         #if DEBUG
         // UI tests replace the server, the stored session and the cache. Not in Release builds.
@@ -48,7 +56,8 @@ struct AppDependencies: Sendable {
                 sessionStore: KeychainSessionStore(
                     account: "supabase-\(configuration.environment.rawValue)"),
                 cacheDirectory: URL.applicationSupportDirectory
-                    .appending(path: "ViewCache", directoryHint: .isDirectory))
+                    .appending(path: "ViewCache", directoryHint: .isDirectory),
+                logs: liveLogs)
         }
     }
 }

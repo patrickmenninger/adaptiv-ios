@@ -140,9 +140,9 @@ jobs:
       matrix:
         # A push runs light mode only. Dark mode and large text run once per milestone (`full`).
         appearance: ${{ fromJSON(inputs.full && '["light", "dark"]' || '["light"]') }}
-        # Five groups at the same time. `screens` is everything that is in no other group, so a new
+        # Seven groups at the same time. `screens` is everything that is in no other group, so a new
         # test class always runs.
-        group: [foundation, training, workouts, builders, library, screens]
+        group: [foundation, training, workouts, builders, library, logging, screens]
     steps:
       - uses: actions/checkout@v4
 
@@ -197,13 +197,15 @@ jobs:
           workouts="ActivityLinkUITests"
           builders="BuilderUITests CardioBuilderUITests TemplateUITests"
           library="ExerciseUITests FinishedWorkoutUITests"
+          logging="LoggerUITests"
           case "$GROUP" in
             foundation) select=only; classes="$foundation" ;;
             training) select=only; classes="$training" ;;
             workouts) select=only; classes="$workouts" ;;
             builders) select=only; classes="$builders" ;;
             library) select=only; classes="$library" ;;
-            screens) select=skip; classes="$foundation $training $workouts $builders $library" ;;
+            logging) select=only; classes="$logging" ;;
+            screens) select=skip; classes="$foundation $training $workouts $builders $library $logging" ;;
             *) echo "ERROR: unknown test group $GROUP" >&2; exit 1 ;;
           esac
           selection=()
