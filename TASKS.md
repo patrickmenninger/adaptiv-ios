@@ -18,7 +18,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | DONE (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks passed, confirmed by the user; run before A3, user decision) |
-| A5 | adaptiv-ios | Recovery, goals and coach | IN REVIEW (built and checked 2026-12-23 on `milestone/A5-recovery-coach`; merge, release and device checks need the user; run ahead of A3 and B6, user decision) |
+| A5 | adaptiv-ios | Recovery, goals and coach | IN REVIEW (2026-12-23; merged into `main`, released as 0.1.7 for dev; device checks open; run ahead of A3 and B6, user decision) |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
 
@@ -319,7 +319,7 @@ Decisions (user, 2026-12-23):
 - **Acceptance:** all change types render; a blocked proposal cannot be approved but can be rejected; a lost answer is checked by reading again, never resent.
 - **Differences from the PWA:** own wording for an unknown change or state, lost answers and a plan whose goal cannot be named; `canApprove` and `canReject` are obeyed too; a leave guard; no "View the workout" link after a lost answer; the first blocker is not bold.
 
-### T-147 Close-out (Opus) — IN REVIEW (user: merge, release, device checks)
+### T-147 Close-out (Opus) — IN REVIEW (user: device checks)
 - **Scope:** the full UI run with its screenshots reviewed, plan §0.3, A5 porting tests (chart values, gaps, overnight sleep, audit rows of approve and reject equal the PWA's from the same reset), docs. Merge, release and device checks need the user.
 - **A5 porting tests:**
   - For 14 seeded days every chart series equals the recovery view JSON (`seededSeriesEqualTheView`), a night without data is a gap, and an overnight sleep sits on its wake-up date: pass.
@@ -329,6 +329,7 @@ Decisions (user, 2026-12-23):
 - **adaptiv,** which A5 does not change, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`, without its comparison with real values, which the copy does not have) pass; 3691 web tests pass, 2 are skipped and 1 fails, the known `report-markdown` speed test (1206 ms against 1000 under load; it passes alone). In `api/` typecheck, build and 620 unit tests pass. The API bundle is 1,899,065 B of the free plan's 2 MB.
 - **Local database** (reset with the user's approval): `supabase test db` (2386 tests), the `api/` local tests (133) and the function smoke test pass. It was left with fresh demo data.
 - **Fixed here:** the plan review and, at large text, the proposal page froze while scrolling. Both pages were lazy stacks; they no longer are, and both pass in the full run. The root cause is not proven (CI kept no trace of the hang). Also: the status in three columns and a cut-off sheet title.
+- **Released (2026-12-23):** with the user's approval, `main` fast-forwarded to `7ad1721` and Adaptiv 0.1.7 published for dev. The published ipa holds the dev API URL and no UI-test mock, and the SideStore source offers 0.1.7.
 - **Not run:** the app beside the PWA in a browser, iOS 18 (the simulators run iOS 26), and everything that needs a phone.
 - **No UI test:** lost answers and conflicts on proposals, the hand-over from a proposal to the plan review, the leave guards. The app's write models have no unit tests. The 90-day charts have no mock data, and scrolling a 24-week plan was not tried.
 - **Follow-up:** `GoalsUITests` hard-codes the fixture's `updated_at`, so recording that fixture again breaks it.
