@@ -361,11 +361,13 @@ Decisions (user, 2026-12-23):
 - **Acceptance:** a decode test per endpoint, including missing and unknown values; write bodies equal `docs/api.md` (explicit nulls, `updated_at` sent back unchanged); CSV bytes are returned untouched with the server's file name; sync and export have a long timeout and a sync is never resent; a new token appears in no description or log and cannot be cached; none of the new views is stored in `ViewCache`.
 - **Result:** `50d8dda`. 745 Swift tests and 38 script tests pass; Build (all six light UI groups) and Secret scan are green. `ExerciseUITests.testEditAndArchive` failed once and passed on its automatic second attempt; T-150 changes no exercise code.
 
-### T-151 Weekly widget — IN PROGRESS
+### T-151 Weekly widget — DONE
 - **Scope:** the week summary in the App Group, written by the app; the medium widget in place of the spike; a Widgets page with a live preview.
 - **Acceptance:** numbers, percent, rings and texts equal the PWA's code for 3 seeded weeks and the "+N untimed" and part-finished cases; a past week is never shown as this week, also across time zones; sign-out clears it; a failed load keeps the last numbers; loading and error states on the page.
+- **Result:** `8b343fc`. 764 Swift tests pass, with the PWA code's texts and rings for four seeded and five made-up weeks (`week-widget-expected.json`). Build (all six light UI groups) and Secret scan are green; the preview screenshot was reviewed. Two UI tests passed only on their second attempt: the simulator timed out taking a screenshot in two jobs at the same minute.
+- **To check on the device (T-155):** the size of the smallest text on the Home Screen, a tinted Home Screen, the numbers after a restart, and that the App Group works there.
 
-### T-152 Settings form — NOT STARTED
+### T-152 Settings form — IN PROGRESS
 - **Scope:** profile, units, timezone, week start, max heart rate, thresholds, theme; date pickers follow the profile's week start (A2 follow-up).
 - **Acceptance:** the PWA's checks and wording; an untouched threshold is sent back as stored; a conflict asks for a reload; a stored timezone the device does not know is kept; a saved change reaches every screen.
 
