@@ -245,11 +245,14 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Added (Opus):** "Log set" is ignored for 1.5 s after another press of the activity took effect, so that a double tap never logs the next set. Tapping the activity opens the running workout (`adaptiv://session/<id>`, not registered as a scheme).
 - **Result (Opus):** diff and screenshots 200, 203–205 and 208–212 reviewed, T-125's two layout fixes with them; 837 Swift and 37 script tests pass locally; CI green on `7a2310f`, all eight UI groups. Three tests, each the first to run in its group, failed on simulator timeouts of 34–82 s and passed on their repeat. The UI tests press the real button on the real Lock Screen view drawn inside the app; the locked phone, a killed app and opening by a tap need the device check. The minimal island's countdown was centred after that run, so T-127's CI checks it.
 
-### T-127 Cardio Live Activity — IN REVIEW
+### T-127 Cardio Live Activity — DONE (2026-12-23)
 - **Scope:** the current step with its countdown and target, a Next intent, and the notification at the end of a timed step.
 - **Acceptance:** app, activity and notification always agree on the step, also after a kill; Next on the last step does nothing harmful; pausing does not cancel the step alarm (PWA rule).
+- **Result (Opus):** diff and screenshots 182–189, 200, 204, 205, 208, 209 and 211–217 reviewed; 866 Swift and 37 script tests pass; CI green on `289decf` (51434710983, no test repeated), secret scan included. The step's alert also comes while the workout is paused, since the step's countdown runs on. Steps finished from the Lock Screen while the steps are being edited stay as they were.
+- **Fixed after the screenshots:** "left" and "in step" stood far from the countdown; checked in T-129's full run.
+- **Known limit:** if the app is killed between moving a step and rescheduling its alert, the old alert can still come.
 
-### T-128 Editing finished workouts — IN PROGRESS
+### T-128 Editing finished workouts — IN REVIEW
 - **Scope:** on the finished page: results, notes and time; copy the workout; save it as a general workout.
 - **Acceptance:** each saves through the API, shows errors, and refreshes what it changed; Garmin values are not editable.
 - **Added before the start (Opus):** "Save as a general workout" is new, the PWA has none. It opens the general workout builder filled in by the rules of the server's copy (strength: what was logged as targets; cardio: the steps), so that the user checks and names it before it is saved; no API change.

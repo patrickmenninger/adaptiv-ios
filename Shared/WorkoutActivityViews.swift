@@ -226,17 +226,32 @@ enum ActivitySport {
 /// while the workout is paused. Only for a started step.
 struct ActivityStepClock: View {
     let step: WorkoutActivityContent.Step
+    /// Adds "left" or "in step".
+    var isLabelled = false
 
     var body: some View {
         if let since = step.since {
-            if let endsAt = step.endsAt {
-                Text(timerInterval: since...max(since, endsAt), countsDown: true)
-                    .monospacedDigit()
+            if isLabelled {
+                // One text: a timer reserves room for hours, which would push a separate label away.
+                Text("\(clock(since)) \(label)")
             } else {
-                Text(timerInterval: since...since.addingTimeInterval(172_800), countsDown: false)
-                    .monospacedDigit()
+                clock(since)
             }
         }
+    }
+
+    private func clock(_ since: Date) -> Text {
+        if let endsAt = step.endsAt {
+            return Text(timerInterval: since...max(since, endsAt), countsDown: true).monospacedDigit()
+        } else {
+            return Text(timerInterval: since...since.addingTimeInterval(172_800), countsDown: false).monospacedDigit()
+        }
+    }
+
+    private var label: Text {
+        Text(step.endsAt == nil ? "in step" : "left")
+            .font(.footnote.weight(.bold))
+            .foregroundStyle(ActivityColor.muted)
     }
 }
 
@@ -363,20 +378,11 @@ struct ActivityStepBlock: View {
                 .minimumScaleFactor(0.6)
                 .accessibilityIdentifier(ActivityIdentifier.stepDone)
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                ActivityStepClock(step: step)
-                    .font(.largeTitle.weight(.heavy))
-                    .foregroundStyle(ActivityColor.text)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    // A timer text takes all the width it is offered.
-                    .frame(maxWidth: 130, alignment: .leading)
-                Text(step.endsAt == nil ? "in step" : "left")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(ActivityColor.muted)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
+            ActivityStepClock(step: step, isLabelled: true)
+                .font(.largeTitle.weight(.heavy))
+                .foregroundStyle(ActivityColor.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
     }
 }

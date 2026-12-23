@@ -101,15 +101,25 @@ How planning works (A2):
 - **Kept in memory only:** Calendar, workout and general workout answers, since they hold training that came from Garmin.
 
 How history and activities work (A4):
-- **Read-only results:** `SessionScreen` shows the running workout, or the finished-workout page of any other session. Editing results is A3.
+- **Read-only results:** `SessionScreen` shows the running workout, or the finished-workout page of any other session. Its notes, results and times can be changed (A3); Garmin's values cannot.
 - **Rules in AdaptivKit:** charts, route, records, reps and labels are ports of the PWA's code; `ActivityParityTests` compares the activity page with the PWA's own rendered page.
 - **Kept in memory only:** no A4 view conforms to `CacheableView`.
+
+How logging works (A3):
+- **The log is a file:** `SessionLogStore` (AdaptivKit) keeps one log per running session in the app's container, readable after the first unlock, left out of backups and without Garmin data. Every change is written at once, so a killed app loses nothing. The log stays until the workout is finished or discarded.
+- **One write at the end:** nothing is sent while logging, except cardio results on "Save results". Finish sends the whole log in one transactional write that is safe to repeat; a failed Finish keeps the log.
+- **Other devices:** a running session that this device did not start shows a warning, since its log may be elsewhere.
+- **Finished workouts:** notes save as they are typed, one save at a time, newest value last (`NotesAutosave`). Unsaved input is held in memory only. A copy is never sent twice. "Save as a general workout" fills in the builder and is saved from there.
 
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.
 - **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that updates the local log on the device, like ticking the set in the app; nothing is sent until Finish. While resting, the same activity shows the rest countdown (one activity per workout).
 - **Cardio intervals:** each step's countdown ticks on its own. A local notification fires when a timed step ends, and the user taps Next (in the app or on the activity, a `LiveActivityIntent`) to advance, as in the PWA. Steps do not advance by themselves while the phone is locked: that would need an iPhone `HKWorkoutSession`, and HealthKit was dropped (user decision, 2026-12-23).
+- **One source:** the log is the only state, the running rest and step included. `WorkoutCoordinator` follows the store and derives the activity and the pending alert from it (`WorkoutOutside`, AdaptivKit), so a change made in the app, by a button or found after a relaunch ends up the same.
+- **Buttons:** the intents run in the app's process and change the log through the coordinator, also after the app was killed. "Log set" and Next carry what the activity showed, so an outdated button changes nothing, and a second tap within 1.5 s is ignored.
+- **Opening the app:** a tap opens `adaptiv://session/<id>`; the scheme is not registered with iOS, so that no other app can use it.
+- **Limits:** iOS ends an activity after 8 hours and the app does not restart it. An activity that the user swipes away stays away for that workout.
 
 ## 7. Backend notes (Supabase Edge Function, D-4)
 
