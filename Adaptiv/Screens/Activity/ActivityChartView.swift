@@ -1,7 +1,6 @@
 import AdaptivKit
 import Charts
 import SwiftUI
-import UIKit
 
 /// One recorded series over time. A tap or a sideways drag reads a moment; a vertical drag scrolls.
 struct ActivityChartView: View {
@@ -82,22 +81,7 @@ struct ActivityChartView: View {
                     }
                 }
         }
-        .chartOverlay { proxy in
-            GeometryReader { geometry in
-                Rectangle()
-                    .fill(.clear)
-                    .contentShape(Rectangle())
-                    .onTapGesture { location in
-                        // A second tap on the moment shown hides it.
-                        let index = sampleIndex(at: location, proxy: proxy, geometry: geometry)
-                        selected = index == selected ? nil : index
-                    }
-                    .gesture(
-                        SidewaysDrag { location in
-                            selected = sampleIndex(at: location, proxy: proxy, geometry: geometry)
-                        })
-            }
-        }
+        .chartScrub(selected: $selected) { chart.nearestIndex(t: $0) }
     }
 
     @ChartContentBuilder private func line(_ segment: [ActivityChart.Point], part: Int) -> some ChartContent {
@@ -129,45 +113,5 @@ struct ActivityChartView: View {
                     .foregroundStyle(Theme.structureText)
             }
         }
-    }
-
-    private func sampleIndex(at location: CGPoint, proxy: ChartProxy, geometry: GeometryProxy) -> Int? {
-        guard let anchor = proxy.plotFrame else { return nil }
-        let frame = geometry[anchor]
-        let x = min(max(location.x - frame.minX, 0), frame.width)
-        guard let moment = proxy.value(atX: x, as: Double.self) else { return nil }
-        return chart.nearestIndex(t: moment)
-    }
-}
-
-/// A drag that starts sideways. SwiftUI's own drag gesture would stop the page from scrolling.
-private struct SidewaysDrag: UIGestureRecognizerRepresentable {
-    let moved: (CGPoint) -> Void
-
-    func makeUIGestureRecognizer(context: Context) -> SidewaysPanRecognizer {
-        let recognizer = SidewaysPanRecognizer(target: nil, action: nil)
-        recognizer.delegate = recognizer
-        return recognizer
-    }
-
-    func handleUIGestureRecognizerAction(_ recognizer: SidewaysPanRecognizer, context: Context) {
-        switch recognizer.state {
-        case .began, .changed: moved(context.converter.localLocation)
-        default: break
-        }
-    }
-}
-
-private final class SidewaysPanRecognizer: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        let speed = velocity(in: view)
-        return abs(speed.x) > abs(speed.y)
-    }
-
-    /// The page's swipe back waits until this drag has failed, which a vertical one does at once.
-    func gestureRecognizer(
-        _ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer
-    ) -> Bool {
-        other is UIPanGestureRecognizer && !(other.view is UIScrollView)
     }
 }

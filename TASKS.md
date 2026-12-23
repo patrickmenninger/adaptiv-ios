@@ -292,11 +292,11 @@ Decisions (user, 2026-12-23):
 - **Result (Opus):** diff read against `docs/api.md`; 578 Swift tests (Windows) and 38 script tests pass. 23 new fixtures from the synthetic seed; none of the older ones was recorded again.
 - **For later tasks:** Recovery is cached per range (`ViewVariant`); a plan with a kind of workout this build does not know has no `plan`, so it must never be acceptable; the mock knows only the recorded ids.
 
-### T-141 Recovery — IN PROGRESS
+### T-141 Recovery — IN REVIEW (CI)
 - **Scope:** the Recovery screen: sleep, HRV, tiles, today's values, trends beside training load, 7/30/90 days, metrics Garmin does not provide.
 - **Acceptance:** for 14 seeded days every chart series equals the view JSON; gaps stay gaps; a night sits on its wake-up date; Garmin scores are labelled; a failed training load leaves the rest.
 
-### T-142 Goals — NOT STARTED
+### T-142 Goals — IN PROGRESS
 - **Scope:** list, detail, create, edit, status, make primary, milestones.
 - **Acceptance:** roles, day counts, validation and wording match the PWA; an edit names `expected_updated_at` and a conflict asks for a reload; a create is never sent twice.
 

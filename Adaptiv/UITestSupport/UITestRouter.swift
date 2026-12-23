@@ -104,12 +104,17 @@ struct UITestRouter: Sendable {
     }
 
     /// The 7-day recording for a week, else the 30-day one, saying the range that was asked for. Training
-    /// load is recorded for 30 days only.
+    /// load is recorded for 30 days only, and cut for a week.
     private func recovery(_ name: String, query: [String: String]) -> Answer {
         let range = query["range"].flatMap(Int.init) ?? 30
         let recorded = name == "recovery" && range == 7 ? 7 : 30
         var view = object(fixture("\(name)-\(recorded)"))
         view["range"] = range
+        if let days = view["load"] as? [[String: Any]] {
+            let kept = Array(days.suffix(range))
+            view["load"] = kept
+            view["from"] = kept.first?["date"]
+        }
         return ok(json(view))
     }
 

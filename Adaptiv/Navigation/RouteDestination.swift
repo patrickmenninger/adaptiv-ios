@@ -7,6 +7,9 @@ struct RouteDestination: View {
 
     var body: some View {
         switch route {
+        case .recovery:
+            RecoveryScreen()
+                .activeWorkoutBar()
         case .history:
             HistoryScreen()
                 .activeWorkoutBar()
