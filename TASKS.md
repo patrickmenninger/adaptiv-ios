@@ -209,15 +209,17 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 
 **Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light-mode UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-129 (`full` input).
 
-### T-121 Logging engine — IN REVIEW
+### T-121 Logging engine — DONE (2026-12-23)
 - **Scope:** AdaptivKit only, plus fixtures, recorder rows and mock routes. Live strength and cardio view models (replacing `LiveSessionSummary`), the performance view, the write calls start (if missing), finish, notes, times, cardio results and copy; Swift ports of `src/domain/sessions/` local-log, blocks, superset, next-set, next-set-label, logger-focus, previous, rest, weight-limit, finish-payload and session stats; a file-backed log store.
 - **Excluded:** screens; cardio step editing, live-step text and tracker (T-124); notifications and ActivityKit.
 - **Acceptance:** decode tests for both live modes and missing values; the PWA's test cases for the ported modules pass with the same strings; the finish body matches `docs/api.md` (lower-case UUIDs, explicit `null`, exact kg for untouched weights, `steps` only when edited); a log survives save and load, an unreadable file is reported and not overwritten silently, and an ended session's log cannot come back through a late write.
+- **Result (Opus):** diff reviewed; 641 Swift and 31 script tests pass; CI green on `6a5ad3a`. Cleared reps of a logged set are refused, where the web app sends 0. The live and performance fixtures are hand-made from `api.md`; T-129 compares them with real answers.
 
-### T-122 Strength logger — NOT STARTED
+### T-122 Strength logger — IN PROGRESS
 - **Scope:** the strength screen replaces "in progress" (A2-1): one open exercise, the rest collapsed; sets, reps, weight, RPE, exercise and workout notes, add and remove an extra set, previous performance; pause, finish, end early with a reason, discard; the warning of A3-6.
 - **Excluded:** T-123's exercise changes; the rest timer (T-125).
 - **Acceptance:** nothing is sent until Finish, End early or Discard; a failed finish keeps the log and says so; a refused set is named in plain words; a UI test kills and relaunches the app mid-workout and finds every set and note; loading, empty, error and success states.
+- **Added after T-121 (Opus):** the log also keeps the weight unit, exercise names and library rest defaults, so that a unit change mid-workout cannot misread typed weights and the Live Activity button works offline. Cardio keeps the old "in progress" page until T-124.
 
 ### T-123 Exercise changes — NOT STARTED
 - **Scope:** add, replace and remove exercises; remove a planned set with a reason; undo; supersets; reorder; note a change from the plan; the list of changes; previous performance for exercises added mid-workout.
