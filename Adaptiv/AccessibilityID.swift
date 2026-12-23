@@ -258,6 +258,23 @@ enum AccessibilityID {
     static func planField(_ id: String) -> String { "plan.form.\(id)" }
     static func planOption(_ id: String, _ value: String) -> String { "plan.form.\(id).\(value)" }
 
+    static let planReviewAccept = "plan.review.accept"
+    static let planReviewError = "plan.review.error"
+    static let planReviewNotice = "plan.review.notice"
+    static let planReviewStale = "plan.review.stale"
+    static let planFeedback = "plan.review.feedback"
+    static let planRequestChanges = "plan.review.requestChanges"
+    static let planNote = "plan.review.note"
+    static let planReject = "plan.review.reject"
+    /// `index` is the milestone's place in the plan.
+    static func planMilestone(_ index: Int) -> String { "plan.review.milestone.\(index)" }
+    /// `id` is the planned workout's id in lower case.
+    static func planConflict(_ id: String, replace: Bool) -> String {
+        "plan.review.conflict.\(id).\(replace ? "replace" : "keep")"
+    }
+    /// `start` is the week's first day.
+    static func planWeek(_ start: String) -> String { "plan.review.week.\(start)" }
+
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
 }

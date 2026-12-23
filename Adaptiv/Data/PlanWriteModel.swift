@@ -23,6 +23,9 @@ enum PlanCommand: Sendable {
     case retry(UUID)
     case cancelRequest(UUID)
     case cancelPlan(UUID, PlanCancelBody)
+    case accept(UUID, PlanDecisions)
+    case reject(UUID, PlanRejectBody)
+    case requestChanges(UUID, previousRequest: UUID?, PlanChangesBody)
 
     var write: PlanWrite {
         switch self {
@@ -30,12 +33,15 @@ enum PlanCommand: Sendable {
         case .retry(let id): .retry(id)
         case .cancelRequest(let id): .cancelRequest(id)
         case .cancelPlan(let id, _): .cancelPlan(id)
+        case .accept(let id, _): .accept(id)
+        case .reject(let id, _): .reject(id)
+        case .requestChanges(let id, let previous, _): .requestChanges(id, previousRequest: previous)
         }
     }
 }
 
 /// Sends the writes about a goal's plan. A write is never sent twice, and a plan request may start a
-/// real coach run: after a lost answer the goal is read again, and `PlanWrite` decides.
+/// real coach run: after a lost answer the goal or the review is read again, and `PlanWrite` decides.
 @MainActor
 @Observable
 final class PlanWriteModel {
@@ -74,9 +80,7 @@ final class PlanWriteModel {
             if case .uncertain = error {
                 let write = command.write
                 outcome = .failed(Failure(message: write.unsure))
-                if let view = try? await api.read(ViewRequest<GoalViewData>.goal(goalID)),
-                    let message = write.shown(in: view)
-                {
+                if let message = await Self.found(write, goalID: goalID, api: api) {
                     var offersNewPlan = false
                     if case .cancelPlan = write { offersNewPlan = true }
                     outcome = .done(GoalPageNotice(goalID: goalID, text: message, offersNewPlan: offersNewPlan))
@@ -88,6 +92,19 @@ final class PlanWriteModel {
                 changes.changed()
             }
             return outcome
+        }
+    }
+
+    /// What the server shows of a write whose answer was lost; nil when nothing, or it cannot be read.
+    private static func found(_ write: PlanWrite, goalID: UUID, api: APIClient) async -> String? {
+        switch write {
+        case .accept(let id), .reject(let id):
+            let request = ViewRequest<PlanReviewViewData>.planReview(goalID: goalID, proposalID: id)
+            guard let view = try? await api.read(request) else { return nil }
+            return write.shown(inReview: view)
+        case .request, .retry, .cancelRequest, .cancelPlan, .requestChanges:
+            guard let view = try? await api.read(ViewRequest<GoalViewData>.goal(goalID)) else { return nil }
+            return write.shown(in: view)
         }
     }
 
@@ -108,6 +125,15 @@ final class PlanWriteModel {
             let result = try await api.cancelPlan(id, body)
             return GoalPageNotice(
                 goalID: goalID, text: PlanText.cancelled(skipped: result.skippedWorkouts), offersNewPlan: true)
+        case .accept(let id, let body):
+            _ = try await api.applyPlanProposal(id, body)
+            return GoalPageNotice(goalID: goalID, text: PlanText.applied)
+        case .reject(let id, let body):
+            _ = try await api.rejectPlanProposal(id, body)
+            return GoalPageNotice(goalID: goalID, text: PlanText.rejected)
+        case .requestChanges(let id, _, let body):
+            _ = try await api.requestPlanChanges(id, body)
+            return GoalPageNotice(goalID: goalID, text: PlanText.changesRequested)
         }
     }
 

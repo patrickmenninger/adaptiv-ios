@@ -80,6 +80,20 @@ final class AppNavigator {
         }
     }
 
+    /// Leaves the review of a plan, and the questions under it, for the goal's page.
+    func showGoal(_ goalID: UUID, leaving review: AppRoute) {
+        close(review)
+        close(.planRequest(goalID))
+        let path =
+            switch tab {
+            case .home: homePath
+            case .calendar: calendarPath
+            case .goals: goalsPath
+            case .more: morePath
+            }
+        if path.last != .goal(goalID) { open(.goal(goalID)) }
+    }
+
     /// Opens a screen on the current tab. Calendar and Goals are tabs of their own.
     func open(_ route: AppRoute) {
         switch route {

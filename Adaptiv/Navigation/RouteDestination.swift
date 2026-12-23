@@ -78,6 +78,9 @@ struct RouteDestination: View {
             GoalFormScreen(goalID: id)
         case .planRequest(let id):
             PlanRequestScreen(goalID: id)
+        case .planReview(let goalID, let proposalID):
+            PlanReviewScreen(goalID: goalID, proposalID: proposalID)
+                .id(proposalID)
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()

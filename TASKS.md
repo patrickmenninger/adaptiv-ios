@@ -304,11 +304,11 @@ Decisions (user, 2026-12-23):
 - **Scope:** questionnaire, request states, retry, cancel request, plan card and overview, cancel plan.
 - **Acceptance:** questions, order, visibility and validation equal the PWA's code for all 9 goal types; another `questionnaireVersion` is refused with a message; blank is unanswered, never 0.
 
-### T-144 Plan review — IN PROGRESS
+### T-144 Plan review — IN REVIEW (CI)
 - **Scope:** review page and its week list (shared with T-146), accept, reject, request changes.
 - **Acceptance:** stale, closed and unreadable plans cannot be accepted; decisions equal the PWA's for the same choices; weeks follow `weekStart`.
 
-### T-145 Coach, reviews and memory — NOT STARTED
+### T-145 Coach, reviews and memory — IN PROGRESS
 - **Scope:** Coach page, reviews list and page, Markdown, memory, badge and Home line (A5-1).
 - **Acceptance:** Markdown blocks equal the PWA parser's and are never HTML; every paused reason is shown; memory notes delete once.
 

@@ -1,12 +1,17 @@
 import Foundation
 
 /// A write about a plan or its request. It is never sent again by itself: after a lost answer the goal
-/// is read again, and this says what came of it. A request may start a real coach run.
+/// or the review is read again, and this says what came of it. A request may start a real coach run.
 public enum PlanWrite: Sendable, Equatable {
     case request
     case retry(UUID)
     case cancelRequest(UUID)
     case cancelPlan(UUID)
+    /// The decisions about a proposed plan, by the proposal's id.
+    case accept(UUID)
+    case reject(UUID)
+    /// Rejects the proposal and opens a new request after `previousRequest`.
+    case requestChanges(UUID, previousRequest: UUID?)
 
     /// What to say when the write shows in the goal; nil when it does not.
     public func shown(in view: GoalViewData) -> String? {
@@ -31,6 +36,29 @@ public enum PlanWrite: Sendable, Equatable {
             view.request?.id != id || view.request?.status.value == .cancelled ? "Request cancelled." : nil
         case .cancelPlan(let id):
             view.plan?.id != id ? PlanText.cancelled(skipped: nil) : nil
+        case .requestChanges(_, let previous):
+            // A new open request.
+            switch view.request?.status.value {
+            case .pending, .claimed, .proposed:
+                view.request?.id != previous ? PlanText.changesRequested : nil
+            default: nil
+            }
+        case .accept, .reject:
+            // These are read from the review.
+            nil
+        }
+    }
+
+    /// What to say when an accept or a reject shows in the review; nil when it does not.
+    public func shown(inReview view: PlanReviewViewData) -> String? {
+        let status = view.proposal.status.value
+        switch self {
+        case .accept(let id):
+            return view.proposal.id == id && (status == .applied || status == .approved) ? PlanText.applied : nil
+        case .reject(let id):
+            return view.proposal.id == id && status == .rejected ? PlanText.rejected : nil
+        case .request, .retry, .cancelRequest, .cancelPlan, .requestChanges:
+            return nil
         }
     }
 
@@ -41,6 +69,9 @@ public enum PlanWrite: Sendable, Equatable {
         case .retry: "The retry may not have started. Check the goal before trying again."
         case .cancelRequest: "The request may not have been cancelled. Check the goal before trying again."
         case .cancelPlan: "The plan may not have been cancelled. Check the goal before trying again."
+        case .accept: "The plan may not have been accepted. Check the goal before trying again."
+        case .reject: "The plan may not have been rejected. Check the goal before trying again."
+        case .requestChanges: "Your request may not have been sent. Check the goal before trying again."
         }
     }
 }
