@@ -158,7 +158,7 @@ Decisions (user, 2026-12-22):
 - **Acceptance:** delete names what is lost; a 409 shows the server's sentence and reloads; an uncertain write reloads before any error is shown.
 - **Result (Opus):** diff read; Build, light UI tests and Secret scan green on `48a0c07`; light screenshots reviewed. Dark mode and large text are checked in T-119.
 
-### T-116 Strength builder and exercise picker — IN REVIEW
+### T-116 Strength builder and exercise picker — DONE
 - **Scope:** create on one or several days, edit, picker with library and catalog.
 - **Acceptance:** ported builder and picker tests pass; an edit keeps row ids; leaving with unsaved changes asks first.
 - **Differences from the PWA:** an untouched duration keeps its stored seconds (the PWA rounds to 0.1 minute); the form is checked in the app first, with the server's words; the builder hides the tab bar, so that no tab can drop the form; the links to exercise pages and the library come in A4.
