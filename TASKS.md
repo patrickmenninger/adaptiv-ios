@@ -252,12 +252,15 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Fixed after the screenshots:** "left" and "in step" stood far from the countdown; checked in T-129's full run.
 - **Known limit:** if the app is killed between moving a step and rescheduling its alert, the old alert can still come.
 
-### T-128 Editing finished workouts — IN REVIEW
+### T-128 Editing finished workouts — DONE (2026-12-23)
 - **Scope:** on the finished page: results, notes and time; copy the workout; save it as a general workout.
 - **Acceptance:** each saves through the API, shows errors, and refreshes what it changed; Garmin values are not editable.
 - **Added before the start (Opus):** "Save as a general workout" is new, the PWA has none. It opens the general workout builder filled in by the rules of the server's copy (strength: what was logged as targets; cardio: the steps), so that the user checks and names it before it is saved; no API change.
+- **Result (Opus):** diff and screenshots 31, 32, 35–37, 100, 101 and 218–226 reviewed; 888 Swift and 37 script tests pass; CI green on `5b7749b` (51437991255), secret scan included. Two tests passed on the automatic repeat: `LoggerUITests.testAFailedFinishKeepsTheLog` (the simulator did not launch the app) and `SignInUITests.testSignInTabsAndMoreScreens` (the Back tap on Exercises had no effect; cause not known, code not changed by A3).
+- **Copy and general workout differ for edited cardio steps:** "Copy workout" repeats the plan (the server's rule), "Save as a general workout" takes the steps as done.
+- **Known limits:** unsaved notes and results are lost when the app is ended or the user signs out. An archived exercise shows as "Unknown exercise" in the filled builder, as when a general workout is edited, and the server refuses to save it.
 
-### T-129 Close-out (Opus) — NOT STARTED
+### T-129 Close-out (Opus) — IN PROGRESS
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A3 porting tests (logging round trip against the PWA's; the kill test), docs, the on-device checklist. Merge, release, device checks and the local database need the user.
 
 ## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
