@@ -59,6 +59,13 @@ recommendations (`recommendations.ts`), the "Covers … written …" line (`repo
 (`report-list.ts`). It was made by a Node 24 script that bundles those files with rolldown from the web app's
 modules; make it again when they or `coach-report.json` change. `CoachParityTests` compares the app with it.
 
+`proposal-expected.json` is what the web app's own proposal page says: `coach/proposals/[id]/page.tsx`, with its
+`diff-view.tsx` and `decision-forms.tsx`, rendered to static HTML for the `proposal-*.json` recordings and for
+views made from them by editing (decided, stale, unreadable diff, unknown rules; kept in the file), one line for
+each block. The week list is replaced by a marker. It was made by a Node 24 script that bundles the page with
+rolldown from the web app's modules, with the data loading stubbed; make it again when the page or those
+recordings change. `ProposalParityTests` compares the app with it.
+
 `cardio-expected.json` is the same for the cardio builder: form states with the payload or problems the web app's
 `cardio-builder`, `schema` and `plan-issues` modules give for them, its step summaries and preview, and how typed
 digits become times. All of it is made up apart from the states loaded from `workout-cardio.json`.

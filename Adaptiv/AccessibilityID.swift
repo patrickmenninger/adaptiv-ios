@@ -282,6 +282,13 @@ enum AccessibilityID {
     static let coachMemoryLink = "coach.memoryLink"
     /// `id` is the proposal's or the review's id in lower case.
     static func coachProposal(_ id: String) -> String { "coach.proposal.\(id)" }
+    static let coachDone = "coach.done"
+    static let coachDoneWorkout = "coach.done.workout"
+    static let proposalApprove = "proposal.approve"
+    static let proposalReject = "proposal.reject"
+    static let proposalNote = "proposal.note"
+    static let proposalBlocked = "proposal.blocked"
+    static let proposalError = "proposal.error"
     static func coachReview(_ id: String) -> String { "coach.review.\(id)" }
     static let coachMemoryNotice = "coach.memory.notice"
     static let coachMemoryError = "coach.memory.error"

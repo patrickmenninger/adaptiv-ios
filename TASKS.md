@@ -285,7 +285,7 @@ Decisions (user, 2026-12-23):
 
 **Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-147.
 
-### T-140 Data layer, fixtures and mock server — IN REVIEW (CI)
+### T-140 Data layer, fixtures and mock server — DONE
 - **Scope:** models, requests and write bodies for `/recovery`, `/recovery/garmin`, `/goals…`, `/coach…`, `/plan-requests…`, `/plans/:id/cancel`, `/plan-proposals…`; recorder cases, fixtures, mock routes; cache rules (A5-2).
 - **Acceptance:** every endpoint decodes from a recorded fixture and with missing values as nil; unknown server values do not fail a decode; every write body equals `docs/api.md` (lower-case ids, explicit nulls); fixtures hold synthetic data only.
 - **Excluded:** screens, display logic, navigation.
@@ -312,9 +312,9 @@ Decisions (user, 2026-12-23):
 - **Scope:** Coach page, reviews list and page, Markdown, memory, badge and Home line (A5-1).
 - **Acceptance:** Markdown blocks equal the PWA parser's and are never HTML; every paused reason is shown; memory notes delete once.
 
-### T-146 Coach proposals — IN PROGRESS
+### T-146 Coach proposals — IN REVIEW (CI)
 - **Scope:** proposal page: policy check, before/after, approve, reject, outcome.
 - **Acceptance:** all change types render; a blocked proposal cannot be approved but can be rejected; a lost answer is checked by reading again, never resent.
 
-### T-147 Close-out (Opus) — NOT STARTED
+### T-147 Close-out (Opus) — IN PROGRESS
 - **Scope:** the full UI run with its screenshots reviewed, plan §0.3, A5 porting tests (chart values, gaps, overnight sleep, audit rows of approve and reject equal the PWA's from the same reset), docs. Merge, release and device checks need the user.

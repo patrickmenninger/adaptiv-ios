@@ -264,11 +264,7 @@ struct UITestRouter: Sendable {
             }
         case ("coach", 4) where route[1] == "proposals":
             switch route[3] {
-            case "approve":
-                return ok([
-                    "id": route[2], "applied_revision": NSNull(), "revised": [Any](), "created": [Any](),
-                    "skipped": [Any](),
-                ])
+            case "approve": return approved(route[2])
             case "reject": return ok(["id": route[2]])
             default: return nil
             }
@@ -276,6 +272,19 @@ struct UITestRouter: Sendable {
             return ok(["id": route[2]])
         default: return nil
         }
+    }
+
+    /// What the recorded proposal would change: its workouts revised, or new ones added.
+    private func approved(_ id: String) -> Answer {
+        let view = proposal(id).map { object($0.body) } ?? [:]
+        let diff = view["diff"] as? [String: Any]
+        let targets = view["targets"] as? [String] ?? []
+        let type = diff?["type"] as? String
+        let revised: [[String: Any]] = type == "revise" ? targets.map { ["workout_id": $0, "revision": 2] } : []
+        return ok([
+            "id": id, "applied_revision": revised.isEmpty ? NSNull() as Any : 2, "revised": revised,
+            "created": type == "create" ? [Self.newWorkoutId] : [], "skipped": type == "remove" ? targets : [],
+        ])
     }
 
     private func goalWrite(_ route: [String], body: [String: Any]) -> Answer? {

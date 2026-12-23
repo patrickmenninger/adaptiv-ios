@@ -81,6 +81,10 @@ struct RouteDestination: View {
         case .planReview(let goalID, let proposalID):
             PlanReviewScreen(goalID: goalID, proposalID: proposalID)
                 .id(proposalID)
+        // Without the active-workout bar, as the review of a plan.
+        case .coachProposal(let id):
+            ProposalScreen(id: id)
+                .id(id)
         case .coach:
             CoachScreen()
                 .activeWorkoutBar()

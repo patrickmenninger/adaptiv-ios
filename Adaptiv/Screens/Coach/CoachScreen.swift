@@ -7,6 +7,12 @@ struct CoachScreen: View {
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
     @Environment(CoachModel.self) private var model
+    @Environment(AppNavigator.self) private var navigator
+    /// What a decision left to say.
+    @State private var done: CoachDoneNotice?
+    /// The tab this page is on; another tab may hold a Coach page too.
+    @State private var tab: AppTab?
+    @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
         ScrollView {
@@ -15,17 +21,24 @@ struct CoachScreen: View {
             }
             .padding(16)
         }
+        .scrollPosition($position)
         .refreshable { await refresh() }
         .screenBackground()
         .navigationTitle(CoachPage.title)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
+        // Both: a page that is covered may see the change only once it is back.
+        .onChange(of: navigator.coachNotice) { takeNotice() }
+        .onAppear { takeNotice() }
     }
 
     @ViewBuilder private var content: some View {
         Text(CoachPage.subtitle)
             .font(.footnote.weight(.semibold))
             .foregroundStyle(Theme.muted)
+        if let done {
+            doneCard(done)
+        }
         if let shown = model.state.content {
             if let error = model.state.error {
                 savedNotice(error)
@@ -36,6 +49,31 @@ struct CoachScreen: View {
         } else {
             LoadingCards()
         }
+    }
+
+    private func doneCard(_ done: CoachDoneNotice) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(done.text)
+                .font(.subheadline)
+                .foregroundStyle(Theme.foreground)
+                .accessibilityIdentifier(AccessibilityID.coachDone)
+            if let workout = done.workoutID {
+                CoachLink(title: ProposalPage.viewWorkoutLink, route: .workout(workout))
+                    .accessibilityIdentifier(AccessibilityID.coachDoneWorkout)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card()
+    }
+
+    private func takeNotice() {
+        if tab == nil { tab = navigator.tab }
+        guard let left = navigator.coachNotice, left.tab == tab else { return }
+        navigator.coachNotice = nil
+        done = left.notice
+        position.scrollTo(edge: .top)
+        AccessibilityNotification.Announcement(left.notice.text).post()
     }
 
     private func savedNotice(_ error: UserFacingError) -> some View {

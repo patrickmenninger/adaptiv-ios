@@ -50,6 +50,12 @@ enum AppTab: Hashable {
     case home, calendar, goals, more
 }
 
+/// What a decided proposal leaves for the Coach page of its tab to say.
+struct LeftCoachNotice: Equatable {
+    let notice: CoachDoneNotice
+    let tab: AppTab
+}
+
 /// The selected tab and what is open on each.
 @MainActor
 @Observable
@@ -63,6 +69,7 @@ final class AppNavigator {
     var calendar = CalendarSelection()
     /// Something for a goal's page to say, left by a write; the page takes it.
     var goalNotice: GoalPageNotice?
+    var coachNotice: LeftCoachNotice?
 
     /// Shows the Calendar tab at a week or month; a nil date is today.
     func openCalendar(_ mode: CalendarViewMode = .week, date: CalendarDate? = nil) {
@@ -73,14 +80,36 @@ final class AppNavigator {
 
     /// Leaves a screen of the current tab, and whatever was opened on it.
     func close(_ route: AppRoute) {
-        func cut(_ path: inout [AppRoute]) {
+        editPath { path in
             if let index = path.lastIndex(of: route) { path.removeSubrange(index...) }
         }
+    }
+
+    /// Puts another screen in the place of one of the current tab.
+    func replace(_ route: AppRoute, with next: AppRoute) {
+        editPath { path in
+            if let index = path.lastIndex(of: route) { path.replaceSubrange(index..., with: [next]) }
+        }
+    }
+
+    /// Leaves a decided proposal for the Coach page, which is opened if it is not under it.
+    func showCoach(leaving proposal: AppRoute) {
+        close(proposal)
+        editPath { path in
+            if let index = path.lastIndex(of: .coach) {
+                path.removeSubrange((index + 1)...)
+            } else {
+                path.append(.coach)
+            }
+        }
+    }
+
+    private func editPath(_ change: (inout [AppRoute]) -> Void) {
         switch tab {
-        case .home: cut(&homePath)
-        case .calendar: cut(&calendarPath)
-        case .goals: cut(&goalsPath)
-        case .more: cut(&morePath)
+        case .home: change(&homePath)
+        case .calendar: change(&calendarPath)
+        case .goals: change(&goalsPath)
+        case .more: change(&morePath)
         }
     }
 

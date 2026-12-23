@@ -36,6 +36,20 @@ public enum CoachProposalText {
         "pending": "Waiting for your decision",
     ]
 
+    private static let rules: [String: String] = [
+        "change_type_eligible": "Change type can be minor",
+        "payload_valid": "Proposal is well-formed",
+        "workouts_exist": "Targeted workouts exist",
+        "revision_unchanged": "Workouts unchanged since proposed",
+    ]
+
+    /// A policy rule in words; one without a name keeps its id, spaced and capitalised.
+    public static func ruleLabel(_ id: String) -> String {
+        if let label = rules[id] { return label }
+        let spaced = id.replacingOccurrences(of: "_", with: " ")
+        return spaced.prefix(1).uppercased() + spaced.dropFirst()
+    }
+
     public static func changeTypeLabel(_ type: String) -> String { changeTypes[type] ?? type }
 
     public static func statusLabel(_ status: String) -> String { statuses[status] ?? status }
