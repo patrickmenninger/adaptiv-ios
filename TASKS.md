@@ -18,7 +18,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | DONE (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks passed, confirmed by the user; run before A3, user decision) |
-| A5 | adaptiv-ios | Recovery, goals and coach | IN PROGRESS (approved 2026-12-23; branch `milestone/A5-recovery-coach`; run ahead of A3 and B6, user decision) |
+| A5 | adaptiv-ios | Recovery, goals and coach | IN REVIEW (built and checked 2026-12-23 on `milestone/A5-recovery-coach`; merge, release and device checks need the user; run ahead of A3 and B6, user decision) |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
 
@@ -292,29 +292,45 @@ Decisions (user, 2026-12-23):
 - **Result (Opus):** diff read against `docs/api.md`; 578 Swift tests (Windows) and 38 script tests pass. 23 new fixtures from the synthetic seed; none of the older ones was recorded again.
 - **For later tasks:** Recovery is cached per range (`ViewVariant`); a plan with a kind of workout this build does not know has no `plan`, so it must never be acceptable; the mock knows only the recorded ids.
 
-### T-141 Recovery — IN REVIEW (CI)
+### T-141 Recovery — DONE
 - **Scope:** the Recovery screen: sleep, HRV, tiles, today's values, trends beside training load, 7/30/90 days, metrics Garmin does not provide.
 - **Acceptance:** for 14 seeded days every chart series equals the view JSON; gaps stay gaps; a night sits on its wake-up date; Garmin scores are labelled; a failed training load leaves the rest.
 
-### T-142 Goals — IN REVIEW (CI)
+### T-142 Goals — DONE
 - **Scope:** list, detail, create, edit, status, make primary, milestones.
 - **Acceptance:** roles, day counts, validation and wording match the PWA; an edit names `expected_updated_at` and a conflict asks for a reload; a create is never sent twice.
 
-### T-143 Plan requests and plan card — IN REVIEW (CI)
+### T-143 Plan requests and plan card — DONE
 - **Scope:** questionnaire, request states, retry, cancel request, plan card and overview, cancel plan.
 - **Acceptance:** questions, order, visibility and validation equal the PWA's code for all 9 goal types; another `questionnaireVersion` is refused with a message; blank is unanswered, never 0.
 
-### T-144 Plan review — IN REVIEW (CI)
+### T-144 Plan review — DONE
 - **Scope:** review page and its week list (shared with T-146), accept, reject, request changes.
 - **Acceptance:** stale, closed and unreadable plans cannot be accepted; decisions equal the PWA's for the same choices; weeks follow `weekStart`.
+- **Differences from the PWA:** a leave guard; own wording for an unsupported plan and for lost answers; "Describe what you would like changed."; a wider date picker range.
 
-### T-145 Coach, reviews and memory — IN REVIEW (CI)
+### T-145 Coach, reviews and memory — DONE
 - **Scope:** Coach page, reviews list and page, Markdown, memory, badge and Home line (A5-1).
 - **Acceptance:** Markdown blocks equal the PWA parser's and are never HTML; every paused reason is shown; memory notes delete once.
+- **Differences from the PWA:** an unknown memory category sits under "Other"; the status link has its own line; "Older reviews" shows only with more than 20 earlier reviews. Tables and links in reviews are not rendered, as in the PWA.
 
-### T-146 Coach proposals — IN REVIEW (CI)
+### T-146 Coach proposals — DONE
 - **Scope:** proposal page: policy check, before/after, approve, reject, outcome.
 - **Acceptance:** all change types render; a blocked proposal cannot be approved but can be rejected; a lost answer is checked by reading again, never resent.
+- **Differences from the PWA:** own wording for an unknown change or state, lost answers and a plan whose goal cannot be named; `canApprove` and `canReject` are obeyed too; a leave guard; no "View the workout" link after a lost answer; the first blocker is not bold.
 
-### T-147 Close-out (Opus) — IN PROGRESS
+### T-147 Close-out (Opus) — IN REVIEW (user: merge, release, device checks)
 - **Scope:** the full UI run with its screenshots reviewed, plan §0.3, A5 porting tests (chart values, gaps, overnight sleep, audit rows of approve and reject equal the PWA's from the same reset), docs. Merge, release and device checks need the user.
+- **A5 porting tests:**
+  - For 14 seeded days every chart series equals the recovery view JSON (`seededSeriesEqualTheView`), a night without data is a gap, and an overnight sleep sits on its wake-up date: pass.
+  - Approving and rejecting writes the same rows, audit rows included, as the PWA's actions from the same reset: 104 of 104 comparisons in B4's `parity:writes -- --only proposals` (coach and plan proposals, refusals included). It sends the bodies that `CoachingRequestTests` pins for the app (`{}`, `{"note":null}`, a note); the app itself was not run against the API: pass.
+  - Decode tests for every A5 view, and the parity suites for goals, the plan questionnaire, plan review, coach and proposals: pass.
+- **This repo:** the full run (51323938255, on `d9b3875`) is green: Build, Swift tests (719, also run on Windows), script tests, UI tests in light and dark mode with large text. Three UI tests passed on their second attempt: `ExerciseUITests.testAddNameConflictRestoreAndFieldError` and `CalendarUITests.testLargeText` (simulator timeouts) and `CardioBuilderUITests.testCreateARunWithARepeat` (the new workout's screen was missing; cause not looked into). Secret scan green; gitleaks over the branch finds nothing. A5's screenshots in both modes and large text were reviewed.
+- **adaptiv,** which A5 does not change, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`, without its comparison with real values, which the copy does not have) pass; 3691 web tests pass, 2 are skipped and 1 fails, the known `report-markdown` speed test (1206 ms against 1000 under load; it passes alone). In `api/` typecheck, build and 620 unit tests pass. The API bundle is 1,899,065 B of the free plan's 2 MB.
+- **Local database** (reset with the user's approval): `supabase test db` (2386 tests), the `api/` local tests (133) and the function smoke test pass. It was left with fresh demo data.
+- **Fixed here:** the plan review and, at large text, the proposal page froze while scrolling. Both pages were lazy stacks; they no longer are, and both pass in the full run. The root cause is not proven (CI kept no trace of the hang). Also: the status in three columns and a cut-off sheet title.
+- **Not run:** the app beside the PWA in a browser, iOS 18 (the simulators run iOS 26), and everything that needs a phone.
+- **No UI test:** lost answers and conflicts on proposals, the hand-over from a proposal to the plan review, the leave guards. The app's write models have no unit tests. The 90-day charts have no mock data, and scrolling a 24-week plan was not tried.
+- **Follow-up:** `GoalsUITests` hard-codes the fixture's `updated_at`, so recording that fixture again breaks it.
+- **Merging:** A3 also changes the navigation, the test mock and this file, so whichever milestone merges second needs a merge by hand.
+- **On-device checklist (user, after the release):** Recovery at 7, 30 and 90 days against the PWA; create and edit a goal, tick a milestone; scroll a plan review and a proposal to the end with large text, no freeze; approve one proposal and reject another; the pending count on More, Coach and Home; open a review; delete a memory note. Sending a plan request on dev may start a real coach run.
