@@ -16,6 +16,11 @@ struct PlanCancelSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    // Not in the bar, where it does not fit between the buttons.
+                    Text("Cancel this plan?")
+                        .font(.headline)
+                        .foregroundStyle(Theme.foreground)
+                        .accessibilityAddTraits(.isHeader)
                     Text(warning)
                         .font(.subheadline)
                         .foregroundStyle(Theme.foreground)
@@ -29,7 +34,7 @@ struct PlanCancelSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle("Cancel this plan?")
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

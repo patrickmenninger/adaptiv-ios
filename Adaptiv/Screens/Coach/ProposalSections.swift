@@ -36,10 +36,10 @@ struct ProposalIntro: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         return layout {
             ChipView(page.classification, color: page.isMinor ? Theme.info : Theme.warn)
-            Text(page.status)
+            // One text, so that a long line wraps as a sentence.
+            Text("\(page.status) \(Text(page.proposed).foregroundStyle(Theme.muted))")
                 .font(.subheadline)
                 .foregroundStyle(Theme.foreground)
-            muted(page.proposed)
         }
     }
 
