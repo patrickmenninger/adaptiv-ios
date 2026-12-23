@@ -7,6 +7,8 @@ struct RootView: View {
         @Bindable var session = session
         content
             .task(id: session.launchAttempt) { await session.run() }
+            // iOS can lose a pending request; this schedules it again.
+            .onReturnToForeground { Task { _ = await session.dependencies?.weighIn.status() } }
             .alert("Signed out", isPresented: $session.showsSignOutProblem) {
                 Button("OK", role: .cancel) {}
             } message: {

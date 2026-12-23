@@ -52,7 +52,7 @@ struct UITestRouter: Sendable {
         switch (route.first, route.count) {
         case ("home", 1): return ok(fixture("home"))
         case ("home", 2) where route[1] == "garmin-review": return ok(fixture("garmin-review"))
-        case ("settings", 1): return ok(fixture("settings"))
+        case ("settings", 1): return settingsWithChanges()
         case ("calendar", 1):
             return ok(fixture(query["view"] == "month" ? "calendar-month" : "calendar-week"))
         case ("planning", 1): return ok(fixture("planning"))

@@ -48,13 +48,25 @@ final class SettingsModel {
     private(set) var failure: Failure?
     private(set) var isSaving = false
     private(set) var isReloading = false
+    /// The coach switch being saved.
+    private(set) var switching: CoachSwitchKind?
+    private(set) var switchNotes: [CoachSwitchKind: CoachSwitchNote] = [:]
+    /// A coach token is being made or revoked.
+    private(set) var isWritingToken = false
+    /// What a switch was saved as, until the settings are read again.
+    private var confirmed: [CoachSwitchKind: Bool] = [:]
+    /// A switch moved the profile's stamp and the form has not seen the new one.
+    @ObservationIgnored private var isStampOld = false
+    /// How many answers of the server were taken.
+    @ObservationIgnored private var fetches = 0
     @ObservationIgnored private var userId: String?
     /// The revision the content was last fetched at.
     @ObservationIgnored private var fetchedRevision = 0
     /// Only the newest load may change the state.
     @ObservationIgnored private var latest = 0
 
-    var isBusy: Bool { isSaving || isReloading }
+    /// One write at a time: the form, the switches and the tokens.
+    var isBusy: Bool { isSaving || isReloading || switching != nil || isWritingToken }
     var isDirty: Bool { draft?.isDirty ?? false }
 
     /// A change made in the form.
@@ -73,6 +85,9 @@ final class SettingsModel {
             state.reset()
             draft = nil
             clearMessages()
+            switchNotes = [:]
+            confirmed = [:]
+            isStampOld = false
             self.userId = userId
             fetchedRevision = 0
         }
@@ -89,7 +104,7 @@ final class SettingsModel {
                 case .cached(let cached): self.receive(cached.value.profile)
                 case .fetched(let value, _):
                     self.fetchedRevision = revision
-                    self.receive(value.profile)
+                    self.take(value)
                 case .failed: self.fetchedRevision = revision
                 case .fetching, .cancelled: break
                 }
@@ -113,6 +128,7 @@ final class SettingsModel {
                 switch event {
                 case .cached: return
                 case .fetched(let value, _):
+                    self.take(value)
                     self.draft = SettingsDraft(value.profile)
                     self.clearMessages()
                 case .failed(let error):
@@ -123,7 +139,111 @@ final class SettingsModel {
             })
     }
 
+    /// What a switch shows: the server's value. Nil until the settings are known.
+    func isOn(_ kind: CoachSwitchKind) -> Bool? {
+        confirmed[kind] ?? state.content.map { kind.value(in: $0.value.profile) }
+    }
+
+    /// - Returns: what to announce.
+    func setSwitch(
+        _ kind: CoachSwitchKind, on: Bool, userId: String, dependencies: AppDependencies, changes: DataChanges
+    ) async -> String? {
+        guard !isBusy, isOn(kind) != on else { return nil }
+        switching = kind
+        defer { switching = nil }
+        switchNotes[kind] = nil
+        status = nil
+        let api = dependencies.api
+
+        let note: CoachSwitchNote
+        do throws(WriteFailure) {
+            let saved: CoachSwitch =
+                switch kind {
+                case .weeklyReview: try await api.setCoachWeeklyReview(on)
+                case .nutrition: try await api.setCoachNutrition(on)
+                case .autoApply: try await api.setCoachAutoApply(on)
+                }
+            confirmed[kind] = saved.enabled
+            isStampOld = true
+            await dependencies.outdateProfileViews(userId: userId)
+            _ = await readAgain(userId: userId, dependencies: dependencies)
+            changes.changed()
+            note = .saved(kind, on: saved.enabled)
+        } catch {
+            var read: Profile?
+            if error.requiresReload {
+                isStampOld = true
+                await dependencies.outdateProfileViews(userId: userId)
+                read = await readAgain(userId: userId, dependencies: dependencies)?.profile
+                changes.changed()
+            }
+            note = .failure(kind, wanted: on, error, read: read)
+        }
+        switchNotes[kind] = note
+        return note.text
+    }
+
+    /// False if another write is running.
+    func claimTokenWrite() -> Bool {
+        guard !isBusy else { return false }
+        isWritingToken = true
+        return true
+    }
+
+    func endTokenWrite() {
+        isWritingToken = false
+    }
+
+    /// After a write to the tokens: the saved copy goes and the list is read again.
+    /// - Returns: what was read, or nil if it could not be.
+    func readAfterTokenWrite(userId: String, dependencies: AppDependencies) async -> SettingsViewData? {
+        if let ticket = await dependencies.cache.ticket(for: userId) {
+            do {
+                try await dependencies.cache.remove(SettingsViewData.self, ticket: ticket)
+            } catch {
+                Self.logCacheFailure(error)
+            }
+        }
+        return await readAgain(userId: userId, dependencies: dependencies)
+    }
+
+    /// Reads the settings from the server now. Typed text is never replaced.
+    private func readAgain(userId: String, dependencies: AppDependencies) async -> SettingsViewData? {
+        latest += 1
+        let request = latest
+        let before = fetches
+        await loader(dependencies).load(
+            userId: userId,
+            force: true,
+            onCacheFailure: Self.logCacheFailure,
+            apply: { event in
+                guard request == self.latest else { return }
+                switch event {
+                // What is on screen is newer than any saved copy.
+                case .cached: return
+                case .fetched(let value, _): self.take(value)
+                case .failed, .fetching, .cancelled: break
+                }
+                self.state.apply(event)
+            })
+        return fetches == before ? nil : state.content?.value
+    }
+
+    /// An answer of the server. Called before the state holds it.
+    private func take(_ view: SettingsViewData) {
+        fetches += 1
+        confirmed = [:]
+        isStampOld = false
+        receive(view.profile)
+    }
+
     func save(userId: String, dependencies: AppDependencies, changes: DataChanges) async {
+        guard !isBusy else { return }
+        if isStampOld {
+            isSaving = true
+            _ = await readAgain(userId: userId, dependencies: dependencies)
+            isSaving = false
+        }
         guard !isBusy, var draft else { return }
         clearMessages()
         problems = draft.problems()

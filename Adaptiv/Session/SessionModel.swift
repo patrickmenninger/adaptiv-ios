@@ -101,9 +101,10 @@ final class SessionModel {
         }
     }
 
-    /// Clears cached views and the widget's numbers at sign-out, at a refused refresh and when another
-    /// user signs in.
+    /// Clears cached views, the widget's numbers and the weigh-in reminder at sign-out, at a refused
+    /// refresh and when another user signs in.
     private func followInCache(_ authState: AuthState) async {
+        await dependencies?.weighIn.follow(authState)
         do {
             try await dependencies?.cache.follow(authState)
         } catch {

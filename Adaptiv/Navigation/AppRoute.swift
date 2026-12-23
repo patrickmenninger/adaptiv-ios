@@ -34,6 +34,8 @@ enum AppRoute: Hashable {
     case coachReport(UUID)
     case coachProposal(UUID)
     case widgets, integrations, export, settings
+    /// The month of weigh-ins, opened from Settings.
+    case weight
 }
 
 extension AppRoute {

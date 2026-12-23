@@ -135,6 +135,7 @@ enum UITestMode {
                 cacheDirectory: cacheDirectory,
                 cacheClock: { Date().addingTimeInterval(clockOffset) },
                 widgetStore: WidgetSnapshotFile(directory: widgetDirectory),
+                weighIn: UITestWeighIn.keeper(),
                 widgetNow: widgetClock()))
     }
 }

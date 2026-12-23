@@ -11,6 +11,8 @@ struct AppDependencies: Sendable {
     let cache: ViewCache
     /// The only writer of what the widget shows.
     let widget: WidgetSnapshotKeeper
+    /// The weigh-in reminder of this iPhone.
+    let weighIn: WeighInKeeper
     /// The time the widget preview is drawn for.
     let widgetNow: @Sendable () -> Date
 
@@ -21,10 +23,12 @@ struct AppDependencies: Sendable {
         cacheDirectory: URL,
         cacheClock: @escaping @Sendable () -> Date = { Date() },
         widgetStore: any WidgetSnapshotStore,
+        weighIn: WeighInKeeper,
         widgetNow: @escaping @Sendable () -> Date = { Date() }
     ) {
         widget = WidgetSnapshotKeeper(store: widgetStore)
         self.widgetNow = widgetNow
+        self.weighIn = weighIn
         environment = configuration.environment
         let auth = AuthClient(
             configuration: configuration.configuration, store: sessionStore, transport: transport)
@@ -58,7 +62,9 @@ struct AppDependencies: Sendable {
                     account: "supabase-\(configuration.environment.rawValue)"),
                 cacheDirectory: URL.applicationSupportDirectory
                     .appending(path: "ViewCache", directoryHint: .isDirectory),
-                widgetStore: WidgetSnapshotFile.appGroup())
+                widgetStore: WidgetSnapshotFile.appGroup(),
+                weighIn: WeighInKeeper(
+                    notifications: SystemWeighInNotifications(), store: DefaultsWeighInStore()))
         }
     }
 }

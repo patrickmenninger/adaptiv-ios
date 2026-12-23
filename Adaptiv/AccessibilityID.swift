@@ -36,6 +36,29 @@ enum AccessibilityID {
     static let settingsStatus = "settings.status"
     static let settingsError = "settings.error"
     static let settingsReload = "settings.reload"
+    static let settingsWeight = "settings.weight"
+    static let weightLatest = "weight.latest"
+    static let weightUpdated = "weight.updated"
+    /// `kind` is a `CoachSwitchKind`'s raw value.
+    static func coachSwitch(_ kind: String) -> String { "settings.coach.\(kind)" }
+    static func coachNote(_ kind: String) -> String { "settings.coach.note.\(kind)" }
+    static let coachConfirm = "settings.coach.confirm"
+    static let coachCancel = "settings.coach.cancel"
+    static let coachTokenLabel = "settings.token.label"
+    static func coachTokenScope(_ scope: String) -> String { "settings.token.scope.\(scope)" }
+    static let coachTokenCreate = "settings.token.create"
+    static let coachTokenMessage = "settings.token.message"
+    static let coachTokenValue = "settings.token.value"
+    static let coachTokenCopy = "settings.token.copy"
+    static let coachTokenDismiss = "settings.token.dismiss"
+    /// `id` is the token's id in lower case.
+    static func coachTokenRevoke(_ id: String) -> String { "settings.token.revoke.\(id)" }
+    static let weighInToggle = "weighIn.toggle"
+    static let weighInDay = "weighIn.day"
+    static let weighInTime = "weighIn.time"
+    static let weighInBlocked = "weighIn.blocked"
+    static let weighInOpenSettings = "weighIn.openSettings"
+    static let weighInError = "weighIn.error"
     static let timezoneCancel = "timezone.cancel"
     static func timezoneRow(_ name: String) -> String { "timezone.row.\(name)" }
 

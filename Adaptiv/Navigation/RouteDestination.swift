@@ -105,6 +105,8 @@ struct RouteDestination: View {
         // A form, so without the active-workout bar.
         case .settings:
             SettingsScreen()
+        case .weight:
+            WeightScreen()
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -145,6 +147,7 @@ struct RouteDestination: View {
         case .integrations: "Integrations"
         case .export: "Export data"
         case .settings: "Settings"
+        case .weight: "Weight"
         }
     }
 
