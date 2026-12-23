@@ -11,6 +11,10 @@ struct DaySheet: View {
     /// Closes this sheet and opens a screen.
     let open: (AppRoute) -> Void
     let openWeek: () -> Void
+    /// The workout in progress, which blocks a start.
+    let running: UUID?
+    /// Closes this sheet and asks what to start; only offered on today.
+    let start: ([StartRules.Replaceable]) -> Void
 
     @Environment(AppNavigator.self) var navigator
     @Environment(\.dismiss) var dismiss
@@ -59,6 +63,11 @@ struct DaySheet: View {
                 nightBlock(night)
             }
             buttons
+            if date == model.state.today ?? view.today {
+                StartWorkoutButton(
+                    running: running, start: { start(StartRules.replaceable(view.entries, today: date)) },
+                    open: { open(.session($0)) })
+            }
         } else {
             LoadingCards()
         }

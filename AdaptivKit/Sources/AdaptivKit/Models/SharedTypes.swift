@@ -90,6 +90,9 @@ public enum CoachScope: String, Hashable, Sendable {
 /// Who created a planned workout; `garmin`: from an activity.
 public enum Origin: String, Hashable, Sendable {
     case user, adhoc, coach, garmin
+
+    /// Training that was not planned: started on the spot, or made from a Garmin activity.
+    public var isUnplanned: Bool { self == .adhoc || self == .garmin }
 }
 
 public enum SessionStatus: String, Hashable, Sendable {

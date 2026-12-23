@@ -5,6 +5,9 @@ import SwiftUI
 struct TodaySection: View {
     let summary: TodaySummary
     let title: String
+    /// The workout in progress, which blocks a start.
+    let running: UUID?
+    let start: () -> Void
     @Environment(AppNavigator.self) var navigator
 
     var body: some View {
@@ -30,6 +33,8 @@ struct TodaySection: View {
             } else {
                 rows
             }
+            StartWorkoutButton(running: running, start: start, open: { navigator.open(.session($0)) })
+                .padding(.top, 8)
         }
     }
 
@@ -54,11 +59,6 @@ struct TodaySection: View {
                 .underline()
                 .foregroundStyle(Theme.structureText)
                 .frame(minHeight: 44)
-            if summary.hasActiveSession {
-                Text("Finish or discard your current workout first.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.muted)
-            }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)

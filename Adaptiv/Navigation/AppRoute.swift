@@ -10,6 +10,10 @@ enum AppRoute: Hashable {
     case exercise(UUID)
     case goal(UUID)
     case template(UUID)
+    /// The types of a new general workout, and the builder for one of them.
+    case newTemplate
+    case newTemplateType(PlanType)
+    case editTemplate(UUID)
     case editWorkout(UUID)
     case goals
     case recovery
@@ -17,6 +21,8 @@ enum AppRoute: Hashable {
     case activities
     /// With the day it is meant for, if one was chosen.
     case newWorkout(CalendarDate?)
+    /// The builder for a type chosen on "New workout".
+    case newWorkoutType(PlanType, CalendarDate?)
     case history, records, coach, coachMemory, workouts, exercises
     case integrations, export, settings
 }

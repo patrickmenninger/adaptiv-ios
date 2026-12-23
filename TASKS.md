@@ -12,10 +12,10 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B2 | adaptiv | Read API for every screen, plus the parity harness | DONE (2026-12-21; merged into `development`; signed-in calls and latency on adaptiv-dev not run; one older speed test fails, see adaptiv TASKS.md) |
 | B3 | adaptiv | Write API, part 1: training (sessions, workouts, templates, exercises, activity links) | DONE (2026-12-22; merged into `development`; signed-in calls and latency on adaptiv-dev not run; one older speed test fails, see adaptiv TASKS.md) |
 | B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | DONE (2026-12-22; merged into `development`; signed-in calls and latency on adaptiv-dev not run; two older tests fail under load or on speed, see adaptiv TASKS.md) |
-| B5 | adaptiv | Jobs on Workers: Garmin sync, weekly review, MCP, export, log (on dev) | NOT STARTED |
+| B5 | adaptiv | Jobs in the Edge Function: Garmin sync, weekly review, MCP, export, log (on dev) | DONE (2026-12-22), except Garmin sync testing, deferred by the user to the end of the migration (adaptiv T-462); needed before the B6 cutover |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
-| A2 | adaptiv-ios | Today, calendar and planning | IN PROGRESS (run ahead of B5 and B6, user decision 2026-12-22) |
+| A2 | adaptiv-ios | Today, calendar and planning | IN REVIEW (2026-12-22; built and checked on `milestone/A2-planning`; merge, release and device checks wait for the user; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | IN PROGRESS (started before A2 and A3 are done, user decision 2026-12-22; branched from A2 at T-112) |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
@@ -156,21 +156,41 @@ Decisions (user, 2026-12-22):
 ### T-115 Workout detail and actions — DONE (2026-12-22)
 - **Scope:** strength and cardio detail; start, reschedule, skip, unskip, delete; the "in progress" screen with Discard (A2-1).
 - **Acceptance:** delete names what is lost; a 409 shows the server's sentence and reloads; an uncertain write reloads before any error is shown.
+- **Result (Opus):** diff read; Build, light UI tests and Secret scan green on `48a0c07`; light screenshots reviewed. Dark mode and large text are checked in T-119.
 
-### T-116 Strength builder and exercise picker — NOT STARTED
+### T-116 Strength builder and exercise picker — DONE
 - **Scope:** create on one or several days, edit, picker with library and catalog.
 - **Acceptance:** ported builder and picker tests pass; an edit keeps row ids; leaving with unsaved changes asks first.
+- **Differences from the PWA:** an untouched duration keeps its stored seconds (the PWA rounds to 0.1 minute); the form is checked in the app first, with the server's words; the builder hides the tab bar, so that no tab can drop the form; the links to exercise pages and the library come in A4.
+- **No UI test:** a 409 while saving, and creating on several days (both have Swift tests for their rules only).
 
-### T-117 Cardio builder — NOT STARTED
+### T-117 Cardio builder — DONE
 - **Scope:** steps, repeats, targets, units; create and edit.
 - **Acceptance:** as T-116; conversions equal the PWA.
+- **Differences from the PWA:** an untouched distance, pace or duration is sent back as stored (the PWA rounds it in miles); target metrics this build does not know are kept (the PWA drops them); a workout with an unknown sport cannot be edited here.
+- **No UI test:** moving steps, and the exercise of a step in "other" workouts (their rules have Swift tests).
 
-### T-118 Templates and Start workout sheet — NOT STARTED
+### T-118 Templates and Start workout sheet — DONE
 - **Scope:** list, detail, create, edit, archive, restore, assign with conflicts, start; the Start workout sheet on Home and Calendar.
 - **Acceptance:** conflicts offer add or replace; nothing starts while a workout is running.
+- **As the PWA:** the Start sheet offers the five types and "Replace" for today's planned workouts; planned and general workouts start from their own screens. General workouts are stored without row ids, so an edit has none to keep.
+- **No UI test:** creating, editing, archiving and restoring a general workout, and starting from the calendar's day sheet.
 
-### T-119 Close-out (Opus) — NOT STARTED
+### T-119 Close-out (Opus) — IN REVIEW
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.
+- **Checks (2026-12-22):**
+  - A2 porting tests, on the local database: seven creates (strength and cardio), a reschedule and a skip with AdaptivKit's own request bodies give exactly the calendar JSON (week and month) that the PWA's actions give from the same reset. The calendar view follows `week_start` 0 and 1. The markers of a whole recorded month equal the PWA's code (`CalendarParityTests`).
+  - adaptiv, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`), `supabase test db` (2386), and in `api/` typecheck, build, 620 unit tests, 133 local tests and the function smoke test pass. `npm test`: 3691 pass, 1 fails, the `report-markdown` speed test as at B4 and A1 (1335 ms against 1000).
+  - This repo, on `933048a`: the full run (51216398940) is green: Build, 391 Swift tests, 27 script tests, UI tests in light and dark mode with large text. Secret scan green; gitleaks over the branch finds nothing. The dark and large-text screenshots of T-115 to T-118 were reviewed.
+  - The API bundle is 1,899,065 B of the free plan's 2 MB (1,009,371 B at A1).
+- **Not run:** anything on a device, and iOS 18 (the simulators run iOS 26).
+- **Found and fixed here:** the cardio edit test matched two "Edit" buttons, so menu items are now found by identifier. That failed test was not repeated by `-retry-tests-on-failure`, because the test runner restarted first.
+- **Follow-ups:**
+  - The system date pickers (one day in the builder, and Reschedule) start the week as the device's region does, as in the PWA, not as the profile says (A6).
+  - A decimal comma ("77,5") is refused, as in the PWA.
+  - adaptiv `docs/api.md` says `consistency.percent` is 0 to 100; the API sends a fraction.
+  - `build.yml` was changed here and on `milestone/A4-history`, so it needs a hand merge.
+- **On-device checklist (user, after the release):** Home shows today and the week; Calendar week and month, and a day's sheet; plan a strength workout and a run (type a time and a pace, and correct a digit in the middle: the cursor must not jump); edit, reschedule, skip, unskip and delete one; assign a general workout to days; Start workout, then Discard; the same screens in airplane mode show an error, or Home's saved copy.
 
 ## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
 

@@ -21,6 +21,11 @@ struct CalendarScreen: View {
     @State private var review = RemoteViewModel<GarminReviewViewData>()
     @State private var openDay: DayContext?
     @State private var reviewContext: CalendarReviewContext?
+    @State private var startRequest: StartRequest?
+    /// Shown once the day sheet is gone.
+    @State private var pendingStart: StartRequest?
+    /// Opened once the start sheet is gone.
+    @State private var startedSession: UUID?
 
     var body: some View {
         ScrollView {
@@ -36,8 +41,11 @@ struct CalendarScreen: View {
         .task(id: loadRequest) { await load() }
         .task(id: loadKey) { await loadReview() }
         .onReturnToForeground { returnedToForeground() }
-        .sheet(item: $openDay) { day in
+        .sheet(item: $openDay, onDismiss: presentStart) { day in
             daySheet(day.date)
+        }
+        .sheet(item: $startRequest, onDismiss: openStarted) { request in
+            StartWorkoutSheet(replaceable: request.replaceable) { startedSession = $0 }
         }
         .sheet(item: $reviewContext) { context in
             ReviewSheet(
@@ -95,7 +103,24 @@ struct CalendarScreen: View {
             openWeek: {
                 navigator.calendar = CalendarSelection(mode: .week, date: date)
                 openDay = nil
+            },
+            running: StartRules.running(
+                activeSession.value, page: model.state.content(for: navigator.calendar).view?.activeSessionId),
+            start: { replaceable in
+                pendingStart = StartRequest(replaceable: replaceable)
+                openDay = nil
             })
+    }
+
+    private func presentStart() {
+        startRequest = pendingStart
+        pendingStart = nil
+    }
+
+    private func openStarted() {
+        guard let id = startedSession else { return }
+        startedSession = nil
+        navigator.open(.session(id))
     }
 
     private func refreshNotice(_ error: UserFacingError) -> some View {

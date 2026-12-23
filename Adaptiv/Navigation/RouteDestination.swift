@@ -35,6 +35,32 @@ struct RouteDestination: View {
             SessionScreen(id: id)
                 .id(id)
                 .activeWorkoutBar(hiding: id)
+        case .newWorkout(let date):
+            NewWorkoutScreen(date: date)
+                .activeWorkoutBar()
+        // The builders have no active-workout bar: nothing is opened over unsaved changes.
+        case .newWorkoutType(.strength, let date):
+            StrengthBuilderScreen(target: .create(date))
+        case .newWorkoutType(let type, let date):
+            // Every other type is named after its sport.
+            CardioBuilderScreen(model: .cardio(Sport(rawValue: type.rawValue) ?? .other, .create(date)))
+        case .editWorkout(let id):
+            EditWorkoutScreen(id: id)
+        case .workouts:
+            TemplateListScreen()
+                .activeWorkoutBar()
+        case .template(let id):
+            TemplateDetailScreen(id: id)
+                .activeWorkoutBar()
+        case .newTemplate:
+            NewTemplateScreen()
+                .activeWorkoutBar()
+        case .newTemplateType(.strength):
+            StrengthBuilderScreen(target: .createTemplate)
+        case .newTemplateType(let type):
+            CardioBuilderScreen(model: .cardio(Sport(rawValue: type.rawValue) ?? .other, .createTemplate))
+        case .editTemplate(let id):
+            EditTemplateScreen(id: id)
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -49,7 +75,10 @@ struct RouteDestination: View {
         case .activities: "Garmin activities"
         case .goal: "Goal"
         case .template: "General workout"
+        case .newTemplate, .newTemplateType: "New workout"
+        case .editTemplate: "Edit workout"
         case .editWorkout: "Edit workout"
+        case .newWorkoutType(let type, _): "New \(type.label.lowercased()) workout"
         case .goals: "Goals"
         case .recovery: "Recovery"
         case .calendar: "Calendar"
@@ -69,10 +98,7 @@ struct RouteDestination: View {
 
     private var message: String {
         switch route {
-        case .template: "General workouts come in a later update."
-        case .editWorkout: "Editing a workout comes in a later update."
         case .goal: "Goal details come in a later update."
-        case .newWorkout: "Planning a workout comes in a later update."
         default: "This screen comes in a later update."
         }
     }

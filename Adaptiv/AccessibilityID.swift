@@ -136,6 +136,81 @@ enum AccessibilityID {
     static func workoutExercise(_ id: String) -> String { "workout.exercise.\(id)" }
     static func workoutSession(_ id: String) -> String { "workout.session.\(id)" }
 
+    /// `name` is the raw value of the workout type, for example "strength".
+    static func newWorkoutType(_ name: String) -> String { "newWorkout.\(name)" }
+
+    static let builderBack = "builder.back"
+    static let builderTitle = "builder.title"
+    static let builderDuration = "builder.duration"
+    static let builderInstructions = "builder.instructions"
+    static let builderReason = "builder.reason"
+    static let builderDays = "builder.days"
+    static let builderSingleDay = "builder.singleDay"
+    static let builderAddExercise = "builder.addExercise"
+    static let builderSave = "builder.save"
+    static let builderError = "builder.error"
+    static let builderReload = "builder.reload"
+    static let restDone = "builder.rest.done"
+
+    static let builderSport = "builder.sport"
+    static let builderTotal = "builder.total"
+    static let builderPreview = "builder.preview"
+    static let builderAddStep = "builder.addStep"
+    static let builderAddRepeat = "builder.addRepeat"
+    /// `step` is its place from 1, for a repeat's step "2.1". `field` names a part of its card.
+    static func builderStep(_ step: String, _ field: String) -> String { "builder.step.\(step).\(field)" }
+
+    /// `date` is "YYYY-MM-DD".
+    static func builderDay(_ date: String) -> String { "builder.day.\(date)" }
+    /// `exercise` is its place from 1.
+    static func builderExercise(_ exercise: Int) -> String { "builder.exercise.\(exercise)" }
+    static func builderRest(_ exercise: Int) -> String { "builder.exercise.\(exercise).rest" }
+    static func builderMenu(_ exercise: Int) -> String { "builder.exercise.\(exercise).menu" }
+    static func builderNotes(_ exercise: Int) -> String { "builder.exercise.\(exercise).notes" }
+    static func builderAddSet(_ exercise: Int) -> String { "builder.exercise.\(exercise).addSet" }
+    /// `field` is "weight", "reps", "max", "rpe" or "delete".
+    static func builderSet(_ exercise: Int, _ set: Int, _ field: String) -> String {
+        "builder.exercise.\(exercise).set.\(set).\(field)"
+    }
+
+    static let pickerSearch = "picker.search"
+    static let pickerClose = "picker.close"
+    static let pickerAdd = "picker.add"
+    static let pickerError = "picker.error"
+    static let pickerRetry = "picker.retry"
+    /// `name` is the exercise's name.
+    static func pickerRow(_ name: String) -> String { "picker.row.\(name)" }
+
+    static let startWorkout = "start.button"
+    static let startRunning = "start.running"
+    static let startClose = "start.close"
+    static let startEmpty = "builder.startEmpty"
+    static let startAsExtra = "builder.replace.none"
+    /// `id` is the planned workout's id in lower case.
+    static func startReplace(_ id: String) -> String { "builder.replace.\(id)" }
+
+    static let templateNew = "templates.new"
+    static let templateShowArchived = "templates.showArchived"
+    /// `id` is the general workout's id in lower case.
+    static func templateRow(_ id: String) -> String { "templates.row.\(id)" }
+    static let templateMenu = "template.menu"
+    static let templateStart = "template.start"
+    static let templateAssign = "template.assign"
+    static let templateRestore = "template.restore"
+    static let templateError = "template.error"
+    static let templateAdded = "template.added"
+    static let templateViewCalendar = "template.viewCalendar"
+    static let templateOlder = "template.older"
+    static let templateNewest = "template.newest"
+
+    static let assignSubmit = "assign.submit"
+    static let assignBack = "assign.back"
+    static let assignError = "assign.error"
+    /// `date` is "YYYY-MM-DD".
+    static func assignExtra(_ date: String) -> String { "assign.extra.\(date)" }
+    /// `id` is the planned workout's id in lower case.
+    static func assignReplace(_ id: String) -> String { "assign.replace.\(id)" }
+
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
 }

@@ -9,6 +9,8 @@ struct HomeContent: View {
     let reviewItems: [GarminReviewViewData.Item]
     let openReview: () -> Void
     let retry: () -> Void
+    let running: UUID?
+    let startWorkout: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -24,7 +26,8 @@ struct HomeContent: View {
                 summary: TodaySummary(view),
                 // A copy from an earlier day is named by its date, not presented as today.
                 title: isFromAnotherDay
-                    ? DateText.formatCalendarDate(view.today.description, style: .weekday) : "Today")
+                    ? DateText.formatCalendarDate(view.today.description, style: .weekday) : "Today",
+                running: running, start: startWorkout)
             if !reviewItems.isEmpty {
                 ReviewRow(items: reviewItems, unit: view.distanceUnit, open: openReview)
             }

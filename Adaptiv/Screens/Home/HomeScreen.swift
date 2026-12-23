@@ -16,6 +16,10 @@ struct HomeScreen: View {
     @State private var model = HomeModel()
     @State private var review = RemoteViewModel<GarminReviewViewData>()
     @State private var reviewContext: ReviewContext?
+    @State private var startRequest: StartRequest?
+    /// Opened once the start sheet is gone.
+    @State private var startedSession: UUID?
+    @Environment(AppNavigator.self) private var navigator
 
     var body: some View {
         ScrollView {
@@ -33,6 +37,15 @@ struct HomeScreen: View {
         .sheet(item: $reviewContext) { context in
             ReviewSheet(review: review, distanceUnit: context.distanceUnit, timeZone: context.timeZone)
         }
+        .sheet(item: $startRequest, onDismiss: openStarted) { request in
+            StartWorkoutSheet(replaceable: request.replaceable) { startedSession = $0 }
+        }
+    }
+
+    private func openStarted() {
+        guard let id = startedSession else { return }
+        startedSession = nil
+        navigator.open(.session(id))
     }
 
     @ViewBuilder private var content: some View {
@@ -46,7 +59,13 @@ struct HomeScreen: View {
                     reviewContext = ReviewContext(
                         distanceUnit: content.value.distanceUnit, timeZone: content.value.timezone)
                 },
-                retry: { retry() })
+                retry: { retry() },
+                running: StartRules.running(activeSession.value, page: content.value.activeSessionId),
+                startWorkout: {
+                    // A copy from an earlier day names that day's workouts, which cannot be replaced.
+                    startRequest = StartRequest(
+                        replaceable: content.isFromAnotherDay ? [] : StartRules.replaceable(content.value))
+                })
         } else if let error = model.state.error {
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
         } else {

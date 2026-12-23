@@ -36,3 +36,7 @@ whenever they are recorded again.
 `activity-expected.json` is not an API answer either: it holds the texts of the web app's own activity page
 (`garmin-details.tsx`, rendered on 2026-12-22 from `activity-gps`, `activity-no-gps` and `activity-no-hr`), in
 kilometres and in miles. `ActivityParityTests` compares the app with it.
+
+`cardio-expected.json` is the same for the cardio builder: form states with the payload or problems the web app's
+`cardio-builder`, `schema` and `plan-issues` modules give for them, its step summaries and preview, and how typed
+digits become times. All of it is made up apart from the states loaded from `workout-cardio.json`.

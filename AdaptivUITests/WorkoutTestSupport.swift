@@ -37,7 +37,8 @@ extension UITestCase {
         ).firstMatch
         require(menu, "workout menu")
         menu.tap()
-        let item = app.buttons[action]
+        // By identifier: the cardio plan has an "Edit" button of its own.
+        let item = app.buttons[AccessibilityID.workoutAction(action.lowercased())]
         require(item, "\(action) in the menu")
         item.tap()
     }

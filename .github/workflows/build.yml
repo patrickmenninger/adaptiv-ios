@@ -142,7 +142,7 @@ jobs:
         appearance: ${{ fromJSON(inputs.full && '["light", "dark"]' || '["light"]') }}
         # Five groups at the same time. `screens` is everything that is in no other group, so a new
         # test class always runs.
-        group: [foundation, training, workouts, library, screens]
+        group: [foundation, training, workouts, builders, library, screens]
     steps:
       - uses: actions/checkout@v4
 
@@ -195,27 +195,38 @@ jobs:
           foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
           training="HistoryUITests ActivityUITests"
           workouts="ActivityLinkUITests"
+          builders="BuilderUITests CardioBuilderUITests TemplateUITests"
           library="ExerciseUITests FinishedWorkoutUITests"
           case "$GROUP" in
             foundation) select=only; classes="$foundation" ;;
             training) select=only; classes="$training" ;;
             workouts) select=only; classes="$workouts" ;;
+            builders) select=only; classes="$builders" ;;
             library) select=only; classes="$library" ;;
-            screens) select=skip; classes="$foundation $training $workouts $library" ;;
+            screens) select=skip; classes="$foundation $training $workouts $builders $library" ;;
             *) echo "ERROR: unknown test group $GROUP" >&2; exit 1 ;;
           esac
           selection=()
           for class in $classes; do selection+=("-$select-testing:AdaptivUITests/$class"); done
           XCTESTRUN=$(find build/DerivedData/Build/Products -maxdepth 1 -name '*.xctestrun' | head -n 1)
           if [ -z "$XCTESTRUN" ]; then echo "ERROR: the build holds no .xctestrun file" >&2; exit 1; fi
-          xcodebuild test-without-building \
-            -xctestrun "$XCTESTRUN" \
-            -destination "platform=iOS Simulator,id=$UDID" \
-            "${selection[@]}" \
-            -parallel-testing-enabled NO \
-            -retry-tests-on-failure \
-            -test-iterations 2 \
+          run_tests() {
+            xcodebuild test-without-building \
+              -xctestrun "$XCTESTRUN" \
+              -destination "platform=iOS Simulator,id=$UDID" \
+              -parallel-testing-enabled NO "$@"
+          }
+          run_tests "${selection[@]}" -retry-tests-on-failure -test-iterations 2 \
             -resultBundlePath build/UITests.xcresult | tee build/ui-tests.log || status=$?
+          # xcodebuild leaves out the second attempt when the test runner restarted after the failure.
+          if [ $status -ne 0 ] && node scripts/tests-to-repeat.mjs build/ui-tests.log > build/repeat.txt; then
+            echo "Second attempt for:"; cat build/repeat.txt
+            repeat=()
+            while read -r test; do repeat+=("-only-testing:$test"); done < build/repeat.txt
+            status=0
+            run_tests "${repeat[@]}" -resultBundlePath build/UITests-repeat.xcresult \
+              | tee -a build/ui-tests.log || status=$?
+          fi
           grep -E "^Test Case .* failed \(" build/ui-tests.log | sed 's/^/::warning::/' || true
           exit $status
 
@@ -225,6 +236,12 @@ jobs:
           if [ ! -d build/UITests.xcresult ]; then echo "No test results to export"; exit 0; fi
           xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/attachments
           node scripts/collect-screenshots.mjs --in build/attachments --out build/screenshots
+          if [ -d build/UITests-repeat.xcresult ]; then
+            xcrun xcresulttool export attachments --path build/UITests-repeat.xcresult \
+              --output-path build/attachments-repeat
+            node scripts/collect-screenshots.mjs --in build/attachments-repeat --out build/screenshots \
+              || echo "The repeated tests hold no screenshots"
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -238,6 +255,6 @@ jobs:
         if: failure()
         with:
           name: ui-test-results-${{ matrix.appearance }}-${{ matrix.group }}
-          path: build/UITests.xcresult
+          path: build/UITests*.xcresult
           if-no-files-found: ignore
           retention-days: 14
