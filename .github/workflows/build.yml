@@ -78,9 +78,9 @@ jobs:
       matrix:
         # A push runs light mode only. Dark mode and large text run once per milestone (`full`).
         appearance: ${{ fromJSON(inputs.full && '["light", "dark"]' || '["light"]') }}
-        # Two groups at the same time. `screens` is everything that is not in `foundation`, so a new
+        # Three groups at the same time. `screens` is everything that is not in another group, so a new
         # test class always runs.
-        group: [foundation, screens]
+        group: [foundation, screens, builders]
     steps:
       - uses: actions/checkout@v4
 
@@ -150,21 +150,27 @@ jobs:
           # xcodebuild hands TEST_RUNNER_ variables to the tests, without the prefix.
           TEST_RUNNER_ADAPTIV_APPEARANCE: ${{ matrix.appearance }}
           TEST_RUNNER_ADAPTIV_FULL: ${{ inputs.full && '1' || '0' }}
-          SELECT: ${{ matrix.group == 'foundation' && 'only' || 'skip' }}
+          GROUP: ${{ matrix.group }}
         # A cold simulator sometimes drops a tap, so a failed test runs once more. A real bug fails twice.
         run: |
           set -o pipefail
           status=0
+          foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
+          builders="BuilderUITests"
+          case "$GROUP" in
+            foundation) flag=only; classes="$foundation" ;;
+            builders) flag=only; classes="$builders" ;;
+            *) flag=skip; classes="$foundation $builders" ;;
+          esac
+          selection=()
+          for class in $classes; do selection+=("-$flag-testing:AdaptivUITests/$class"); done
           xcodebuild test-without-building \
             -project Adaptiv.xcodeproj \
             -scheme Adaptiv \
             -configuration Debug \
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath build/DerivedData \
-            "-$SELECT-testing:AdaptivUITests/SignInUITests" \
-            "-$SELECT-testing:AdaptivUITests/ProfileUITests" \
-            "-$SELECT-testing:AdaptivUITests/CalendarUITests" \
-            "-$SELECT-testing:AdaptivUITests/ReviewUITests" \
+            "${selection[@]}" \
             -parallel-testing-enabled NO \
             -retry-tests-on-failure \
             -test-iterations 2 \

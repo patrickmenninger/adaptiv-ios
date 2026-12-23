@@ -157,11 +157,13 @@ Decisions (user, 2026-12-22):
 - **Scope:** strength and cardio detail; start, reschedule, skip, unskip, delete; the "in progress" screen with Discard (A2-1).
 - **Acceptance:** delete names what is lost; a 409 shows the server's sentence and reloads; an uncertain write reloads before any error is shown.
 
-### T-116 Strength builder and exercise picker — NOT STARTED
+### T-116 Strength builder and exercise picker — IN REVIEW
 - **Scope:** create on one or several days, edit, picker with library and catalog.
 - **Acceptance:** ported builder and picker tests pass; an edit keeps row ids; leaving with unsaved changes asks first.
+- **Differences from the PWA:** an untouched duration keeps its stored seconds (the PWA rounds to 0.1 minute); the form is checked in the app first, with the server's words; the builder hides the tab bar, so that no tab can drop the form; the links to exercise pages and the library come in A4.
+- **No UI test:** a 409 while saving, and creating on several days (both have Swift tests for their rules only).
 
-### T-117 Cardio builder — NOT STARTED
+### T-117 Cardio builder — IN PROGRESS
 - **Scope:** steps, repeats, targets, units; create and edit.
 - **Acceptance:** as T-116; conversions equal the PWA.
 

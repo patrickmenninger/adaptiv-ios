@@ -1,0 +1,1757 @@
+{
+ "source": "adaptiv src run on fictional states and the recorded fixtures",
+ "builder": [
+  {
+   "name": "a full workout",
+   "unit": "lb",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "18:05",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "",
+    "planned_duration_min": "62.5",
+    "instructions": " Go ",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "0",
+      "instructions": "  ",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": " 5 ",
+        "target_reps_max": "8",
+        "target_weight": "225.5",
+        "target_rpe": "7.5"
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "0",
+        "target_rpe": ""
+       }
+      ]
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "3600",
+      "instructions": "slow",
+      "sets": []
+     }
+    ]
+   },
+   "lines": [],
+   "payload": {
+    "kind": "strength",
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "18:05",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": null,
+    "planned_duration_s": 3750,
+    "instructions": " Go ",
+    "exercises": [
+     {
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": 0,
+      "instructions": null,
+      "sets": [
+       {
+        "target_reps": 5,
+        "target_reps_max": 8,
+        "target_weight_kg": 102.29,
+        "target_rpe": 7.5
+       },
+       {
+        "target_reps": null,
+        "target_reps_max": null,
+        "target_weight_kg": 0,
+        "target_rpe": null
+       }
+      ]
+     },
+     {
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": 3600,
+      "instructions": "slow",
+      "sets": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "number spellings",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "1e1",
+        "target_reps_max": "",
+        "target_weight": ".5",
+        "target_rpe": "8."
+       },
+       {
+        "key": "s",
+        "target_reps": "+3",
+        "target_reps_max": "",
+        "target_weight": "0x10",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [],
+   "payload": {
+    "kind": "strength",
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": null,
+    "goal_id": null,
+    "phase_id": null,
+    "planned_duration_s": null,
+    "instructions": null,
+    "exercises": [
+     {
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": null,
+      "instructions": null,
+      "sets": [
+       {
+        "target_reps": 10,
+        "target_reps_max": null,
+        "target_weight_kg": 0.5,
+        "target_rpe": 8
+       },
+       {
+        "target_reps": 3,
+        "target_reps_max": null,
+        "target_weight_kg": 16,
+        "target_rpe": null
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "blank title and bad time",
+   "unit": "kg",
+   "state": {
+    "title": "  ",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "25:00",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "0",
+    "instructions": "",
+    "exercises": []
+   },
+   "lines": [
+    "Enter a valid time.",
+    "Enter a title.",
+    "Planned duration must be between 1 second and 24 hours."
+   ],
+   "payload": null
+  },
+  {
+   "name": "long title and instructions",
+   "unit": "kg",
+   "state": {
+    "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "1441",
+    "instructions": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "exercises": []
+   },
+   "lines": [
+    "Title must be 120 characters or fewer.",
+    "Instructions must be 4,000 characters or fewer.",
+    "Planned duration must be between 1 second and 24 hours."
+   ],
+   "payload": null
+  },
+  {
+   "name": "duration that is no number",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "abc",
+    "instructions": "",
+    "exercises": []
+   },
+   "lines": [
+    "Planned duration must be between 1 second and 24 hours."
+   ],
+   "payload": null
+  },
+  {
+   "name": "bad set values",
+   "unit": "lb",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "0",
+        "target_reps_max": "",
+        "target_weight": "3000",
+        "target_rpe": "11"
+       },
+       {
+        "key": "s",
+        "target_reps": "5.5",
+        "target_reps_max": "",
+        "target_weight": "-1",
+        "target_rpe": "7.3"
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: reps must be a whole number from 1 to 1,000",
+    "Exercise 1 (Bench Press), set 1: weight must be 0 to 2,204.6 lb",
+    "Exercise 1 (Bench Press), set 1: RPE must be between 1 and 10 in steps of 0.5",
+    "Exercise 1 (Bench Press), set 2: reps must be a whole number from 1 to 1,000",
+    "Exercise 1 (Bench Press), set 2: weight must be 0 to 2,204.6 lb",
+    "Exercise 1 (Bench Press), set 2: RPE must be between 1 and 10 in steps of 0.5"
+   ],
+   "payload": null
+  },
+  {
+   "name": "unparseable set values",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "x",
+        "target_reps_max": "8",
+        "target_weight": "a lot",
+        "target_rpe": "hard"
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: reps must be a whole number from 1 to 1,000",
+    "Exercise 1 (Bench Press), set 1: weight must be 0 to 1,000 kg",
+    "Exercise 1 (Bench Press), set 1: RPE must be between 1 and 10 in steps of 0.5"
+   ],
+   "payload": null
+  },
+  {
+   "name": "weight over the cap in kg",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "1500",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: weight must be 0 to 1,000 kg"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max without min",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "8",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: max reps needs min reps, and must be at least the min reps"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max below min",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "8",
+        "target_reps_max": "5",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: max reps needs min reps, and must be at least the min reps"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max too large",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "8",
+        "target_reps_max": "5000",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: max reps must be a whole number from 1 to 1,000"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max below min and RPE out of range",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "8",
+        "target_reps_max": "5",
+        "target_weight": "",
+        "target_rpe": "11"
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: RPE must be between 1 and 10 in steps of 0.5",
+    "Exercise 1 (Bench Press), set 1: max reps needs min reps, and must be at least the min reps"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max below min and no number as weight",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "8",
+        "target_reps_max": "5",
+        "target_weight": "a lot",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: weight must be 0 to 1,000 kg"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max below min and a bad rest",
+   "unit": "kg",
+   "state": {
+    "title": "",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "1.5",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "8",
+        "target_reps_max": "5",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Enter a title.",
+    "Exercise 1 (Bench Press): rest must be 0 to 60 minutes",
+    "Exercise 1 (Bench Press), set 1: max reps needs min reps, and must be at least the min reps"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max below min and RPE off step",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "8",
+        "target_reps_max": "5",
+        "target_weight": "",
+        "target_rpe": "7.3"
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: RPE must be between 1 and 10 in steps of 0.5",
+    "Exercise 1 (Bench Press), set 1: max reps needs min reps, and must be at least the min reps"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max not whole",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "8",
+        "target_reps_max": "5.5",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: max reps must be a whole number from 1 to 1,000"
+   ],
+   "payload": null
+  },
+  {
+   "name": "max zero without min",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "0",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press), set 1: max reps must be a whole number from 1 to 1,000",
+    "Exercise 1 (Bench Press), set 1: max reps needs min reps, and must be at least the min reps"
+   ],
+   "payload": null
+  },
+  {
+   "name": "rest and notes",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "7200",
+      "instructions": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press): rest must be 0 to 60 minutes",
+    "Exercise 1 (Bench Press): notes must be 2,000 characters or fewer"
+   ],
+   "payload": null
+  },
+  {
+   "name": "too many sets",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       },
+       {
+        "key": "s",
+        "target_reps": "",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1 (Bench Press): at most 20 sets"
+   ],
+   "payload": null
+  },
+  {
+   "name": "too many exercises",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     },
+     {
+      "key": "e",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": "",
+      "instructions": "",
+      "sets": []
+     }
+    ]
+   },
+   "lines": [
+    "A workout can have at most 30 exercises."
+   ],
+   "payload": null
+  },
+  {
+   "name": "an unknown exercise",
+   "unit": "kg",
+   "state": {
+    "title": "Legs",
+    "scheduled_date": "2026-12-23",
+    "scheduled_time": "",
+    "goal_id": "",
+    "phase_id": "",
+    "planned_duration_min": "",
+    "instructions": "",
+    "exercises": [
+     {
+      "key": "e",
+      "exercise_id": "22222222-2222-4222-8222-222222222222",
+      "rest_s": "",
+      "instructions": "",
+      "sets": [
+       {
+        "key": "s",
+        "target_reps": "0",
+        "target_reps_max": "",
+        "target_weight": "",
+        "target_rpe": ""
+       }
+      ]
+     }
+    ]
+   },
+   "lines": [
+    "Exercise 1, set 1: reps must be a whole number from 1 to 1,000"
+   ],
+   "payload": null
+  }
+ ],
+ "loaded": [
+  {
+   "unit": "kg",
+   "weights": [
+    [
+     "77.5",
+     "77.5",
+     "77.5",
+     "77.5"
+    ],
+    [
+     "67.5",
+     "67.5",
+     "67.5",
+     "67.5"
+    ],
+    [
+     "",
+     "",
+     ""
+    ],
+    [
+     "25",
+     "25",
+     "25"
+    ],
+    [
+     "32.5",
+     "32.5",
+     "32.5"
+    ],
+    [
+     "11",
+     "11",
+     "11"
+    ]
+   ],
+   "duration": "75",
+   "payload": {
+    "kind": "strength",
+    "title": "Upper Body Strength",
+    "scheduled_date": "2026-12-22",
+    "scheduled_time": "06:30",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "0de0c0de-0000-4000-8000-0000000000a2",
+    "planned_duration_s": 4500,
+    "instructions": "Compound lifts first. Pushdown and curl are a superset.",
+    "exercises": [
+     {
+      "id": "f8874852-8f60-48aa-8c77-f73b7a58d421",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": 150,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "63fc29a1-b006-4ac8-a691-7d496e75d9d9",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": 77.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "25d95cd0-39d8-481d-a7fa-b2d266a1e4be",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": 77.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "fa0cfe29-599d-4eab-b704-2f1c2c654549",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": 77.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "804f6071-fe7b-4f5c-9e46-446f7b79d983",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": 77.5,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "88b19979-c04a-4ef3-9d99-feadccbebcb7",
+      "exercise_id": "5914883f-5c17-467b-bbc6-be85ca65f072",
+      "rest_s": 120,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "fe45c1b6-6868-4773-b594-30977efe9745",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 67.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "55715170-10d1-4d28-9603-04d811ce84d1",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 67.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "9f869c28-fdc5-41a6-846b-ecc6d54023b5",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 67.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "4783b593-fdda-43b1-982a-2e6dcb42a442",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 67.5,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "6ff577b5-f4d0-4bd4-b913-da05fa4e30cf",
+      "exercise_id": "94692219-599f-4720-bf2c-8af100dfe0b6",
+      "rest_s": 90,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "436ac3ca-eb83-4f15-97d3-ec24b69e6639",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": null,
+        "target_rpe": 8
+       },
+       {
+        "id": "82088ff4-24ae-4656-a093-be0e7ef52881",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": null,
+        "target_rpe": 8
+       },
+       {
+        "id": "30526518-a8f7-46b0-af4b-f271020ae3d1",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": null,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "16adce2e-bf89-4427-9a54-64e142504ad8",
+      "exercise_id": "256d0659-5aef-4871-b982-ef10be2bf4fc",
+      "rest_s": 90,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "4a66c85a-3f8c-4197-b1f3-874901034276",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 25,
+        "target_rpe": 8
+       },
+       {
+        "id": "31dd6b73-00b4-41b5-87ac-f97bb83c42b3",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 25,
+        "target_rpe": 8
+       },
+       {
+        "id": "f4f40fc2-df46-48d6-a20a-20d5170c906e",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 25,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "e069291e-b619-4d53-88c3-6cf0e173e78e",
+      "exercise_id": "bdfdd59f-a606-413b-999f-cb1c6ce2a08b",
+      "rest_s": 60,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "3fdf744a-7ebb-4276-ba36-9158b1968f0d",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 32.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "ec1539aa-9d85-4e60-9fb1-b81fb480e861",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 32.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "8e9ce43a-71eb-4524-9a36-0393e1e4f49f",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 32.5,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "b66cbef9-9cfc-493f-b718-efe189e8df0a",
+      "exercise_id": "f0e8a2b6-bf98-4164-a64e-8a73a7a7002c",
+      "rest_s": 60,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "e5a7300c-a235-4e67-970f-e2cf7ee2296b",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 11,
+        "target_rpe": 8
+       },
+       {
+        "id": "b0a3b1d1-b3d9-4725-a0a7-b9d3f35ba79e",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 11,
+        "target_rpe": 8
+       },
+       {
+        "id": "58df87a4-bad3-4c91-8d72-4d8d7f4b0b91",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 11,
+        "target_rpe": 8
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "unit": "lb",
+   "weights": [
+    [
+     "170.9",
+     "170.9",
+     "170.9",
+     "170.9"
+    ],
+    [
+     "148.8",
+     "148.8",
+     "148.8",
+     "148.8"
+    ],
+    [
+     "",
+     "",
+     ""
+    ],
+    [
+     "55.1",
+     "55.1",
+     "55.1"
+    ],
+    [
+     "71.7",
+     "71.7",
+     "71.7"
+    ],
+    [
+     "24.3",
+     "24.3",
+     "24.3"
+    ]
+   ],
+   "duration": "75",
+   "payload": {
+    "kind": "strength",
+    "title": "Upper Body Strength",
+    "scheduled_date": "2026-12-22",
+    "scheduled_time": "06:30",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "phase_id": "0de0c0de-0000-4000-8000-0000000000a2",
+    "planned_duration_s": 4500,
+    "instructions": "Compound lifts first. Pushdown and curl are a superset.",
+    "exercises": [
+     {
+      "id": "f8874852-8f60-48aa-8c77-f73b7a58d421",
+      "exercise_id": "fb3aa507-4df8-4232-aa99-1907ecd72d18",
+      "rest_s": 150,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "63fc29a1-b006-4ac8-a691-7d496e75d9d9",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": 77.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "25d95cd0-39d8-481d-a7fa-b2d266a1e4be",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": 77.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "fa0cfe29-599d-4eab-b704-2f1c2c654549",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": 77.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "804f6071-fe7b-4f5c-9e46-446f7b79d983",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": 77.5,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "88b19979-c04a-4ef3-9d99-feadccbebcb7",
+      "exercise_id": "5914883f-5c17-467b-bbc6-be85ca65f072",
+      "rest_s": 120,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "fe45c1b6-6868-4773-b594-30977efe9745",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 67.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "55715170-10d1-4d28-9603-04d811ce84d1",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 67.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "9f869c28-fdc5-41a6-846b-ecc6d54023b5",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 67.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "4783b593-fdda-43b1-982a-2e6dcb42a442",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 67.5,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "6ff577b5-f4d0-4bd4-b913-da05fa4e30cf",
+      "exercise_id": "94692219-599f-4720-bf2c-8af100dfe0b6",
+      "rest_s": 90,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "436ac3ca-eb83-4f15-97d3-ec24b69e6639",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": null,
+        "target_rpe": 8
+       },
+       {
+        "id": "82088ff4-24ae-4656-a093-be0e7ef52881",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": null,
+        "target_rpe": 8
+       },
+       {
+        "id": "30526518-a8f7-46b0-af4b-f271020ae3d1",
+        "target_reps": 6,
+        "target_reps_max": 8,
+        "target_weight_kg": null,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "16adce2e-bf89-4427-9a54-64e142504ad8",
+      "exercise_id": "256d0659-5aef-4871-b982-ef10be2bf4fc",
+      "rest_s": 90,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "4a66c85a-3f8c-4197-b1f3-874901034276",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 25,
+        "target_rpe": 8
+       },
+       {
+        "id": "31dd6b73-00b4-41b5-87ac-f97bb83c42b3",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 25,
+        "target_rpe": 8
+       },
+       {
+        "id": "f4f40fc2-df46-48d6-a20a-20d5170c906e",
+        "target_reps": 8,
+        "target_reps_max": 10,
+        "target_weight_kg": 25,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "e069291e-b619-4d53-88c3-6cf0e173e78e",
+      "exercise_id": "bdfdd59f-a606-413b-999f-cb1c6ce2a08b",
+      "rest_s": 60,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "3fdf744a-7ebb-4276-ba36-9158b1968f0d",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 32.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "ec1539aa-9d85-4e60-9fb1-b81fb480e861",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 32.5,
+        "target_rpe": 8
+       },
+       {
+        "id": "8e9ce43a-71eb-4524-9a36-0393e1e4f49f",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 32.5,
+        "target_rpe": 8
+       }
+      ]
+     },
+     {
+      "id": "b66cbef9-9cfc-493f-b718-efe189e8df0a",
+      "exercise_id": "f0e8a2b6-bf98-4164-a64e-8a73a7a7002c",
+      "rest_s": 60,
+      "instructions": null,
+      "sets": [
+       {
+        "id": "e5a7300c-a235-4e67-970f-e2cf7ee2296b",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 11,
+        "target_rpe": 8
+       },
+       {
+        "id": "b0a3b1d1-b3d9-4725-a0a7-b9d3f35ba79e",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 11,
+        "target_rpe": 8
+       },
+       {
+        "id": "58df87a4-bad3-4c91-8d72-4d8d7f4b0b91",
+        "target_reps": 10,
+        "target_reps_max": 12,
+        "target_weight_kg": 11,
+        "target_rpe": 8
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "searches": [
+  {
+   "query": "",
+   "category": null,
+   "total": 50,
+   "keys": [
+    "library:b84cc078-dd99-408e-a808-1f1d65afa4cb",
+    "library:5914883f-5c17-467b-bbc6-be85ca65f072",
+    "library:fb3aa507-4df8-4232-aa99-1907ecd72d18",
+    "library:256d0659-5aef-4871-b982-ef10be2bf4fc",
+    "library:f0e8a2b6-bf98-4164-a64e-8a73a7a7002c",
+    "library:6ac86ce9-38b8-4a5d-8d35-4c5338b9e61a",
+    "library:94692219-599f-4720-bf2c-8af100dfe0b6",
+    "library:aae4bfab-b6ca-43b2-962c-8a8dee4bb64d",
+    "library:d4de8c6d-01e0-44cc-8916-4853cd8ea630",
+    "library:bdfdd59f-a606-413b-999f-cb1c6ce2a08b",
+    "catalog:9a367017-7c71-4554-b61a-ad6f09d0023e",
+    "catalog:6f11a78a-6316-401d-a009-8d5659f49393",
+    "catalog:c2fd957d-de27-413b-81f0-f5e6e881c8a3",
+    "catalog:e310b5d0-95ce-42e6-829e-9839fa3ae0b0",
+    "catalog:2df36aae-27b6-4e4e-951e-8026260e91b9",
+    "catalog:65ae3389-68ac-46df-9410-0b9fa5af4eb6",
+    "catalog:241eae27-0385-49ed-b559-beac7fd2a6ab",
+    "catalog:1bd47f8d-a45e-4da0-94e0-243d29f7f1dd",
+    "catalog:41cfff52-14be-4959-946a-dc3ffb28ea03",
+    "catalog:dbd60de1-98ca-4f71-b960-33001ec16530",
+    "catalog:7f92d441-a25e-4537-86f3-4fe42cdbb567",
+    "catalog:3d77f94e-0d86-44d0-9496-8922dde79d4b",
+    "catalog:294cc67c-b78c-435b-ba8e-7dea7398a772",
+    "catalog:6f6e2333-44e8-4de6-babf-b2d81f49076c",
+    "catalog:182f5204-90c6-4252-8e4c-093c795248bb",
+    "catalog:ccf604b9-ad84-4e5a-9e1f-8fcfa4147a9e",
+    "catalog:71ac68a2-8982-4917-97df-eecf97bdc586",
+    "catalog:63b5f4bb-2391-4d21-b7c5-39b1b6f8cc3d",
+    "catalog:4f17bd4e-fee2-48c0-8a8d-f52276893f58",
+    "catalog:847bcd50-e30c-42f7-a1aa-cc3bfd0048ab",
+    "catalog:f138b846-6c93-4350-9f39-c78a921fb53d",
+    "catalog:8eb06270-951c-4c74-948c-694e3de77a5c",
+    "catalog:cf1d1a13-325e-4702-a313-179668824f93",
+    "catalog:1f8e2a9c-9158-4e58-9040-531548fd5f06",
+    "catalog:ab469a7f-8f75-4a61-9782-fa3b3ba44b7c",
+    "catalog:cad4b629-f4ee-40d1-96ce-0915cbdcea4f",
+    "catalog:ef6f6ff3-71fe-421c-88a4-0c39a45ab209",
+    "catalog:3968b6ff-ff88-4326-a45e-1c97402fbc51",
+    "catalog:4bac151b-112b-44b2-842d-b2eb7fda84ae",
+    "catalog:3890b028-fad8-4f9b-b9f6-af7ca561308b",
+    "catalog:37ae91cd-e75b-4537-be6b-5a9beed7bc59",
+    "catalog:a2765159-83b4-408d-9b9e-dc9872b2cdd4",
+    "catalog:fea2244f-462f-4daf-94f4-d03fb44a53a9",
+    "catalog:ad68de8b-87f0-4502-b9be-11b0d39f42c0",
+    "catalog:746b3c85-647e-47af-876a-174aa662c8ae",
+    "catalog:ad3fddc0-0ddc-488c-8577-0c13c7bf8071",
+    "catalog:922770ba-a30c-40d3-9c95-8184d8f4b563",
+    "catalog:08a06a17-f5bc-4b01-8313-70c36a464acf",
+    "catalog:9d4ed6fd-32e1-4c66-84f2-5c050871689b",
+    "catalog:459870e8-f172-4ddb-a8a4-f2c79a8f821a"
+   ]
+  },
+  {
+   "query": "bench",
+   "category": null,
+   "total": 1,
+   "keys": [
+    "library:fb3aa507-4df8-4232-aa99-1907ecd72d18"
+   ]
+  },
+  {
+   "query": "  PRESS  barbell ",
+   "category": null,
+   "total": 2,
+   "keys": [
+    "library:fb3aa507-4df8-4232-aa99-1907ecd72d18",
+    "catalog:1f8e2a9c-9158-4e58-9040-531548fd5f06"
+   ]
+  },
+  {
+   "query": "cur",
+   "category": null,
+   "total": 4,
+   "keys": [
+    "library:f0e8a2b6-bf98-4164-a64e-8a73a7a7002c",
+    "catalog:dbd60de1-98ca-4f71-b960-33001ec16530",
+    "catalog:3d77f94e-0d86-44d0-9496-8922dde79d4b",
+    "catalog:746b3c85-647e-47af-876a-174aa662c8ae"
+   ]
+  },
+  {
+   "query": "a",
+   "category": "lower",
+   "total": 10,
+   "keys": [
+    "library:b84cc078-dd99-408e-a808-1f1d65afa4cb",
+    "library:6ac86ce9-38b8-4a5d-8d35-4c5338b9e61a",
+    "library:aae4bfab-b6ca-43b2-962c-8a8dee4bb64d",
+    "library:d4de8c6d-01e0-44cc-8916-4853cd8ea630",
+    "catalog:71ac68a2-8982-4917-97df-eecf97bdc586",
+    "catalog:ad68de8b-87f0-4502-b9be-11b0d39f42c0",
+    "catalog:746b3c85-647e-47af-876a-174aa662c8ae",
+    "catalog:922770ba-a30c-40d3-9c95-8184d8f4b563",
+    "catalog:08a06a17-f5bc-4b01-8313-70c36a464acf",
+    "catalog:9d4ed6fd-32e1-4c66-84f2-5c050871689b"
+   ]
+  },
+  {
+   "query": "",
+   "category": "core",
+   "total": 6,
+   "keys": [
+    "catalog:9a367017-7c71-4554-b61a-ad6f09d0023e",
+    "catalog:c2fd957d-de27-413b-81f0-f5e6e881c8a3",
+    "catalog:e310b5d0-95ce-42e6-829e-9839fa3ae0b0",
+    "catalog:241eae27-0385-49ed-b559-beac7fd2a6ab",
+    "catalog:1bd47f8d-a45e-4da0-94e0-243d29f7f1dd",
+    "catalog:7f92d441-a25e-4537-86f3-4fe42cdbb567"
+   ]
+  },
+  {
+   "query": "dumbbell",
+   "category": "upper_push",
+   "total": 4,
+   "keys": [
+    "library:256d0659-5aef-4871-b982-ef10be2bf4fc",
+    "catalog:182f5204-90c6-4252-8e4c-093c795248bb",
+    "catalog:cad4b629-f4ee-40d1-96ce-0915cbdcea4f",
+    "catalog:ef6f6ff3-71fe-421c-88a4-0c39a45ab209"
+   ]
+  },
+  {
+   "query": "3/4",
+   "category": null,
+   "total": 1,
+   "keys": [
+    "catalog:9a367017-7c71-4554-b61a-ad6f09d0023e"
+   ]
+  },
+  {
+   "query": "zzz",
+   "category": null,
+   "total": 0,
+   "keys": []
+  }
+ ],
+ "dates": [
+  {
+   "date": "2026-11-05",
+   "full": "Thursday 5 November 2026",
+   "today": "Thursday 5 November 2026, today"
+  },
+  {
+   "date": "2026-01-01",
+   "full": "Thursday 1 January 2026",
+   "today": "Thursday 1 January 2026, today"
+  },
+  {
+   "date": "2028-02-29",
+   "full": "Tuesday 29 February 2028",
+   "today": "Tuesday 29 February 2028, today"
+  }
+ ]
+}

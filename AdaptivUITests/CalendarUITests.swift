@@ -137,7 +137,7 @@ final class CalendarUITests: UITestCase {
         require(entry(Self.swimId), "the week after the retry")
 
         app.buttons[AccessibilityID.calendarAdd].tap()
-        require(element(containing: "Planning a workout comes in a later update."), "new workout screen")
+        require(app.buttons[AccessibilityID.newWorkoutType("strength")], "new workout screen")
     }
 
     func testLargeText() throws {

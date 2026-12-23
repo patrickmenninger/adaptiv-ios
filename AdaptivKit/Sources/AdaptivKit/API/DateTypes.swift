@@ -17,6 +17,15 @@ public struct CalendarDate: Sendable, Hashable, Comparable, Codable, CustomStrin
         self.day = day
     }
 
+    /// 1 January 1970, for a value that must exist before the real one is known.
+    public static let epoch = CalendarDate(known: 1970, 1, 1)
+
+    private init(known year: Int, _ month: Int, _ day: Int) {
+        self.year = year
+        self.month = month
+        self.day = day
+    }
+
     /// Nil unless `text` is exactly `YYYY-MM-DD` and a real date.
     public init?(_ text: String) {
         var scanner = ASCIIScanner(text)

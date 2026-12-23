@@ -91,7 +91,7 @@ final class HomeUITests: UITestCase {
         let plan = app.buttons["Plan a workout"]
         scrollTo(plan)
         plan.tap()
-        require(element(containing: "Planning a workout comes in a later update."), "new workout screen")
+        require(app.buttons[AccessibilityID.newWorkoutType("strength")], "new workout screen")
 
         let noData = try changedAnswer("home") { view in
             view["recovery"] = ["state": "no_data"]

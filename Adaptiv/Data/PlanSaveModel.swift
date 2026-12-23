@@ -1,0 +1,99 @@
+import AdaptivKit
+import Foundation
+import Observation
+
+/// Saves a workout of a builder. A write is never sent twice: after a lost answer to an edit the
+/// workout is read again, and `PlanSaves` decides; a lost create says that it may have been saved.
+@MainActor
+@Observable
+final class PlanSaveModel {
+    struct Failure: Equatable {
+        var message: String
+        var details: [String] = []
+        /// The workout changed on the server, so the latest version can be loaded instead.
+        var canReload = false
+    }
+
+    private(set) var isSaving = false
+    var failure: Failure?
+
+    /// - Returns: what was created, or nil with `failure` set.
+    func create(_ body: CreateWorkoutBody, api: APIClient, changes: DataChanges) async -> PlannedDates? {
+        guard !isSaving else { return nil }
+        isSaving = true
+        failure = nil
+        defer { isSaving = false }
+
+        do throws(WriteFailure) {
+            return try await api.createWorkout(body)
+        } catch {
+            if error.requiresReload { changes.changed() }
+            if case .uncertain = error {
+                failure = Failure(message: PlanSaves.createUnsure)
+            } else {
+                failure = Self.describe(error)
+            }
+            return nil
+        }
+    }
+
+    /// - Returns: whether the changes are saved; `failure` says why not.
+    func revise(_ id: UUID, _ body: ReviseBody, api: APIClient, changes: DataChanges) async -> Bool {
+        guard !isSaving else { return false }
+        isSaving = true
+        failure = nil
+        defer { isSaving = false }
+
+        do throws(WriteFailure) {
+            _ = try await api.reviseWorkout(id, body)
+            return true
+        } catch {
+            var result = Self.describe(error)
+            if case .uncertain = error {
+                switch await readBack(id, body, api: api) {
+                case .saved: return true
+                case let failed: result = failed.failure
+                }
+            }
+            if case .conflict = error { result.canReload = true }
+            if error.requiresReload { changes.changed() }
+            failure = result
+            return false
+        }
+    }
+
+    private enum ReadBack {
+        case saved
+        case failed(Failure)
+
+        var failure: Failure {
+            switch self {
+            case .saved: Failure(message: PlanSaves.reviseUnsure)
+            case .failed(let failure): failure
+            }
+        }
+    }
+
+    private func readBack(_ id: UUID, _ body: ReviseBody, api: APIClient) async -> ReadBack {
+        do {
+            let view = try await api.read(ViewRequest<WorkoutViewData>.workout(id))
+            switch PlanSaves.revise(body.workout, expectedRevision: body.expectedRevision, stored: view.workout) {
+            case .saved: return .saved
+            case .notSaved: return .failed(Failure(message: PlanSaves.reviseNotSaved))
+            case .outdated: return .failed(Failure(message: PlanSaves.reviseOutdated, canReload: true))
+            }
+        } catch APIError.notFound {
+            return .failed(Failure(message: "This workout no longer exists."))
+        } catch {
+            return .failed(Failure(message: PlanSaves.reviseUnsure))
+        }
+    }
+
+    /// The server's sentence and lines, where it sent them.
+    private static func describe(_ error: WriteFailure) -> Failure {
+        if case .refused(let message, let details, _) = error, !details.isEmpty {
+            return Failure(message: message ?? error.userFacingError.message, details: details)
+        }
+        return Failure(message: error.userFacingError.message)
+    }
+}

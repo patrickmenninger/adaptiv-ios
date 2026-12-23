@@ -1,3 +1,4 @@
+import AdaptivKit
 import SwiftUI
 
 /// The screen behind each route. Screens that are not built yet say so.
@@ -13,6 +14,14 @@ struct RouteDestination: View {
             // The bar of the workout this screen shows is left off.
             SessionScreen(id: id)
                 .activeWorkoutBar(hiding: id)
+        case .newWorkout(let date):
+            NewWorkoutScreen(date: date)
+                .activeWorkoutBar()
+        // The builders have no active-workout bar: nothing is opened over unsaved changes.
+        case .newWorkoutType(.strength, let date):
+            StrengthBuilderScreen(target: .create(date))
+        case .editWorkout(let id):
+            StrengthBuilderScreen(target: .edit(id))
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -28,6 +37,7 @@ struct RouteDestination: View {
         case .exercise: "Exercise"
         case .template: "General workout"
         case .editWorkout: "Edit workout"
+        case .newWorkoutType(let type, _): "New \(type.label.lowercased()) workout"
         case .goals: "Goals"
         case .recovery: "Recovery"
         case .calendar: "Calendar"
@@ -48,10 +58,9 @@ struct RouteDestination: View {
         switch route {
         case .exercise: "Exercise pages come in a later update."
         case .template: "General workouts come in a later update."
-        case .editWorkout: "Editing a workout comes in a later update."
         case .activity: "Activities come in a later update."
         case .goal: "Goal details come in a later update."
-        case .newWorkout: "Planning a workout comes in a later update."
+        case .newWorkoutType: "Planning a cardio workout comes in a later update."
         default: "This screen comes in a later update."
         }
     }
