@@ -132,6 +132,13 @@ struct StrengthLoggerScreen: View {
             discard: discard.ask
         )
         .id(Self.finishAnchor)
+        // What opens or is said here must not stay behind the tab bar.
+        .onChange(of: step) { _, step in
+            if step != nil { showFinishPanel(proxy) }
+        }
+        .onChange(of: model.failure) { _, failure in
+            if failure != nil { showFinishPanel(proxy) }
+        }
     }
 
     @ViewBuilder private func notices(_ log: SessionLog) -> some View {
@@ -172,7 +179,12 @@ struct StrengthLoggerScreen: View {
                     Button(log.isPaused ? "Resume workout" : "Pause workout") {
                         model.edit { $0.togglePause(now: Date()) }
                     }
-                    Button("End early (incomplete)") { open(.endEarly, proxy: proxy) }
+                    Button("End early (incomplete)") {
+                        Keyboard.hide()
+                        step = .endEarly
+                        // Also when the form is open already, further down.
+                        showFinishPanel(proxy)
+                    }
                     Button("Discard workout", role: .destructive, action: discard.ask)
                 } label: {
                     Image(systemName: "ellipsis")
@@ -185,9 +197,7 @@ struct StrengthLoggerScreen: View {
         }
     }
 
-    private func open(_ next: LoggerFinishPanel.Step, proxy: ScrollViewProxy) {
-        Keyboard.hide()
-        step = next
+    private func showFinishPanel(_ proxy: ScrollViewProxy) {
         Task { @MainActor in
             withAnimation { proxy.scrollTo(Self.finishAnchor, anchor: .bottom) }
         }

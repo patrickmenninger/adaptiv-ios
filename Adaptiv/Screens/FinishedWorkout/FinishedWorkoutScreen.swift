@@ -50,7 +50,7 @@ struct FinishedWorkoutScreen: View {
             case .running:
                 EmptyCard(
                     title: "Workout in progress",
-                    hint: "Logging a workout comes in a later update. Log it in the web app for now.")
+                    hint: "This workout is still running. Go back and open it again to continue.")
             case .finished(let workout):
                 finished(workout)
             }

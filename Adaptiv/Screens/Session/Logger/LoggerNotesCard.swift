@@ -6,6 +6,8 @@ struct LoggerNotesCard: View {
     let model: StrengthLoggerModel
     let log: SessionLog
 
+    @Environment(\.dynamicTypeSize) var typeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Workout Notes")
@@ -62,31 +64,42 @@ struct LoggerNotesCard: View {
         _ title: String, _ field: String, _ range: ClosedRange<Int>, selected: Int?, text: @escaping (Int) -> String,
         spoken: @escaping (Int) -> String, set: @escaping (inout SessionNotesInput, Int?) -> Void
     ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        let values = Array(range)
+        let perRow = typeSize.isAccessibilitySize ? 3 : values.count == 6 ? 6 : 5
+        return VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.subheadline)
                 .foregroundStyle(Theme.muted)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 56), spacing: 4)], spacing: 4) {
-                ForEach(Array(range), id: \.self) { value in
-                    let isOn = selected == value
-                    Button {
-                        model.edit { set(&$0.notes, isOn ? nil : value) }
-                    } label: {
-                        Text(text(value))
-                            .font(.subheadline.weight(isOn ? .bold : .regular))
-                            .foregroundStyle(isOn ? Theme.onWorkout : Theme.foreground)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(isOn ? Theme.structure : Theme.cell, in: Capsule())
-                            .contentShape(Capsule())
+            // Not a lazy grid, whose buttons VoiceOver cannot find before they are scrolled to.
+            Grid(horizontalSpacing: 4, verticalSpacing: 4) {
+                ForEach(Array(stride(from: 0, to: values.count, by: perRow)), id: \.self) { start in
+                    GridRow {
+                        ForEach(values[start..<min(start + perRow, values.count)], id: \.self) { value in
+                            let isOn = selected == value
+                            Button {
+                                model.edit { set(&$0.notes, isOn ? nil : value) }
+                            } label: {
+                                ratingLabel(text(value), isOn: isOn)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("\(title): \(spoken(value))")
+                            .accessibilityAddTraits(isOn ? .isSelected : [])
+                            .accessibilityIdentifier(AccessibilityID.loggerRating(field, value))
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(title): \(spoken(value))")
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                    .accessibilityIdentifier(AccessibilityID.loggerRating(field, value))
                 }
             }
         }
+    }
+
+    private func ratingLabel(_ text: String, isOn: Bool) -> some View {
+        Text(text)
+            .font(.subheadline.weight(isOn ? .bold : .regular))
+            .foregroundStyle(isOn ? Theme.onWorkout : Theme.foreground)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(isOn ? Theme.structure : Theme.cell, in: Capsule())
+            .contentShape(Capsule())
     }
 }

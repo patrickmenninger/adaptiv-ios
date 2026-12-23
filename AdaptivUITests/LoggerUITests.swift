@@ -74,8 +74,9 @@ final class LoggerUITests: UITestCase {
         app.buttons[AccessibilityID.loggerSet(exercise, set, "check")]
     }
 
+    /// Not `reveal`: a button half behind the tab bar counts as hittable, and the tab bar gets the tap.
     private func tap(_ element: XCUIElement) {
-        reveal(element)
+        scrollTo(element)
         element.tap()
     }
 
@@ -188,7 +189,8 @@ final class LoggerUITests: UITestCase {
         snap("165-logger-finish-confirm")
         tap(confirmFinish)
         require(app.buttons[AccessibilityID.finishedTab("workout")], "the finished workout")
-        requireGone(anything(AccessibilityID.leftoverNotice), "no log is left")
+        // It would come a moment after the page.
+        XCTAssertFalse(anything(AccessibilityID.leftoverNotice).waitForExistence(timeout: 5), "A log is left")
 
         let writes = try recordedWrites()
         XCTAssertEqual(writes.map(\.path), ["/v1/sessions/\(Self.sessionId)/finish"])

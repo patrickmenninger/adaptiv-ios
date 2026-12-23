@@ -24,16 +24,15 @@ struct LoggerFinishPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            switch step {
-            case .confirm: confirmation
-            case .endEarly: reasonForm
-            case nil: EmptyView()
-            }
+            // Above the buttons, so that it is seen where the tap was.
             if let failure {
                 NoticeView(tone: .error, text: failure)
                     .accessibilityIdentifier(AccessibilityID.sessionError)
             }
-            if step != .confirm {
+            switch step {
+            case .confirm: confirmation
+            case .endEarly: reasonForm
+            case nil:
                 primary(isSending ? "Finishing…" : "Finish Workout", AccessibilityID.loggerFinish) {
                     Keyboard.hide()
                     step = .confirm
@@ -67,6 +66,7 @@ struct LoggerFinishPanel: View {
                 .builderInput()
                 .accessibilityLabel("Why are you ending early?")
                 .accessibilityIdentifier(AccessibilityID.loggerReason)
+                .onChange(of: reason) { reasonError = nil }
             if let reasonError {
                 Text(reasonError)
                     .font(.footnote)
