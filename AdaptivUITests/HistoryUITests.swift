@@ -14,10 +14,7 @@ final class HistoryUITests: UITestCase {
     private var newest: XCUIElement { app.buttons[AccessibilityID.pageNewest] }
 
     private func openHistory() {
-        openTab("More")
-        let row = app.buttons[AccessibilityID.moreRow("history")]
-        require(row, "History row")
-        row.tap()
+        openFromMore("history")
     }
 
     private func goBack() {

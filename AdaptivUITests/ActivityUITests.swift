@@ -7,10 +7,7 @@ final class ActivityUITests: UITestCase {
     private let noHeartRate = "5eed0000-0000-4000-8000-000000000052"
 
     private func openActivities() {
-        openTab("More")
-        let history = app.buttons[AccessibilityID.moreRow("history")]
-        require(history, "History row")
-        history.tap()
+        openFromMore("history")
         let activities = app.buttons[AccessibilityID.historyActivities]
         require(activities, "link to the activities")
         activities.tap()

@@ -28,13 +28,6 @@ final class ExerciseUITests: UITestCase {
         }
     }
 
-    private func openFromMore(_ name: String) {
-        openTab("More")
-        let link = app.buttons[AccessibilityID.moreRow(name)]
-        reveal(link)
-        link.tap()
-    }
-
     private func goBack() {
         app.navigationBars.buttons.element(boundBy: 0).tap()
     }

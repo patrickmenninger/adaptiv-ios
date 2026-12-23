@@ -13,10 +13,7 @@ final class FinishedWorkoutUITests: UITestCase {
     private func openName(_ id: String) -> XCUIElement { app.buttons[AccessibilityID.finishedExerciseName(id)] }
 
     private func openHistory() {
-        openTab("More")
-        let history = app.buttons[AccessibilityID.moreRow("history")]
-        scrollTo(history)
-        history.tap()
+        openFromMore("history")
     }
 
     private func open(_ id: String) {

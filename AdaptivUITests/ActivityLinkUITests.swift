@@ -13,10 +13,7 @@ final class ActivityLinkUITests: UITestCase {
     private var linkError: XCUIElement { app.staticTexts[AccessibilityID.linkError] }
 
     private func openActivities() {
-        openTab("More")
-        let history = app.buttons[AccessibilityID.moreRow("history")]
-        require(history, "History row")
-        history.tap()
+        openFromMore("history")
         let activities = app.buttons[AccessibilityID.historyActivities]
         require(activities, "link to the activities")
         activities.tap()

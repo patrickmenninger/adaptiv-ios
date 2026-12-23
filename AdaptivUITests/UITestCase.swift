@@ -178,6 +178,18 @@ class UITestCase: XCTestCase {
         tab.tap()
     }
 
+    /// Opens a row of the More tab. A slow simulator can show the row before it takes taps.
+    func openFromMore(_ name: String) {
+        openTab("More")
+        let row = app.buttons[AccessibilityID.moreRow(name)]
+        scrollTo(row)
+        let canBeTapped = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "isHittable == true"), object: row)
+        XCTAssertEqual(
+            XCTWaiter().wait(for: [canBeTapped], timeout: Self.timeout), .completed, "The \(name) row takes no taps")
+        row.tap()
+    }
+
     /// Scrolls until the element is clear of the navigation bar and the tab bar.
     func scrollTo(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         require(element, "element to scroll to", file: file, line: line)
