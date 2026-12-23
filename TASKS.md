@@ -15,7 +15,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B5 | adaptiv | Jobs in the Edge Function: Garmin sync, weekly review, MCP, export, log (on dev) | DONE (2026-12-22), except Garmin sync testing, deferred by the user to the end of the migration (adaptiv T-462); needed before the B6 cutover |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
-| A2 | adaptiv-ios | Today, calendar and planning | IN REVIEW (2026-12-22; merged into `main`, released as 0.1.5 for dev; device checks wait for the user; run ahead of B6, user decision) |
+| A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | DONE (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks passed, confirmed by the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
@@ -176,14 +176,14 @@ Decisions (user, 2026-12-22):
 - **As the PWA:** the Start sheet offers the five types and "Replace" for today's planned workouts; planned and general workouts start from their own screens. General workouts are stored without row ids, so an edit has none to keep.
 - **No UI test:** creating, editing, archiving and restoring a general workout, and starting from the calendar's day sheet.
 
-### T-119 Close-out (Opus) — IN REVIEW
+### T-119 Close-out (Opus) — DONE (2026-12-23)
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.
 - **Checks (2026-12-22):**
   - A2 porting tests, on the local database: seven creates (strength and cardio), a reschedule and a skip with AdaptivKit's own request bodies give exactly the calendar JSON (week and month) that the PWA's actions give from the same reset. The calendar view follows `week_start` 0 and 1. The markers of a whole recorded month equal the PWA's code (`CalendarParityTests`).
   - adaptiv, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`), `supabase test db` (2386), and in `api/` typecheck, build, 620 unit tests, 133 local tests and the function smoke test pass. `npm test`: 3691 pass, 1 fails, the `report-markdown` speed test as at B4 and A1 (1335 ms against 1000).
   - This repo, on `933048a`: the full run (51216398940) is green: Build, 391 Swift tests, 27 script tests, UI tests in light and dark mode with large text. Secret scan green; gitleaks over the branch finds nothing. The dark and large-text screenshots of T-115 to T-118 were reviewed.
   - The API bundle is 1,899,065 B of the free plan's 2 MB (1,009,371 B at A1).
-- **Not run:** anything on a device, and iOS 18 (the simulators run iOS 26).
+- **Not run in CI:** iOS 18 (the simulators run iOS 26).
 - **Found and fixed here:** the cardio edit test matched two "Edit" buttons, so menu items are now found by identifier. That failed test was not repeated by `-retry-tests-on-failure`, because the test runner restarted first.
 - **Follow-ups:**
   - The system date pickers (one day in the builder, and Reschedule) start the week as the device's region does, as in the PWA, not as the profile says (A6).
@@ -192,6 +192,7 @@ Decisions (user, 2026-12-22):
   - `build.yml` was changed here and on `milestone/A4-history`, so it needed a hand merge (done in T-136).
 - **Released:** `main` fast-forwarded to `4eef650` and Adaptiv 0.1.5 published for dev. The published ipa holds the dev API URL and no UI-test mock, and the SideStore source offers 0.1.5.
 - **On-device checklist (user, after the release):** Home shows today and the week; Calendar week and month, and a day's sheet; plan a strength workout and a run (type a time and a pace, and correct a digit in the middle: the cursor must not jump); edit, reschedule, skip, unskip and delete one; assign a general workout to days; Start workout, then Discard; the same screens in airplane mode show an error, or Home's saved copy.
+- **On-device checks, confirmed by the user (2026-12-23):** every item above passed on 0.1.5. The build of `main` at `4eef650` (51237485722) is green.
 
 ## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
 
