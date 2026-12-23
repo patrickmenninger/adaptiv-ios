@@ -203,6 +203,22 @@
     {
       "path": "/v1/views/coach/proposals/5eed0000-0000-4000-8000-000000000700",
       "file": "proposal-plan.json"
+    },
+    {
+      "path": "/v1/views/settings/weight",
+      "file": "weight.json"
+    },
+    {
+      "path": "/v1/views/integrations",
+      "file": "integrations.json"
+    },
+    {
+      "path": "/v1/views/export",
+      "file": "export.json"
+    },
+    {
+      "path": "/v1/views/week-summary",
+      "file": "week-summary.json"
     }
   ]
 }

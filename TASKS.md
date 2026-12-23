@@ -19,7 +19,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | DONE (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks passed, confirmed by the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | DONE (2026-12-23; merged into `main`, released as 0.1.7 for dev; device checks passed, confirmed by the user; run ahead of A3 and B6, user decision) |
-| A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
+| A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | IN PROGRESS (approved 2026-12-23; runs in parallel with A3 and ahead of B6, user decision) |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
 
 ## Phase 0 — Repository setup (DONE)
@@ -336,3 +336,45 @@ Decisions (user, 2026-12-23):
 - **Follow-up:** `GoalsUITests` hard-codes the fixture's `updated_at`, so recording that fixture again breaks it.
 - **Merging:** A3 also changes the navigation, the test mock and this file, so whichever milestone merges second needs a merge by hand.
 - **On-device checklist (user, after the release):** Recovery at 7, 30 and 90 days against the PWA; create and edit a goal, tick a milestone; scroll a plan review and a proposal to the end with large text, no freeze; approve one proposal and reject another; the pending count on More, Coach and Home; open a review; delete a memory note. Sending a plan request on dev may start a real coach run.
+
+## Milestone A6 — Settings, integrations, export, weight and the weekly widget (approved 2026-12-23)
+
+Plan: `docs/migration-plan.md` A6, §0.3 and the shared A-milestone rules. Branch `milestone/A6-settings-widget` from `main` (`76fc810`), in the worktree `.claude/worktrees/A6-settings-widget`. The go-ahead covers T-150–T-155 without stops, in parallel with A3's chat, with one subagent at a time here, and commits and pushes to this branch. Merging, releasing and production are not covered.
+
+- `../adaptiv` is read-only for A6.
+- The **local** database is shared with the other chats. Approved: signing in as the demo user and reading. Ask the user before any reset or other write.
+- A3 also changes the widget extension and local notifications: edits to `AdaptivWidgetsBundle.swift` and `project.yml` stay small, and the weigh-in reminder has its own files and no notification delegate.
+- **Open until A3 is merged:** "the widget updates after finishing a workout" (on the device). A6 is not DONE before it passes.
+
+Decisions (user, 2026-12-23):
+- **A6-1** The weigh-in reminder is off until turned on, then Sundays at 18:00; day and time can be changed. Until A3 is merged, tapping it only opens the app.
+- **A6-2** The widget is medium only and always dark, as the PWA's image.
+- **A6-3** The widget is refreshed only when the app runs. After its week has ended it asks to open the app and shows no old numbers.
+- **A6-4** The App Group holds the week's hours per sport, which can include time from Garmin workouts, and no individual activity.
+- **A6-5** Widgy links stay in the web app until it is retired.
+
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-155.
+
+### T-150 Data layer — IN PROGRESS
+- **Scope:** models and calls for `/settings/weight`, `/integrations`, `/export`, `/export/:dataset` and `/week-summary`; the settings, coach switch, coach token, key-date and sync writes; recorder rows, fixtures, mock routes.
+- **Excluded:** screens, display text, the App Group, notifications.
+- **Acceptance:** a decode test per endpoint, including missing and unknown values; write bodies equal `docs/api.md` (explicit nulls, `updated_at` sent back unchanged); CSV bytes are returned untouched with the server's file name; sync and export have a long timeout and a sync is never resent; a new token appears in no description or log and cannot be cached; none of the new views is stored in `ViewCache`.
+
+### T-151 Weekly widget — NOT STARTED
+- **Scope:** the week summary in the App Group, written by the app; the medium widget in place of the spike; a Widgets page with a live preview.
+- **Acceptance:** numbers, percent, rings and texts equal the PWA's code for 3 seeded weeks and the "+N untimed" and part-finished cases; a past week is never shown as this week, also across time zones; sign-out clears it; a failed load keeps the last numbers; loading and error states on the page.
+
+### T-152 Settings form — NOT STARTED
+- **Scope:** profile, units, timezone, week start, max heart rate, thresholds, theme; date pickers follow the profile's week start (A2 follow-up).
+- **Acceptance:** the PWA's checks and wording; an untouched threshold is sent back as stored; a conflict asks for a reload; a stored timezone the device does not know is kept; a saved change reaches every screen.
+
+### T-153 Coach access, weight and weigh-in — NOT STARTED
+- **Scope:** the three coach switches, coach tokens, the weight page, the weigh-in reminder (A6-1).
+- **Acceptance:** automatic changes ask first; a token is shown once and revoking asks first; a day without a weigh-in is a gap; one repeating reminder at most, removed at sign-out; blocked notifications are explained.
+
+### T-154 Integrations and export — NOT STARTED
+- **Scope:** Garmin and MyNetDiary status, recent syncs, metrics, sync now, key date; CSV export through the share sheet.
+- **Acceptance:** every status, reason and error has the PWA's words; data is read again after any sync answer; a lost sync answer is not resent; the shared file is byte-identical to the API's and is deleted afterwards.
+
+### T-155 Close-out (Opus) — NOT STARTED
+- **Scope:** the full UI run with its screenshots reviewed, plan §0.3, A6 porting tests, docs. The `adaptiv` database tests are not run: A6 does not change that repo, and they passed on the same commit in A5. Merge, release and device checks need the user.

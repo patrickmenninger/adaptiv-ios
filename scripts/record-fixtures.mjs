@@ -38,6 +38,10 @@ export const ENDPOINTS = [
   { path: "/v1/views/coach", file: "coach.json" },
   { path: "/v1/views/coach/reports", file: "coach-reports.json" },
   { path: "/v1/views/coach/memory", file: "coach-memory.json" },
+  { path: "/v1/views/settings/weight", file: "weight.json" },
+  { path: "/v1/views/integrations", file: "integrations.json" },
+  { path: "/v1/views/export", file: "export.json" },
+  { path: "/v1/views/week-summary", file: "week-summary.json" },
 ];
 
 /** The catalog is the whole exercise database, so only its first items are kept. */

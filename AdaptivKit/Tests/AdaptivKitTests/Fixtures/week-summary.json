@@ -1,0 +1,36 @@
+{
+  "weekStart": "2026-12-21",
+  "weekEnd": "2026-12-27",
+  "plannedS": 46500,
+  "completedS": 12600,
+  "leftS": 32700,
+  "percent": 27,
+  "sports": [
+    {
+      "sport": "run",
+      "plannedS": 16800,
+      "completedS": 4500
+    },
+    {
+      "sport": "lift",
+      "plannedS": 12300,
+      "completedS": 4500
+    },
+    {
+      "sport": "swim",
+      "plannedS": 6600,
+      "completedS": 3600
+    },
+    {
+      "sport": "bike",
+      "plannedS": 10800,
+      "completedS": 0
+    },
+    {
+      "sport": "other",
+      "plannedS": 0,
+      "completedS": 0
+    }
+  ],
+  "untimedPlans": 0
+}

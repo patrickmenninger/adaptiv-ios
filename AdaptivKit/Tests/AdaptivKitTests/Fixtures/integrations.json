@@ -1,0 +1,174 @@
+{
+  "timezone": "America/New_York",
+  "today": "2026-12-23",
+  "garmin": {
+    "configured": true,
+    "connected": true,
+    "status": "ok",
+    "last_attempt_at": "2026-12-23T13:06:35.58981+00:00",
+    "last_success_at": "2026-12-23T13:06:35.58981+00:00",
+    "last_error": null,
+    "action": null,
+    "backoff_until": null,
+    "backingOff": false,
+    "dailySyncHour": 7,
+    "sync": {
+      "allowed": true,
+      "reason": null,
+      "retry": false
+    },
+    "key_expires_on": null,
+    "keyExpiry": {
+      "state": "unknown",
+      "daysLeft": null
+    }
+  },
+  "mynetdiary": {
+    "configured": false,
+    "connected": true,
+    "status": "ok",
+    "last_attempt_at": "2026-12-21T13:20:36.904003+00:00",
+    "last_success_at": "2026-12-21T13:20:36.904003+00:00",
+    "last_error": null,
+    "action": null
+  },
+  "runs": [
+    {
+      "id": "0de0c0de-0000-4000-8000-0000000000d1",
+      "trigger": "cron",
+      "tier": "fast",
+      "status": "succeeded",
+      "started_at": "2026-12-23T13:05:35.58981+00:00",
+      "finished_at": "2026-12-23T13:06:35.58981+00:00",
+      "areas": [
+        {
+          "label": "Activities",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        },
+        {
+          "label": "Sleep",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        },
+        {
+          "label": "HRV",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        },
+        {
+          "label": "Daily summaries",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        },
+        {
+          "label": "Activity files",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000095",
+      "trigger": "manual",
+      "tier": null,
+      "status": "failed",
+      "started_at": "2026-12-21T13:20:36.904003+00:00",
+      "finished_at": "2026-12-21T13:20:36.904003+00:00",
+      "areas": [
+        {
+          "label": "Activities",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        },
+        {
+          "label": "Sleep",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        },
+        {
+          "label": "HRV",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        },
+        {
+          "label": "Daily summaries",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        },
+        {
+          "label": "Activity files",
+          "read": 0,
+          "inserted": 0,
+          "updated": 0,
+          "unchanged": 0,
+          "empty": 0,
+          "rejected": 0
+        }
+      ],
+      "error": null
+    }
+  ],
+  "metrics": {
+    "available": [
+      "Activities (HR, pace, power, cadence, Training Effect, training load)",
+      "Sleep and sleep score",
+      "HRV status",
+      "Resting heart rate",
+      "Stress",
+      "Body Battery",
+      "Respiration"
+    ],
+    "unavailable": [
+      {
+        "name": "Training readiness",
+        "reason": "Not provided by the Garmin Personal API"
+      },
+      {
+        "name": "Recovery time",
+        "reason": "Not provided by the Garmin Personal API"
+      },
+      {
+        "name": "Training status",
+        "reason": "Not provided by the Garmin Personal API"
+      }
+    ]
+  }
+}

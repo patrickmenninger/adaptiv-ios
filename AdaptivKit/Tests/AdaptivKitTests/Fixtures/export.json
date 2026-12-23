@@ -1,0 +1,59 @@
+{
+  "datasets": [
+    {
+      "key": "goals",
+      "title": "Goals",
+      "description": "Training goals with target dates and metrics."
+    },
+    {
+      "key": "planned_workouts",
+      "title": "Planned workouts",
+      "description": "Scheduled strength and cardio workouts (current revision)."
+    },
+    {
+      "key": "workout_sessions",
+      "title": "Workout sessions",
+      "description": "Sessions with RPE, feeling, fatigue, pain notes and notes."
+    },
+    {
+      "key": "session_sets",
+      "title": "Session sets",
+      "description": "Every logged set with exercise name, reps, weight and RPE. session_exercise_position orders the exercise blocks within a session."
+    },
+    {
+      "key": "session_deviations",
+      "title": "Session deviations",
+      "description": "Differences between plan and what was done, with reasons."
+    },
+    {
+      "key": "session_cardio_results",
+      "title": "Cardio results",
+      "description": "Per-session cardio totals: duration, distance, heart rate, power, cadence, elevation."
+    },
+    {
+      "key": "exercises",
+      "title": "Exercises",
+      "description": "Your exercise library, including archived exercises."
+    },
+    {
+      "key": "activities",
+      "title": "Garmin activities",
+      "description": "Imported Garmin activities (no raw payloads or FIT samples). Garmin-computed scores are labelled garmin_*. Times are UTC; local_date is as imported."
+    },
+    {
+      "key": "sleep_sessions",
+      "title": "Garmin sleep",
+      "description": "One row per night. calendar_date is Garmin's wake-up date as reported; times are UTC with the local offsets in minutes. garmin_sleep_score is Garmin's own score."
+    },
+    {
+      "key": "wellness_metrics",
+      "title": "Garmin wellness metrics",
+      "description": "Long format: one row per metric value (HRV, stress, Body Battery, ...) with unit, value_kind and source_field showing where Garmin reported it. calendar_date is as Garmin reports it; times are UTC. An empty value means the value is text (see value_text) or missing, never zero."
+    },
+    {
+      "key": "activity_links",
+      "title": "Activity links",
+      "description": "Links between Garmin activities and planned workouts or sessions, with match score and status."
+    }
+  ]
+}
