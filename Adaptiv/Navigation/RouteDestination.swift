@@ -102,6 +102,12 @@ struct RouteDestination: View {
         case .widgets:
             WidgetsScreen()
                 .activeWorkoutBar()
+        case .integrations:
+            IntegrationsScreen()
+                .activeWorkoutBar()
+        case .export:
+            ExportScreen()
+                .activeWorkoutBar()
         // A form, so without the active-workout bar.
         case .settings:
             SettingsScreen()

@@ -62,6 +62,18 @@ enum AccessibilityID {
     static let timezoneCancel = "timezone.cancel"
     static func timezoneRow(_ name: String) -> String { "timezone.row.\(name)" }
 
+    static let integrationsSync = "integrations.sync"
+    static let integrationsSyncMessage = "integrations.sync.message"
+    static let integrationsKeyDate = "integrations.key.date"
+    static let integrationsKeySet = "integrations.key.set"
+    static let integrationsKeyClear = "integrations.key.clear"
+    static let integrationsKeySave = "integrations.key.save"
+    static let integrationsKeyMessage = "integrations.key.message"
+    /// `key` is the dataset's.
+    static func exportRow(_ key: String) -> String { "export.row.\(key)" }
+    static func exportProblem(_ key: String) -> String { "export.problem.\(key)" }
+    static func exportRetry(_ key: String) -> String { "export.retry.\(key)" }
+
     static let activeWorkoutBar = "activeWorkout.bar"
     static let recoveryHero = "home.recovery"
     static let keyNoticeDismiss = "home.keyNotice.dismiss"

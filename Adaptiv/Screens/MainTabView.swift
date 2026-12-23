@@ -9,6 +9,7 @@ struct MainTabView: View {
     @State private var changes = DataChanges()
     @State private var activeSession = RemoteViewModel<ActiveSessionViewData>()
     @State private var coach = CoachModel()
+    @State private var garmin = GarminModel()
 
     var body: some View {
         tabs
@@ -16,6 +17,7 @@ struct MainTabView: View {
             .environment(changes)
             .environment(activeSession)
             .environment(coach)
+            .environment(garmin)
             .refreshesWidget(changes: changes, coach: coach)
             .task(id: loadKey) { await loadActiveSession() }
             // On its own, so that Home does not wait for it.

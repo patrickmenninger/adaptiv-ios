@@ -30,6 +30,8 @@ final class SessionModel {
     /// Nil only with a configuration error.
     let dependencies: AppDependencies?
     private let auth: AuthClient?
+    /// Whose exported files may be on the device.
+    private var exportOwner: String?
     private let logger = Logger(subsystem: "Adaptiv", category: "session")
 
     init(dependencies: Result<AppDependencies, ConfigurationError>) {
@@ -101,8 +103,8 @@ final class SessionModel {
         }
     }
 
-    /// Clears cached views, the widget's numbers and the weigh-in reminder at sign-out, at a refused
-    /// refresh and when another user signs in.
+    /// Clears cached views, exported files, the widget's numbers and the weigh-in reminder at sign-out,
+    /// at a refused refresh and when another user signs in.
     private func followInCache(_ authState: AuthState) async {
         await dependencies?.weighIn.follow(authState)
         do {
@@ -110,12 +112,27 @@ final class SessionModel {
         } catch {
             logger.error("Clearing the view cache failed: \(String(describing: type(of: error)), privacy: .public)")
         }
+        // After the cache, so that a download finishing now sees the change and drops its file.
+        removeExports(authState)
         do {
             if try await dependencies?.widget.follow(authState) == true {
                 WidgetCenter.shared.reloadTimelines(ofKind: WeekWidgetKind.name)
             }
         } catch {
             logger.error("Clearing the widget failed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// The first state of a launch removes what an earlier run left behind.
+    private func removeExports(_ authState: AuthState) {
+        let owner: String? =
+            if case .signedIn(let userId, _) = authState { userId } else { nil }
+        guard owner == nil || owner != exportOwner else { return }
+        exportOwner = owner
+        do {
+            try dependencies?.exports.removeAll()
+        } catch {
+            logger.error("Removing exports failed: \(String(describing: type(of: error)), privacy: .public)")
         }
     }
 

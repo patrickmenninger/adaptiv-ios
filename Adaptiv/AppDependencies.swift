@@ -11,6 +11,8 @@ struct AppDependencies: Sendable {
     let cache: ViewCache
     /// The only writer of what the widget shows.
     let widget: WidgetSnapshotKeeper
+    /// The exported files on their way to the share sheet.
+    let exports: ExportFiles
     /// The weigh-in reminder of this iPhone.
     let weighIn: WeighInKeeper
     /// The time the widget preview is drawn for.
@@ -27,6 +29,7 @@ struct AppDependencies: Sendable {
         widgetNow: @escaping @Sendable () -> Date = { Date() }
     ) {
         widget = WidgetSnapshotKeeper(store: widgetStore)
+        exports = ExportFiles(parent: URL.temporaryDirectory, writingOptions: .completeFileProtection)
         self.widgetNow = widgetNow
         self.weighIn = weighIn
         environment = configuration.environment
