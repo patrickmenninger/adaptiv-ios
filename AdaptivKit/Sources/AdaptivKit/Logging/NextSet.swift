@@ -51,16 +51,36 @@ public struct NextSet: Sendable, Equatable {
         return nil
     }
 
-    /// "Bench Press · Set 3 of 4": the set to do next; "" when nothing is left. The number is the row's
-    /// place in its card and the total counts removed sets too.
+    /// The set to do next with what names it, so that a label and a button can never mean two sets.
+    public struct Place: Sendable, Equatable {
+        public let next: NextSet
+        /// The exercise, with the number of a repeated one.
+        public let name: String
+        /// The row's place in its card, from 1.
+        public let number: Int
+        /// The card's rows, removed sets too.
+        public let count: Int
+
+        /// "Bench Press · Set 3 of 4".
+        public var label: String { "\(name) · Set \(number) of \(count)" }
+    }
+
+    /// Nil when nothing is left.
+    public static func upcoming(
+        _ blocks: [LogBlock], justLogged: UUID?, removed: Removals, nameOf: (LogBlock) -> String
+    ) -> Place? {
+        guard let next = Superset.nextInRound(blocks, justLogged: justLogged, removed: removed),
+            let index = next.block.rows.firstIndex(where: { $0.key == next.row.key })
+        else { return nil }
+        let name = SessionBlocks.label(
+            nameOf(next.block), occurrence: SessionBlocks.occurrenceNumbers(blocks)[next.block.id] ?? 1)
+        return Place(next: next, name: name, number: index + 1, count: next.block.rows.count)
+    }
+
+    /// The label of `upcoming`; "" when nothing is left.
     public static func label(
         _ blocks: [LogBlock], justLogged: UUID?, removed: Removals, nameOf: (LogBlock) -> String
     ) -> String {
-        guard let next = Superset.nextInRound(blocks, justLogged: justLogged, removed: removed),
-            let index = next.block.rows.firstIndex(where: { $0.key == next.row.key })
-        else { return "" }
-        let name = SessionBlocks.label(
-            nameOf(next.block), occurrence: SessionBlocks.occurrenceNumbers(blocks)[next.block.id] ?? 1)
-        return "\(name) · Set \(index + 1) of \(next.block.rows.count)"
+        upcoming(blocks, justLogged: justLogged, removed: removed, nameOf: nameOf)?.label ?? ""
     }
 }

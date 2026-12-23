@@ -195,6 +195,8 @@ public struct SessionLog: Sendable, Equatable, Codable {
     public var isOver = false
     /// A Live Activity was started for this workout, so that one the athlete swiped away stays away.
     public var hasStartedActivity = false
+    /// The plan's targets as the logger writes them, by planned set, for a set whose values were cleared.
+    public var targets: [UUID: String] = [:]
 
     public init(
         sessionId: UUID, savedAt: Instant, unit: WeightUnit = .kg, exercises: [LogExercise] = [],
@@ -238,7 +240,15 @@ public struct SessionLog: Sendable, Equatable, Codable {
             exercises: server.exercises.filter { used.contains($0.id) }, info: server.info,
             blocks: Superset.renumbered(blocks), deviations: deviations, notes: server.notes, startedHere: startedHere)
         log.cardio = server.cardio
+        log.targets = targetTexts(server.plan, unit: server.unit)
         return log
+    }
+
+    private static func targetTexts(_ plan: [LivePlanBlock], unit: WeightUnit) -> [UUID: String] {
+        Dictionary(
+            plan.flatMap(\.sets).compactMap { set in
+                LoggerText.target(set, unit: unit).map { (set.plannedSetId, $0) }
+            }, uniquingKeysWith: { first, _ in first })
     }
 
     public var removals: Removals { Removals(deviations) }
@@ -265,6 +275,7 @@ public struct SessionLog: Sendable, Equatable, Codable {
         let used = Set(blocks.map(\.exerciseId))
         remember(view.library.filter { used.contains($0.id) }.map(LogExercise.init))
         info = ServerLogState(view).info
+        targets = Self.targetTexts(view.planBlocks, unit: unit)
     }
 
     // MARK: - Coding
@@ -272,7 +283,7 @@ public struct SessionLog: Sendable, Equatable, Codable {
     private enum CodingKeys: String, CodingKey {
         case version = "v"
         case sessionId, savedAt, unit, exercises, info, blocks, deviations, notes, events, rest, steps, restTimer, lastBlockId, startedHere
-        case cardio, tracker, swim, resultsDraft, stepsUnreadable, isOver, hasStartedActivity
+        case cardio, tracker, swim, resultsDraft, stepsUnreadable, isOver, hasStartedActivity, targets
     }
 
     /// Rest overrides, edited steps and the timer that cannot be read are dropped and the rest kept.
@@ -308,6 +319,10 @@ public struct SessionLog: Sendable, Equatable, Codable {
             || (try? values.decode(Bool.self, forKey: .stepsUnreadable)) == true
         isOver = (try? values.decode(Bool.self, forKey: .isOver)) ?? false
         hasStartedActivity = (try? values.decode(Bool.self, forKey: .hasStartedActivity)) ?? false
+        let texts = (try? values.decode([String: String].self, forKey: .targets)) ?? [:]
+        targets = Dictionary(
+            texts.compactMap { key, text in UUID(uuidString: key).map { ($0, text) } },
+            uniquingKeysWith: { first, _ in first })
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -335,6 +350,10 @@ public struct SessionLog: Sendable, Equatable, Codable {
         if stepsUnreadable { try values.encode(true, forKey: .stepsUnreadable) }
         if isOver { try values.encode(true, forKey: .isOver) }
         if hasStartedActivity { try values.encode(true, forKey: .hasStartedActivity) }
+        if !targets.isEmpty {
+            try values.encode(
+                Dictionary(uniqueKeysWithValues: targets.map { ($0.key.wire, $0.value) }), forKey: .targets)
+        }
     }
 }
 

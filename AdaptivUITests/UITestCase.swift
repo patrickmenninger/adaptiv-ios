@@ -54,9 +54,10 @@ class UITestCase: XCTestCase {
     ///   - routes: Changes to what the mock answers.
     ///   - alertsOff: As if notifications had been refused.
     ///   - gallery: Show the Live Activity's views instead of the app.
+    ///   - activity: Show the running workout's activity above the app, with buttons that work.
     func launch(
         _ scenario: Scenario, reset: Bool = true, staleCache: Bool = false, largeText: Bool = false,
-        routes: [UITestRoute] = [], alertsOff: Bool = false, gallery: Bool = false
+        routes: [UITestRoute] = [], alertsOff: Bool = false, gallery: Bool = false, activity: Bool = false
     ) throws {
         app.terminate()
         // The recorded answers are resources of this bundle; the app reads them from the Mac's disk.
@@ -78,6 +79,7 @@ class UITestCase: XCTestCase {
         if staleCache { environment["ADAPTIV_UITEST_STALE_CACHE"] = "1" }
         if alertsOff { environment["ADAPTIV_UITEST_ALERTS_OFF"] = "1" }
         if gallery { environment["ADAPTIV_UITEST_GALLERY"] = "1" }
+        if activity { environment["ADAPTIV_UITEST_ACTIVITY"] = "1" }
         app.launchEnvironment = environment
         app.launchArguments =
             largeText

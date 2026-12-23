@@ -1,4 +1,5 @@
 import ActivityKit
+import AdaptivKit
 import SwiftUI
 import WidgetKit
 
@@ -11,6 +12,7 @@ struct WorkoutLiveActivity: Widget {
             )
             .activityBackgroundTint(ActivityColor.background)
             .activitySystemActionForegroundColor(ActivityColor.text)
+            .widgetURL(AppLink.session(context.attributes.sessionId).url)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -31,6 +33,7 @@ struct WorkoutLiveActivity: Widget {
             } minimal: {
                 ActivityIslandMinimal(content: context.state, isStale: context.isStale)
             }
+            .widgetURL(AppLink.session(context.attributes.sessionId).url)
         }
     }
 }

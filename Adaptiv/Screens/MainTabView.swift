@@ -12,6 +12,8 @@ struct MainTabView: View {
 
     var body: some View {
         tabs
+            // Inside the environment below, which it reads.
+            .modifier(OpensWorkoutLinks())
             .environment(navigator)
             .environment(changes)
             .environment(activeSession)

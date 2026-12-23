@@ -153,6 +153,14 @@ public final class SessionLogStore: @unchecked Sendable {
         }
     }
 
+    /// Whether this device holds a readable log of a strength workout that is still running.
+    public func holdsRunningStrengthLog(_ sessionId: UUID) -> Bool {
+        lock.withLock {
+            guard case .log(let log)? = try? load(sessionId) else { return false }
+            return log.info?.isStrength == true && !log.isOver
+        }
+    }
+
     /// Whether this device holds a readable log of a cardio session.
     public func holdsCardioLog(_ sessionId: UUID) -> Bool {
         lock.withLock {

@@ -9,6 +9,13 @@ public struct SetValues: Sendable, Equatable {
     /// In the display unit; nil: no added weight.
     public let weight: Double?
     public let rpe: Double?
+
+    /// "100 kg × 5 · RPE 8"; without added weight "BW × 5", never 0.
+    func text(unit: WeightUnit) -> String {
+        let load = weight.map { "\(JSNumber.string($0)) \(unit.rawValue)" } ?? SessionText.bodyweight
+        let base = "\(load) × \(reps)"
+        return rpe.map { "\(base) · RPE \(JSNumber.string($0))" } ?? base
+    }
 }
 
 public enum SetLogger {
@@ -95,5 +102,24 @@ public enum SetLogger {
     public static func unlogSet(_ log: inout SessionLog, blockId: UUID, rowKey: UUID) {
         guard log.row(blockId, rowKey)?.isLogged == true else { return }
         log.unlogRow(blockId, rowKey)
+    }
+}
+
+extension SessionLogStore {
+    /// "Log set" of the Live Activity, in one step: ticks the row the button names, and only while it is
+    /// still the set to do next. A button on an old picture does nothing.
+    /// - Returns: whether the set was logged.
+    @discardableResult
+    public func logShownSet(sessionId: UUID, blockId: UUID, rowKey: UUID, setId: UUID = UUID(), now: Date) throws
+        -> Bool
+    {
+        try update(sessionId, now: now) { log in
+            guard !log.isOver, let upcoming = log.upcomingSet(after: log.restTimer),
+                upcoming.next.block.id == blockId, upcoming.next.row.key == rowKey
+            else { return false }
+            let outcome = SetLogger.logSet(&log, blockId: blockId, rowKey: rowKey, setId: setId, now: now)
+            if case .logged = outcome { return true }
+            return false
+        } ?? false
     }
 }

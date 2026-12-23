@@ -27,6 +27,8 @@ enum ActivityColor {
 
 enum ActivityIdentifier {
     static let restOver = "activity.restOver"
+    static let logSet = "activity.logSet"
+    static let openToLog = "activity.openToLog"
 }
 
 /// The countdown of the rest. It ticks by itself.
@@ -54,6 +56,84 @@ struct ActivityElapsed: View {
     }
 }
 
+/// "Log set", or "Open to log" for a set that cannot be logged as it stands.
+struct ActivitySetButton: View {
+    let current: WorkoutActivityContent.CurrentSet
+    let sessionId: UUID
+
+    var body: some View {
+        Group {
+            if current.canLog {
+                Button(intent: LogSetIntent(sessionId: sessionId, blockId: current.blockId, rowKey: current.rowKey)) {
+                    label("Log set")
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(spoken("Log set"))
+                .accessibilityIdentifier(ActivityIdentifier.logSet)
+            } else if let url = AppLink.session(sessionId).url {
+                Link(destination: url) {
+                    label("Open to log")
+                }
+                .accessibilityLabel(spoken("Open to log"))
+                .accessibilityIdentifier(ActivityIdentifier.openToLog)
+            }
+        }
+        .lineLimit(1)
+        .fixedSize()
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline.weight(.heavy))
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 18)
+            .frame(minHeight: 44)
+            .background(ActivityColor.structure, in: Capsule())
+            .contentShape(Capsule())
+    }
+
+    private func spoken(_ action: String) -> String {
+        let set = "\(action): \(current.exercise), set \(current.number) of \(current.count)"
+        return current.values.map { "\(set), \($0)" } ?? set
+    }
+}
+
+/// The set to do next: the exercise, its values and the button.
+struct ActivitySetBlock: View {
+    let current: WorkoutActivityContent.CurrentSet
+    let sessionId: UUID
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(current.exercise)
+                    .lineLimit(1)
+                Text("· \(current.place)")
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(ActivityColor.muted)
+            HStack(spacing: 10) {
+                values
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ActivitySetButton(current: current, sessionId: sessionId)
+            }
+        }
+    }
+
+    /// A target is a sentence, which may take two lines; what would be logged stays on one. Without either
+    /// the empty text keeps the button at the right.
+    private var values: some View {
+        Text(current.values ?? "")
+            .font(current.canLog ? .title3.weight(.heavy) : .subheadline.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(current.canLog ? ActivityColor.text : ActivityColor.muted)
+            .lineLimit(current.canLog ? 1 : 2)
+            .minimumScaleFactor(0.6)
+    }
+}
+
 /// "Next: Bench Press · Set 2 of 3", or that nothing is left.
 struct ActivityNextLine: View {
     let content: WorkoutActivityContent
@@ -70,6 +150,26 @@ struct ActivityNextLine: View {
     private var text: String? {
         if let next = content.next { return "Next: \(next)" }
         return content.isDone ? RestNotification.allDone : nil
+    }
+}
+
+/// The next line while resting, with the values of the set when they fit beside it.
+struct ActivityRestNext: View {
+    let content: WorkoutActivityContent
+
+    var body: some View {
+        if let next = content.next, let current = content.current, current.canLog, let values = current.values {
+            ViewThatFits(in: .horizontal) {
+                Text("Next: \(next) · \(values)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(ActivityColor.muted)
+                    .lineLimit(1)
+                    .fixedSize()
+                ActivityNextLine(content: content)
+            }
+        } else {
+            ActivityNextLine(content: content)
+        }
     }
 }
 
@@ -108,7 +208,7 @@ struct ActivityRestButtons: View {
     }
 }
 
-/// The activity on the Lock Screen: the rest while resting, else the workout and what comes next.
+/// The activity on the Lock Screen: the rest while resting, else the set to do next with its button.
 struct WorkoutLockScreenView: View {
     let content: WorkoutActivityContent
     let sessionId: UUID
@@ -117,16 +217,21 @@ struct WorkoutLockScreenView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let resting = content.resting {
-                if isStale {
-                    restOver
-                } else {
-                    rest(resting)
-                }
+            if let resting = content.resting, !isStale {
+                rest(resting)
+                ActivityRestNext(content: content)
             } else {
-                working
+                if content.resting == nil {
+                    working
+                } else {
+                    restOver
+                }
+                if let current = content.current {
+                    ActivitySetBlock(current: current, sessionId: sessionId)
+                } else {
+                    ActivityNextLine(content: content)
+                }
             }
-            ActivityNextLine(content: content)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -157,21 +262,29 @@ struct WorkoutLockScreenView: View {
             .accessibilityIdentifier(ActivityIdentifier.restOver)
     }
 
-    @ViewBuilder private var working: some View {
-        Text(content.title)
-            .font(.headline)
-            .foregroundStyle(ActivityColor.text)
-            .lineLimit(1)
-        HStack(spacing: 6) {
-            ActivityElapsed(content: content)
-                .font(.title.weight(.heavy))
+    /// The workout and its time on one line, so that the set and its button fit below.
+    private var working: some View {
+        HStack(spacing: 8) {
+            Text(content.title)
+                .font(.headline)
                 .foregroundStyle(ActivityColor.text)
                 .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if content.pausedSeconds != nil {
                 Text("Paused")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(ActivityColor.muted)
+                    .lineLimit(1)
+                    .fixedSize()
             }
+            ActivityElapsed(content: content)
+                .font(.title3.weight(.heavy))
+                .foregroundStyle(ActivityColor.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .multilineTextAlignment(.trailing)
+                // A timer text takes all the width it is offered.
+                .frame(maxWidth: 100, alignment: .trailing)
         }
     }
 }
@@ -212,7 +325,8 @@ struct ActivityIslandTime: View {
     }
 }
 
-/// The expanded island below its first line: what comes next and, while resting, the buttons.
+/// The expanded island below its first line: while resting what comes next and the rest's buttons, else
+/// the set to do next with its button.
 struct ActivityIslandBottom: View {
     let content: WorkoutActivityContent
     let sessionId: UUID
@@ -220,10 +334,14 @@ struct ActivityIslandBottom: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ActivityNextLine(content: content)
             if let resting = content.resting, !isStale {
+                ActivityRestNext(content: content)
                 ActivityRestButtons(sessionId: sessionId, timerKey: resting.timerKey)
                     .frame(maxWidth: .infinity, alignment: .trailing)
+            } else if let current = content.current {
+                ActivitySetBlock(current: current, sessionId: sessionId)
+            } else {
+                ActivityNextLine(content: content)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -34,6 +34,7 @@ final class WorkoutCoordinator {
     @ObservationIgnored private var shown: [UUID: WorkoutActivityContent] = [:]
     @ObservationIgnored private var waits: [UUID: (endsAt: Date, task: Task<Void, Never>)] = [:]
     @ObservationIgnored private var hasAsked = false
+    @ObservationIgnored private var presses = ActivityPresses()
     @ObservationIgnored private let logger = Logger(subsystem: "Adaptiv", category: "workout-outside")
 
     private static let denied = "No alert: notifications are off"
@@ -54,6 +55,9 @@ final class WorkoutCoordinator {
         let coordinator = make(logs: logs)
         RestIntentHandler.perform = { action, sessionId, timerKey in
             await coordinator.rest(action, sessionId: sessionId, timerKey: timerKey)
+        }
+        LogSetIntentHandler.perform = { sessionId, blockId, rowKey in
+            await coordinator.logSet(sessionId: sessionId, blockId: blockId, rowKey: rowKey)
         }
         return coordinator
     }
@@ -80,14 +84,37 @@ final class WorkoutCoordinator {
 
     /// A button of the Live Activity. The notification and the activity are up to date on return.
     func rest(_ action: RestAction, sessionId: UUID, timerKey: String) async {
+        var isAccepted = false
         do {
-            try logs.applyRest(action, sessionId: sessionId, timerKey: timerKey, now: Date())
+            isAccepted = try logs.applyRest(action, sessionId: sessionId, timerKey: timerKey, now: Date())
         } catch {
             logger.error("Changing a rest failed: \(String(describing: type(of: error)), privacy: .public)")
         }
         // Drawn again even when nothing changed: the button may be on an old picture.
+        await redraw(sessionId, isAccepted: isAccepted)
+    }
+
+    /// "Log set" of the Live Activity. Ignored right after another press, so that a double tap logs one set.
+    func logSet(sessionId: UUID, blockId: UUID, rowKey: UUID) async {
+        let now = Date()
+        var isAccepted = false
+        if presses.allowsLog(sessionId, now: now) {
+            do {
+                isAccepted = try logs.logShownSet(sessionId: sessionId, blockId: blockId, rowKey: rowKey, now: now)
+            } catch {
+                logger.error("Logging a set failed: \(String(describing: type(of: error)), privacy: .public)")
+            }
+        }
+        // Drawn again in every case: the button may be on an old picture.
+        await redraw(sessionId, isAccepted: isAccepted)
+    }
+
+    private func redraw(_ sessionId: UUID, isAccepted: Bool) async {
+        if isAccepted { presses.accepted(sessionId, now: Date()) }
         shown[sessionId] = nil
         await sync(sessionId)
+        // Again, since the next button is only now under the finger.
+        if isAccepted { presses.accepted(sessionId, now: Date()) }
     }
 
     /// At app start and on return to the foreground.

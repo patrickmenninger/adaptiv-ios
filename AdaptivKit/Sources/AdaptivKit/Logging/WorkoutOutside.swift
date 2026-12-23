@@ -92,6 +92,36 @@ public struct WorkoutActivityContent: Sendable, Hashable, Codable {
         }
     }
 
+    /// The set to do next, which "Log set" logs.
+    public struct CurrentSet: Sendable, Hashable, Codable {
+        /// "Bench Press", with the number of a repeated exercise.
+        public var exercise: String
+        public var number: Int
+        public var count: Int
+        /// What would be logged, "100 kg × 5 · RPE 8"; when the set cannot be logged as it stands, the
+        /// plan's target, or nil without one.
+        public var values: String?
+        public var canLog: Bool
+        public var blockId: UUID
+        public var rowKey: UUID
+
+        public init(
+            exercise: String, number: Int, count: Int, values: String? = nil, canLog: Bool, blockId: UUID,
+            rowKey: UUID
+        ) {
+            self.exercise = exercise
+            self.number = number
+            self.count = count
+            self.values = values
+            self.canLog = canLog
+            self.blockId = blockId
+            self.rowKey = rowKey
+        }
+
+        /// "Set 2 of 3".
+        public var place: String { "Set \(number) of \(count)" }
+    }
+
     public var title: String
     /// Counting up from here gives the active time, pauses left out.
     public var clockStart: Date
@@ -102,10 +132,12 @@ public struct WorkoutActivityContent: Sendable, Hashable, Codable {
     public var next: String?
     /// Sets are logged and none is left.
     public var isDone: Bool
+    /// Also while resting: when a rest runs out with the app suspended, this is all the activity has.
+    public var current: CurrentSet?
 
     public init(
         title: String, clockStart: Date, pausedSeconds: Int? = nil, resting: Resting? = nil, next: String? = nil,
-        isDone: Bool = false
+        isDone: Bool = false, current: CurrentSet? = nil
     ) {
         self.title = title
         self.clockStart = clockStart
@@ -113,6 +145,7 @@ public struct WorkoutActivityContent: Sendable, Hashable, Codable {
         self.resting = resting
         self.next = next
         self.isDone = isDone
+        self.current = current
     }
 
     /// Nil when the log is not of a running strength workout: cardio has no activity yet, and a log
@@ -128,20 +161,34 @@ public struct WorkoutActivityContent: Sendable, Hashable, Codable {
         if let timer = log.restTimer, !timer.isOver(now: now) {
             resting = Resting(endsAt: timer.endsAt, total: timer.total, label: log.restLabel(timer), timerKey: timer.key)
         }
-        let next = log.nextSetLabel(after: log.restTimer)
+        let upcoming = log.upcomingSet(after: log.restTimer)
         return WorkoutActivityContent(
             title: LoggerText.title(info),
             clockStart: (openSince ?? info.startedAt.date).addingTimeInterval(-Double(closed)),
-            pausedSeconds: openSince == nil ? closed : nil, resting: resting, next: next.isEmpty ? nil : next,
-            isDone: next.isEmpty && log.blocks.contains { $0.rows.contains(where: \.isLogged) })
+            pausedSeconds: openSince == nil ? closed : nil, resting: resting, next: upcoming?.label,
+            isDone: upcoming == nil && log.blocks.contains { $0.rows.contains(where: \.isLogged) },
+            current: upcoming.map { log.currentSet($0) })
     }
 }
 
 extension SessionLog {
     /// The set to do next, from where the athlete is now; "" when nothing is left.
     func nextSetLabel(after timer: RestTimer?) -> String {
-        NextSet.label(blocks, justLogged: lastBlockId ?? timer?.blockId, removed: removals) {
+        upcomingSet(after: timer)?.label ?? ""
+    }
+
+    func upcomingSet(after timer: RestTimer?) -> NextSet.Place? {
+        NextSet.upcoming(blocks, justLogged: lastBlockId ?? timer?.blockId, removed: removals) {
             exercise($0.exerciseId)?.name ?? "Exercise"
         }
+    }
+
+    fileprivate func currentSet(_ upcoming: NextSet.Place) -> WorkoutActivityContent.CurrentSet {
+        let row = upcoming.next.row
+        let values = try? SetLogger.validate(row, unit: unit)
+        return WorkoutActivityContent.CurrentSet(
+            exercise: upcoming.name, number: upcoming.number, count: upcoming.count,
+            values: values.map { $0.text(unit: unit) } ?? row.plannedSetId.flatMap { targets[$0] },
+            canLog: values != nil, blockId: upcoming.next.block.id, rowKey: row.key)
     }
 }

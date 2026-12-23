@@ -69,6 +69,9 @@ enum UITestMode {
     /// Show the Live Activity's views instead of the app, for screenshots.
     static let showsActivityGallery = scenario != nil && environment["ADAPTIV_UITEST_GALLERY"] == "1"
 
+    /// Show the running workout's activity above the app, so that a test can press its buttons.
+    static let showsLiveActivity = scenario != nil && environment["ADAPTIV_UITEST_ACTIVITY"] == "1"
+
     static func record(_ signal: UITestSignal) {
         guard let file = signalsFile else { return }
         signalsLock.withLock { _ in

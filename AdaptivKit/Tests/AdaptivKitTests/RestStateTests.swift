@@ -237,7 +237,8 @@ struct WorkoutOutsideTests {
     @Test func typingChangesNothing() {
         let log = running()
         var typed = log
-        typed.patchRow(u(10), u(12)) { $0.weight = "102.5" }
+        // A set that is not the one shown.
+        typed.patchRow(u(20), u(22)) { $0.weight = "102.5" }
         typed.notes.notes = "Fine"
         #expect(RestNotification.desired(typed, now: now) == RestNotification.desired(log, now: now))
         #expect(WorkoutActivityContent.desired(typed, now: now) == WorkoutActivityContent.desired(log, now: now))

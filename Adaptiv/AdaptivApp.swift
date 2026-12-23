@@ -6,6 +6,7 @@ struct AdaptivApp: App {
     @State private var session: SessionModel
     /// Nil only with a configuration error.
     @State private var workout: WorkoutCoordinator?
+    @State private var link = OpenedLink()
 
     init() {
         let dependencies = AppDependencies.live()
@@ -21,6 +22,15 @@ struct AdaptivApp: App {
             root
                 .environment(session)
                 .environment(workout)
+                .environment(link)
+                .onOpenURL { url in
+                    // Signed out, the app just opens, and the address is not kept for after a sign-in.
+                    if session.state == .signedOut { return }
+                    link.open(url)
+                }
+                .onChange(of: session.state) { _, state in
+                    if state == .signedOut { link.sessionId = nil }
+                }
         }
     }
 
@@ -28,6 +38,11 @@ struct AdaptivApp: App {
         #if DEBUG
         if UITestMode.showsActivityGallery {
             ActivityGallery()
+        } else if UITestMode.showsLiveActivity {
+            VStack(spacing: 0) {
+                UITestActivityPanel()
+                RootView()
+            }
         } else {
             RootView()
         }

@@ -42,6 +42,13 @@ final class UITestNotifications: RestNotifying {
 }
 
 final class UITestActivities: WorkoutActivityHosting {
+    /// What each showing activity last got, which the UI tests' stand-in for the Lock Screen draws.
+    private static let latest = OSAllocatedUnfairLock(initialState: [UUID: WorkoutActivityContent]())
+
+    static func showing() -> (sessionId: UUID, content: WorkoutActivityContent)? {
+        latest.withLock { latest in latest.first.map { (sessionId: $0.key, content: $0.value) } }
+    }
+
     private let running = OSAllocatedUnfairLock(initialState: Set<UUID>())
 
     var areEnabled: Bool { true }
@@ -52,15 +59,18 @@ final class UITestActivities: WorkoutActivityHosting {
 
     func start(_ sessionId: UUID, _ content: WorkoutActivityContent) throws {
         running.withLock { _ = $0.insert(sessionId) }
+        Self.latest.withLock { $0[sessionId] = content }
         record("start", sessionId, content)
     }
 
     func update(_ sessionId: UUID, _ content: WorkoutActivityContent) async {
+        Self.latest.withLock { $0[sessionId] = content }
         record("update", sessionId, content)
     }
 
     func end(_ sessionId: UUID) async {
         let wasRunning = running.withLock { $0.remove(sessionId) != nil }
+        Self.latest.withLock { $0[sessionId] = nil }
         if wasRunning { record("end", sessionId, nil) }
     }
 

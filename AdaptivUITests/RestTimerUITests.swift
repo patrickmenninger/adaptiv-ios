@@ -214,7 +214,7 @@ final class RestTimerUITests: UITestCase {
         require(anything(AccessibilityID.gallerySample("resting")), "resting")
         require(element(containing: "Rest · Back Squat"), "the rest's label")
         require(element(containing: "Rest over"), "the stale view")
-        require(element(containing: "Next: Barbell Row · Set 1 of 2"), "the next set")
+        require(element(containing: "Barbell Row, set 1 of 2"), "the next set")
         snap("204-activity-views")
         reveal(anything(AccessibilityID.gallerySample("island")))
         drag(up: true)
