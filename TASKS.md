@@ -153,7 +153,7 @@ Decisions (user, 2026-12-22):
 - **Result (Opus):** diff read; CI green on `498d9dc` (22 UI tests in light and in dark, 246 Swift tests); screenshots reviewed in both modes, large text included. Markers, summaries and totals equal the output of the PWA's own code for the five weeks of the recorded month (`CalendarParityTests`). CI found one bug, fixed: a week that failed to load lost its name.
 - **Not covered:** a Sunday week start has Swift tests but no UI test.
 
-### T-115 Workout detail and actions — IN REVIEW
+### T-115 Workout detail and actions — DONE (2026-12-22)
 - **Scope:** strength and cardio detail; start, reschedule, skip, unskip, delete; the "in progress" screen with Discard (A2-1).
 - **Acceptance:** delete names what is lost; a 409 shows the server's sentence and reloads; an uncertain write reloads before any error is shown.
 
@@ -220,12 +220,14 @@ Decisions (user, 2026-12-22):
 - **Excluded:** adding from the exercise catalog (the PWA offers it only in the workout editor's picker, A2); the finished workout that history and record rows open (T-135).
 - **Result (Opus):** diff and screenshots in both modes and large text reviewed; 350 Swift and 30 script tests pass; CI green on `e1f467a`, which also builds the UI tests once for all groups. A tap on a library row opens the exercise's page instead of expanding the row.
 
-### T-135 Finished workout — IN PROGRESS
+### T-135 Finished workout — DONE (2026-12-22)
 - **Scope:** read-only strength and cardio results (A4-1).
 - **Acceptance:** plan vs actual, totals, muscles, reps and Garmin labels match the PWA.
 - **Part 1:** the page and its Workout, Garmin, Insights and Notes tabs; strength in full except muscles; for cardio the reps, entered results and records.
 - **Part 2, after A2's T-115 is done and merged:** muscles worked, cardio plan vs actual, structure with the pace line, steps as done and step changes, all on T-115's `MuscleSummary`, `CardioPlan` and chart; A2's `SessionScreen` shows this page when the workout is not running.
+- **Result (Opus):** diff and light screenshots reviewed; 438 Swift and 31 script tests pass; CI green on `cf2c105`, which includes the merge of A2's T-115. The Notes tab has no screenshot.
+- **Differences from the PWA:** the steps are the planned page's ruled list under a "Steps" heading, not collapsible cards; new records that could not be read are said to be so.
 - **Excluded (A3):** editing results, notes or time, saving as a general workout, and the running workout.
 
-### T-136 Close-out (Opus) — NOT STARTED
+### T-136 Close-out (Opus) — IN PROGRESS
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A4 porting tests, docs. Merge, release and device checks need the user.
