@@ -75,7 +75,7 @@ struct ProposalIntro: View {
     }
 }
 
-/// Before and after. Its parts are rows of the lazy stack around it, for the weeks of new workouts.
+/// Before and after. Its parts are rows of the stack around it.
 struct ProposalChanges: View {
     let changes: ProposalPage.Changes
     @Binding var expanded: Set<CalendarDate>

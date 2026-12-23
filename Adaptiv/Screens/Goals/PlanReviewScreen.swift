@@ -43,8 +43,7 @@ struct PlanReviewScreen: View {
 
     var body: some View {
         ScrollView {
-            // Only the weeks are lazy: with the milestones' date pickers in a lazy stack the page hung
-            // once they scrolled away.
+            // Not a lazy stack: the page froze in one while it was scrolled.
             VStack(alignment: .leading, spacing: 16) {
                 content
             }
@@ -126,11 +125,9 @@ struct PlanReviewScreen: View {
 
     @ViewBuilder private func weeks(_ page: PlanReviewPage) -> some View {
         PlanReviewHeading(text: "Workouts (\(page.workoutCount))")
-        LazyVStack(alignment: .leading, spacing: 16) {
-            PlanWeekList(
-                weeks: page.weeks,
-                expanded: Binding(get: { openWeeks ?? [] }, set: { openWeeks = $0 }))
-        }
+        PlanWeekList(
+            weeks: page.weeks,
+            expanded: Binding(get: { openWeeks ?? [] }, set: { openWeeks = $0 }))
     }
 
     @ViewBuilder private func decisions(_ page: PlanReviewPage, view: PlanReviewViewData) -> some View {

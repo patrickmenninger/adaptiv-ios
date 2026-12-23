@@ -121,6 +121,8 @@ final class PlanRequestUITests: UITestCase {
         let overview = app.buttons[AccessibilityID.planOverview]
         reveal(overview)
         snap("197-plan-card-large-text")
+        // Out from under the tab bar, which would take the tap.
+        drag(up: true)
         tap(AccessibilityID.planStart)
         require(app.textFields[AccessibilityID.planField("event_name")], "the questions")
         snap("198-plan-questions-large-text")

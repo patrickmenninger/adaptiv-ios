@@ -33,7 +33,8 @@ struct ProposalScreen: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
+            // Not a lazy stack: the page froze in one while it was scrolled.
+            VStack(alignment: .leading, spacing: 16) {
                 content
             }
             .padding(16)

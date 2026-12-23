@@ -1,8 +1,8 @@
 import AdaptivKit
 import SwiftUI
 
-/// Proposed workouts by week. Its parts are the rows of the lazy stack around it, so that a long plan
-/// only builds what is on screen.
+/// Proposed workouts by week. Its parts are rows of the stack around it. A closed week builds only
+/// its header, which keeps a long plan light without a lazy stack.
 struct PlanWeekList: View {
     let weeks: [PlanWeek]
     /// The weeks that are open, by their first day.
