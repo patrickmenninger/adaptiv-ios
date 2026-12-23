@@ -228,7 +228,7 @@ struct MyNetDiaryCard: View {
     }
 }
 
-private struct SectionHeading: View {
+private struct IntegrationsHeading: View {
     let text: String
 
     var body: some View {
@@ -244,7 +244,7 @@ struct SyncRunsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionHeading(text: IntegrationsText.recentSyncs)
+            IntegrationsHeading(text: IntegrationsText.recentSyncs)
             if runs.isEmpty {
                 Text(IntegrationsText.noSyncs)
                     .font(.subheadline)
@@ -295,7 +295,7 @@ struct MetricsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionHeading(text: title)
+            IntegrationsHeading(text: title)
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(items, id: \.self) { item in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
