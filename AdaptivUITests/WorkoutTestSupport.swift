@@ -27,7 +27,7 @@ extension UITestCase {
         // A button half behind the rest bar counts as hittable, and the bar gets the tap.
         let restBar = app.descendants(matching: .any).matching(identifier: AccessibilityID.restBar).firstMatch
         for _ in 0..<30 {
-            let isUnderRestBar = restBar.exists && element.frame.maxY > restBar.frame.minY - 20
+            let isUnderRestBar = restBar.exists && element.frame.maxY > restBar.frame.minY - 8
             if element.isHittable && !isUnderRestBar { return }
             drag(up: isUnderRestBar || element.frame.midY > app.windows.firstMatch.frame.midY)
         }
