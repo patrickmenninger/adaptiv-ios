@@ -129,7 +129,9 @@ Decisions (user, 2026-12-22):
 - **A2-4** Calendar answers stay in memory, because `done` carries Garmin activity values (adaptiv P34-2).
 - Sessions, activities, exercise pages and full goals show "coming later" screens until A3–A5.
 
-**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and UI tests in light and dark) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots.
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light-mode UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-119 (`full` input of the Build workflow).
+
+**Faster checks (user, 2026-12-22):** the UI tests for unskip, a lost answer that was not saved, a lost delete answer, and the profile's offline copy were removed. The next task may start while CI runs; none is DONE before its CI is green.
 
 ### T-112 Data layer, fixtures and mock server — DONE (2026-12-22)
 - **Scope:** models and calls for every read and write A2 uses; encoding rules (lower-case UUIDs, explicit `null`); recorded fixtures; a UI-test mock that answers these routes from fixtures.
@@ -145,11 +147,13 @@ Decisions (user, 2026-12-22):
 - **Result (Opus):** diff read; screenshots compared with the PWA's source in light and dark, large text included. Every UI test passed in both modes on `a69e593`; the later label fix (`76b25b4`) was checked on its screenshots, and its one red test was a simulator screenshot timeout that passed on the next run.
 - **Differences from the PWA:** Apple's symbols instead of the drawn logos, all of today's workouts are listed, a single-week plan phase shows only its first word.
 
-### T-114 Calendar — IN REVIEW
+### T-114 Calendar — DONE (2026-12-22)
 - **Scope:** week and month views, day sheet, effort shades, consistency, Garmin review lines.
 - **Acceptance:** markers equal the PWA for 3 seeded weeks; week start follows the profile; days not loaded never show as empty.
+- **Result (Opus):** diff read; CI green on `498d9dc` (22 UI tests in light and in dark, 246 Swift tests); screenshots reviewed in both modes, large text included. Markers, summaries and totals equal the output of the PWA's own code for the five weeks of the recorded month (`CalendarParityTests`). CI found one bug, fixed: a week that failed to load lost its name.
+- **Not covered:** a Sunday week start has Swift tests but no UI test.
 
-### T-115 Workout detail and actions — NOT STARTED
+### T-115 Workout detail and actions — IN REVIEW
 - **Scope:** strength and cardio detail; start, reschedule, skip, unskip, delete; the "in progress" screen with Discard (A2-1).
 - **Acceptance:** delete names what is lost; a 409 shows the server's sentence and reloads; an uncertain write reloads before any error is shown.
 
@@ -166,7 +170,7 @@ Decisions (user, 2026-12-22):
 - **Acceptance:** conflicts offer add or replace; nothing starts while a workout is running.
 
 ### T-119 Close-out (Opus) — NOT STARTED
-- **Scope:** plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.
+- **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A2 porting tests (calendar markers for 3 weeks; create, reschedule and skip give the PWA's calendar JSON from the same reset; week start), docs. Merge, release and device checks need the user.
 
 ## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
 
@@ -180,7 +184,7 @@ Decisions (user, 2026-12-22):
 - **A4-3** The activity page shows Garmin's laps, which the API sends and the PWA's page does not show. No splits and no best efforts.
 - **A4-4** (Opus) No A4 view is stored in `ViewCache`, so no Garmin activity data reaches the device (adaptiv P34-2).
 
-**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and UI tests in light and dark) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots.
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Since T-135, dark mode and large text run once, in T-136.
 
 ### T-130 Data layer and display logic — DONE (2026-12-22)
 - **Scope:** models and calls for history, history/garmin, activities, activity, exercises, exercise, records and finished sessions; the link and exercise writes A2 lacks; Swift ports of the display logic for activities, charts, route, records and exercise history; recorder rows, fixtures and mock routes.
@@ -224,4 +228,4 @@ Decisions (user, 2026-12-22):
 - **Excluded (A3):** editing results, notes or time, saving as a general workout, and the running workout.
 
 ### T-136 Close-out (Opus) — NOT STARTED
-- **Scope:** plan §0.3, A4 porting tests, docs. Merge, release and device checks need the user.
+- **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A4 porting tests, docs. Merge, release and device checks need the user.

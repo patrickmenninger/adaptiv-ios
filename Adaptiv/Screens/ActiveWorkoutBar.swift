@@ -8,26 +8,15 @@ private struct ActiveWorkoutBar: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            bar(time: time(at: context.date))
+            bar(time: session.dockTime(now: context.date))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
     }
 
-    private var title: String {
-        session.title ?? "Unplanned \(session.kind.rawValue) workout"
-    }
-
-    private var type: String {
-        session.sport?.rawValue ?? session.kind.rawValue
-    }
-
-    private func time(at date: Date) -> String {
-        let events = session.events.map { SessionClockEvent(event: $0.event.rawValue, at: $0.at.date) }
-        return SessionClock.dockTime(status: session.status.rawValue, events: events, now: date)
-    }
-
     private func bar(time: String) -> some View {
+        let title = session.displayTitle
+        let type = session.workoutType
         let color = WorkoutStyle.color(type)
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         return Button {
@@ -70,11 +59,12 @@ private struct ActiveWorkoutBar: View {
 }
 
 private struct ActiveWorkoutBarModifier: ViewModifier {
+    let hiddenId: UUID?
     @Environment(RemoteViewModel<ActiveSessionViewData>.self) private var model
 
     func body(content: Content) -> some View {
         content.safeAreaInset(edge: .bottom, spacing: 0) {
-            if let session = model.value?.session {
+            if let session = model.value?.session, session.id != hiddenId {
                 ActiveWorkoutBar(session: session)
             }
         }
@@ -83,7 +73,8 @@ private struct ActiveWorkoutBarModifier: ViewModifier {
 
 extension View {
     /// Keeps the workout in progress above the tab bar. For the screens of the signed-in tabs.
-    func activeWorkoutBar() -> some View {
-        modifier(ActiveWorkoutBarModifier())
+    /// - Parameter hiding: A session whose own screen this is.
+    func activeWorkoutBar(hiding: UUID? = nil) -> some View {
+        modifier(ActiveWorkoutBarModifier(hiddenId: hiding))
     }
 }

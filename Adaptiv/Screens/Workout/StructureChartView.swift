@@ -1,0 +1,73 @@
+import AdaptivKit
+import SwiftUI
+
+/// The web app's cardio structure chart: one bar per step, width = time, height = intensity.
+struct StructureChartView: View {
+    let layout: StructureChart.Layout
+    let labels: StructureChart.AxisLabels
+    let color: Color
+
+    // Not private: a private property would make the memberwise initializer private.
+    @Environment(\.dynamicTypeSize) var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Canvas { context, size in
+                // The layout is in a 350 × 92 box that is scaled to the width, as the web app's SVG is.
+                let scale = size.width / layout.width
+                context.scaleBy(x: scale, y: scale)
+                for bar in layout.bars {
+                    let radius = max(0, min(3, bar.width / 2, bar.height))
+                    let path = Path(
+                        roundedRect: CGRect(x: bar.x, y: bar.y, width: bar.width, height: bar.height),
+                        cornerRadii: RectangleCornerRadii(topLeading: radius, topTrailing: radius))
+                    context.fill(path, with: .color(color.opacity(bar.kind == .work ? 1 : 0.35)))
+                    if !bar.durationKnown {
+                        context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                    }
+                }
+            }
+            .aspectRatio(layout.width / layout.height, contentMode: .fit)
+            .accessibilityElement()
+            .accessibilityLabel(StructureChart.summary(layout))
+            .accessibilityIdentifier(AccessibilityID.workoutChart)
+            axis
+            let caption = StructureChart.caption(layout)
+            if !caption.isEmpty {
+                Text(caption)
+                    .font(.caption2)
+                    .foregroundStyle(Theme.muted2)
+            }
+        }
+    }
+
+    @ViewBuilder private var axis: some View {
+        let entries = [labels.start, labels.middle, labels.end]
+        if entries.contains(where: { $0 != nil }) {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Array(entries.compactMap { $0 }.enumerated()), id: \.offset) { _, text in
+                        label(text)
+                    }
+                }
+            } else {
+                HStack(alignment: .top, spacing: 8) {
+                    label(labels.start ?? "")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    label(labels.middle ?? "")
+                        .multilineTextAlignment(.center)
+                        .layoutPriority(1)
+                    label(labels.end ?? "")
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
+        }
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(Theme.muted2)
+    }
+}

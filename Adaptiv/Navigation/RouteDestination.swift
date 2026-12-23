@@ -4,7 +4,6 @@ import SwiftUI
 /// The screen behind each route. Screens that are not built yet say so.
 struct RouteDestination: View {
     let route: AppRoute
-    @Environment(RemoteViewModel<ActiveSessionViewData>.self) private var activeSession
 
     var body: some View {
         switch route {
@@ -28,15 +27,14 @@ struct RouteDestination: View {
             ActivityScreen(id: id)
                 .id(id)
                 .activeWorkoutBar()
-        case .session(let id) where id == activeSession.value?.session?.id:
-            // The workout in progress is this screen, so its bar is left off.
-            PlaceholderView(
-                title: "Workout in progress", message: "Logging a workout comes in a later update.",
-                hint: "Log it in the web app for now.")
-        case .session(let id):
-            FinishedWorkoutScreen(id: id)
-                .id(id)
+        case .workout(let id):
+            WorkoutScreen(id: id)
                 .activeWorkoutBar()
+        case .session(let id):
+            // The bar of the workout this screen shows is left off.
+            SessionScreen(id: id)
+                .id(id)
+                .activeWorkoutBar(hiding: id)
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -50,6 +48,8 @@ struct RouteDestination: View {
         case .activity: "Activity"
         case .activities: "Garmin activities"
         case .goal: "Goal"
+        case .template: "General workout"
+        case .editWorkout: "Edit workout"
         case .goals: "Goals"
         case .recovery: "Recovery"
         case .calendar: "Calendar"
@@ -69,7 +69,8 @@ struct RouteDestination: View {
 
     private var message: String {
         switch route {
-        case .workout: "Workout details come in a later update."
+        case .template: "General workouts come in a later update."
+        case .editWorkout: "Editing a workout comes in a later update."
         case .goal: "Goal details come in a later update."
         case .newWorkout: "Planning a workout comes in a later update."
         default: "This screen comes in a later update."

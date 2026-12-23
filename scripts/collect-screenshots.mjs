@@ -11,7 +11,7 @@ const IMAGE = /^\.(png|jpe?g|heic)$/i;
 // xcresulttool adds "_<index>_<UUID>" to the attachment's name.
 const SUFFIX = /_\d+_[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/i;
 // The tests name their screenshots "01-sign-in-light".
-const OURS = /^\d\d-/;
+const OURS = /^\d{2,3}-/;
 
 /**
  * The copies to make from the export's manifest.json: our screenshots, and the images Xcode attached to

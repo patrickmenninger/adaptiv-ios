@@ -142,6 +142,7 @@ final class FinishedWorkoutUITests: UITestCase {
     }
 
     func testLargeText() throws {
+        try fullRunOnly()
         try launch(.normal, largeText: true)
         signIn()
         openHistory()

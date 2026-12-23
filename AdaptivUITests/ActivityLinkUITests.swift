@@ -233,6 +233,7 @@ final class ActivityLinkUITests: UITestCase {
     }
 
     func testLargeText() throws {
+        try fullRunOnly()
         try launch(
             .normal, largeText: true,
             routes: [UITestRoute(path(runId), body: try activity("activity-no-gps", link: link("suggested")))])

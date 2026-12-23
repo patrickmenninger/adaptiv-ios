@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      full:
+        description: Also run the UI tests in dark mode and with large text (end of a milestone)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -129,11 +134,12 @@ jobs:
     needs: ui-build
     name: UI tests and screenshots (${{ matrix.appearance }}, ${{ matrix.group }})
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        appearance: [light, dark]
+        # A push runs light mode only. Dark mode and large text run once per milestone (`full`).
+        appearance: ${{ fromJSON(inputs.full && '["light", "dark"]' || '["light"]') }}
         # Five groups at the same time. `screens` is everything that is in no other group, so a new
         # test class always runs.
         group: [foundation, training, workouts, library, screens]
@@ -180,12 +186,13 @@ jobs:
         env:
           # xcodebuild hands TEST_RUNNER_ variables to the tests, without the prefix.
           TEST_RUNNER_ADAPTIV_APPEARANCE: ${{ matrix.appearance }}
+          TEST_RUNNER_ADAPTIV_FULL: ${{ inputs.full && '1' || '0' }}
           GROUP: ${{ matrix.group }}
         # A cold simulator sometimes drops a tap, so a failed test runs once more. A real bug fails twice.
         run: |
           set -o pipefail
           status=0
-          foundation="SignInUITests ProfileUITests"
+          foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
           training="HistoryUITests ActivityUITests"
           workouts="ActivityLinkUITests"
           library="ExerciseUITests FinishedWorkoutUITests"

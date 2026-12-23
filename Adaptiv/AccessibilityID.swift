@@ -108,4 +108,34 @@ enum AccessibilityID {
     static let finishedPlan = "finished.plan"
     static let finishedActivity = "finished.activity"
     static let finishedActivities = "finished.activities"
+
+    static let workoutMenu = "workout.menu"
+    static let workoutStart = "workout.start"
+    static let workoutEdit = "workout.edit"
+    static let workoutResume = "workout.resume"
+    static let workoutStatus = "workout.status"
+    static let workoutError = "workout.error"
+    static let workoutChart = "workout.chart"
+    static let workoutHistory = "workout.history"
+    static let workoutLinked = "workout.linked"
+    static let workoutTemplate = "workout.template"
+    static let workoutGoal = "workout.goal"
+    static let workoutReplacing = "workout.replacing"
+    static let sheetCancel = "workout.sheet.cancel"
+    static let sheetError = "workout.sheet.error"
+    static let rescheduleDate = "workout.reschedule.date"
+    static let rescheduleReason = "workout.reschedule.reason"
+    static let rescheduleSubmit = "workout.reschedule.submit"
+    static let skipReason = "workout.skip.reason"
+    static let skipSubmit = "workout.skip.submit"
+    static let deleteConfirm = "workout.delete.confirm"
+
+    /// `name` is the raw value of the menu action, for example "skip".
+    static func workoutAction(_ name: String) -> String { "workout.menu.\(name)" }
+    /// `id` is the planned exercise's or the session's id in lower case.
+    static func workoutExercise(_ id: String) -> String { "workout.exercise.\(id)" }
+    static func workoutSession(_ id: String) -> String { "workout.session.\(id)" }
+
+    static let sessionDiscard = "session.discard"
+    static let sessionError = "session.error"
 }

@@ -61,3 +61,8 @@ test("the command copies the files and fails when there are none", () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("keeps three-digit screenshot numbers", () => {
+  const manifest = [{ attachments: [attachment("d.png", `100-builder-dark_0_${ID}.png`)] }];
+  assert.deepEqual(planCopies(manifest), [{ from: "d.png", to: "100-builder-dark.png" }]);
+});

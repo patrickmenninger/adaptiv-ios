@@ -97,6 +97,7 @@ final class HistoryUITests: UITestCase {
     }
 
     func testLargeTextAndLoading() throws {
+        try fullRunOnly()
         try launch(
             .normal, largeText: true, routes: [UITestRoute("GET /v1/views/activities", hang: true)])
         signIn()

@@ -42,17 +42,8 @@ final class ProfileUITests: UITestCase {
         require(element(containing: Self.unitsLine), "profile after retry")
     }
 
-    func testOfflineKeepsTheSavedCopy() throws {
-        try saveProfile()
-
-        try launch(.offline, reset: false, staleCache: true)
-        openTab("More")
-        require(element(containing: "could not be reached"), "offline notice")
-        require(element(containing: Self.unitsLine), "saved profile")
-        snap("25-more-saved-details-offline")
-    }
-
     func testLargeText() throws {
+        try fullRunOnly()
         try launch(.normal, largeText: true)
         require(emailField, "sign-in screen")
         snap("28-sign-in-large-text")

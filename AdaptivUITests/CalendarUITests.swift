@@ -32,7 +32,9 @@ final class CalendarUITests: UITestCase {
     }
 
     func testWeekMonthAndDaySheet() throws {
-        try launch(.normal)
+        // The run is not a recorded workout, so it is given the recorded cardio one.
+        let run = UITestRoute("GET /v1/views/workouts/\(Self.runId)", fixture: "workout-cardio")
+        try launch(.normal, routes: [run])
         openCalendar()
         requireRange("21 – 27 December")
         require(entry(Self.swimId), "Monday's swim")
@@ -43,7 +45,7 @@ final class CalendarUITests: UITestCase {
 
         scrollTo(entry(Self.runId))
         entry(Self.runId).tap()
-        require(element(containing: "Workout details come in a later update."), "workout screen")
+        require(app.staticTexts["Run Intervals, 6 x 800 m"], "workout screen")
         app.navigationBars.buttons.firstMatch.tap()
         require(range, "calendar again")
         scrollTo(entry(Self.longRunId))
@@ -139,6 +141,7 @@ final class CalendarUITests: UITestCase {
     }
 
     func testLargeText() throws {
+        try fullRunOnly()
         try launch(.normal, largeText: true)
         openCalendar()
         require(entry(Self.swimId), "week")

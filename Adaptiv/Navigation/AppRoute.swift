@@ -9,6 +9,8 @@ enum AppRoute: Hashable {
     case activity(UUID)
     case exercise(UUID)
     case goal(UUID)
+    case template(UUID)
+    case editWorkout(UUID)
     case goals
     case recovery
     case calendar
@@ -50,6 +52,19 @@ final class AppNavigator {
         calendar = CalendarSelection(mode: mode, date: date)
         calendarPath = []
         tab = .calendar
+    }
+
+    /// Leaves a screen of the current tab, and whatever was opened on it.
+    func close(_ route: AppRoute) {
+        func cut(_ path: inout [AppRoute]) {
+            if let index = path.lastIndex(of: route) { path.removeSubrange(index...) }
+        }
+        switch tab {
+        case .home: cut(&homePath)
+        case .calendar: cut(&calendarPath)
+        case .goals: cut(&goalsPath)
+        case .more: cut(&morePath)
+        }
     }
 
     /// Opens a screen on the current tab. Calendar and Goals are tabs of their own.

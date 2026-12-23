@@ -43,7 +43,8 @@ Changes from the adaptiv workflow, to use usage well:
 - **Verification for iOS** (no Mac; simulators only in CI):
   - `AdaptivKit` must stay free of UIKit/SwiftUI/ActivityKit so it can build and run `swift test` anywhere Swift is installed.
   - The CI build is the compile check for app and extension code. A task is not done until its CI build is green.
-  - The CI UI-test job captures screenshots of each screen against a fixture mock API; Opus downloads and reviews them (plan P-10).
+  - The CI UI-test job captures screenshots of each screen against a fixture mock API; Opus downloads and reviews them (plan P-10). A push runs light mode only; dark mode and large text run once per milestone with the Build workflow's `full` input, before the close-out. Keep UI tests to the main path of each screen; logic belongs in Swift tests.
+  - While CI runs, the next task may start once the diff is reviewed and the local tests pass (user, 2026-12-22, for A2). No task is DONE before its CI is green.
   - Anything that only shows on a device (Live Activities, widgets, notifications, SideStore install) gets a short on-device checklist in the task, run by the user. Never claim a device check passed without the user's confirmation.
 
 Each subagent must: read this file and architecture.md, read its task in TASKS.md, inspect existing code, implement only its scope, add tests where practical, run the checks it can, and report files changed, decisions, checks run and results, and open concerns. Subagents never mark tasks DONE, never start another task and never delegate.

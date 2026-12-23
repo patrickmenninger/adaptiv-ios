@@ -1,0 +1,305 @@
+{
+  "source": "adaptiv src run on workout-strength, workout-cardio and workout-completed.json",
+  "workout-strength": {
+    "subtitle": "Strength • 22 Dec 2026 6:30 AM",
+    "revisionLine": "Revision 1",
+    "sessions": [],
+    "history": [],
+    "deleteWarning": [
+      "Its plan history goes too. This can't be undone.",
+      "Your coach planned this workout."
+    ],
+    "linked": null,
+    "stats": {
+      "exercises": 6,
+      "sets": 20,
+      "volume": "5,925 kg"
+    },
+    "sets": [
+      [
+        "6–8 reps @ 77.5 kg · RPE 8",
+        "6–8 reps @ 77.5 kg · RPE 8",
+        "6–8 reps @ 77.5 kg · RPE 8",
+        "6–8 reps @ 77.5 kg · RPE 8"
+      ],
+      [
+        "8–10 reps @ 67.5 kg · RPE 8",
+        "8–10 reps @ 67.5 kg · RPE 8",
+        "8–10 reps @ 67.5 kg · RPE 8",
+        "8–10 reps @ 67.5 kg · RPE 8"
+      ],
+      [
+        "6–8 reps · RPE 8",
+        "6–8 reps · RPE 8",
+        "6–8 reps · RPE 8"
+      ],
+      [
+        "8–10 reps @ 25 kg · RPE 8",
+        "8–10 reps @ 25 kg · RPE 8",
+        "8–10 reps @ 25 kg · RPE 8"
+      ],
+      [
+        "10–12 reps @ 32.5 kg · RPE 8",
+        "10–12 reps @ 32.5 kg · RPE 8",
+        "10–12 reps @ 32.5 kg · RPE 8"
+      ],
+      [
+        "10–12 reps @ 11 kg · RPE 8",
+        "10–12 reps @ 11 kg · RPE 8",
+        "10–12 reps @ 11 kg · RPE 8"
+      ]
+    ],
+    "rest": [
+      "Rest 2:30",
+      "Rest 2:00",
+      "Rest 1:30",
+      "Rest 1:30",
+      "Rest 1:00",
+      "Rest 1:00"
+    ],
+    "muscles": [
+      "Shoulders: 3 primary · 8 secondary · 7",
+      "Biceps: 3 primary · 7 secondary · 6.5",
+      "Triceps: 3 primary · 7 secondary · 6.5",
+      "Middle back: 4 primary · 3 secondary · 5.5",
+      "Lats: 3 primary · 4 secondary · 5",
+      "Chest: 4 primary · 0 secondary · 4"
+    ],
+    "unknownMuscles": []
+  },
+  "workout-cardio": {
+    "subtitle": "Wed 23 Dec · 6:00 PM",
+    "revisionLine": "Revision 1",
+    "sessions": [],
+    "history": [],
+    "deleteWarning": [
+      "Its plan history goes too. This can't be undone.",
+      "Your coach planned this workout."
+    ],
+    "linked": null,
+    "stats": [
+      {
+        "label": "Time",
+        "value": "1:00:00",
+        "unit": "",
+        "note": "est."
+      },
+      {
+        "label": "Steps",
+        "value": "14",
+        "unit": ""
+      }
+    ],
+    "rows": [
+      {
+        "left": "Warm-up",
+        "right": "2 km · HR Zone 2",
+        "children": []
+      },
+      {
+        "left": "Repeat × 6",
+        "right": "",
+        "children": [
+          {
+            "left": "Run 800 m",
+            "right": "Pace 3:00–3:10 /km",
+            "children": []
+          },
+          {
+            "left": "Recovery",
+            "right": "1:30",
+            "children": []
+          }
+        ]
+      },
+      {
+        "left": "Cool-down",
+        "right": "2 km · HR Zone 1–2",
+        "children": []
+      }
+    ],
+    "intervals": [
+      "warmup",
+      "active",
+      "recovery",
+      "active",
+      "recovery",
+      "active",
+      "recovery",
+      "active",
+      "recovery",
+      "active",
+      "recovery",
+      "active",
+      "recovery",
+      "cooldown"
+    ],
+    "bars": [
+      [
+        0,
+        97.74,
+        33.6
+      ],
+      [
+        99.74,
+        13.32,
+        63
+      ],
+      [
+        115.06,
+        8.1,
+        21
+      ],
+      [
+        125.16,
+        13.32,
+        63
+      ],
+      [
+        140.48,
+        8.1,
+        21
+      ],
+      [
+        150.58,
+        13.32,
+        63
+      ],
+      [
+        165.9,
+        8.1,
+        21
+      ],
+      [
+        176,
+        13.32,
+        63
+      ],
+      [
+        191.32,
+        8.1,
+        21
+      ],
+      [
+        201.42,
+        13.32,
+        63
+      ],
+      [
+        216.74,
+        8.1,
+        21
+      ],
+      [
+        226.84,
+        13.32,
+        63
+      ],
+      [
+        242.16,
+        8.1,
+        21
+      ],
+      [
+        252.26,
+        97.74,
+        25.2
+      ]
+    ],
+    "chart": {
+      "summary": "Workout structure: 14 steps, about 1:00:00, 6 timed from distance and pace, 2 timed from the planned total",
+      "caption": "Some widths are estimated from distance and pace. Some widths are estimated from the planned total time."
+    },
+    "axis": {
+      "start": "Warm-up 2 km",
+      "mid": "6 × 800 m · 1:30 recovery",
+      "end": "Cool-down 2 km"
+    },
+    "overlayNote": "After the run, your Garmin pace is drawn over these bars."
+  },
+  "workout-completed": {
+    "subtitle": "Mon 21 Dec · 7:00 AM",
+    "revisionLine": "Revision 1",
+    "sessions": [
+      "2026-12-21"
+    ],
+    "history": [],
+    "deleteWarning": [
+      "Its plan history goes too. This can't be undone.",
+      "Your logged session from 21 Dec 2026 will be deleted too.",
+      "Its Garmin activity will be unlinked and kept.",
+      "Your coach planned this workout."
+    ],
+    "linked": {
+      "sport": "Lap Swimming",
+      "line": "3,400 m · 1:01:40 · avg 127 bpm"
+    },
+    "stats": [
+      {
+        "label": "Distance",
+        "value": "2,400",
+        "unit": "m"
+      },
+      {
+        "label": "Time",
+        "value": "1:00:00",
+        "unit": "",
+        "note": "est."
+      },
+      {
+        "label": "Steps",
+        "value": "3",
+        "unit": ""
+      }
+    ],
+    "rows": [
+      {
+        "left": "Warm-up",
+        "right": "200 m",
+        "children": []
+      },
+      {
+        "left": "Swim 2,100 m",
+        "right": "",
+        "children": []
+      },
+      {
+        "left": "Cool-down",
+        "right": "100 m",
+        "children": []
+      }
+    ],
+    "intervals": [
+      "warmup",
+      "active",
+      "cooldown"
+    ],
+    "bars": [
+      [
+        0,
+        28.833,
+        21
+      ],
+      [
+        30.833,
+        302.75,
+        21
+      ],
+      [
+        335.583,
+        14.417,
+        21
+      ]
+    ],
+    "chart": {
+      "summary": "Workout structure: 3 steps, about 1:00:00, 3 timed from the planned total",
+      "caption": "Some widths are estimated from the planned total time."
+    },
+    "axis": {
+      "start": "Warm-up 200 m",
+      "mid": null,
+      "end": "Cool-down 100 m"
+    },
+    "overlayNote": "After the swim, your Garmin pace is drawn over these bars."
+  }
+}

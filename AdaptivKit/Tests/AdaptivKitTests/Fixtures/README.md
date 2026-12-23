@@ -26,3 +26,9 @@ their blocks are placeholders, because a secret scan takes `"key": "<random id>"
 `calendar-expected.json` is not an API answer: it holds the markers, summaries and totals that the web app's own
 code (`src/domain/calendar`) gives for `calendar-month.json` and `calendar-week.json`. It was made by running that
 code on the two files, and must be made again whenever they are recorded again.
+
+`workout-expected.json` is not an API answer either: it holds what the web app's own code says about the three
+recorded workouts (`workout-strength`, `-cardio`, `-completed`): header, stats, sets, step rows, chart bars and
+words, muscles, delete warning and Garmin line. It was made by a Node 24 script that runs the web app's
+`src/domain` modules, and the small helpers cut out of its `.tsx` files, on the three answers. Make it again
+whenever they are recorded again.
