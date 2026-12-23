@@ -22,7 +22,7 @@ final class SettingsUITests: UITestCase {
     }
 
     private func replaceText(of field: XCUIElement, with text: String) {
-        reveal(field)
+        revealFully(field)
         // At the right end, so that the deletes remove what is there.
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
         focus(field)
@@ -34,13 +34,13 @@ final class SettingsUITests: UITestCase {
     }
 
     private func save() {
-        reveal(saveButton)
+        revealFully(saveButton)
         saveButton.tap()
     }
 
     private func choose(_ option: String, in identifier: String) {
         let picker = app.buttons[identifier]
-        reveal(picker)
+        revealFully(picker)
         picker.tap()
         let item = app.buttons[option]
         require(item, "\(option) in the menu")
@@ -78,7 +78,7 @@ final class SettingsUITests: UITestCase {
         snap("270-settings-top")
 
         let timezone = app.buttons[AccessibilityID.settingsTimezone]
-        reveal(timezone)
+        revealFully(timezone)
         timezone.tap()
         require(app.buttons[AccessibilityID.timezoneRow("America/New_York")], "the chosen name in the list")
         snap("271-settings-timezones")
@@ -127,7 +127,7 @@ final class SettingsUITests: UITestCase {
         require(element(containing: "Max heart rate must be 100-230"), "max heart rate")
         require(element(containing: "CSS must be between 0:40 and 5:00 per 100 m."), "CSS")
         require(element(containing: "Please fix the highlighted fields."), "why nothing was saved")
-        reveal(cssField)
+        revealFully(cssField)
         snap("272-settings-errors")
         XCTAssertEqual(try recordedWrites().count, 0)
 
@@ -138,7 +138,7 @@ final class SettingsUITests: UITestCase {
         require(reload, "the offer to reload")
         require(element(containing: "changed on another device"), "why")
         XCTAssertEqual(maxHrField.value as? String, "190", "nothing typed is lost")
-        reveal(reload)
+        revealFully(reload)
         snap("273-settings-conflict")
         reload.tap()
         let discard = app.alerts.buttons["Discard"]
@@ -210,7 +210,7 @@ final class SettingsUITests: UITestCase {
         try launch(.normal, largeText: true)
         openSettings()
         snap("274-settings-large-text")
-        reveal(saveButton)
+        revealFully(saveButton)
         snap("275-settings-large-text-bottom")
     }
 
