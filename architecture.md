@@ -28,7 +28,7 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 | D-9 | Local notifications only | Rest-end alarms and the weekly weigh-in are scheduled on the phone. Coach proposals show as badges and banners inside the app. QStash rest alarms and Web Push are retired with the PWA. |
 | D-10 | Online only | Like the PWA. No offline logging queue. |
 | D-11 | One widget extension holds the Live Activities and a native weekly widget | Replaces Widgy and the PNG endpoint. |
-| D-12 | iOS 18 minimum, Dynamic Island, native iOS look in the PWA's colours | |
+| D-12 | iOS 18 minimum, Dynamic Island, own design since A8 (before: native look in the PWA's colours) | Approved mockups, 2026-12-24. |
 | D-13 | Distribution through a SideStore source | CI uploads the `.ipa` to GitHub Releases and updates a source JSON on GitHub Pages. |
 | D-14 | Opus plans and reviews, Sonnet implements, one subagent at a time, vertical-slice tasks | CLAUDE.md §4. |
 
@@ -78,7 +78,7 @@ adaptiv-ios/
   AdaptivKit/          Swift package; no UIKit/SwiftUI/ActivityKit; `swift test` runs anywhere
   Adaptiv/             App target: SwiftUI screens, view models, App Intents
   AdaptivUITests/      UI tests against a mock server; they also take the screenshots
-  AdaptivWidgets/      Widget extension: Live Activities + weekly widget
+  AdaptivWidgets/      Widget extension: Live Activities, Home Screen and Lock Screen widgets
   scripts/             config generator, fixture recorder, screenshot export, ipa build
   project.yml          XcodeGen spec (the .xcodeproj is generated in CI, not hand-edited)
   .github/workflows/   secrets scan, build, release
@@ -126,6 +126,15 @@ How settings, the widget and export work (A6):
 - **Sync:** sent once with a long timeout. The app reads the page again after any answer, a lost one included.
 - **Export:** the CSV bytes from the API go unchanged into a temporary file with complete file protection, which is deleted after sharing and at sign-out.
 - **Kept in memory only:** the weight, integrations and export views. Settings is in the view cache, as since A1.
+
+How the redesign works (A8):
+- **Design parts:** `Adaptiv/Design/` holds the colours' use, page tops, tabs, pills, popups and the floating bar; screens are put together from them. Text is DM Sans in fixed steps that grow with Dynamic Type (`Font.dm`), icons are the app's own.
+- **Navigation:** four tabs under a bar that the app draws. Pages with a button at the bottom, forms and the live workout hide it. A form says that leaving would lose something through `leaveGuard`, which the back button and the swipe both obey.
+- **One value or a range:** a cardio target typed as one value is sent as low and high (`forSaving`), and shown as one again (`forEditing`). Swims are typed and shown per 100 m; stored values stay seconds per km.
+- **Moving a step:** "Move up" and "Move down" also take a step into and out of a repeat (`shift`).
+- **Insights and "last time"** come from the API. An older API leaves them out, and so does the app.
+- **Widgets:** `WidgetSnapshot.extras` adds the goal, the training time per day and the morning (next workouts, sleep score, HRV) to the file in the App Group. They hold dates and amounts, so the widget works out the day itself and never shows yesterday's morning as today's. Still no single Garmin activity.
+- **Records:** `RecordWatch` remembers the ids of workouts finished on this phone for three days, to show their records once.
 
 ## 6. Live Activities without push
 

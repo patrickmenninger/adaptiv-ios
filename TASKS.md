@@ -520,3 +520,35 @@ The user asked for the order A3, A6, B7, A8, then B6, to be worked through witho
 - **Changed from the plan:** no report script; the Usage page in the app shows and shares the list.
 - **Checks:** 17 database tests, the API's own tests for usage, log, MCP and docs, 7 new Swift tests; CI green on `f05ec6b` with all 17 UI tests.
 - **Open:** the migration `20261224100000` and the deploy to adaptiv-dev need the user's go-ahead. Until then the app keeps its counts.
+
+## Milestone A8 — UI redesign (user, 2026-12-24)
+
+Approved mockups for almost every page (private canvas "Adaptiv"). Rules, requests and stored data stay as they were unless a task says so.
+
+### T-170 A8.0 API additions — IN REVIEW
+- adaptiv `feature/A8-api` (on `feature/B7-usage-log`): last sets, last step averages, goal build, training days, insights of finished workouts, workout details, fatigue 0 to 5, the weight unit in the exercises answer. `docs/api.md` describes them.
+- **Checks:** typecheck of both projects, API tests (docs, views), the docs check against a local database. Not run: parity, `next build`, all pgTAP files.
+- **Open:** migrations `20261224110000` and `20261224110100` and the deploy to adaptiv-dev need the user's go-ahead. Until then the new values are missing in the app, never zero.
+- The fixtures have the new fields **by hand**; the next recording replaces them.
+
+### T-171 A8.1 Foundation — IN REVIEW
+DM Sans, colours for light and dark, own icons, floating nav bar (Home, Calendar, Workouts, Settings), page tops, popups, tabs, pills. `Adaptiv/Design/`.
+
+### T-172 A8.2 Home, Recovery, Goal — IN REVIEW
+Swipe down for the recovery graphs, up for the goal. Notices behind the bell.
+
+### T-173 A8.3 Calendar, Workouts, create pages — IN REVIEW
+Week with the open day, month rings, half a year as a heat map. Workouts and Exercises with one search. One builder for lifting and one for all cardio.
+
+### T-174 A8.4 Planned, live and finished workouts, records — IN REVIEW
+The live workout is a card with its own top row. Insights compare with the last times. One rep maxes and cardio records get a screen each after Finish, late ones on the next open (`RecordWatch`).
+
+### T-175 A8.5 Settings, widgets, remaining screens — IN PROGRESS
+Settings as a menu of pages where every change saves by itself. New widgets: days to go, consistency, weeks in a row, and for the Lock Screen the next workout, the sleep score and HRV.
+
+**Different from the mockups, for the user to judge:**
+- Steps have no name of their own ("Tempo"): the plan has no field for it, so they are called Active, Recovery and so on.
+- The live cardio step has no "+1 min" and "−1 min": changing a planned step needs a reason today.
+- A finished cardio workout shows pace and heart rate per effort, not for the warm up and the easy parts.
+- The live workouts have a three-dots menu beside pause, for what the mockups had no place for (add, replace, reorder, end early, discard).
+- History, coach reviews, goals and usage are a last group in Settings until they get a place.
