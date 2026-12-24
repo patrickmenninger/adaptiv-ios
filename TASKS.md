@@ -13,14 +13,16 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B3 | adaptiv | Write API, part 1: training (sessions, workouts, templates, exercises, activity links) | DONE (2026-12-22; merged into `development`; signed-in calls and latency on adaptiv-dev not run; one older speed test fails, see adaptiv TASKS.md) |
 | B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | DONE (2026-12-22; merged into `development`; signed-in calls and latency on adaptiv-dev not run; two older tests fail under load or on speed, see adaptiv TASKS.md) |
 | B5 | adaptiv | Jobs in the Edge Function: Garmin sync, weekly review, MCP, export, log (on dev) | DONE (2026-12-22), except Garmin sync testing, deferred by the user to the end of the migration (adaptiv T-462); needed before the B6 cutover |
-| B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
+| B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED (waits for B7; production database paused) |
+| B7 | both | Usage log of API calls and app features, error reports; before B6 | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
 | A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | DONE (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks passed, confirmed by the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | DONE (2026-12-23; merged into `main`, released as 0.1.7 for dev; device checks passed, confirmed by the user; run ahead of A3 and B6, user decision) |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
-| A7 | both | Parity review and PWA retirement | NOT STARTED |
+| A7 | both | Usage review, parity review and PWA retirement | NOT STARTED |
+| A8 | both | UI redesign from the approved mockups; before A7 | NOT STARTED |
 
 ## Phase 0 — Repository setup (DONE)
 

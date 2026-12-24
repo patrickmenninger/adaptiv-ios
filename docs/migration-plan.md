@@ -192,9 +192,32 @@ Porting tests:
 - **MCP parity:** `tools/list` is identical between Next `/api/mcp` and Worker `/v1/mcp`. Every tool called with the same coach token and arguments against the same reset database returns the same result and writes the same rows. A revoked or wrong-scope token is rejected by both.
 - **Export parity:** every CSV dataset is byte-identical between `/api/export/<dataset>` and `/v1/export/<dataset>`.
 
+### B7 — Usage log (runs before B6)
+**Goal:** know which screens, buttons and API calls are really used, so that unused ones can be cut and the UI cleaned up (user, 2026-12-24).
+**Depends on:** A3 and A6 merged (the app part touches their screens).
+**User actions:** approve applying the migration to adaptiv-dev.
+
+How it works (proposed by Opus; confirm when the milestone's tasks are planned):
+- **A small table, not Axiom:** one row per day, source and name with a count, in Postgres. Axiom is optional and its retention is not ours to decide, and "never used" needs months of history.
+- **Two kinds of counts,** because they answer different questions:
+  - **API calls,** counted in the Edge Function by route pattern (`GET /v1/views/goals/:id`), with success or failure. Jobs and each MCP tool are counted too, under their own source.
+  - **App features,** sent by the app: screens the user opened, and actions such as "superset made", "log set from the Lock Screen", "widget tapped". Many never reach the API, and an API call alone does not show use: Home, for example, loads the coach and the running workout by itself.
+- **Names come from a fixed list** in the code. The report starts from that list, so something that was never used shows as 0 instead of being absent.
+- **Never logged:** ids, dates of workouts, values, notes or anything typed (CLAUDE.md §2, adaptiv architecture.md §10). The table has RLS like every user-owned table.
+
+Work items:
+- B7.1 Migration (table and one add-to-count function), counting in the API after the response is sent, and `POST /v1/usage` for the app's batches. A repeated batch must not count twice.
+- B7.2 The app counts features on the device and sends them in batches. A failed send is kept for later, and counting never delays or fails a screen, a set or Finish. UI tests and the mock send nothing.
+- B7.3 **Error reports:** the app does not call `POST /v1/log` today, so failures on the phone are invisible. Send `client.error` and `client.write.rejected` as that route allows (error class and screen only).
+- B7.4 `npm run usage:report` in `api/`: every route and feature with its count, first and last use, sorted by least used, with never-used ones first. Each name carries a mark for "rare by design" (restore, sign-out, key date, error paths), so that those are not cut by mistake.
+
+Tests: each route pattern in the API is on the list (a new route without a name fails the test); a failing usage write does not change the answer or its status; the same batch twice counts once; user B cannot read or add to user A's counts; no id or typed text can get into a name.
+
+**The review is A7.0**, after real daily use. Counts from adaptiv-dev are testing, not use, and do not count for it.
+
 ### B6 — Production cutover of jobs and integrations
 **Goal:** the production Worker runs the Garmin sync, weekly review and MCP. Vercel stops running them. The PWA keeps working.
-**Depends on:** B5, and **explicit user authorization** (production change).
+**Depends on:** B5, B7 (user, 2026-12-24), and **explicit user authorization** (production change).
 **User actions:** set the production Worker's secrets, add the FIT secret to Vercel production, and update the Claude routine and connector MCP URLs to the Worker's.
 
 Work items:
@@ -207,6 +230,14 @@ Porting tests:
 - One coach routine run (triggered by the user) completes against the Worker MCP URL.
 - The PWA still works end to end: the user logs one real workout in the PWA, and it appears in `GET /v1/views/history` on the production Worker.
 - The rollback steps are written down and were dry-read by the user before cutover.
+
+**Added 2026-12-24 (check before the first daily use):**
+- **Backups.** The free plan has none. Before real data goes in: a scripted `supabase db dump` of production to a place outside both repos (they must never hold it), run on a schedule, and one restore tried into a local database. The one dump in T-469 is not enough.
+- **The project must stay awake.** Supabase pauses a free project after a week of low activity and allows two active projects. Check after a week that the sync keeps it active.
+- **A production build of the app:** the GitHub variables `PROD_API_URL`, `PROD_SUPABASE_URL` and `PROD_SUPABASE_ANON_KEY` do not exist yet.
+- **One app, one source:** dev and production builds have the same bundle ID and SideStore source, so the next dev release would replace the daily app. From the first production release, only production builds go into the source.
+- **Cold starts** were never measured on the hosted function (7.6 s in the only quick run). Measure on production, and add the keep-warm ping if needed.
+- **Migrations:** B7 adds one, so T-469 can no longer expect `20261216100000` to be the only one pending. A8.0's migrations are included if A8 is done first.
 
 ---
 
@@ -268,9 +299,39 @@ Porting tests: the shared list, plus: for 14 seeded days every chart's series va
 Work items: settings (profile, units, timezone, week start, coach switches, coach token create and revoke), integrations (Garmin sync status, last success, actionable errors, sync now, key expiry), CSV export via the share sheet, the weight page, the weekly weigh-in as a local notification (P-7), and the **native weekly widget**, replacing the spike widget. The widget's numbers come from the same week summary as the PWA's PNG widget (the app writes it to the App Group, and the widget reloads it).
 Porting tests: the shared list, plus: the widget's week numbers equal the PWA widget's for 3 seeded weeks, including the "+N untimed" and incomplete-portion cases. The export files are byte-identical to `/v1/export`. On the device: the widget updates after finishing a workout, and the weigh-in notification arrives at the set time.
 
+### A8 — UI redesign (runs before A7)
+**Goal:** the app looks and moves as the approved mockups, with the data, rules, workout log and Live Activities of A1–A6 unchanged (user, 2026-12-24).
+**Depends on:** A3 and A6 merged and their device checks passed, so that logging faults and design changes are not mixed up. B7, so that new screens get their feature names from the start.
+**Design source:** the private canvas `claude.ai/artifact/HGaBeHTWUTXPfuXTPWohxL` (pages Flow, Home, Recovery, Calendar, Goal, Workouts, Lifting, Cardio, Settings, New records, Widgets), light and dark. The mockups are HTML and are rebuilt in SwiftUI. Their numbers are made up. Decisions made in the design chats win over an older board; for example no RPE anywhere on cardio, although the New records run page still shows it.
+
+**One stage per session, in order, each with a release for the phone.** They share the navigation, theme and test mock, so they do not run side by side.
+- A8.0 **API additions** (repo adaptiv), below, with their models and fixtures.
+- A8.1 **Foundation:** reference pictures of the approved boards; DM Sans (its licence goes with it); the new colours, which replace the PWA's tokens, so undesigned screens change with them; sport icons; the floating nav bar, underlined tabs, filter pills, centred popup, number-with-label row, hairline row and minimised workout bar. A gallery screen in the UI tests shows them all.
+- A8.2 **Home, Recovery and Goal,** with the swipe down and up. The riskiest gestures, so they are tried on the phone early.
+- A8.3 **Calendar, Workouts and the create pages.**
+- A8.4 **Lifting, then Cardio, then New records** (full screen after Finish for one rep maxes and cardio; late Garmin records on the next open, once each).
+- A8.5 **Settings, widgets and the screens without a design,** which get the new components and no more until A7.0 shows whether they are used.
+
+**Missing in the API for the designs:**
+
+| Design | Missing |
+|---|---|
+| Goal | Hours done per week; weekly bars for a plan without the coach; the user's own picture. The built-in pictures are files of the web app and must move into the app before it is retired |
+| Calendar heat map | Minutes per day over 6 months (today: an effort level) |
+| Workouts and Exercises lists | Planned time and set count; "last time" per exercise |
+| Insights | The last 6 times of a workout; distance per week |
+| Cardio | "Last time" per step |
+| Garmin tab, Recovery | Body Battery change per workout; Body Battery at the end of the day (today: the day's low). Left out if Garmin does not give them, never estimated |
+| Notes | Fatigue 0 (the database allows 1 to 5; needs a migration) |
+
+**Screens without a design:** History, Coach with its reviews, proposals and memory, Garmin activities and their review, goal create and edit, plan request and review, exercise detail, weight, assigning and rescheduling, supersets and other changes while logging, sign-in. The new nav bar has no Goals tab and no More list, so nothing may lose its way in: until the user decides, Coach and History open from Settings, and goal setup from the Goal page. Planning a workout for a day keeps today's flow in the new style, because the new create pages only make general workouts.
+
+Porting tests: the shared list, except that screenshots are compared with the reference pictures instead of the PWA; every screen reachable before A8 is still reachable; all Swift tests of A1–A6 pass unchanged unless the design changes the rule; loading, empty, error and large-text states of every redesigned screen. On the device: the swipes, the minimised workout, and a full lifting and cardio workout from start to Finish.
+
 ### A7 — Parity review and PWA retirement
-**Depends on:** A6, B6, and the user's go-ahead after using the app daily for at least one week.
+**Depends on:** A8, B6, and the user's go-ahead after using the app daily for at least one week.
 Work items:
+- A7.0 **Usage review (B7):** run the usage report over the daily use on production. Aim for four weeks, since plans, goals and exports are used rarely. Opus lists what was never or hardly used with a keep, hide or cut proposal; the user decides each one. A cut removes the screen, its API route, its fixtures and its tests together, and no stored data.
 - A7.1 Full parity audit: every PWA route from `src/app/(app)` is mapped to its iOS screen or listed as intentionally dropped, with the user's agreement.
 - A7.2 Release 1.0 (`MARKETING_VERSION` 1.0) through the SideStore source.
 - A7.3 Retirement in adaptiv, only with explicit authorization: remove the Next frontend pages and PWA-only routes (rest alarms, Web Push, widget PNG, manifest and service worker), keep the Vercel FIT route (P-6) and shared `src/domain` and `src/data`, and delete the QStash rest-alarm usage. Update both architecture docs and both CLAUDE.md files.
@@ -278,6 +339,6 @@ Porting tests: §0.3 in both repos; every remaining Worker parity test still pas
 
 ## Milestone order
 
-B1 → B2 → B3 → B4 → B5 → B6 → A1 → A2 → A3 → A4 → A5 → A6 → A7.
+B1 → B2 → B3 → B4 → B5 → A1 → A2 → A3 → A4 → A5 → A6 → B7 → A8 → B6 → A7 (changed 2026-12-24; it was B6 before A1). B6 only needs B7, so it can move ahead of A8 if the user wants real data sooner.
 
 A1 only needs B2. If the user wants to start the app sooner, A1 can run after B2, before B3. The agent asks before changing the order.
