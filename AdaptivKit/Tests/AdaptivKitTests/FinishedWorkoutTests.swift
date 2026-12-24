@@ -245,7 +245,7 @@ import Testing
             workout.header
                 == FinishedWorkout.Header(
                     status: "✓ Completed", tone: .good, title: "Lower Body Strength", type: "strength",
-                    date: "Thu 17 Dec · 6:36 AM"))
+                    date: "Thu 17 Dec · 6:36 AM", when: "Thursday 17 December, 6:36 AM", stateLine: nil))
         #expect(workout.started == "Started 17 Dec 2026, 6:36 AM")
         #expect(workout.timezoneNote == "Times shown in America/New_York.")
         #expect(workout.endedEarly == nil)
