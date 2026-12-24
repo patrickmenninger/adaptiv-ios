@@ -1,7 +1,6 @@
 import Foundation
 
-/// What the weekly widget draws, made from a week summary. A port of the web app's `render.tsx` and
-/// `rings.ts`; the texts are its texts.
+/// What the weekly widget draws, made from a week summary.
 public struct WeekWidgetContent: Sendable, Equatable {
     public struct Row: Sendable, Equatable, Identifiable {
         /// The server's sport, also for one this build does not know.
@@ -9,7 +8,6 @@ public struct WeekWidgetContent: Sendable, Equatable {
         /// An unknown sport is `other`, for its colour and symbol.
         public let sport: WeekSummaryViewData.SportKey
         public let label: String
-        public let color: ThemeValue
         public let completed: String
         /// "/ 3.3h".
         public let planned: String
@@ -18,7 +16,7 @@ public struct WeekWidgetContent: Sendable, Equatable {
     /// A ring segment, as fractions of a full circle from 12 o'clock.
     public struct Arc: Sendable, Equatable, Identifiable {
         public let id: String
-        public let color: ThemeValue
+        public let sport: WeekSummaryViewData.SportKey
         public let start: Double
         public let length: Double
     }
@@ -46,7 +44,7 @@ public struct WeekWidgetContent: Sendable, Equatable {
     public let accessibilityText: String
 
     public init(_ week: WeekSummaryViewData) {
-        title = "This Week"
+        title = "This week"
         days = "\(Self.day(week.weekStart)) \u{2013} \(Self.day(week.weekEnd))"
         percent = week.percent.map { "\(JSNumber.string($0))%" } ?? "\u{2014}"
         isFullPercent = (week.percent ?? 0) >= 100
@@ -54,7 +52,7 @@ public struct WeekWidgetContent: Sendable, Equatable {
             let sport = time.sport.value ?? .other
             return Row(
                 id: time.sport.rawValue, sport: sport, label: Self.label(time.sport),
-                color: Self.color(sport), completed: Self.hours(time.completedS),
+                completed: Self.hours(time.completedS),
                 planned: "/ \(Self.hours(time.plannedS))h")
         }
         completed = "\(Self.hours(week.completedS))h"
@@ -103,17 +101,6 @@ public struct WeekWidgetContent: Sendable, Equatable {
         }
     }
 
-    /// The dark palette: the widget is always dark.
-    private static func color(_ sport: WeekSummaryViewData.SportKey) -> ThemeValue {
-        switch sport {
-        case .run: ThemeToken.cRun.dark
-        case .lift: ThemeToken.cLift.dark
-        case .swim: ThemeToken.cSwim.dark
-        case .bike: ThemeToken.cBike.dark
-        case .other: ThemeToken.cOther.dark
-        }
-    }
-
     private static func arcs(_ sports: [WeekSummaryViewData.SportTime]) -> (inner: [Arc], outer: [Arc]) {
         let total = sports.reduce(0) { $0 + $1.plannedS }
         var inner: [Arc] = []
@@ -122,10 +109,10 @@ public struct WeekWidgetContent: Sendable, Equatable {
         var start = 0.0
         for time in sports where time.plannedS > 0 {
             let id = time.sport.rawValue
-            let color = color(time.sport.value ?? .other)
-            inner.append(Arc(id: id, color: color, start: start, length: time.plannedS / total))
+            let sport = time.sport.value ?? .other
+            inner.append(Arc(id: id, sport: sport, start: start, length: time.plannedS / total))
             let done = min(time.completedS, time.plannedS) / total
-            if done > 0 { outer.append(Arc(id: id, color: color, start: start, length: done)) }
+            if done > 0 { outer.append(Arc(id: id, sport: sport, start: start, length: done)) }
             start += time.plannedS / total
         }
         return (inner, outer)

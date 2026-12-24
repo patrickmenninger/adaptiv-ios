@@ -1,7 +1,8 @@
 import Foundation
 
 /// What the app hands to the widget through the App Group (decision A6-4): the week's hours per sport
-/// and the profile's timezone. No user, token or single activity.
+/// and the profile's timezone, and for the other widgets the goal, the training time per day and the
+/// morning. No user, token or single Garmin activity.
 public struct WidgetSnapshot: Sendable, Equatable, Codable {
     public static let formatVersion = 1
 
@@ -9,11 +10,14 @@ public struct WidgetSnapshot: Sendable, Equatable, Codable {
     /// The profile's IANA timezone, which the week's days belong to.
     public let timezone: String
     public let week: WeekSummaryViewData
+    /// For the other widgets. Nil until it was read once.
+    public let extras: WidgetExtras?
 
-    public init(week: WeekSummaryViewData, timezone: String) {
+    public init(week: WeekSummaryViewData, timezone: String, extras: WidgetExtras? = nil) {
         version = Self.formatVersion
         self.timezone = timezone
         self.week = week
+        self.extras = extras
     }
 
     /// The profile's week start, which the saved week begins on.

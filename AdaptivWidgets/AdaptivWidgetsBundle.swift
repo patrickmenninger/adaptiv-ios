@@ -5,6 +5,11 @@ import WidgetKit
 struct AdaptivWidgetsBundle: WidgetBundle {
     var body: some Widget {
         WeekWidget()
+        DaysToGoWidget()
+        ConsistencyWidget()
+        WeeksInARowWidget()
+        MorningWidget()
+        HrvWidget()
         WorkoutLiveActivity()
     }
 }

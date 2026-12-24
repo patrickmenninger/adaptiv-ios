@@ -21,6 +21,7 @@ final class WidgetModel {
     @ObservationIgnored private var userId: String?
     /// Only the newest refresh may change what is held.
     @ObservationIgnored private var latest = 0
+    @ObservationIgnored private var lastExtras: (revision: Int, date: Date)?
 
     private var logger: Logger { Logger(subsystem: "Adaptiv", category: "widget") }
 
@@ -31,6 +32,7 @@ final class WidgetModel {
         if userId != self.userId {
             snapshot = nil
             storeProblem = nil
+            lastExtras = nil
             self.userId = userId
         }
         latest += 1
@@ -50,7 +52,8 @@ final class WidgetModel {
             let timezone = try await timezone(
                 userId: userId, dependencies: dependencies, coach: coach, revision: revision)
             try Task.checkCancellation()
-            let fresh = WidgetSnapshot(week: week, timezone: timezone)
+            // The week first; the other widgets keep what they had until theirs is read.
+            let fresh = WidgetSnapshot(week: week, timezone: timezone, extras: snapshot?.extras)
             var problem: StoreProblem?
             do {
                 switch try await keeper.save(fresh, ticket: ticket) {
@@ -68,6 +71,7 @@ final class WidgetModel {
             snapshot = fresh
             storeProblem = problem
             isFetching = false
+            if problem == nil { await refreshExtras(userId: userId, dependencies: dependencies, revision: revision) }
         } catch {
             let failure = UserFacingError(error)
             if failure != nil {
@@ -76,6 +80,36 @@ final class WidgetModel {
             guard request == latest else { return }
             self.error = failure
             isFetching = false
+        }
+    }
+
+    /// Three more requests, so only after a write or when the last ones are a while ago. What cannot be read
+    /// stays as it was.
+    private func refreshExtras(userId: String, dependencies: AppDependencies, revision: Int) async {
+        if snapshot?.extras != nil, let last = lastExtras, last.revision == revision,
+            last.date.timeIntervalSinceNow > -15 * 60
+        {
+            return
+        }
+        guard let ticket = await dependencies.widget.ticket(for: userId) else { return }
+        let api = dependencies.api
+        async let calendar = try? api.read(ViewRequest<CalendarViewData>.calendar(.month))
+        let home = try? await api.home()
+        var goal: GoalViewData?
+        if let id = home?.goal?.id { goal = try? await api.read(ViewRequest<GoalViewData>.goal(id)) }
+        let training = await calendar?.training
+        guard userId == self.userId, let current = snapshot, home != nil || training != nil else { return }
+        let fresh = WidgetSnapshot(
+            week: current.week, timezone: current.timezone,
+            extras: WidgetExtras(home: home, goal: goal, training: training, old: current.extras))
+        do {
+            guard try await dependencies.widget.save(fresh, ticket: ticket) != .stale else { return }
+            for kind in WidgetKinds.extras { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
+            guard userId == self.userId else { return }
+            snapshot = fresh
+            lastExtras = (revision, Date())
+        } catch {
+            logger.error("Saving the other widgets failed: \(String(describing: error), privacy: .public)")
         }
     }
 

@@ -10,7 +10,7 @@ struct WidgetsScreen: View {
 
     var body: some View {
         SettingsScaffold(title: "Widgets") {
-            Text("Your week on your iPhone Home Screen.")
+            Text("For your Home Screen and Lock Screen")
                 .font(.dm(15))
                 .foregroundStyle(Theme.muted)
                 .padding(.bottom, 16)
@@ -43,14 +43,36 @@ struct WidgetsScreen: View {
 
     private func preview(_ snapshot: WidgetSnapshot) -> some View {
         let now = session.dependencies?.widgetNow() ?? Date()
-        return WeekWidgetView(state: .at(snapshot, now: now))
-            // The medium widget's size on most iPhones.
-            .aspectRatio(338.0 / 158.0, contentMode: .fit)
-            .background(WeekWidgetView.background)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .frame(maxWidth: 364)
-            .frame(maxWidth: .infinity)
-            .accessibilityIdentifier(AccessibilityID.widgetPreview)
+        let today = DateText.today(in: snapshot.timezone, now: now)
+        return VStack(alignment: .leading, spacing: 14) {
+            wide { WeekWidgetView(state: .at(snapshot, now: now)) }
+                .accessibilityIdentifier(AccessibilityID.widgetPreview)
+            HStack(spacing: 14) {
+                small { DaysToGoView(goal: snapshot.extras?.goal, today: today, isWide: false) }
+                small { ConsistencyWidgetView(training: snapshot.extras?.training, today: today, style: .row) }
+            }
+            wide { ConsistencyWidgetView(training: snapshot.extras?.training, today: today, style: .wide) }
+            wide { DaysToGoView(goal: snapshot.extras?.goal, today: today, isWide: true) }
+        }
+        .frame(maxWidth: 364)
+        .frame(maxWidth: .infinity)
+    }
+
+    // The sizes on most iPhones.
+    private func wide<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        frame(content(), ratio: 338.0 / 158.0)
+    }
+
+    private func small<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        frame(content(), ratio: 1)
+    }
+
+    private func frame<Content: View>(_ content: Content, ratio: CGFloat) -> some View {
+        content
+            .aspectRatio(ratio, contentMode: .fit)
+            .background(WidgetColor.background)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.line, lineWidth: 1) }
     }
 
     private func problem(_ text: String, retry canRetry: Bool) -> some View {
@@ -69,7 +91,8 @@ struct WidgetsScreen: View {
                 .padding(.top, 30)
             step("1. Touch and hold an empty part of the Home Screen.")
             step("2. Tap Edit, then Add Widget.")
-            step("3. Search for Adaptiv and add the medium This Week widget.")
+            step("3. Search for Adaptiv and choose one.")
+            step("For the Lock Screen: touch and hold it, tap Customize, then add the next workout, sleep score or HRV.")
             SettingsNote(text: "The widget updates when you open the app.")
                 .accessibilityIdentifier(AccessibilityID.widgetSteps)
         }

@@ -67,7 +67,7 @@ private func expectArcs(_ arcs: [WeekWidgetContent.Arc], _ expected: [Reference.
             let content = WeekWidgetContent(item.summary)
             let expected = item.expected
             let name = Comment(rawValue: item.name)
-            #expect(content.title == "This Week", name)
+            #expect(content.title == "This week", name)
             #expect(content.days == expected.days, name)
             #expect(content.percent == expected.percent, name)
             #expect(content.rows.map { [$0.label, $0.completed, $0.planned] } == expected.rows, name)
@@ -111,8 +111,8 @@ private func expectArcs(_ arcs: [WeekWidgetContent.Arc], _ expected: [Reference.
         let row = try #require(content.rows.first)
         #expect(row.label == "Rowing")
         #expect(row.sport == .other)
-        #expect(row.color == ThemeToken.cOther.dark)
-        #expect(content.inner.first?.color == ThemeToken.cOther.dark)
+        #expect(row.sport == .other)
+        #expect(content.inner.first?.sport == .other)
         #expect(content.inner.first?.id == "rowing")
     }
 
