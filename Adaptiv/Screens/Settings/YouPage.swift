@@ -69,9 +69,10 @@ struct YouPage: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier(AccessibilityID.moreRow("records"))
         NavigationLink(value: AppRoute.weight) {
-            SettingsLine(title: WeightText.title) {
-                SettingsValue(text: WeightText.rowMeta(view.weight, unit: view.profile.weightUnit))
-            }
+            SettingsLine(
+                title: WeightText.title,
+                subtitle: WeightText.rowMeta(view.weight, unit: view.profile.weightUnit), height: 66
+            ) { SettingsValue() }
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(AccessibilityID.settingsWeight)

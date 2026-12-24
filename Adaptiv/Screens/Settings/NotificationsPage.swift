@@ -28,7 +28,7 @@ struct NotificationsPage: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.restTimerRow)
-        SettingsLine(title: "Weekly weigh-in", subtitle: WeighInReminder.help, height: 72) {
+        SettingsLine(title: "Weekly weigh-in", subtitle: "A reminder to step on the scale", height: 72) {
             Toggle(
                 WeighInReminder.toggleTitle,
                 isOn: Binding(get: { status.isOn }, set: { set($0 ? .standard : nil) })
@@ -42,6 +42,7 @@ struct NotificationsPage: View {
             day(reminder)
             time(reminder)
         }
+        SettingsNote(text: WeighInReminder.help)
         if status.isBlocked {
             NoticeView(tone: .warning, text: RestTimerRow.blockedText)
                 .padding(.top, 14)

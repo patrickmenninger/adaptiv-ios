@@ -126,11 +126,11 @@ final class SettingsUITests: UITestCase {
         snap("89-records")
         tap(app.buttons["filter.run"], "Run")
         require(element(containing: "Half marathon"), "Run records")
-        snap("89a-records-run")
+        snap("891-records-run")
         tap(app.buttons["page.back"], "Back")
         tap(app.buttons[AccessibilityID.settingsWeight], "Weight row")
         require(element(containing: "Recent weigh-ins"), "Weight")
-        snap("89b-weight")
+        snap("892-weight")
     }
 
     func testUnitsAreSavedOneByOne() throws {
@@ -143,14 +143,14 @@ final class SettingsUITests: UITestCase {
         try show("settings-numbers", "Run threshold", as: "83-settings-numbers")
         tap(app.buttons[AccessibilityID.settingsFtp], "Bike FTP")
         require(app.buttons[AccessibilityID.settingsSave], "Save")
-        snap("83a-settings-number-popup")
+        snap("831-settings-number-popup")
     }
 
     func testCoach() throws {
         try show("settings-coach", "Weekly review", as: "84-settings-coach")
         tap(app.buttons[AccessibilityID.coachAccess], "Coach access")
         require(element(containing: "Coach tokens"), "Coach access")
-        snap("84a-settings-coach-access")
+        snap("841-settings-coach-access")
     }
 
     func testNotifications() throws {
@@ -158,8 +158,13 @@ final class SettingsUITests: UITestCase {
     }
 
     func testConnections() throws {
-        try show("integrations", "MyNetDiary", as: "86-connections")
-        try show("settings-garmin", "Recent syncs", as: "86a-garmin")
+        try launch("settings")
+        tap(app.buttons[AccessibilityID.moreRow("integrations")], "Connections row")
+        require(element(containing: "MyNetDiary"), "Connections")
+        snap("86-connections")
+        tap(app.buttons[AccessibilityID.moreRow("garmin")], "Garmin row")
+        require(element(containing: "Recent syncs"), "Garmin")
+        snap("861-garmin")
     }
 
     func testAppearance() throws {
@@ -167,12 +172,15 @@ final class SettingsUITests: UITestCase {
     }
 
     func testExport() throws {
-        try show("export", "Planned workouts", as: "88-export")
+        try launch("settings")
+        tap(app.buttons[AccessibilityID.moreRow("export")], "Export row")
+        require(element(containing: "Planned workouts"), "Export data")
+        snap("88-export")
     }
 
     func testUsageAndWidgets() throws {
-        try show("usage", "Never used", as: "89c-usage")
-        try show("widgets", "Add it to your Home Screen", as: "89d-widgets")
+        try show("usage", "Never used", as: "893-usage")
+        try show("widgets", "Add it to your Home Screen", as: "894-widgets")
     }
 }
 

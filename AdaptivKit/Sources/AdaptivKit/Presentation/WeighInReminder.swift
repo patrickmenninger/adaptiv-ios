@@ -73,7 +73,7 @@ public enum WeighInPermission: Sendable, Equatable {
 /// the notification through.
 public enum RestTimerRow {
     public static let title = "Rest timer"
-    public static let subtitle = "A notification when your rest is over"
+    public static let subtitle = "When your rest is over"
 
     public static func state(_ permission: WeighInPermission) -> String {
         switch permission {
