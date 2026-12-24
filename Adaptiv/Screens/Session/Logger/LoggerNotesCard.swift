@@ -29,9 +29,9 @@ struct LoggerNotesCard: View {
         VStack(alignment: .leading, spacing: 10) {
             part("Feeling", notes.feeling == nil ? "Not set" : nil)
             ChoiceBar(options: Self.feelings, selection: value(\.feeling), name: "Feeling")
-            part("Fatigue", notes.fatigue.map(SessionText.fatigue) ?? "Not set")
+            part("Fatigue", notes.fatigue.map { word(SessionText.fatigue($0)) } ?? "Not set")
             ChoiceBar(options: Self.levels, selection: value(\.fatigue), name: "Fatigue")
-            part("Pain", notes.painLevel.map(SessionText.pain) ?? "Not set")
+            part("Pain", notes.painLevel.map { word(SessionText.pain($0)) } ?? "Not set")
             ChoiceBar(options: Self.levels, selection: value(\.painLevel), name: "Pain")
             part("Notes", nil)
             TextField(text: general, axis: .vertical) {
@@ -52,6 +52,9 @@ struct LoggerNotesCard: View {
 
     private static let feelings: [(value: Int, title: String)] = (1...5).map { ($0, SessionText.feeling($0)) }
     private static let levels: [(value: Int, title: String)] = (0...5).map { ($0, "\($0)") }
+
+    /// "Fresh" of "2 · Fresh": the number is chosen right below.
+    private func word(_ text: String) -> String { text.components(separatedBy: " · ").last ?? text }
 
     private func part(_ title: String, _ detail: String?) -> some View {
         SectionTitle(title: title, detail: detail).padding(.top, 14)

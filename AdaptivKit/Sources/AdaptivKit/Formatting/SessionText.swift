@@ -361,7 +361,7 @@ public enum SessionText {
     }
 
     public static func fatigue(_ value: Int) -> String {
-        let labels = [1: "Very fresh", 2: "Fresh", 3: "Moderate", 4: "Tired", 5: "Exhausted"]
+        let labels = [0: "None", 1: "Very fresh", 2: "Fresh", 3: "Moderate", 4: "Tired", 5: "Exhausted"]
         return labels[value].map { "\(value) · \($0)" } ?? String(value)
     }
 
