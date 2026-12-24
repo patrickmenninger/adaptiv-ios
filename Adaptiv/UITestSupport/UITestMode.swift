@@ -69,8 +69,62 @@ enum UITestMode {
     /// Show the Live Activity's views instead of the app, for screenshots.
     static let showsActivityGallery = scenario != nil && environment["ADAPTIV_UITEST_GALLERY"] == "1"
 
-    /// Show the running workout's activity above the app, so that a test can press its buttons.
-    static let showsLiveActivity = scenario != nil && environment["ADAPTIV_UITEST_ACTIVITY"] == "1"
+    /// Opens the screen the test asked for, once. Unknown names stop the app, which fails the test.
+    @MainActor
+    static func start(_ navigator: AppNavigator) {
+        guard scenario != nil, !hasStarted, let name = environment["ADAPTIV_UITEST_START"] else { return }
+        hasStarted = true
+        let parts = name.split(separator: "/").map(String.init)
+        let id = parts.last.flatMap(UUID.init(uuidString:))
+        switch (parts[0], id) {
+        case ("calendar", _): navigator.tab = .calendar
+        case ("goals", _): navigator.tab = .goals
+        case ("more", _): navigator.tab = .more
+        case ("recovery", _): navigator.open(.recovery)
+        case ("history", _): navigator.open(.history)
+        case ("activities", _): navigator.open(.activities)
+        case ("exercises", _): navigator.open(.exercises)
+        case ("records", _): navigator.open(.records)
+        case ("workouts", _): navigator.open(.workouts)
+        case ("coach", _): navigator.open(.coach)
+        case ("settings", _): navigator.open(.settings)
+        case ("weight", _): navigator.open(.weight)
+        case ("widgets", _): navigator.open(.widgets)
+        case ("integrations", _): navigator.open(.integrations)
+        case ("export", _): navigator.open(.export)
+        case ("new-goal", _): navigator.open(.newGoal)
+        case ("new-template", _): navigator.open(.newTemplateType(type(parts)))
+        case ("new-workout", _): navigator.open(.newWorkoutType(type(parts), nil))
+        case ("workout", let id?): navigator.open(.workout(id))
+        case ("session", let id?): navigator.open(.session(id))
+        case ("activity", let id?): navigator.open(.activity(id))
+        case ("exercise", let id?): navigator.open(.exercise(id))
+        case ("template", let id?): navigator.open(.template(id))
+        case ("goal", let id?): navigator.open(.goal(id))
+        case ("report", let id?): navigator.open(.coachReport(id))
+        case ("proposal", let id?): navigator.open(.coachProposal(id))
+        default: fatalError("Unknown UI-test screen: \(name)")
+        }
+    }
+
+    @MainActor private static var hasStarted = false
+
+    private static func type(_ parts: [String]) -> PlanType {
+        guard parts.count == 2, let type = PlanType(rawValue: parts[1]) else {
+            fatalError("Unknown workout type in the UI-test screen: \(parts)")
+        }
+        return type
+    }
+
+    /// Signed in from the start, without typing: a session that looks like nothing real.
+    private static func storeSession() throws {
+        let session = """
+            {"accessToken":"access-1","refreshToken":"refresh-1","userId":"ui-test-user",\
+            "email":"ui-test@adaptiv.test","expiresAt":\(Date().addingTimeInterval(3600).timeIntervalSinceReferenceDate)}
+            """
+        try KeychainSessionStore(account: keychainAccount)
+            .save(JSONDecoder().decode(AuthSession.self, from: Data(session.utf8)))
+    }
 
     static func record(_ signal: UITestSignal) {
         guard let file = signalsFile else { return }
@@ -130,6 +184,7 @@ enum UITestMode {
             where FileManager.default.fileExists(atPath: directory.path) {
                 try FileManager.default.removeItem(at: directory)
             }
+            if environment["ADAPTIV_UITEST_SIGNED_IN"] == "1" { try storeSession() }
         } catch {
             fatalError("UI-test reset failed: \(error)")
         }

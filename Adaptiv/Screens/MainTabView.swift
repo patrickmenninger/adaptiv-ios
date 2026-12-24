@@ -33,6 +33,9 @@ struct MainTabView: View {
             // On its own, so that Home does not wait for it.
             .task(id: loadKey) { await loadCoach() }
             .task { await workout?.reconcile() }
+            #if DEBUG
+            .task { UITestMode.start(navigator) }
+            #endif
             .onReturnToForeground {
                 Task {
                     await workout?.reconcile()

@@ -42,11 +42,6 @@ struct AdaptivApp: App {
         #if DEBUG
         if UITestMode.showsActivityGallery {
             ActivityGallery()
-        } else if UITestMode.showsLiveActivity {
-            VStack(spacing: 0) {
-                UITestActivityPanel()
-                RootView()
-            }
         } else {
             RootView()
         }

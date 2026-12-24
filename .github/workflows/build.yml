@@ -1,92 +1,100 @@
 name: Build
 
+# A push runs the Swift tests, and the UI tests of the screens it changed, in light mode. Every UI test runs
+# only by hand (`all-ui-tests`), at the end of a milestone.
 on:
   push:
-  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
   workflow_dispatch:
     inputs:
-      full:
-        description: Also run the UI tests in dark mode and with large text (end of a milestone)
+      all-ui-tests:
+        description: Run every UI test, not only those of the changed screens
         type: boolean
         default: false
 
 permissions:
   contents: read
 
-# A new push to a milestone branch cancels that branch's older unfinished run: few macOS jobs run at once.
-# Every other run (main, tags, pull requests, started by hand) has a group of its own, so none is cancelled.
+# A newer push makes the older run pointless.
 concurrency:
-  group: build-${{ github.event_name == 'push' && startsWith(github.ref, 'refs/heads/milestone/') && github.ref || github.run_id }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  script-tests:
-    name: Script tests
+  swift-tests:
+    name: Swift and script tests
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    container: swift:6.3
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/cache@v4
+        with:
+          path: AdaptivKit/.build
+          key: kit-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            kit-${{ github.ref_name }}-
+            kit-main-
+            kit-
 
       - name: node --test
-        run: node --test scripts/make-config.test.mjs scripts/record-fixtures.test.mjs scripts/collect-screenshots.test.mjs
-
-  test:
-    name: AdaptivKit tests
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Select Xcode 26.6
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app
-          swift --version
+        run: node --test scripts/*.test.mjs
 
       - name: swift test
         run: swift test --package-path AdaptivKit
 
-  build:
+  app:
+    name: App and UI tests
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-
-      - name: Select Xcode 26.6
-        run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app
-          xcodebuild -version
-
-      - name: Install XcodeGen
-        run: command -v xcodegen >/dev/null || brew install xcodegen
-
-      # Public values from the repository's GitHub variables (README, "Build configuration").
-      - name: Build ipa
-        env:
-          ADAPTIV_ENV: dev
-          ADAPTIV_API_URL: ${{ vars.DEV_API_URL }}
-          ADAPTIV_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
-          ADAPTIV_SUPABASE_ANON_KEY: ${{ vars.DEV_SUPABASE_ANON_KEY }}
-        run: scripts/build-ipa.sh "${{ github.run_number }}"
-
-      - uses: actions/upload-artifact@v4
         with:
-          name: Adaptiv-ipa
-          path: build/Adaptiv.ipa
-          if-no-files-found: error
-          retention-days: 14
+          fetch-depth: 0
 
-  # Built once; every UI test job below runs this same build.
-  ui-build:
-    name: Build the UI tests
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
+      - name: Choose the UI tests
+        env:
+          ALL: ${{ inputs.all-ui-tests }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$ALL" = "true" ]; then
+            node scripts/ui-tests-for.mjs --all > "$RUNNER_TEMP/tests.txt"
+          else
+            # Since the last push of this branch, or since main for a new branch, a rewritten one or a manual run.
+            base="$BEFORE"
+            if [ -z "$base" ] || ! git merge-base --is-ancestor "$base" HEAD 2>/dev/null; then
+              base=$(git merge-base origin/main HEAD)
+              if [ "$base" = "$(git rev-parse HEAD)" ]; then base=HEAD~1; fi
+            fi
+            git diff --name-only "$base" HEAD | node scripts/ui-tests-for.mjs > "$RUNNER_TEMP/tests.txt"
+          fi
+          echo "UI tests:"; cat "$RUNNER_TEMP/tests.txt"
 
       - name: Select Xcode 26.6
         run: |
           sudo xcode-select -s /Applications/Xcode_26.6.app
           xcodebuild -version
+
+      # It takes minutes, so it boots while the app is built.
+      - name: Start the simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j \
+            | jq -r '.devices["com.apple.CoreSimulator.SimRuntime.iOS-26-5"][]? | select(.name == "iPhone 17") | .udid' \
+            | head -n 1)
+          if [ -z "$UDID" ]; then
+            echo "ERROR: no iPhone 17 simulator with iOS 26.5 on this runner" >&2
+            xcrun simctl list devices available >&2
+            exit 1
+          fi
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
 
       - name: Install XcodeGen
         run: command -v xcodegen >/dev/null || brew install xcodegen
@@ -102,8 +110,9 @@ jobs:
           xcodegen generate
 
       # Signed ad hoc, without a team: the Keychain needs a signed app.
-      - name: Build for testing
+      - name: Build
         run: |
+          set -o pipefail
           xcodebuild build-for-testing \
             -project Adaptiv.xcodeproj \
             -scheme Adaptiv \
@@ -111,11 +120,13 @@ jobs:
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath build/DerivedData \
             ARCHS=arm64 \
+            COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGN_IDENTITY=- \
             CODE_SIGNING_ALLOWED=YES \
             CODE_SIGN_STYLE=Manual \
             DEVELOPMENT_TEAM= \
-            PROVISIONING_PROFILE_SPECIFIER=
+            PROVISIONING_PROFILE_SPECIFIER= > build.log 2>&1 \
+            || { grep -E "error:|warning: unre" build.log | sort -u | head -60; tail -20 build.log; exit 1; }
 
       # Proves that the check in scripts/build-ipa.sh can find the mock when it is there.
       - name: The Debug app holds the mock
@@ -124,127 +135,33 @@ jobs:
             grep -raqF "$marker" build/DerivedData/Build/Products/Debug-iphonesimulator/Adaptiv.app
           done
 
-      # A tar keeps the links, permissions and signatures that an artifact would lose.
-      - name: Pack the build
-        run: tar -czf build/ui-tests.tar.gz -C build/DerivedData/Build Products
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ui-test-build
-          path: build/ui-tests.tar.gz
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
-
-  ui-test:
-    needs: ui-build
-    name: UI tests and screenshots (${{ matrix.appearance }}, ${{ matrix.group }})
-    runs-on: macos-26
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        # A push runs light mode only. Dark mode and large text run once per milestone (`full`).
-        appearance: ${{ fromJSON(inputs.full && '["light", "dark"]' || '["light"]') }}
-        # Eleven groups at the same time. `screens` is everything that is in no other group, so a new
-        # test class always runs.
-        group: [foundation, training, workouts, builders, library, logging, sessions, extras, settings, integrations, screens]
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Select Xcode 26.6
+      - name: Wait for the simulator
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.6.app
-          xcodebuild -version
-
-      - name: Boot the simulator
-        run: |
-          UDID=$(xcrun simctl list devices available -j \
-            | jq -r '.devices["com.apple.CoreSimulator.SimRuntime.iOS-26-5"][]? | select(.name == "iPhone 17") | .udid' \
-            | head -n 1)
-          if [ -z "$UDID" ]; then
-            echo "ERROR: no iPhone 17 simulator with iOS 26.5 on this runner" >&2
-            xcrun simctl list devices available >&2
-            exit 1
-          fi
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
+          if [ ! -s "$RUNNER_TEMP/tests.txt" ]; then exit 0; fi
           xcrun simctl bootstatus "$UDID" -b
-          # Each screenshot checks that this took effect.
-          xcrun simctl ui "$UDID" appearance ${{ matrix.appearance }}
+          xcrun simctl ui "$UDID" appearance light
           # For steady screenshots only; the tests do not depend on either.
           xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 \
             --wifiBars 3 --cellularBars 4 || echo "::warning::status bar not pinned"
           xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool YES \
             || echo "::warning::Reduce Motion not set"
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: ui-test-build
-          path: build
-
-      - name: Unpack the build
-        run: |
-          mkdir -p build/DerivedData/Build
-          tar -xzf build/ui-tests.tar.gz -C build/DerivedData/Build
-
+      # A cold simulator sometimes drops a tap, so a failed test runs once more. A real bug fails twice.
       - name: UI tests
-        env:
-          # xcodebuild hands TEST_RUNNER_ variables to the tests, without the prefix.
-          TEST_RUNNER_ADAPTIV_APPEARANCE: ${{ matrix.appearance }}
-          TEST_RUNNER_ADAPTIV_FULL: ${{ inputs.full && '1' || '0' }}
-          GROUP: ${{ matrix.group }}
-        # A cold simulator sometimes drops a tap, so a failed test runs once more. A real bug fails twice.
         run: |
           set -o pipefail
-          status=0
-          foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
-          training="HistoryUITests ActivityUITests GoalsUITests ProposalUITests"
-          workouts="ActivityLinkUITests RecoveryUITests PlanRequestUITests CoachUITests"
-          builders="BuilderUITests CardioBuilderUITests TemplateUITests"
-          library="ExerciseUITests FinishedWorkoutUITests PlanReviewUITests"
-          logging="LoggerUITests RestTimerUITests"
-          sessions="LoggerChangesUITests CardioSessionUITests"
-          extras="WorkoutActivityUITests EditFinishedUITests"
-          settings="SettingsUITests CoachAccessUITests"
-          integrations="IntegrationsUITests WidgetsUITests"
-          case "$GROUP" in
-            foundation) select=only; classes="$foundation" ;;
-            training) select=only; classes="$training" ;;
-            workouts) select=only; classes="$workouts" ;;
-            builders) select=only; classes="$builders" ;;
-            library) select=only; classes="$library" ;;
-            logging) select=only; classes="$logging" ;;
-            sessions) select=only; classes="$sessions" ;;
-            extras) select=only; classes="$extras" ;;
-            settings) select=only; classes="$settings" ;;
-            integrations) select=only; classes="$integrations" ;;
-            screens) select=skip; classes="$foundation $training $workouts $builders $library $logging $sessions $extras $settings $integrations" ;;
-            *) echo "ERROR: unknown test group $GROUP" >&2; exit 1 ;;
-          esac
+          if [ ! -s "$RUNNER_TEMP/tests.txt" ]; then echo "No screen changed"; exit 0; fi
           selection=()
-          for class in $classes; do selection+=("-$select-testing:AdaptivUITests/$class"); done
+          while read -r class; do selection+=("-only-testing:AdaptivUITests/$class"); done < "$RUNNER_TEMP/tests.txt"
           XCTESTRUN=$(find build/DerivedData/Build/Products -maxdepth 1 -name '*.xctestrun' | head -n 1)
-          if [ -z "$XCTESTRUN" ]; then echo "ERROR: the build holds no .xctestrun file" >&2; exit 1; fi
-          run_tests() {
-            xcodebuild test-without-building \
-              -xctestrun "$XCTESTRUN" \
-              -destination "platform=iOS Simulator,id=$UDID" \
-              -parallel-testing-enabled NO "$@"
-          }
-          run_tests "${selection[@]}" -retry-tests-on-failure -test-iterations 2 \
-            -resultBundlePath build/UITests.xcresult | tee build/ui-tests.log || status=$?
-          # xcodebuild leaves out the second attempt when the test runner restarted after the failure.
-          if [ $status -ne 0 ] && node scripts/tests-to-repeat.mjs build/ui-tests.log > build/repeat.txt; then
-            echo "Second attempt for:"; cat build/repeat.txt
-            repeat=()
-            while read -r test; do repeat+=("-only-testing:$test"); done < build/repeat.txt
-            status=0
-            run_tests "${repeat[@]}" -resultBundlePath build/UITests-repeat.xcresult \
-              | tee -a build/ui-tests.log || status=$?
-          fi
-          grep -E "^Test Case .* failed \(" build/ui-tests.log | sed 's/^/::warning::/' || true
-          exit $status
+          xcodebuild test-without-building \
+            -xctestrun "$XCTESTRUN" \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -parallel-testing-enabled NO \
+            -retry-tests-on-failure -test-iterations 2 \
+            "${selection[@]}" \
+            -resultBundlePath build/UITests.xcresult \
+            | grep -E "Test Case|error:|failed|Fatal|passed" | tee build/ui-tests.log
 
       - name: Export screenshots
         if: always()
@@ -252,25 +169,43 @@ jobs:
           if [ ! -d build/UITests.xcresult ]; then echo "No test results to export"; exit 0; fi
           xcrun xcresulttool export attachments --path build/UITests.xcresult --output-path build/attachments
           node scripts/collect-screenshots.mjs --in build/attachments --out build/screenshots
-          if [ -d build/UITests-repeat.xcresult ]; then
-            xcrun xcresulttool export attachments --path build/UITests-repeat.xcresult \
-              --output-path build/attachments-repeat
-            node scripts/collect-screenshots.mjs --in build/attachments-repeat --out build/screenshots \
-              || echo "The repeated tests hold no screenshots"
-          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: screenshots-${{ matrix.appearance }}-${{ matrix.group }}
+          name: screenshots
           path: build/screenshots
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: ui-test-results-${{ matrix.appearance }}-${{ matrix.group }}
-          path: build/UITests*.xcresult
+          name: ui-test-results
+          path: build/UITests.xcresult
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
+
+  # The device build. The Release workflow makes its own, so a push to main only proves that it still builds.
+  ipa:
+    if: github.ref == 'refs/heads/main'
+    name: Release build
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26.6
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      - name: Install XcodeGen
+        run: command -v xcodegen >/dev/null || brew install xcodegen
+
+      # Public values from the repository's GitHub variables (README, "Build configuration").
+      - name: Build ipa
+        env:
+          ADAPTIV_ENV: dev
+          ADAPTIV_API_URL: ${{ vars.DEV_API_URL }}
+          ADAPTIV_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
+          ADAPTIV_SUPABASE_ANON_KEY: ${{ vars.DEV_SUPABASE_ANON_KEY }}
+        run: scripts/build-ipa.sh "${{ github.run_number }}"

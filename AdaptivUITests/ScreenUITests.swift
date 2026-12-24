@@ -1,0 +1,89 @@
+import XCTest
+
+// One class per area: each screen opens and shows its content. Which class runs on a push is decided in
+// scripts/ui-tests-for.mjs; a class that is not named there runs only in the full run.
+
+final class CalendarUITests: UITestCase {
+    func testWeek() throws {
+        try show("calendar", "Week", as: "10-calendar-week")
+    }
+}
+
+final class WorkoutUITests: UITestCase {
+    func testPlannedStrength() throws {
+        let id = try recordedId("workout-strength", "workout")
+        try show("workout/\(id)", "Start", as: "20-workout-strength")
+    }
+
+    func testPlannedCardio() throws {
+        let id = try recordedId("workout-cardio", "workout")
+        try show("workout/\(id)", "Start", as: "21-workout-cardio")
+    }
+
+    func testFinishedStrength() throws {
+        let id = try recordedId("session-strength", "session")
+        try show("session/\(id)", "Notes", as: "22-finished-strength")
+    }
+
+    func testFinishedCardio() throws {
+        let id = try recordedId("session-cardio", "session")
+        try show("session/\(id)", "Notes", as: "23-finished-cardio")
+    }
+}
+
+final class LibraryUITests: UITestCase {
+    func testExercises() throws {
+        try show("exercises", "Bench Press", as: "30-exercises")
+    }
+
+    func testBuilder() throws {
+        try launch("new-template/strength")
+        require(app.textFields[AccessibilityID.builderTitle], "builder")
+        snap("31-builder-strength")
+    }
+}
+
+final class RecoveryUITests: UITestCase {
+    func testRecovery() throws {
+        try show("recovery", "HRV", as: "40-recovery")
+    }
+}
+
+final class GoalsUITests: UITestCase {
+    func testGoal() throws {
+        let id = try recordedId("goal-with-plan", "goal")
+        try show("goal/\(id)", "Milestones", as: "50-goal")
+    }
+}
+
+final class CoachUITests: UITestCase {
+    func testCoach() throws {
+        try show("coach", "review", as: "60-coach")
+    }
+}
+
+final class HistoryUITests: UITestCase {
+    func testHistory() throws {
+        try show("history", "Garmin", as: "70-history")
+    }
+
+    func testActivity() throws {
+        let id = try recordedId("activity-gps", "activity")
+        try show("activity/\(id)", "Distance", as: "71-activity")
+    }
+}
+
+final class SettingsUITests: UITestCase {
+    func testSettings() throws {
+        try show("settings", "Units", as: "80-settings")
+    }
+}
+
+/// The Lock Screen and Dynamic Island views, drawn inside the app.
+final class LiveActivityUITests: UITestCase {
+    func testGallery() throws {
+        try launch(gallery: true)
+        require(element(containing: "Resting"), "the gallery")
+        snap("90-live-activity")
+    }
+}

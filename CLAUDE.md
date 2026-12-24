@@ -43,7 +43,7 @@ Changes from the adaptiv workflow, to use usage well:
 - **Verification for iOS** (no Mac; simulators only in CI):
   - `AdaptivKit` must stay free of UIKit/SwiftUI/ActivityKit so it can build and run `swift test` anywhere Swift is installed.
   - The CI build is the compile check for app and extension code. A task is not done until its CI build is green.
-  - The CI UI-test job captures screenshots of each screen against a fixture mock API; Opus downloads and reviews them (plan P-10). A push runs light mode only; dark mode and large text run once per milestone with the Build workflow's `full` input, before the close-out. Keep UI tests to the main path of each screen; logic belongs in Swift tests.
+  - **UI tests are few and in light mode only** (user, 2026-12-24): one class per area in `AdaptivUITests/`, where a screen opens and shows its content, plus the main flows. A push runs `SmokeUITests` and the classes of the screens it changed (`scripts/ui-tests-for.mjs`); all of them run by hand at the end of a milestone (Build workflow, `all-ui-tests`). Tests start signed in on their screen (`launch("session/<id>")`). Logic, texts and edge cases belong in Swift tests. They take screenshots against a fixture mock API; Opus downloads and reviews those of changed screens (plan P-10). Dark mode is looked at on the phone.
   - While CI runs, the next task may start once the diff is reviewed and the local tests pass (user, 2026-12-22, for A2). No task is DONE before its CI is green.
   - Anything that only shows on a device (Live Activities, widgets, notifications, SideStore install) gets a short on-device checklist in the task, run by the user. Never claim a device check passed without the user's confirmation.
 
