@@ -122,7 +122,7 @@ struct ExercisesScreen: View {
     private func row(_ exercise: ExerciseItem) -> some View {
         let summary = ExerciseRowSummary(exercise)
         return NavigationLink(value: AppRoute.exercise(exercise.id)) {
-            ListRow(symbol: "dumbbell", color: Theme.cLift, title: summary.title) {
+            ListRow(icon: .sportLifting, color: Theme.cLift, title: summary.title) {
                 Text(summary.meta)
                 if summary.isArchived {
                     ChipView("Archived", foreground: Theme.muted, background: Theme.cell)

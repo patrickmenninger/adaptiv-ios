@@ -79,7 +79,7 @@ struct SettingsScreen: View {
 
     private func weightRow(_ view: SettingsViewData) -> some View {
         NavigationLink(value: AppRoute.weight) {
-            ListRow(symbol: "scalemass", color: Theme.structureText, title: WeightText.title) {
+            ListRow(icon: .setNumbers, color: Theme.structureText, title: WeightText.title) {
                 Text(WeightText.rowMeta(view.weight, unit: view.profile.weightUnit))
             }
         }

@@ -11,7 +11,7 @@ struct CoachPendingRow: View {
             Button {
                 navigator.open(.coach)
             } label: {
-                ListRow(symbol: "bolt", color: Theme.structureText, title: CoachPending.text(coach.pendingCount)) {
+                ListRow(icon: .setCoach, color: Theme.structureText, title: CoachPending.text(coach.pendingCount)) {
                     Text("Coach")
                 }
                 .card()
