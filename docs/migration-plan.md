@@ -26,8 +26,8 @@ Read with: `CLAUDE.md` and `architecture.md` in this repo, and, for backend mile
 6. At the end of the milestone runs the milestone's **porting tests** (§0.3 plus the milestone's own list). It records the results in TASKS.md, marks the milestone DONE or BLOCKED, commits, and **stops**. Its report says what was built, what was verified and how, open issues, and the user actions needed before the next milestone.
 
 **Which repo:**
-- Milestones B1–B6 are implemented in the private `adaptiv` repo (`../adaptiv`), under a new `workers/` package, and follow `../adaptiv/CLAUDE.md`. Their tasks are tracked in `../adaptiv/TASKS.md` as new phases, using the next free T-numbers there and naming the plan item (for example "T-434 (B1.2)").
-- Milestones A1–A7 are implemented in this public repo and follow this repo's CLAUDE.md. Their tasks are tracked in this repo's `TASKS.md`.
+- Milestones B1–B7 are implemented in the private `adaptiv` repo (`../adaptiv`), under a new `workers/` package, and follow `../adaptiv/CLAUDE.md`. Their tasks are tracked in `../adaptiv/TASKS.md` as new phases, using the next free T-numbers there and naming the plan item (for example "T-434 (B1.2)").
+- Milestones A1–A8 are implemented in this public repo and follow this repo's CLAUDE.md. Their tasks are tracked in this repo's `TASKS.md`.
 - This repo's `TASKS.md` always carries the **milestone status table**, whichever repo the work is in.
 
 **Branches:** one branch per milestone in the repo it changes (for example `feature/B1-workers-foundation` from `development` in adaptiv, and `milestone/A1-foundation` from `main` here). Merge it once the milestone is DONE. Merging to adaptiv `main` and anything that deploys to production needs the user's go-ahead.
@@ -243,7 +243,7 @@ Porting tests:
 
 ## App milestones (repo: adaptiv-ios)
 
-Shared rules for A1–A7:
+Shared rules for A1–A8:
 - **Screens follow the PWA's information and behaviour, with an iOS look (D-12):** same data, same units, same missing-data rules, same date boundaries. Show Garmin scores as Garmin's.
 - Every screen handles loading, empty, error and signed-out states.
 - Every network type lives in AdaptivKit and is decoded from **real JSON fixtures recorded from the Worker** (local `wrangler dev` with seed-demo data), committed under `AdaptivKit/Tests/AdaptivKitTests/Fixtures/` (recorded with `scripts/record-fixtures.mjs`). Fixtures must contain no personal data: they come from the synthetic seed only.

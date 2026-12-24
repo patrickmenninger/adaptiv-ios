@@ -2,7 +2,7 @@
 
 Statuses: NOT STARTED, IN PROGRESS, BLOCKED, IN REVIEW, DONE. Only Opus sets DONE.
 
-The migration runs milestone by milestone from [docs/migration-plan.md](docs/migration-plan.md). This file holds the milestone status table and the tasks of app milestones (A1–A7). Backend milestone tasks (B1–B6) are tracked in `../adaptiv/TASKS.md` (see the plan, §0).
+The migration runs milestone by milestone from [docs/migration-plan.md](docs/migration-plan.md). This file holds the milestone status table and the tasks of app milestones (A1–A8). Backend milestone tasks (B1–B7) are tracked in `../adaptiv/TASKS.md` (see the plan, §0).
 
 ## Milestones
 
