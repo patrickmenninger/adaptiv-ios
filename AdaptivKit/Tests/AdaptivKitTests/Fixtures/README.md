@@ -18,8 +18,8 @@ The dates are those of the recording day, so tests that compare them change when
 `session-live-strength.json`, `session-live-cardio.json` and `performance.json` were **written by hand** from the
 types in adaptiv's `docs/api.md`, not recorded: a running session needs writes, and the database was not to be
 used. Their values are made up (ids such as `00000000-0000-4000-8000-000000000101`; the exercises and their library
-rows are those of `planning.json`). `recording.json` does not list them. When a live answer can be seen, compare
-it with these. The recorder can read `performance.json` (a plain read), so the next recording replaces the
+rows are those of `planning.json`). `recording.json` does not list them. They were compared with
+real local answers on 2026-12-23: same fields and types (the seed has no example of `exerciseNotes`). The recorder can read `performance.json` (a plain read), so the next recording replaces the
 hand-made one; it cannot make the two live sessions.
 
 Cases the seed does not have (missing data, unknown values) are made in the tests by
