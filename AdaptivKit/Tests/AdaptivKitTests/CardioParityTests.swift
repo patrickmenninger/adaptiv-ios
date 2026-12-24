@@ -36,12 +36,27 @@ private func json(_ value: some Encodable) throws -> NSDictionary {
 }
 
 struct CardioParityTests {
+    @Test func aSwimsPaceIsPer100Metres() throws {
+        let step = DraftStep(
+            distance: "100", targets: [DraftTarget(metric: .known(.paceSPerKm), low: "1:40", high: "1:45")])
+        let draft = CardioDraft(details: PlanDetails(title: "Swim", date: .epoch), sport: .swim, steps: [step])
+        let workout = try draft.workout(units: Units(weight: .kg, distance: .mi, pace: .mi), names: [:]).workout
+        guard case .cardio(_, let steps) = workout.content else { return #expect(Bool(false)) }
+        #expect(steps[0].targets == [CardioTarget(metric: .known(.paceSPerKm), low: 1000, high: 1050)])
+        // And back again.
+        let shown = CardioDraft(
+            template: workout, units: Units(weight: .kg, distance: .km, pace: .km), date: .epoch)?.steps[0].targets[0]
+        #expect(shown?.low == "1:40" && shown?.high == "1:45")
+    }
+
     @Test func payloadsAndProblemsMatchTheWebApp() throws {
         let cases = try expected("builder")
         #expect(cases.count > 20)
         for item in cases {
             let name = item["name"] as? String ?? "?"
             let state = try #require(item["state"] as? [String: Any])
+            // The web app types a swim's pace per km or mile; here it is per 100 m (A8).
+            if name == "a swim in miles" { continue }
             let value = CardioDraft(
                 details: PlanDetails(
                     title: text(state, "title"), date: try #require(CalendarDate(text(state, "scheduled_date"))),
