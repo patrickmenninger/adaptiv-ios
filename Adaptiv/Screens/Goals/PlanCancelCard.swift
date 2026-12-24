@@ -27,6 +27,7 @@ struct PlanCancelCard: View {
                 Button("Keep plan") { closePopup() }
                     .buttonStyle(.pill(.large))
                     .disabled(isSending)
+                    .locksPopup(isSending)
                     .accessibilityIdentifier(AccessibilityID.planCancelKeep)
                 Button(isSending ? "Cancelling…" : "Cancel plan", role: .destructive) { confirm() }
                     .font(.dm(16, .semibold))

@@ -4,6 +4,8 @@ import XCTest
 final class LoggingUITests: UITestCase {
     private func finish(session: String) {
         tap(app.buttons[AccessibilityID.loggerFinish], "Finish")
+        require(app.buttons[AccessibilityID.loggerConfirmFinish], "the question before finishing")
+        snap("102-finish")
         tap(app.buttons[AccessibilityID.loggerConfirmFinish], "the question before finishing")
         requireWrite("/v1/sessions/\(session)/finish")
     }
@@ -45,6 +47,12 @@ final class LoggingUITests: UITestCase {
             ])
         tap(app.buttons[AccessibilityID.cardioNext], "Start")
         snap("101-logging-cardio")
+        // Small, and big again.
+        tap(app.buttons["live.minimise"], "the arrow down")
+        let bar = app.buttons[AccessibilityID.activeWorkoutBar]
+        require(bar, "the small workout")
+        snap("103-minimised")
+        tap(bar, "the small workout")
         finish(session: id)
     }
 }

@@ -30,6 +30,7 @@ struct LoggerFinishPanel: View {
             if step == .endEarly { reasonForm } else { confirmation }
         }
         .disabled(isSending || isDiscarding)
+        .locksPopup(isSending)
     }
 
     @ViewBuilder private var confirmation: some View {

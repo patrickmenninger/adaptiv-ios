@@ -23,12 +23,14 @@ private struct PopupCard<Card: View>: View {
     @ViewBuilder let card: () -> Card
     @Environment(\.dismiss) private var dismiss
     @State private var isShown = false
+    /// Something is being saved: the X and a tap beside the card do nothing until the answer is there.
+    @State private var isLocked = false
 
     var body: some View {
         ZStack {
             Theme.scrim
                 .ignoresSafeArea()
-                .onTapGesture { close() }
+                .onTapGesture { if !isLocked { close() } }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top) {
@@ -49,6 +51,7 @@ private struct PopupCard<Card: View>: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .disabled(isLocked)
                     .padding(.top, -6)
                     .padding(.trailing, -6)
                     .accessibilityLabel("Close")
@@ -68,8 +71,9 @@ private struct PopupCard<Card: View>: View {
         }
         .opacity(isShown ? 1 : 0)
         .environment(\.closePopup, ClosePopup { close() })
+        .onPreferenceChange(PopupLock.self) { locked in Task { @MainActor in isLocked = locked } }
         .onAppear { withAnimation(.easeOut(duration: 0.2)) { isShown = true } }
-        .accessibilityAction(.escape) { close() }
+        .accessibilityAction(.escape) { if !isLocked { close() } }
     }
 
     private func close() {
@@ -81,6 +85,16 @@ private struct PopupCard<Card: View>: View {
             withTransaction(transaction) { dismiss() }
         }
     }
+}
+
+private struct PopupLock: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+extension View {
+    /// Inside a popup: it stays open while this is true.
+    func locksPopup(_ isLocked: Bool) -> some View { preference(key: PopupLock.self, value: isLocked) }
 }
 
 /// Closes the popup a view is in.

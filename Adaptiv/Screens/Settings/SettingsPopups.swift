@@ -40,6 +40,7 @@ struct SettingsFieldPopup: View {
             Button(model.saving == nil ? "Save" : "Saving…") { commit(edit.text) }
                 .buttonStyle(.pill(.large))
                 .disabled(model.isBusy)
+                .locksPopup(model.saving != nil)
                 .padding(.top, 14)
                 .accessibilityIdentifier(AccessibilityID.settingsSave)
             if canClear {
@@ -103,5 +104,6 @@ struct SettingsChoicePopup<Value: Hashable & Sendable>: View {
             }
             SettingsMessages(edit: edit, showsSaved: false)
         }
+        .locksPopup(model.saving != nil)
     }
 }

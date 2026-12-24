@@ -112,6 +112,7 @@ struct SkipCard: View {
             }
             .buttonStyle(.pill(.large))
             .disabled(isBusy || WorkoutWrites.skipReason(reason) == nil)
+            .locksPopup(isBusy)
             .accessibilityIdentifier(AccessibilityID.skipSubmit)
         }
     }
@@ -142,6 +143,7 @@ struct DeleteCard: View {
             }
             .buttonStyle(.plain)
             .disabled(isBusy)
+            .locksPopup(isBusy)
             .accessibilityIdentifier(AccessibilityID.deleteConfirm)
         }
     }
