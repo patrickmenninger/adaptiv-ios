@@ -75,7 +75,11 @@ final class HistoryUITests: UITestCase {
 
 final class SettingsUITests: UITestCase {
     func testSettings() throws {
-        try show("settings", "Units", as: "80-settings")
+        try show("settings", "Training thresholds", as: "80-settings")
+    }
+
+    func testUsage() throws {
+        try show("usage", "Never used", as: "81-usage")
     }
 }
 

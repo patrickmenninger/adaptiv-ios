@@ -108,6 +108,9 @@ struct RouteDestination: View {
         case .widgets:
             WidgetsScreen()
                 .activeWorkoutBar()
+        case .usage:
+            UsageScreen()
+                .activeWorkoutBar()
         case .integrations:
             IntegrationsScreen()
                 .activeWorkoutBar()

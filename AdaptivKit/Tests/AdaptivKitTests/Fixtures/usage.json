@@ -1,0 +1,13 @@
+{
+  "since": "2026-12-24",
+  "items": [
+    { "source": "app", "name": "calendar.consistency", "rare": false, "count": 0, "failed": 0, "firstDay": null, "lastDay": null },
+    { "source": "app", "name": "log.superset", "rare": false, "count": 0, "failed": 0, "firstDay": null, "lastDay": null },
+    { "source": "app", "name": "export", "rare": true, "count": 0, "failed": 0, "firstDay": null, "lastDay": null },
+    { "source": "api", "name": "GET /v1/views/performance", "rare": false, "count": 0, "failed": 0, "firstDay": null, "lastDay": null },
+    { "source": "mcp", "name": "get_review_context", "rare": false, "count": 1, "failed": 0, "firstDay": "2026-12-27", "lastDay": "2026-12-27" },
+    { "source": "app", "name": "session.strength", "rare": false, "count": 12, "failed": 0, "firstDay": "2026-12-24", "lastDay": "2027-01-20" },
+    { "source": "app", "name": "home", "rare": false, "count": 143, "failed": 0, "firstDay": "2026-12-24", "lastDay": "2027-01-21" },
+    { "source": "api", "name": "GET /v1/views/home", "rare": false, "count": 201, "failed": 3, "firstDay": "2026-12-24", "lastDay": "2027-01-21" }
+  ]
+}

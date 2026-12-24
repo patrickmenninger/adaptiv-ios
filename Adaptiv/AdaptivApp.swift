@@ -7,13 +7,21 @@ struct AdaptivApp: App {
     /// Nil only with a configuration error.
     @State private var workout: WorkoutCoordinator?
     @State private var link = OpenedLink.shared
+    private let crashes: CrashReporter?
 
     init() {
         let dependencies = AppDependencies.live()
         _session = State(initialValue: SessionModel(dependencies: dependencies))
         var workout: WorkoutCoordinator?
         // Here, before any scene: a button of the Live Activity may launch the app in the background.
-        if case .success(let loaded) = dependencies { workout = WorkoutCoordinator.launch(logs: loaded.logs) }
+        var crashes: CrashReporter?
+        if case .success(let loaded) = dependencies {
+            workout = WorkoutCoordinator.launch(logs: loaded.logs)
+            #if !DEBUG
+            crashes = CrashReporter(api: loaded.api)
+            #endif
+        }
+        self.crashes = crashes
         _workout = State(initialValue: workout)
     }
 

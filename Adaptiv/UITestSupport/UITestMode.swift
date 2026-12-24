@@ -92,6 +92,7 @@ enum UITestMode {
         case ("widgets", _): navigator.open(.widgets)
         case ("integrations", _): navigator.open(.integrations)
         case ("export", _): navigator.open(.export)
+        case ("usage", _): navigator.open(.usage)
         case ("new-goal", _): navigator.open(.newGoal)
         case ("new-template", _): navigator.open(.newTemplateType(type(parts)))
         case ("new-workout", _): navigator.open(.newWorkoutType(type(parts), nil))

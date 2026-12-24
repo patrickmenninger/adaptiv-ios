@@ -250,7 +250,7 @@ Shared rules for A1–A8:
 - **App porting tests for every A milestone,** on top of §0.3:
   1. **Decode tests:** every endpoint the milestone uses has a fixture-decoding test, including a fixture with nulls where data is missing.
   2. **Formatting parity:** unit tests for the Swift ports of `src/domain` display logic used by the milestone (durations, units, week ranges, time formats). Their test cases are copied from the TS tests (`*.test.ts`) and must produce the same strings.
-  3. **Screenshot review:** the CI UI-test job captures each new screen against the fixture mock API (light on every push; dark and large text once, at the end of the milestone). Opus compares them with the PWA rendering the same seed data in the browser pane (`npm run dev` in adaptiv with `seed-demo.sql`). Every number, date, label and empty state must match. Differences are fixed or listed as deliberate.
+  3. **Screenshot review:** the CI UI-test job captures each new screen against the fixture mock API (the essentials only, in light mode, since 2026-12-24; CLAUDE.md §4). Opus compares them with the PWA rendering the same seed data in the browser pane (`npm run dev` in adaptiv with `seed-demo.sql`). Every number, date, label and empty state must match. Differences are fixed or listed as deliberate.
   4. **On-device checklist** for the user, kept short, for what the simulator can't prove (Live Activities, notifications, widget, SideStore update). Opus never marks those items passed without the user's confirmation.
   5. **Release:** run the Release workflow, confirm the source offers the new version (version patch = build number), and the user updates without losing data.
 

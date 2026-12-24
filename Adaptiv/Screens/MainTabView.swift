@@ -28,11 +28,16 @@ struct MainTabView: View {
             // Before the app is suspended, which it may not come back from.
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { finishedEdits.flush() }
+                if phase == .background { Task { await sendUsage() } }
             }
             .task(id: loadKey) { await loadActiveSession() }
             // On its own, so that Home does not wait for it.
             .task(id: loadKey) { await loadCoach() }
             .task { await workout?.reconcile() }
+            .task {
+                Usage.count(.home)
+                await sendUsage()
+            }
             #if DEBUG
             .task { UITestMode.start(navigator) }
             #endif
@@ -110,6 +115,11 @@ struct MainTabView: View {
         {
             await workout?.serverRunning(answer.session?.id)
         }
+    }
+
+    private func sendUsage() async {
+        guard let api = session.dependencies?.api else { return }
+        await Usage.send(api)
     }
 
     private func loadCoach() async {

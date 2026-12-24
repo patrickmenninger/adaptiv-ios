@@ -8,9 +8,20 @@ final class LoggingUITests: UITestCase {
         requireWrite("/v1/sessions/\(session)/finish")
     }
 
+    /// The server says that this workout is running.
+    private func running(_ id: String, kind: String) -> UITestRoute {
+        UITestRoute(
+            "GET /v1/views/active-session",
+            body: """
+                {"session":{"id":"\(id)","status":"in_progress","kind":"\(kind)","title":"Test workout",\
+                "sport":\(kind == "cardio" ? "\"run\"" : "null"),\
+                "events":[{"event":"start","at":"2026-12-22T17:00:00+00:00"}]}}
+                """)
+    }
+
     func testStrength() throws {
         let id = try recordedId("session-live-strength", "session")
-        try launch("session/\(id)")
+        try launch("session/\(id)", routes: [running(id, kind: "strength")])
         let check = app.buttons[AccessibilityID.loggerSet(1, 1, "check")]
         tap(check, "the first set")
         let logged = XCTNSPredicateExpectation(
@@ -23,13 +34,15 @@ final class LoggingUITests: UITestCase {
     func testCardio() throws {
         let id = try recordedId("session-live-cardio", "session")
         // Recorded while paused.
-        let running = try changedAnswer("session-live-cardio") { view in
+        let live = try changedAnswer("session-live-cardio") { view in
             var session = view["session"] as? [String: Any] ?? [:]
             session["status"] = "in_progress"
             view["session"] = session
             view["events"] = [["event": "start", "at": "2026-12-22T18:00:00+00:00"]]
         }
-        try launch("session/\(id)", routes: [UITestRoute("GET /v1/views/sessions/*", body: running)])
+        try launch("session/\(id)", routes: [
+                running(id, kind: "cardio"), UITestRoute("GET /v1/views/sessions/*", body: live),
+            ])
         tap(app.buttons[AccessibilityID.cardioNext], "Start step")
         snap("101-logging-cardio")
         finish(session: id)

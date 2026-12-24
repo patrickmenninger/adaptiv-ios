@@ -21,6 +21,13 @@ class UITestCase: XCTestCase {
         continueAfterFailure = false
     }
 
+    /// What the screen looked like when a test failed.
+    override func record(_ issue: XCTIssue) {
+        let name = self.name.filter { $0.isLetter || $0.isNumber || $0 == " " }.replacing(" ", with: "-")
+        snap("99-failed-\(name)")
+        super.record(issue)
+    }
+
     // MARK: - Launch
 
     /// - Parameters:

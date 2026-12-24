@@ -37,7 +37,7 @@ jobs:
           xcodebuild -version
 
       - name: Install XcodeGen
-        run: command -v xcodegen >/dev/null || brew install xcodegen
+        run: scripts/install-xcodegen.sh
 
       # Both sets are passed and the shell picks one. An expression such as
       # `cond && vars.PROD_X || vars.DEV_X` would fall back to dev when a PROD_ variable is empty.

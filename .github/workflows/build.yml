@@ -82,6 +82,9 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.6.app
           xcodebuild -version
 
+      - name: Install XcodeGen
+        run: scripts/install-xcodegen.sh
+
       # It takes minutes, so it boots while the app is built.
       - name: Start the simulator
         run: |
@@ -95,9 +98,6 @@ jobs:
           fi
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
-
-      - name: Install XcodeGen
-        run: command -v xcodegen >/dev/null || brew install xcodegen
 
       # Placeholders: the UI tests replace the server inside the app, so this job needs no real values.
       - name: Generate the project
@@ -199,7 +199,7 @@ jobs:
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
 
       - name: Install XcodeGen
-        run: command -v xcodegen >/dev/null || brew install xcodegen
+        run: scripts/install-xcodegen.sh
 
       # Public values from the repository's GitHub variables (README, "Build configuration").
       - name: Build ipa

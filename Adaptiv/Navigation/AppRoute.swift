@@ -38,6 +38,7 @@ enum AppRoute: Hashable {
     case widgets, integrations, export, settings
     /// The month of weigh-ins, opened from Settings.
     case weight
+    case usage
 }
 
 /// What a finished workout hands to the builder. One per session, which is what it is told apart by.
@@ -76,16 +77,33 @@ struct LeftCoachNotice: Equatable {
 @MainActor
 @Observable
 final class AppNavigator {
-    var tab = AppTab.home
-    var homePath: [AppRoute] = []
-    var calendarPath: [AppRoute] = []
-    var goalsPath: [AppRoute] = []
-    var morePath: [AppRoute] = []
+    var tab = AppTab.home {
+        didSet { if tab != oldValue { countTab() } }
+    }
+    var homePath: [AppRoute] = [] { didSet { count(oldValue, homePath) } }
+    var calendarPath: [AppRoute] = [] { didSet { count(oldValue, calendarPath) } }
+    var goalsPath: [AppRoute] = [] { didSet { count(oldValue, goalsPath) } }
+    var morePath: [AppRoute] = [] { didSet { count(oldValue, morePath) } }
     /// What the Calendar tab shows, like the web app's address.
     var calendar = CalendarSelection()
     /// Something for a goal's page to say, left by a write; the page takes it.
     var goalNotice: GoalPageNotice?
     var coachNotice: LeftCoachNotice?
+
+    /// Counts a screen that was opened, however that happened. Going back counts nothing.
+    private func count(_ old: [AppRoute], _ new: [AppRoute]) {
+        guard new.count > old.count, let feature = new.last?.feature else { return }
+        Usage.count(feature)
+    }
+
+    private func countTab() {
+        switch tab {
+        case .home: Usage.count(.home)
+        case .calendar: Usage.count(calendar.mode == .month ? .calendarMonth : .calendarWeek)
+        case .goals: Usage.count(.goals)
+        case .more: break
+        }
+    }
 
     /// Shows the Calendar tab at a week or month; a nil date is today.
     func openCalendar(_ mode: CalendarViewMode = .week, date: CalendarDate? = nil) {

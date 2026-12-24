@@ -47,12 +47,21 @@ struct SessionScreen: View {
             await load()
         }
         .onReturnToForeground { Task { await load() } }
+        .onChange(of: shown, initial: true) { _, feature in
+            if let feature { Usage.count(feature) }
+        }
         .alert("Discard this workout?", isPresented: $isConfirming) {
             Button("Discard", role: .destructive) { discard() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(ActiveSessionViewData.Session.discardConfirmation)
         }
+    }
+
+    /// Which of the three pages this is, once that is known.
+    private var shown: UsageFeature? {
+        if isOver || (model.value != nil && running == nil) { return .finishedWorkout }
+        return showsLogger ? .sessionStrength : showsCardio ? .sessionCardio : nil
     }
 
     private var showsLogger: Bool {

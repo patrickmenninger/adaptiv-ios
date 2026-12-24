@@ -41,6 +41,7 @@ struct UITestRouter: Sendable {
         switch method {
         case "GET" where route.first == "views": return read(Array(route.dropFirst()), query: query)
         case "GET" where route.first == "export": return exportFile(Array(route.dropFirst()))
+        case "GET" where route == ["usage"]: return ok(fixture("usage"))
         case "POST": return write(route, body: object(body))
         default: return nil
         }

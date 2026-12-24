@@ -16,7 +16,10 @@ final class OpenedLink {
 
     /// Anything that is not one of the app's addresses is ignored.
     func open(_ url: URL) {
-        if case .session(let id)? = AppLink(url) { sessionId = id }
+        if case .session(let id)? = AppLink(url) {
+            sessionId = id
+            Usage.count(.liveOpen)
+        }
     }
 }
 
@@ -80,6 +83,7 @@ struct OpensWorkoutLinks: ViewModifier {
         guard link?.opensWeight == true else { return }
         link?.opensWeight = false
         navigator.show(.weight)
+        Usage.count(.weighinOpen)
     }
 
     private func follow() {

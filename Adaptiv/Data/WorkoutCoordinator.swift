@@ -53,12 +53,15 @@ final class WorkoutCoordinator {
     static func launch(logs: SessionLogStore) -> WorkoutCoordinator {
         let coordinator = make(logs: logs)
         RestIntentHandler.perform = { action, sessionId, timerKey in
+            Usage.count(action == .skip ? .liveRestSkip : .liveRestAdd)
             await coordinator.rest(action, sessionId: sessionId, timerKey: timerKey)
         }
         LogSetIntentHandler.perform = { sessionId, blockId, rowKey in
+            Usage.count(.liveLogSet)
             await coordinator.logSet(sessionId: sessionId, blockId: blockId, rowKey: rowKey)
         }
         NextStepIntentHandler.perform = { sessionId, stepKey in
+            Usage.count(.liveNextStep)
             await coordinator.nextStep(sessionId: sessionId, stepKey: stepKey)
         }
         return coordinator

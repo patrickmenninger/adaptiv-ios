@@ -16,6 +16,8 @@ public struct APIClient: Sendable {
     private let configuration: AdaptivConfiguration
     private let auth: AuthClient
     private let transport: any HTTPTransport
+    /// Off for the calls that report and count, so that their failures cause no further calls.
+    private var reportsProblems = true
 
     public init(
         configuration: AdaptivConfiguration,
@@ -27,11 +29,30 @@ public struct APIClient: Sendable {
         self.transport = transport
     }
 
+    var withoutReports: APIClient {
+        var client = self
+        client.reportsProblems = false
+        return client
+    }
+
+    /// Tells the server about a failure that needs a fix, without holding anything up.
+    private func reportIfNeeded(_ error: any Error, path: String, isWrite: Bool) {
+        guard reportsProblems, let error = error as? APIError,
+            let problem = ProblemReport.of(error, path: path, isWrite: isWrite)
+        else { return }
+        Task { await report(problem) }
+    }
+
     public func get<Response: Decodable & Sendable>(
         _ path: String, query: [URLQueryItem] = [], as type: Response.Type = Response.self
     ) async throws -> Response {
         let url = try makeURL(base: configuration.apiBaseURL, path: path, query: query)
-        return try await perform(URLRequest(url: url), as: type)
+        do {
+            return try await perform(URLRequest(url: url), as: type)
+        } catch {
+            reportIfNeeded(error, path: path, isWrite: false)
+            throw error
+        }
     }
 
     public func post<Body: Encodable & Sendable, Response: Decodable & Sendable>(
@@ -82,10 +103,14 @@ public struct APIClient: Sendable {
             }
             response = try await sendOnce(request, token: fresh)
         }
-        guard (200..<300).contains(response.status) else { throw WriteFailure.answered(response) }
+        guard (200..<300).contains(response.status) else {
+            reportIfNeeded(APIError.from(response), path: path, isWrite: true)
+            throw WriteFailure.answered(response)
+        }
         do {
             return try Self.decode(type, from: response.data)
         } catch {
+            reportIfNeeded(error, path: path, isWrite: true)
             throw WriteFailure.uncertain(error as? APIError)
         }
     }
@@ -138,8 +163,13 @@ public struct APIClient: Sendable {
         _ type: View.Type, query: [URLQueryItem] = []
     ) async throws -> (value: View, data: Data) {
         let url = try makeURL(base: configuration.apiBaseURL, path: type.path, query: query)
-        let data = try await performResponse(URLRequest(url: url)).data
-        return (try Self.decode(type, from: data), data)
+        do {
+            let data = try await performResponse(URLRequest(url: url)).data
+            return (try Self.decode(type, from: data), data)
+        } catch {
+            reportIfNeeded(error, path: type.path, isWrite: false)
+            throw error
+        }
     }
 
     private func send(_ request: URLRequest, token: AccessToken) async throws -> HTTPResponse {
