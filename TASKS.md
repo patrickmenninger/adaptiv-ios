@@ -16,7 +16,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
 | A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
-| A3 | adaptiv-ios | Logging and Live Activities | IN PROGRESS (approved 2026-12-23; runs ahead of B6, user decision) |
+| A3 | adaptiv-ios | Logging and Live Activities | IN REVIEW (2026-12-24; built and checked on `milestone/A3-logging`; merge, release and device checks wait for the user; run ahead of B6, user decision) |
 | A4 | adaptiv-ios | History, activities, exercises and records | IN REVIEW (2026-12-22; built and checked on `milestone/A4-history`, which holds A2 as released; merge, release and device checks wait for the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | NOT STARTED |
 | A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | NOT STARTED |
@@ -260,7 +260,7 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 - **Copy and general workout differ for edited cardio steps:** "Copy workout" repeats the plan (the server's rule), "Save as a general workout" takes the steps as done.
 - **Known limits:** unsaved notes and results are lost when the app is ended or the user signs out. An archived exercise shows as "Unknown exercise" in the filled builder, as when a general workout is edited, and the server refuses to save it.
 
-### T-129 Close-out (Opus) — IN PROGRESS
+### T-129 Close-out (Opus) — IN REVIEW
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A3 porting tests (logging round trip against the PWA's; the kill test), docs, the on-device checklist. Merge, release, device checks and the local database need the user.
 - **Checks (2026-12-23):**
   - This repo: the full run (51457407628, on `77b05ca`) is green: Build, 888 Swift tests, 37 script tests, UI tests in light and dark mode with large text, no test repeated. Secret scan green; gitleaks over the milestone's 22 commits finds nothing. A3's screenshots in both modes and large text reviewed. Fixed after them: in dark mode the chosen button had black text on blue, now white as in the PWA.
@@ -270,6 +270,7 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
   - `supabase test db` 2386 tests, `api/` `test:local` 133 tests and `smoke:local` pass. The first reset stopped in Supabase's own setup (the realtime service had written the same migration row); the second worked. `test:local` needs `npm run seed:parity` after a reset.
   - **Logging round trip passes:** a strength and a cardio workout were started, logged and finished with the app's own code (`APIClient`, `SessionLogStore`, `SetLogger`, `applyStepEdit`, `SessionFinish`), the log read back from its file and Finish sent twice. The session, history and records views equal those after the web app's server actions (build of `291e773`), ids and the times of the writes aside. Strength was held against a log written independently; for cardio (a step changed, one added, a pause) the web app was given the app's log, so this shows that both store it alike, while the building of that log rests on the ported tests. The test and its driver were temporary and are not in the repo.
   - The hand-written `session-live-strength`, `session-live-cardio` and `performance` fixtures have the fields and types of real answers. Only `exerciseNotes` had no real example in the seed.
+- **CI after the dark-mode fix** (51479079535, on `8b248e1`): Build, Swift, script and light-mode UI tests green, secret scan too. That run has no dark mode, so the white button text has not been seen on a screenshot; the full run after the merge shows it.
 - **Not run:** anything on a device, and iOS 18 (the simulators run iOS 26).
 - **Merge:** a trial merge with `origin/main` (`76fc810`, with A5) conflicts in 8 files: `build.yml`, `MainTabView`, `UITestRouter`, `JSONValue`, the fixtures' README, `TASKS.md`, `architecture.md` and `record-fixtures.mjs`. CI has to run again after the merge. The next release must be above 0.1.7.
 - **On-device checklist (user, after the release):**
