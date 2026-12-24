@@ -85,20 +85,6 @@ jobs:
       - name: Install XcodeGen
         run: scripts/install-xcodegen.sh
 
-      # It takes minutes, so it boots while the app is built.
-      - name: Start the simulator
-        run: |
-          UDID=$(xcrun simctl list devices available -j \
-            | jq -r '.devices["com.apple.CoreSimulator.SimRuntime.iOS-26-5"][]? | select(.name == "iPhone 17") | .udid' \
-            | head -n 1)
-          if [ -z "$UDID" ]; then
-            echo "ERROR: no iPhone 17 simulator with iOS 26.5 on this runner" >&2
-            xcrun simctl list devices available >&2
-            exit 1
-          fi
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
-
       # Placeholders: the UI tests replace the server inside the app, so this job needs no real values.
       - name: Generate the project
         env:
@@ -134,6 +120,21 @@ jobs:
           for marker in ADAPTIV_UITEST_SCENARIO ADAPTIV_UITEST_FIXTURES ADAPTIV_UITEST_ROUTES; do
             grep -raqF "$marker" build/DerivedData/Build/Products/Debug-iphonesimulator/Adaptiv.app
           done
+
+      # After the build: beside each other both take three times as long.
+      - name: Start the simulator
+        run: |
+          if [ ! -s "$RUNNER_TEMP/tests.txt" ]; then exit 0; fi
+          UDID=$(xcrun simctl list devices available -j \
+            | jq -r '.devices["com.apple.CoreSimulator.SimRuntime.iOS-26-5"][]? | select(.name == "iPhone 17") | .udid' \
+            | head -n 1)
+          if [ -z "$UDID" ]; then
+            echo "ERROR: no iPhone 17 simulator with iOS 26.5 on this runner" >&2
+            xcrun simctl list devices available >&2
+            exit 1
+          fi
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
 
       - name: Wait for the simulator
         run: |
