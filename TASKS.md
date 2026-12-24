@@ -262,6 +262,26 @@ Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branc
 
 ### T-129 Close-out (Opus) — IN PROGRESS
 - **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A3 porting tests (logging round trip against the PWA's; the kill test), docs, the on-device checklist. Merge, release, device checks and the local database need the user.
+- **Checks (2026-12-23):**
+  - This repo: the full run (51457407628, on `77b05ca`) is green: Build, 888 Swift tests, 37 script tests, UI tests in light and dark mode with large text, no test repeated. Secret scan green; gitleaks over the milestone's 22 commits finds nothing. A3's screenshots in both modes and large text reviewed. Fixed after them: in dark mode the chosen button had black text on blue, now white as in the PWA.
+  - The log survives the app being killed: `LoggerUITests` ends and reopens the app (screenshot 164).
+  - adaptiv, which A3 does not change, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`, without its comparison with real values, which the copy does not have), and in `api/` typecheck, build (1,899,065 B of 2 MB) and 620 unit tests pass. `npm test`: 3691 pass, 2 skipped, 1 failed: the `report-markdown` speed test (1355 ms against 1000 under load); it passes alone.
+- **Not run yet, needs the user's "database free":** the logging round trip against the PWA's; the hand-written fixtures of running workouts compared with real answers; `supabase test db`, the `api/` local tests and the function smoke test.
+- **Not run:** anything on a device, and iOS 18 (the simulators run iOS 26).
+- **Merge:** a trial merge with `origin/main` (`76fc810`, with A5) conflicts in 8 files: `build.yml`, `MainTabView`, `UITestRouter`, `JSONValue`, the fixtures' README, `TASKS.md`, `architecture.md` and `record-fixtures.mjs`. CI has to run again after the merge. The next release must be above 0.1.7.
+- **On-device checklist (user, after the release):**
+  1. SideStore installs the update, and the app still opens signed in.
+  2. Strength: typing is smooth, the number keyboard closes with Done, and a set and a note are still there after closing the app in the app switcher.
+  3. In airplane mode: log a set, and Finish fails but keeps everything. Back online, Finish works.
+  4. The first rest asks for permission to send notifications. The rest shows on the Lock Screen and in the Dynamic Island, and changes to "Rest over" by itself.
+  5. With the phone locked, "Rest over" comes once, with sound. With the app open there is a sound and a vibration, but no banner.
+  6. With the phone locked: +30 s, Skip and "Log set" work, also after the app was closed. A double tap on "Log set" logs one set.
+  7. Cardio, with the phone locked: "Start step" and Next work, also after the app was closed, and a double tap moves one step. "Step done" comes at the end of a timed step, also while paused, and goes away on Next.
+  8. Tapping the activity opens the running workout. Finish and Discard remove it. Swiped away, it stays away.
+  9. The Lock Screen and Dynamic Island are readable in light and dark mode and with large text.
+  10. On a finished workout: change a note, the results and the time, copy it, and save it as a general workout.
+- **Known limits:** iOS ends a Live Activity after 8 hours and the app does not restart it. Signing out removes neither the activity nor a pending alert. A tap on Skip or +30 s just as the rest ends may land on "Log set"; the set can be unticked.
+- **Follow-up outside A3:** the builders still lack the PWA's "Manage exercises" link.
 
 ## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
 

@@ -232,7 +232,7 @@ struct FinishedWorkoutScreen: View {
         } label: {
             Text(item.title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isSelected ? Theme.onWorkout : Theme.foreground)
+                .foregroundStyle(isSelected ? Color.white : Theme.foreground)
                 .padding(.horizontal, 4)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(isSelected ? Theme.structure : Color.clear, in: Capsule())

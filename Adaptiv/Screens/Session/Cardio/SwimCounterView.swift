@@ -49,7 +49,7 @@ struct SwimCounterView: View {
                 } label: {
                     Text(pool.label)
                         .font(.footnote.weight(isOn ? .bold : .regular))
-                        .foregroundStyle(isOn ? Theme.onWorkout : Theme.foreground)
+                        .foregroundStyle(isOn ? Color.white : Theme.foreground)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(isOn ? Theme.structure : Theme.cell, in: Capsule())
                         .contentShape(Capsule())

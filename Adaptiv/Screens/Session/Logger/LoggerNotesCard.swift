@@ -117,7 +117,7 @@ struct LoggerNotesCard: View {
     private func ratingLabel(_ text: String, isOn: Bool) -> some View {
         Text(text)
             .font(.subheadline.weight(isOn ? .bold : .regular))
-            .foregroundStyle(isOn ? Theme.onWorkout : Theme.foreground)
+            .foregroundStyle(isOn ? Color.white : Theme.foreground)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity, minHeight: 44)

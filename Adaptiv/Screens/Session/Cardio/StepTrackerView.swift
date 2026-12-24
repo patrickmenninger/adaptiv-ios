@@ -136,7 +136,7 @@ struct StepTrackerView: View {
                         .font(.subheadline.weight(.bold))
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
-                        .foregroundStyle(isOn ? Theme.onWorkout : Theme.muted)
+                        .foregroundStyle(isOn ? Color.white : Theme.muted)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .background(isOn ? Theme.structure : Theme.cell, in: RoundedRectangle(cornerRadius: 8))
                 }
