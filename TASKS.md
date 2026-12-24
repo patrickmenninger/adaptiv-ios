@@ -19,7 +19,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
 | A4 | adaptiv-ios | History, activities, exercises and records | DONE (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks passed, confirmed by the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | DONE (2026-12-23; merged into `main`, released as 0.1.7 for dev; device checks passed, confirmed by the user; run ahead of A3 and B6, user decision) |
-| A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | IN PROGRESS (approved 2026-12-23; runs in parallel with A3 and ahead of B6, user decision) |
+| A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | IN REVIEW (built in parallel with A3 and ahead of B6, user decision; open: A3 merged, merge, release and device checks) |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
 
 ## Phase 0 — Repository setup (DONE)
@@ -389,5 +389,22 @@ Decisions (user, 2026-12-23):
 - **To check on the device (T-155):** the share sheet shows the file's name; Save to Files and AirDrop get the whole file; cancelling one action and picking another works; sharing survives locking the phone.
 - **Known:** if iOS suspends the app during a sync its answer can be lost; the page then says so and points to Recent syncs.
 
-### T-155 Close-out (Opus) — IN PROGRESS
+### T-155 Close-out (Opus) — IN REVIEW
 - **Scope:** the full UI run with its screenshots reviewed, plan §0.3, A6 porting tests, docs. The `adaptiv` database tests are not run: A6 does not change that repo, and they passed on the same commit in A5. Merge, release and device checks need the user.
+- **A6 porting tests:**
+  - The widget's numbers, percent, rings and texts equal the PWA code's for four seeded weeks and five made-up ones, with the "+N untimed" and part-finished cases (`matchesTheWebAppForEveryRecordedCase`): pass.
+  - Export: the recorded CSV bytes come through the API client and into the shared file unchanged (Swift tests): pass. The app was not run against a live API for this.
+  - A decode test for every A6 endpoint, and the ports of the PWA's settings, weight and integrations wording: pass.
+- **This repo:** the full run (51465004907, on `fa84bf2`) is green: Build, 830 Swift tests (also run on Windows), script tests, all UI groups in light and dark mode with large text. Two UI tests passed on their second attempt after simulator timeouts: `CoachAccessUITests.testLargeText` and `HomeUITests.testLargeText`, both dark. Gitleaks over the branch finds nothing. A6's screenshots in both modes and with large text were reviewed.
+- **After that run:** one line changed ("Use this device's timezone" is left-aligned when it wraps). Only the light run on push covers it, and that run takes no large-text screenshot.
+- **Not run:** all of adaptiv's checks (lint, typecheck, tests, build, `api/`, database). A6 does not change that repo, and they ran on the same commit (`291e773`) in A5, with the one failure noted there. Also not run: the app beside the PWA in a browser, a real Garmin sync, and iOS 18 (the simulators run iOS 26).
+- **CI time:** the dark `settings` group took 37 of its 40 minutes. Split it before adding tests to it.
+- **When A3 is merged:** expect conflicts in the navigation, the test mock, `build.yml` and this file; show the weigh-in's banner (T-153); remove `PlaceholderView` if nothing uses it.
+- **On-device checklist (user, after the release):**
+  - Widget: remove the old test widget and add the medium "This Week" widget; its smallest text is readable, a tinted Home Screen looks right, the numbers match the PWA and survive a restart, and the Widgets page shows no data-sharing notice.
+  - **After A3 is merged: the widget updates after finishing a workout.**
+  - Weigh-in: iOS asks for permission only when it is turned on; it arrives at the chosen day and time; turning it off or signing out stops it; with notifications blocked, the notice's button opens iOS Settings.
+  - Settings: change a unit and see it elsewhere; switch the theme and look at sheets, alerts and the sign-in screen.
+  - Coach token: create, copy, paste on the iPhone, revoke; the clipboard is empty after 2 minutes and the token does not reach another device.
+  - Integrations: the status matches the PWA. Sync now on dev reads real Garmin data, so only on purpose.
+  - Export: Save to Files gives a complete CSV; cancel one share action and pick another; lock the phone while sharing.

@@ -148,6 +148,7 @@ struct SettingsFormView: View {
             Button("Use this device's timezone") {
                 model.edit(\.timezone, TimeZone.current.identifier)
             }
+            .multilineTextAlignment(.leading)
             .font(.subheadline.weight(.medium))
             .foregroundStyle(Theme.structureText)
             .frame(minHeight: 44)
