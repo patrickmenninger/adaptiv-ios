@@ -7292,5 +7292,85 @@
     },
     "fastestPace": 182
   },
-  "newRecords": []
+  "newRecords": [],
+  "insights": {
+    "efforts": [
+      {
+        "date": "2026-11-11",
+        "paceSPerKm": 272,
+        "powerW": null,
+        "hrBpm": 171
+      },
+      {
+        "date": "2026-11-18",
+        "paceSPerKm": 269,
+        "powerW": null,
+        "hrBpm": 170
+      },
+      {
+        "date": "2026-11-25",
+        "paceSPerKm": 270,
+        "powerW": null,
+        "hrBpm": 170
+      },
+      {
+        "date": "2026-12-02",
+        "paceSPerKm": 265,
+        "powerW": null,
+        "hrBpm": 169
+      },
+      {
+        "date": "2026-12-09",
+        "paceSPerKm": 261,
+        "powerW": null,
+        "hrBpm": 168
+      },
+      {
+        "date": "2026-12-16",
+        "paceSPerKm": 258,
+        "powerW": null,
+        "hrBpm": 168
+      }
+    ],
+    "weeks": [
+      {
+        "weekStart": "2026-11-09",
+        "distanceM": 24100
+      },
+      {
+        "weekStart": "2026-11-16",
+        "distanceM": 27500
+      },
+      {
+        "weekStart": "2026-11-23",
+        "distanceM": 29000
+      },
+      {
+        "weekStart": "2026-11-30",
+        "distanceM": 21200
+      },
+      {
+        "weekStart": "2026-12-07",
+        "distanceM": 31400
+      },
+      {
+        "weekStart": "2026-12-14",
+        "distanceM": 16900
+      }
+    ],
+    "best": [
+      {
+        "key": "run_1mi",
+        "value": 418,
+        "best": 418,
+        "isNew": true
+      },
+      {
+        "key": "run_5k",
+        "value": 1532,
+        "best": 1491,
+        "isNew": false
+      }
+    ]
+  }
 }

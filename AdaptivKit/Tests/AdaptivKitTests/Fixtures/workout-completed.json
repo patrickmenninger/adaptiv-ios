@@ -114,5 +114,7 @@
     "delete"
   ],
   "canStart": false,
-  "replaced": false
+  "replaced": false,
+  "last": {},
+  "lastSteps": {}
 }

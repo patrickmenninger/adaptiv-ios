@@ -188,5 +188,146 @@
       }
     ],
     "upcomingCoachWorkouts": 19
+  },
+  "build": {
+    "kind": "phase",
+    "groups": [
+      {
+        "key": "base:2026-11-09",
+        "label": "Base",
+        "weeks": [
+          {
+            "weekStart": "2026-11-09",
+            "state": "past",
+            "plannedS": 18000,
+            "doneS": 17125
+          },
+          {
+            "weekStart": "2026-11-16",
+            "state": "past",
+            "plannedS": 19260,
+            "doneS": 18659
+          },
+          {
+            "weekStart": "2026-11-23",
+            "state": "past",
+            "plannedS": 20520,
+            "doneS": 19607
+          },
+          {
+            "weekStart": "2026-11-30",
+            "state": "past",
+            "plannedS": 15300,
+            "doneS": 13331
+          },
+          {
+            "weekStart": "2026-12-07",
+            "state": "past",
+            "plannedS": 23040,
+            "doneS": 23843
+          },
+          {
+            "weekStart": "2026-12-14",
+            "state": "past",
+            "plannedS": 24300,
+            "doneS": 20639
+          }
+        ]
+      },
+      {
+        "key": "build:2026-12-21",
+        "label": "Build",
+        "weeks": [
+          {
+            "weekStart": "2026-12-21",
+            "state": "current",
+            "plannedS": 25560,
+            "doneS": 7800
+          },
+          {
+            "weekStart": "2026-12-28",
+            "state": "future",
+            "plannedS": 20339,
+            "doneS": 0
+          },
+          {
+            "weekStart": "2027-01-04",
+            "state": "future",
+            "plannedS": 28080,
+            "doneS": 0
+          },
+          {
+            "weekStart": "2027-01-11",
+            "state": "future",
+            "plannedS": 29340,
+            "doneS": 0
+          },
+          {
+            "weekStart": "2027-01-18",
+            "state": "future",
+            "plannedS": 30600,
+            "doneS": 0
+          }
+        ]
+      },
+      {
+        "key": "peak:2027-01-25",
+        "label": "Peak",
+        "weeks": [
+          {
+            "weekStart": "2027-01-25",
+            "state": "future",
+            "plannedS": 25380,
+            "doneS": 0
+          },
+          {
+            "weekStart": "2027-02-01",
+            "state": "future",
+            "plannedS": 33120,
+            "doneS": 0
+          },
+          {
+            "weekStart": "2027-02-08",
+            "state": "future",
+            "plannedS": 34380,
+            "doneS": 0
+          }
+        ]
+      },
+      {
+        "key": "taper:2027-02-15",
+        "label": "Taper",
+        "weeks": [
+          {
+            "weekStart": "2027-02-15",
+            "state": "future",
+            "plannedS": 14400,
+            "doneS": 0
+          },
+          {
+            "weekStart": "2027-02-22",
+            "state": "future",
+            "plannedS": 14400,
+            "doneS": 0
+          }
+        ]
+      },
+      {
+        "key": "custom:2027-03-01",
+        "label": "Race week",
+        "weeks": [
+          {
+            "weekStart": "2027-03-01",
+            "state": "future",
+            "plannedS": 14400,
+            "doneS": 0
+          }
+        ]
+      }
+    ]
+  },
+  "thisWeek": {
+    "plannedS": 27300,
+    "doneS": 7800
   }
 }

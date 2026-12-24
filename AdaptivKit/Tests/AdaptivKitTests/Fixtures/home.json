@@ -115,7 +115,8 @@
       ],
       "startedAt": null,
       "exercisesDone": null,
-      "strip": null
+      "strip": null,
+      "detail": "18 sets"
     },
     {
       "id": "d13bf6b7-52dc-44da-90cb-dd8c20cad474",
@@ -139,7 +140,8 @@
           "kind": "work",
           "seconds": 3300
         }
-      ]
+      ],
+      "detail": "7 km"
     }
   ],
   "replaceable": [

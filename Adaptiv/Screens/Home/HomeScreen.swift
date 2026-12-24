@@ -72,6 +72,7 @@ struct HomeScreen: View {
         }
         .background(Theme.bg.ignoresSafeArea())
         .ownTop()
+        .topOnSky()
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
         .onChange(of: lowered) { old, new in if new == 1, old < 1 { Usage.count(.recovery) } }

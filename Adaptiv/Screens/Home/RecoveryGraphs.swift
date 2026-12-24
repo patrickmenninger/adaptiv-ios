@@ -183,14 +183,20 @@ private struct DayLine: View {
                         continue
                     }
                     if isDown { path.addLine(to: point) } else { path.move(to: point) }
-                    // So that a day between two gaps shows too.
-                    if !isDown { path.addLine(to: CGPoint(x: point.x + 0.1, y: point.y)) }
                     isDown = true
                 }
             }
             .trim(from: 0, to: isDrawn ? 1 : 0)
             .stroke(.white, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             .animation(.timingCurve(0.3, 0.7, 0.2, 1, duration: 0.7), value: isDrawn)
+            // A day between two gaps has no line, so it gets a point.
+            ForEach(points.indices, id: \.self) { index in
+                if let point = points[index], index < points.count - 1, points[index + 1] == nil,
+                    index == 0 || points[index - 1] == nil
+                {
+                    Circle().fill(.white).frame(width: 6, height: 6).position(point).opacity(isDrawn ? 1 : 0)
+                }
+            }
             if let last = points.last ?? nil {
                 Circle().fill(lastColor).frame(width: 11, height: 11).position(last)
                     .opacity(isDrawn ? 1 : 0)

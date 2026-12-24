@@ -141,5 +141,13 @@
     "delete"
   ],
   "canStart": true,
-  "replaced": false
+  "replaced": false,
+  "last": {},
+  "lastSteps": {
+    "ac0972e8-c18f-4bd3-9d62-6faae0e843cc": {
+      "paceSPerKm": 261,
+      "powerW": null,
+      "hrBpm": 168
+    }
+  }
 }

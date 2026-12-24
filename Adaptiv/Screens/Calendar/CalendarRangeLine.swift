@@ -17,7 +17,7 @@ struct CalendarRangeLine: View {
             Button {
                 show(nil)
             } label: {
-                Text(summary.title ?? " ")
+                Text(title)
                     .font(.dm(15, .medium))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(1)
@@ -36,6 +36,15 @@ struct CalendarRangeLine: View {
         }
         .padding(.horizontal, 22)
         .padding(.top, 2)
+    }
+
+    private var title: String {
+        if mode == .week, let date = summary.date, let view,
+            let week = try? CalendarMath.weekRange(date, weekStart: view.weekStart)
+        {
+            return CalendarText.longWeekRange(week.start, week.end)
+        }
+        return summary.title ?? " "
     }
 
     private var totals: String? {

@@ -94,6 +94,41 @@ extension View {
     }
 }
 
+/// Whether the clock at the top stands on the blue sky.
+@MainActor
+enum StatusBar {
+    fileprivate(set) static var isOnSky = false
+
+    static func set(onSky: Bool) {
+        guard isOnSky != onSky else { return }
+        isOnSky = onSky
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { update(window.rootViewController) }
+        }
+    }
+
+    private static func update(_ controller: UIViewController?) {
+        controller?.setNeedsStatusBarAppearanceUpdate()
+        controller?.children.forEach(update)
+    }
+}
+
+private struct OnSky: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { StatusBar.set(onSky: isOn) }
+            .onChange(of: isOn) { StatusBar.set(onSky: isOn) }
+            .onDisappear { StatusBar.set(onSky: false) }
+    }
+}
+
+extension View {
+    /// The top of this page is the sky or a picture, so the clock is white.
+    func topOnSky(_ isOn: Bool = true) -> some View { modifier(OnSky(isOn: isOn)) }
+}
+
 /// The system's navigation bar, where a page still has one, in the design's typeface.
 @MainActor
 enum NavigationBarLook {
@@ -113,6 +148,13 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     override open func viewDidLoad() {
         super.viewDidLoad()
         interactivePopGestureRecognizer?.delegate = self
+    }
+
+    // White on the sky, else by the light or dark mode.
+    override open var childForStatusBarStyle: UIViewController? { nil }
+
+    override open var preferredStatusBarStyle: UIStatusBarStyle {
+        StatusBar.isOnSky ? .lightContent : .default
     }
 
     public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {

@@ -13,6 +13,8 @@ struct MainTabView: View {
     @State private var coach = CoachModel()
     @State private var garmin = GarminModel()
     @Environment(\.scenePhase) private var scenePhase
+    /// The floating bar with the workout in progress above it.
+    @State private var barHeight: CGFloat = 70
 
     var body: some View {
         tabs
@@ -74,13 +76,18 @@ struct MainTabView: View {
     ) -> some View {
         NavigationStack(path: path) {
             content()
+                .roomForNavBar(barHeight)
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
+                        .roomForNavBar(route.hidesNavBar ? 0 : barHeight)
                 }
         }
         .toolbar(.hidden, for: .tabBar)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if path.wrappedValue.last?.hidesNavBar != true { FloatingNavBar() }
+        .overlay(alignment: .bottom) {
+            if path.wrappedValue.last?.hidesNavBar != true {
+                FloatingNavBar()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+            }
         }
     }
 
@@ -109,5 +116,14 @@ struct MainTabView: View {
     private func loadCoach() async {
         guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
         await coach.load(userId: userId, dependencies: dependencies, revision: changes.revision)
+    }
+}
+
+extension View {
+    /// Room at the bottom for what floats there. Inside the navigation stack, which passes no inset on.
+    fileprivate func roomForNavBar(_ height: CGFloat) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: height).allowsHitTesting(false)
+        }
     }
 }

@@ -73,7 +73,7 @@ struct LastNight: View {
                 Circle().fill(dot).frame(width: 7, height: 7)
                 Text(name).font(.dm(14)).foregroundStyle(Theme.skyText).lineLimit(1)
             }
-            Stat.line(text ?? "—", text == nil ? nil : unit, size: 25)
+            Stat.line(text ?? "—", text == nil ? nil : unit, size: 25).fixedSize()
         }
     }
 }

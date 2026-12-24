@@ -350,5 +350,23 @@
     "delete"
   ],
   "canStart": true,
-  "replaced": false
+  "replaced": false,
+  "last": {
+    "5914883f-5c17-467b-bbc6-be85ca65f072": {
+      "reps": 6,
+      "weight_kg": 80,
+      "date": "2026-12-16"
+    },
+    "fb3aa507-4df8-4232-aa99-1907ecd72d18": {
+      "reps": 6,
+      "weight_kg": 80,
+      "date": "2026-12-16"
+    },
+    "256d0659-5aef-4871-b982-ef10be2bf4fc": {
+      "reps": 6,
+      "weight_kg": 80,
+      "date": "2026-12-16"
+    }
+  },
+  "lastSteps": {}
 }

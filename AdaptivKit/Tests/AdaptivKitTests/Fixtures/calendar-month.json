@@ -20,7 +20,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "2b037699-b90c-4705-8261-fe9581dab448"
+      "sessionId": "2b037699-b90c-4705-8261-fe9581dab448",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -35,7 +36,8 @@
       "durationS": 4200,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "450c863c-ddb2-43d5-bd7a-8e0464b08b66"
+      "sessionId": "450c863c-ddb2-43d5-bd7a-8e0464b08b66",
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -50,7 +52,8 @@
       "durationS": 3300,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "milestone",
@@ -72,7 +75,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -87,7 +91,8 @@
       "durationS": 3900,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "55a7e37d-1622-4340-a55d-333dd165cebd"
+      "sessionId": "55a7e37d-1622-4340-a55d-333dd165cebd",
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -102,7 +107,8 @@
       "durationS": 2700,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "75f046d2-50eb-4765-9e7d-016ce96b01f6"
+      "sessionId": "75f046d2-50eb-4765-9e7d-016ce96b01f6",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -117,7 +123,8 @@
       "durationS": 8400,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "999f4bd6-1f0f-4882-8c45-728f9e55a025"
+      "sessionId": "999f4bd6-1f0f-4882-8c45-728f9e55a025",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -132,7 +139,8 @@
       "durationS": 5100,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "e895384d-0d80-43f2-92a8-5191f010301f"
+      "sessionId": "e895384d-0d80-43f2-92a8-5191f010301f",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -147,7 +155,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -162,7 +171,8 @@
       "durationS": 4200,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "06331ff6-4ab2-42a6-845e-7eac9219d686"
+      "sessionId": "06331ff6-4ab2-42a6-845e-7eac9219d686",
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -177,7 +187,8 @@
       "durationS": 3300,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "6c3634d4-b053-463f-86f8-73223f69743f"
+      "sessionId": "6c3634d4-b053-463f-86f8-73223f69743f",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -192,7 +203,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -207,7 +219,8 @@
       "durationS": 3900,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "3c0a6105-5484-4214-89c6-52060df57bed"
+      "sessionId": "3c0a6105-5484-4214-89c6-52060df57bed",
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -222,7 +235,8 @@
       "durationS": 3000,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "5b987ea4-9516-4af4-b28e-702e478a2d16"
+      "sessionId": "5b987ea4-9516-4af4-b28e-702e478a2d16",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -237,7 +251,8 @@
       "durationS": 8700,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "0bc9b268-3b1a-4316-9f80-e85620c59db3"
+      "sessionId": "0bc9b268-3b1a-4316-9f80-e85620c59db3",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -252,7 +267,8 @@
       "durationS": 5100,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "6274425b-60c0-49f5-8407-ec420e5c5f5d"
+      "sessionId": "6274425b-60c0-49f5-8407-ec420e5c5f5d",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -267,7 +283,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "74ab8f40-0a23-4f2a-8c8a-71018011f239"
+      "sessionId": "74ab8f40-0a23-4f2a-8c8a-71018011f239",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -282,7 +299,8 @@
       "durationS": 4500,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "58074c76-a5a6-4315-afe0-3f050281587f"
+      "sessionId": "58074c76-a5a6-4315-afe0-3f050281587f",
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -297,7 +315,8 @@
       "durationS": 3300,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "f7ac313f-9c01-4fd4-baa1-f5c3cc954c35"
+      "sessionId": "f7ac313f-9c01-4fd4-baa1-f5c3cc954c35",
+      "detail": "8 km"
     },
     {
       "type": "session",
@@ -319,7 +338,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "f5600ae0-038c-43db-8cba-a289f1677f51"
+      "sessionId": "f5600ae0-038c-43db-8cba-a289f1677f51",
+      "detail": "8 km"
     },
     {
       "type": "session",
@@ -341,7 +361,8 @@
       "durationS": 3900,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "3809f7b8-e8fd-4da8-8292-48e8576b3bf6"
+      "sessionId": "3809f7b8-e8fd-4da8-8292-48e8576b3bf6",
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -356,7 +377,8 @@
       "durationS": 3000,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "368e49dd-fb02-409a-ba30-a607ca899bcf"
+      "sessionId": "368e49dd-fb02-409a-ba30-a607ca899bcf",
+      "detail": "8 km"
     },
     {
       "type": "session",
@@ -378,7 +400,8 @@
       "durationS": null,
       "adhoc": true,
       "replaced": false,
-      "sessionId": "5eed0000-0000-4000-8000-000000000042"
+      "sessionId": "5eed0000-0000-4000-8000-000000000042",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -393,7 +416,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "5eed0000-0000-4000-8000-000000000040"
+      "sessionId": "5eed0000-0000-4000-8000-000000000040",
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -408,7 +432,8 @@
       "durationS": 6600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "57054929-cc80-4b31-8909-8f938012d411"
+      "sessionId": "57054929-cc80-4b31-8909-8f938012d411",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -423,7 +448,8 @@
       "durationS": 2400,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "5eed0000-0000-4000-8000-000000000041"
+      "sessionId": "5eed0000-0000-4000-8000-000000000041",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -438,7 +464,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "15316bba-1fe5-4c46-b29c-7600d3c45357"
+      "sessionId": "15316bba-1fe5-4c46-b29c-7600d3c45357",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -453,7 +480,8 @@
       "durationS": 1800,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -468,7 +496,8 @@
       "durationS": 4500,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -483,7 +512,8 @@
       "durationS": 3300,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -498,7 +528,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -513,7 +544,8 @@
       "durationS": 4200,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -528,7 +560,8 @@
       "durationS": 3000,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -543,7 +576,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -558,7 +592,8 @@
       "durationS": 9000,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -573,7 +608,8 @@
       "durationS": 2400,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -588,7 +624,8 @@
       "durationS": 5100,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -603,7 +640,8 @@
       "durationS": 1800,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -618,7 +656,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -633,7 +672,8 @@
       "durationS": null,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -648,7 +688,8 @@
       "durationS": 4500,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -663,7 +704,8 @@
       "durationS": 3300,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -678,7 +720,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -693,7 +736,8 @@
       "durationS": 4200,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -708,7 +752,8 @@
       "durationS": 3000,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -723,7 +768,8 @@
       "durationS": 9000,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -738,7 +784,8 @@
       "durationS": 5100,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     }
   ],
   "activeSessionId": null,
@@ -2284,5 +2331,530 @@
       "sport": "lap_swimming",
       "garmin": true
     }
+  },
+  "training": {
+    "from": "2026-06-29",
+    "to": "2026-12-22",
+    "days": [
+      {
+        "date": "2026-06-29",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-06-30",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-07-01",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-07-02",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-07-04",
+        "doneS": 7800
+      },
+      {
+        "date": "2026-07-05",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-07-06",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-07-08",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-07-09",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-07-11",
+        "doneS": 7800
+      },
+      {
+        "date": "2026-07-12",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-07-13",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-07-14",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-07-15",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-07-16",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-07-18",
+        "doneS": 7800
+      },
+      {
+        "date": "2026-07-19",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-07-20",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-07-22",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-07-25",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-07-26",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-07-27",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-07-28",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-07-29",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-07-30",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-08-01",
+        "doneS": 5400
+      },
+      {
+        "date": "2026-08-02",
+        "doneS": 5400
+      },
+      {
+        "date": "2026-08-03",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-08-05",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-08-06",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-08-08",
+        "doneS": 5400
+      },
+      {
+        "date": "2026-08-09",
+        "doneS": 3000
+      },
+      {
+        "date": "2026-08-10",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-08-11",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-08-12",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-08-15",
+        "doneS": 3000
+      },
+      {
+        "date": "2026-08-16",
+        "doneS": 2100
+      },
+      {
+        "date": "2026-08-17",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-08-22",
+        "doneS": 3000
+      },
+      {
+        "date": "2026-08-23",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-08-24",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-08-27",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-08-29",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-08-30",
+        "doneS": 3000
+      },
+      {
+        "date": "2026-08-31",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-09-01",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-09-02",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-09-03",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-09-05",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-09-07",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-09-08",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-09-09",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-09-10",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-09-12",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-09-13",
+        "doneS": 2100
+      },
+      {
+        "date": "2026-09-14",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-09-15",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-09-16",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-09-17",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-09-19",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-09-20",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-09-21",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-09-23",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-09-24",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-09-26",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-09-27",
+        "doneS": 3000
+      },
+      {
+        "date": "2026-09-28",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-09-30",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-10-03",
+        "doneS": 5400
+      },
+      {
+        "date": "2026-10-04",
+        "doneS": 5400
+      },
+      {
+        "date": "2026-10-05",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-10-06",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-10-07",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-10-10",
+        "doneS": 5400
+      },
+      {
+        "date": "2026-10-11",
+        "doneS": 5400
+      },
+      {
+        "date": "2026-10-12",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-10-13",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-10-14",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-10-16",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-10-18",
+        "doneS": 2100
+      },
+      {
+        "date": "2026-10-19",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-10-20",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-10-21",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-10-24",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-10-25",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-10-26",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-10-27",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-10-28",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-10-29",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-10-31",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-11-01",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-11-02",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-11-04",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-11-05",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-11-06",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-11-07",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-11-08",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-11-09",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-11-10",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-11-12",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-11-14",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-11-15",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-11-16",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-11-17",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-11-19",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-11-21",
+        "doneS": 3000
+      },
+      {
+        "date": "2026-11-22",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-11-23",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-11-24",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-11-25",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-11-26",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-11-28",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-11-29",
+        "doneS": 3000
+      },
+      {
+        "date": "2026-11-30",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-12-01",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-12-02",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-12-03",
+        "doneS": 1800
+      },
+      {
+        "date": "2026-12-05",
+        "doneS": 5400
+      },
+      {
+        "date": "2026-12-06",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-12-07",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-12-08",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-12-09",
+        "doneS": 2400
+      },
+      {
+        "date": "2026-12-12",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-12-14",
+        "doneS": 3600
+      },
+      {
+        "date": "2026-12-16",
+        "doneS": 4500
+      },
+      {
+        "date": "2026-12-19",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-12-20",
+        "doneS": 4200
+      },
+      {
+        "date": "2026-12-21",
+        "doneS": 2700
+      },
+      {
+        "date": "2026-12-22",
+        "doneS": 1800
+      }
+    ],
+    "daysPerWeek": 4.8,
+    "weeksInARow": 16,
+    "goalDays": 4
   }
 }

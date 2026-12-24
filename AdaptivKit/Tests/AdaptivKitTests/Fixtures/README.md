@@ -84,3 +84,6 @@ hours), each with the texts of `lib/widget/render.tsx` and the arcs of `lib/widg
 2026-12-23 by a Node 24 script that bundles those files with rolldown; make it again when that code changes.
 
 `usage.json` is written by hand after `GET /v1/usage` in `docs/api.md`.
+
+The fields the redesign added (A8.0) were **put in by hand** into the recorded answers, with made-up values: `detail`,
+`training`, `plannedDurationS`, `last`, `build`, `thisWeek`, `insights` and `lastSteps`. The next recording replaces them.

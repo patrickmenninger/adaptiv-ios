@@ -20,7 +20,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": "15316bba-1fe5-4c46-b29c-7600d3c45357"
+      "sessionId": "15316bba-1fe5-4c46-b29c-7600d3c45357",
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -35,7 +36,8 @@
       "durationS": 1800,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -50,7 +52,8 @@
       "durationS": 4500,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -65,7 +68,8 @@
       "durationS": 3300,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -80,7 +84,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -95,7 +100,8 @@
       "durationS": 4200,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -110,7 +116,8 @@
       "durationS": 3000,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -125,7 +132,8 @@
       "durationS": 3600,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "18 sets"
     },
     {
       "type": "planned",
@@ -140,7 +148,8 @@
       "durationS": 9000,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -155,7 +164,8 @@
       "durationS": 2400,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -170,7 +180,8 @@
       "durationS": 5100,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     },
     {
       "type": "planned",
@@ -185,7 +196,8 @@
       "durationS": 1800,
       "adhoc": false,
       "replaced": false,
-      "sessionId": null
+      "sessionId": null,
+      "detail": "8 km"
     }
   ],
   "activeSessionId": null,
@@ -221,5 +233,6 @@
       "sport": "lap_swimming",
       "garmin": true
     }
-  }
+  },
+  "training": null
 }

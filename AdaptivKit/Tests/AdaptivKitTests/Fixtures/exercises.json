@@ -17,7 +17,12 @@
         "glutes",
         "hamstrings",
         "lower_back"
-      ]
+      ],
+      "last": {
+        "reps": 5,
+        "weight_kg": 105,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "b171c19e-334a-4025-bef4-665af9ded74a",
@@ -35,7 +40,12 @@
         "biceps",
         "lats",
         "shoulders"
-      ]
+      ],
+      "last": {
+        "reps": 8,
+        "weight_kg": 70,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "8ed8c354-b763-4f60-a97d-88e1d788187a",
@@ -52,7 +62,12 @@
       "secondary_muscles": [
         "shoulders",
         "triceps"
-      ]
+      ],
+      "last": {
+        "reps": 6,
+        "weight_kg": 80,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "18984364-1ba3-4c47-914f-c9eb293eadfd",
@@ -68,7 +83,12 @@
       ],
       "secondary_muscles": [
         "triceps"
-      ]
+      ],
+      "last": {
+        "reps": 8,
+        "weight_kg": 24,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "b0f2edc7-70c2-40cf-8ddf-d51d159fe4a4",
@@ -82,7 +102,12 @@
       "primary_muscles": [
         "biceps"
       ],
-      "secondary_muscles": []
+      "secondary_muscles": [],
+      "last": {
+        "reps": 10,
+        "weight_kg": 14,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "32200033-f318-45d9-8d66-c6f012cb57ba",
@@ -100,7 +125,12 @@
         "calves",
         "glutes",
         "hamstrings"
-      ]
+      ],
+      "last": {
+        "reps": 10,
+        "weight_kg": 160,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "5eed0000-0000-4000-8000-000000000002",
@@ -112,7 +142,8 @@
       "archived": true,
       "fromCatalog": false,
       "primary_muscles": null,
-      "secondary_muscles": null
+      "secondary_muscles": null,
+      "last": null
     },
     {
       "id": "5eed0000-0000-4000-8000-000000000001",
@@ -124,7 +155,8 @@
       "archived": true,
       "fromCatalog": false,
       "primary_muscles": null,
-      "secondary_muscles": null
+      "secondary_muscles": null,
+      "last": null
     },
     {
       "id": "5f2a6f89-688d-41e5-bf84-1e95491fb0ee",
@@ -141,7 +173,12 @@
       "secondary_muscles": [
         "biceps",
         "middle_back"
-      ]
+      ],
+      "last": {
+        "reps": 9,
+        "weight_kg": null,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "eaa64cfb-d8f8-4b78-8981-72d489d9db21",
@@ -159,7 +196,12 @@
         "calves",
         "glutes",
         "lower_back"
-      ]
+      ],
+      "last": {
+        "reps": 8,
+        "weight_kg": 95,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "8a23fac0-b2a1-4a55-b5dc-1c06fe90a639",
@@ -173,7 +215,12 @@
       "primary_muscles": [
         "calves"
       ],
-      "secondary_muscles": []
+      "secondary_muscles": [],
+      "last": {
+        "reps": 12,
+        "weight_kg": 60,
+        "date": "2026-12-16"
+      }
     },
     {
       "id": "0b56b0dd-f205-4f9f-a548-6f9dbe1d21f4",
@@ -187,7 +234,12 @@
       "primary_muscles": [
         "triceps"
       ],
-      "secondary_muscles": []
+      "secondary_muscles": [],
+      "last": {
+        "reps": 12,
+        "weight_kg": 30,
+        "date": "2026-12-16"
+      }
     }
   ]
 }

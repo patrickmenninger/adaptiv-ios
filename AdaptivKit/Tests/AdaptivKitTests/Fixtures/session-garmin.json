@@ -110,5 +110,10 @@
   "reps": {
     "status": "none"
   },
-  "newRecords": []
+  "newRecords": [],
+  "insights": {
+    "efforts": [],
+    "weeks": [],
+    "best": []
+  }
 }
