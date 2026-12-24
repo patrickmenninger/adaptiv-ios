@@ -66,7 +66,7 @@ struct SettingsFieldPopup: View {
 }
 
 /// The card of a popup where one of a few is picked.
-struct SettingsChoicePopup<Value: Hashable>: View {
+struct SettingsChoicePopup<Value: Hashable & Sendable>: View {
     let edit: SettingsEdit
     let options: [(value: Value, title: String)]
     let selected: Value

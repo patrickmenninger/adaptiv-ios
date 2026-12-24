@@ -31,7 +31,7 @@ struct UnitsPage: View {
         .refreshesSettings()
     }
 
-    private func row<Unit: Hashable>(
+    private func row<Unit: Hashable & Sendable>(
         _ title: String, _ field: SettingsField, identifier: String, options: [(value: Unit, title: String)],
         selected: Unit, change: @escaping (Unit) -> (inout SettingsFields) -> Void
     ) -> some View {
