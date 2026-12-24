@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 /** The first match wins. Anything else in the app is covered by the smoke tests. */
 export const AREAS = [
+  [/^Adaptiv\/Screens\/Home\//, "HomeUITests"],
   [/^Adaptiv\/Screens\/Calendar\//, "CalendarUITests"],
   [/^Adaptiv\/Screens\/(Workout|FinishedWorkout)\//, "WorkoutUITests"],
   [/^Adaptiv\/Screens\/(Builder|Exercises|Templates|Library)\//, "LibraryUITests"],

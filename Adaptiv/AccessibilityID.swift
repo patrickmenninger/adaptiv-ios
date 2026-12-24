@@ -5,6 +5,8 @@ enum AccessibilityID {
     static let signInButton = "signIn.button"
     static let signInError = "signIn.error"
 
+    static let homeNotices = "home.notices"
+    static let homeGoal = "home.goal"
     static let tabHome = "tab.home"
     static let tabCalendar = "tab.calendar"
     static let tabWorkouts = "tab.workouts"

@@ -256,4 +256,36 @@ public struct GoalViewData: Sendable, Equatable, Decodable {
     public let startState: StartState?
     public let showPlanRequest: Bool
     public let plan: Plan?
+    /// Every week up to the goal; nil without a target date, or from a server that does not send it yet.
+    public let build: Build?
+    public let thisWeek: WeekTime?
+
+    /// Planned and done time, calculated by the server.
+    public struct WeekTime: Sendable, Equatable, Decodable {
+        public let plannedS: Double
+        public let doneS: Double
+    }
+
+    public struct Build: Sendable, Equatable, Decodable {
+        public enum Kind: String, Hashable, Sendable {
+            case phase, month
+        }
+
+        public struct Week: Sendable, Equatable, Decodable {
+            public let weekStart: CalendarDate
+            public let state: ServerValue<HomeGoal.Phases.Week.State>
+            /// Nil: not planned yet.
+            public let plannedS: Double?
+            public let doneS: Double
+        }
+
+        public struct Group: Sendable, Equatable, Decodable {
+            public let key: String
+            public let label: String
+            public let weeks: [Week]
+        }
+
+        public let kind: ServerValue<Kind>
+        public let groups: [Group]
+    }
 }

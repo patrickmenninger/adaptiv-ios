@@ -1,41 +1,94 @@
 import AdaptivKit
 import SwiftUI
 
-/// The loaded page. Each section copes with its own missing data.
+/// What is on the card: today's workouts, the week and the way to the goal.
 struct HomeContent: View {
     let view: HomeViewData
     let isFromAnotherDay: Bool
     let error: UserFacingError?
-    let reviewItems: [GarminReviewViewData.Item]
-    let openReview: () -> Void
     let retry: () -> Void
-    let running: UUID?
-    let startWorkout: () -> Void
+    let showGoal: () -> Void
+    @Environment(AppNavigator.self) private var navigator
+    @Environment(CoachModel.self) private var coach
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            HomeHeader(summary: HomeHeaderSummary(view, now: Date()))
+        VStack(alignment: .leading, spacing: 0) {
             if let error {
                 savedNotice(error)
             }
-            RecoverySection(summary: RecoverySummary(view))
-            if let notice = view.keyNotice {
-                KeyNoticeRow(notice: notice, today: view.today)
-            }
-            TodaySection(
-                summary: TodaySummary(view),
-                // A copy from an earlier day is named by its date, not presented as today.
-                title: isFromAnotherDay
-                    ? DateText.formatCalendarDate(view.today.description, style: .weekday) : "Today",
-                running: running, start: startWorkout)
-            if !reviewItems.isEmpty {
-                ReviewRow(items: reviewItems, unit: view.distanceUnit, open: openReview)
-            }
-            CoachPendingRow()
+            today
+            Hairline()
             WeekSection(summary: WeekSummary(view))
-            GoalSection(
-                goal: view.goal.map { GoalSummary($0, today: view.today) }, otherGoals: view.otherGoals)
+                .padding(.top, 20)
+            goal
         }
+    }
+
+    @ViewBuilder private var today: some View {
+        let rows = TodaySummary(view).rows
+        if rows.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("No workouts planned today").font(.dm(17, .medium)).foregroundStyle(Theme.foreground)
+                Button("Plan a workout") { navigator.open(.newWorkout(nil)) }
+                    .font(.dm(15, .semibold))
+                    .foregroundStyle(Theme.structureText)
+                    .frame(minHeight: 44)
+            }
+            .padding(.vertical, 12)
+        } else {
+            ForEach(rows) { row in
+                if row.id != rows.first?.id { Hairline() }
+                NavigationLink(value: row.sessionId.map(AppRoute.session) ?? AppRoute.workout(row.id)) {
+                    WorkoutRow(row: row)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(row.accessibilityLabel)
+                .accessibilityIdentifier(AccessibilityID.todayRow(row.id.uuidString.lowercased()))
+                if let change = coach.pendingChange(for: row.id) {
+                    suggestion(change)
+                }
+            }
+        }
+    }
+
+    /// The change the coach suggests for a workout, under it.
+    private func suggestion(_ change: CoachViewData.ProposalRow) -> some View {
+        Button {
+            navigator.open(.coachProposal(change.id))
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Your coach suggests a change").font(.dm(15, .semibold)).foregroundStyle(Theme.structureText)
+                Text(change.rationale).font(.dm(13)).foregroundStyle(Theme.muted).lineLimit(2)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, 94)
+        .padding(.bottom, 14)
+    }
+
+    @ViewBuilder private var goal: some View {
+        Button {
+            if view.goal == nil { navigator.open(.newGoal) } else { showGoal() }
+        } label: {
+            Text(goalText)
+                .font(.dm(15, .medium))
+                .foregroundStyle(Theme.structureText)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 10)
+        .accessibilityIdentifier(AccessibilityID.homeGoal)
+    }
+
+    private var goalText: String {
+        guard let goal = view.goal else { return "Set a goal" }
+        let summary = GoalSummary(goal, today: view.today)
+        guard let days = summary.days, (goal.progress.daysToTarget ?? 0) >= 0 else { return summary.name }
+        return "\(summary.name), \(days) \(days == "1" ? "day" : "days")"
     }
 
     private func savedNotice(_ error: UserFacingError) -> some View {
@@ -47,7 +100,7 @@ struct HomeContent: View {
                     : "Showing saved data. \(error.message)")
             if error.isRetryable {
                 Button("Try again", action: retry)
-                    .font(.app(.subheadline, .medium))
+                    .font(.dm(15, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -56,113 +109,63 @@ struct HomeContent: View {
     }
 }
 
-struct HomeHeader: View {
-    let summary: HomeHeaderSummary
-    @Environment(AppNavigator.self) private var navigator
-    @ScaledMetric private var initialSize: CGFloat = 36
+/// "This week": workouts done against planned, per sport.
+struct WeekSection: View {
+    let summary: WeekSummary
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Button {
-                    navigator.open(.calendar)
-                } label: {
-                    Text(summary.date)
-                        .font(.app(.caption, .bold))
-                        .tracking(0.8)
-                        .foregroundStyle(Theme.muted2)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens the calendar")
-                Spacer()
-                if let initial = summary.initial {
-                    Text(initial)
-                        .font(.app(.footnote, .heavy))
-                        .foregroundStyle(.white)
-                        .frame(width: initialSize, height: initialSize)
-                        .background(Theme.structure, in: Circle())
-                        .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 16) {
+            SectionTitle(title: "This week", detail: "done / planned")
+            // Not a lazy grid: its rows would be missing for VoiceOver until they are scrolled near.
+            Grid(alignment: .topLeading, horizontalSpacing: 20, verticalSpacing: 20) {
+                ForEach(Array(stride(from: 0, to: summary.rows.count, by: columns)), id: \.self) { start in
+                    GridRow {
+                        ForEach(summary.rows[start..<min(start + columns, summary.rows.count)]) { row in
+                            NavigationLink(value: AppRoute.history) { sport(row) }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(row.accessibilityLabel)
+                        }
+                    }
                 }
             }
-            Text(summary.title)
-                .font(.app(.title, .heavy))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
         }
+    }
+
+    private var columns: Int { typeSize.isAccessibilitySize ? 1 : 2 }
+
+    private func sport(_ row: WeekSummary.Row) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Circle().fill(WorkoutStyle.color(row.id)).frame(width: 7, height: 7)
+                Text(row.label).font(.dm(15, .semibold))
+                Spacer(minLength: 4)
+                Text("\(row.done)\(Text(" / \(row.planned)").font(.dm(15)).foregroundStyle(Theme.muted))")
+                    .font(.dm(15, .semibold))
+            }
+            .foregroundStyle(Theme.foreground)
+            ProgressBar(
+                fraction: row.planned == 0 ? (row.done > 0 ? 1 : 0) : Double(row.done) / Double(row.planned),
+                color: WorkoutStyle.color(row.id))
+        }
+        .contentShape(Rectangle())
     }
 }
 
-/// The Garmin key warning, until it is dismissed for today.
-struct KeyNoticeRow: View {
-    let notice: KeyNotice
-    let today: CalendarDate
-    @Environment(AppNavigator.self) private var navigator
-    @AppStorage(KeyNoticeDismissal.defaultsKey) private var dismissedOn = ""
+struct ProgressBar: View {
+    let fraction: Double
+    let color: Color
 
     var body: some View {
-        if dismissedOn != today.description {
-            row
-        }
-    }
-
-    private var color: Color {
-        notice.state.value == .soon ? Theme.warn : Theme.danger
-    }
-
-    private var row: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        return HStack(spacing: 8) {
-            Image(systemName: "bolt")
-                .foregroundStyle(color)
-                .accessibilityHidden(true)
-            Text(notice.message)
-                .font(.app(.footnote))
-                .foregroundStyle(Theme.foreground)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Fix") { navigator.open(.integrations) }
-                .font(.app(.footnote, .semibold))
-                .underline()
-                .foregroundStyle(color)
-                .frame(minWidth: 44, minHeight: 44)
-            Button {
-                dismissedOn = today.description
-            } label: {
-                Image(systemName: "xmark")
-                    .foregroundStyle(Theme.muted)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+        Capsule()
+            .fill(Theme.soft2)
+            .frame(height: 5)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule()
+                        .fill(color)
+                        .frame(width: proxy.size.width * min(max(fraction, 0), 1))
+                }
             }
-            .accessibilityLabel("Dismiss for today")
-            .accessibilityIdentifier(AccessibilityID.keyNoticeDismiss)
-        }
-        .buttonStyle(.plain)
-        .padding(.leading, 12)
-        .padding(.trailing, 4)
-        .background(Theme.soft, in: shape)
-        .overlay(shape.strokeBorder(color.opacity(0.45), lineWidth: 1))
-    }
-}
-
-/// The heading of a section with what sits on its right.
-struct SectionHeading<Trailing: View>: View {
-    let title: String
-    @ViewBuilder let trailing: () -> Trailing
-    @Environment(\.dynamicTypeSize) var typeSize
-
-    var body: some View {
-        let layout =
-            typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        layout {
-            Text(title)
-                .font(.app(.title2, .heavy))
-                .foregroundStyle(Theme.foreground)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            trailing()
-        }
     }
 }

@@ -3,6 +3,34 @@ import XCTest
 // One class per area: each screen opens and shows its content. Which class runs on a push is decided in
 // scripts/ui-tests-for.mjs; a class that is not named there runs only in the full run.
 
+final class HomeUITests: UITestCase {
+    func testRecoveryAndGoal() throws {
+        try launch()
+        let title = app.staticTexts["Today"]
+        require(title, "Home")
+        pull(from: title, to: 0.85)
+        require(app.staticTexts["Body Battery"], "the graphs")
+        snap("11-recovery")
+        pull(from: title, to: 0.2)
+        tap(app.buttons[AccessibilityID.homeGoal], "the goal")
+        require(app.buttons["goal.close"], "the goal's page")
+        snap("12-goal")
+    }
+
+    private func pull(from element: XCUIElement, to height: CGFloat) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: height)),
+            withVelocity: .default, thenHoldForDuration: 0.1)
+    }
+
+    func testNotices() throws {
+        try launch()
+        tap(app.buttons[AccessibilityID.homeNotices], "the bell")
+        require(app.buttons["popup.close"], "the notices")
+        snap("13-notices")
+    }
+}
+
 final class CalendarUITests: UITestCase {
     func testWeek() throws {
         try show("calendar", "Week", as: "10-calendar-week")

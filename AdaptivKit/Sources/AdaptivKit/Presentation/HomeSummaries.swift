@@ -36,6 +36,8 @@ public enum RecoverySummary: Sendable, Equatable {
         public let delta: String?
         public let deltaIsUp: Bool
         public let hrv: String?
+        /// Under Garmin's balanced range.
+        public let hrvIsLow: Bool
         public let restingHeartRate: String?
         /// Names Garmin's values as Garmin's and the comparison as calculated.
         public let accessibilityLabel: String
@@ -68,7 +70,9 @@ public enum RecoverySummary: Sendable, Equatable {
         let asleep = (night?.sleep?.totalS ?? card.sleepDurationS).map(HomeText.hoursMinutes)
         let deltaS = night?.sleep?.deltaS
         let delta = deltaS.map(HomeText.deltaSeconds)
-        let hrv = ((night?.series.hrv.last ?? nil) ?? card.hrvMs).map { JSNumber.string(JSNumber.round($0)) }
+        let hrvMs = (night?.series.hrv.last ?? nil) ?? card.hrvMs
+        let hrv = hrvMs.map { JSNumber.string(JSNumber.round($0)) }
+        let hrvIsLow = hrvMs.flatMap { value in night?.hrvBaseline.map { value < $0.low } } ?? false
         let rhr = (night?.series.rhr.last ?? nil).map { JSNumber.string(JSNumber.round($0)) }
 
         var spoken: [String] = []
@@ -78,7 +82,7 @@ public enum RecoverySummary: Sendable, Equatable {
             spoken.append("Garmin sleep score: no data")
         }
         spoken.append(asleep.map { "\($0) asleep (Garmin)" } ?? "time asleep: no data")
-        spoken.append(hrv.map { "HRV \($0) ms (Garmin)" } ?? "HRV: no data")
+        spoken.append(hrv.map { "HRV \($0) ms\(hrvIsLow ? ", low" : "") (Garmin)" } ?? "HRV: no data")
         spoken.append(rhr.map { "resting heart rate \($0) bpm (Garmin)" } ?? "resting heart rate: no data")
         if let delta { spoken.append("\(delta) compared with your previous 7 nights (calculated)") }
 
@@ -91,6 +95,7 @@ public enum RecoverySummary: Sendable, Equatable {
             delta: delta,
             deltaIsUp: (deltaS ?? 0) > 0,
             hrv: hrv,
+            hrvIsLow: hrvIsLow,
             restingHeartRate: rhr,
             accessibilityLabel: spoken.joined(separator: ". ") + ". Open recovery.")
     }
@@ -151,7 +156,7 @@ public struct TodayRowSummary: Sendable, Equatable, Identifiable {
             exerciseCount: workout.exerciseCount, plannedDistanceM: workout.plannedDistanceM, unit: distanceUnit
         ).filter { live || $0 != plannedText }
         let detailText = names ?? meta.joined(separator: " · ")
-        detail = detailText.isEmpty ? nil : detailText
+        detail = workout.detail ?? (detailText.isEmpty ? nil : detailText)
         isUnplanned = workout.adhoc
         planned = plannedText
         status = HomeText.statusLabel(workout.status.rawValue, replaced: workout.replaced)
@@ -204,6 +209,8 @@ public struct TodaySummary: Sendable, Equatable {
     }
 
     public let countText: String
+    /// "1 of 2 done"; nil without workouts.
+    public let doneText: String?
     public let rows: [TodayRowSummary]
     /// The coach note that belongs to no single workout.
     public let generalNote: GeneralNote?
@@ -213,6 +220,9 @@ public struct TodaySummary: Sendable, Equatable {
         let underway = view.underway ?? view.todays.filter { $0.status.value == .inProgress }.count
         countText = HomeText.todayCount(
             total: view.todays.count, unplanned: view.todays.filter(\.adhoc).count, underway: underway)
+        let counted = view.todays.filter { !$0.replaced }
+        let done = counted.filter { $0.status.value == .completed || $0.status.value == .incomplete }.count
+        doneText = counted.isEmpty ? nil : "\(done) of \(counted.count) done"
         rows = view.todays.map {
             TodayRowSummary($0, distanceUnit: view.distanceUnit, timeZone: view.timezone)
         }
@@ -237,6 +247,9 @@ public struct WeekSummary: Sendable, Equatable {
         /// 0...1 of the bar.
         public let ratio: Double
         public let accessibilityLabel: String
+        /// Workouts.
+        public let done: Int
+        public let planned: Int
     }
 
     /// "21–27 Dec"; nil outside the calendar's years.
@@ -258,7 +271,8 @@ public struct WeekSummary: Sendable, Equatable {
             Row(
                 id: "strength", label: "Lifting", value: "\(strength.done)", detail: "/ \(strength.planned)",
                 ratio: Self.ratio(Double(strength.done), Double(strength.planned)),
-                accessibilityLabel: "Lifting: \(strength.done) of \(strength.planned) planned workouts done"),
+                accessibilityLabel: "Lifting: \(strength.done) of \(strength.planned) planned workouts done",
+                done: strength.done, planned: strength.planned),
         ]
     }
 
@@ -276,15 +290,16 @@ public struct WeekSummary: Sendable, Equatable {
                 id: sport, label: label, value: pair.done, detail: "/ \(pair.planned) \(pair.unit)",
                 ratio: ratio(done, planned),
                 accessibilityLabel:
-                    "\(label): \(pair.done) of \(pair.planned) \(pair.unit) planned, \(volume.done) of \(volume.planned) workouts done"
-            )
+                    "\(label): \(pair.done) of \(pair.planned) \(pair.unit) planned, \(volume.done) of \(volume.planned) workouts done",
+                done: volume.done, planned: volume.planned)
         }
         let shown = HomeText.volumeDistance(volume.distanceM, sport: sport, unit).map { "\($0.value) \($0.unit)" }
         return Row(
             id: sport, label: label, value: shown ?? "—", detail: "\(volume.done)/\(volume.planned)",
             ratio: ratio(Double(volume.done), Double(volume.planned)),
             accessibilityLabel:
-                "\(label): \(shown.map { "\($0), " } ?? "")\(volume.done) of \(volume.planned) planned done")
+                "\(label): \(shown.map { "\($0), " } ?? "")\(volume.done) of \(volume.planned) planned done",
+            done: volume.done, planned: volume.planned)
     }
 }
 

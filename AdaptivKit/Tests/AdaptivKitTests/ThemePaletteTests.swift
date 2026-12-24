@@ -14,16 +14,17 @@ private func contrast(_ a: ThemeValue, _ b: ThemeValue) -> Double {
 }
 
 struct ThemePaletteTests {
-    @Test(arguments: [\ThemeToken.dark, \ThemeToken.light])
-    func textCanBeRead(mode: KeyPath<ThemeToken, ThemeValue> & Sendable) {
+    @Test(arguments: [true, false])
+    func textCanBeRead(isDark: Bool) {
+        func value(_ token: ThemeToken) -> ThemeValue { isDark ? token.dark : token.light }
         for text in [ThemeToken.text, .muted, .structureText, .danger, .warn, .good] {
             for ground in [ThemeToken.bg, .sheet] {
-                #expect(contrast(text[keyPath: mode], ground[keyPath: mode]) >= 4.5, "\(text) on \(ground)")
+                #expect(contrast(value(text), value(ground)) >= 4.5, "\(text) on \(ground)")
             }
         }
-        #expect(contrast(ThemeToken.onPrimary[keyPath: mode], ThemeToken.primary[keyPath: mode]) >= 4.5)
-        #expect(contrast(ThemeToken.structureText[keyPath: mode], ThemeToken.pill[keyPath: mode]) >= 4.5)
-        #expect(contrast(ThemeToken.skyText[keyPath: mode], ThemeToken.skyTop[keyPath: mode]) >= 4.5)
+        #expect(contrast(value(.onPrimary), value(.primary)) >= 4.5)
+        #expect(contrast(value(.structureText), value(.pill)) >= 4.5)
+        #expect(contrast(value(.skyText), value(.skyTop)) >= 4.5)
     }
 
     @Test(arguments: [ThemeToken.cLift, .cRun, .cSwim, .cBike])

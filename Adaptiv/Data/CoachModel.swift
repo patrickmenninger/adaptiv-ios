@@ -19,6 +19,11 @@ final class CoachModel {
     /// Zero also while nothing is known, when nothing is shown either.
     var pendingCount: Int { state.content?.value.pending.count ?? 0 }
 
+    /// The change that waits for a decision about one planned workout.
+    func pendingChange(for workout: UUID) -> CoachViewData.ProposalRow? {
+        state.content?.value.pending.first { $0.targetPlannedWorkoutId == workout }
+    }
+
     func load(userId: String, dependencies: AppDependencies, revision: Int, force: Bool = false) async {
         if userId != self.userId {
             state.reset()

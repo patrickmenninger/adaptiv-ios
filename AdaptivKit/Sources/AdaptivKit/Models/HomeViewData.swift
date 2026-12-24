@@ -187,6 +187,8 @@ public struct HomeWorkout: Sendable, Equatable, Identifiable, Decodable {
     public let startedAt: Instant?
     public let exercisesDone: Progress?
     public let strip: [StripPart]?
+    /// "18 sets" or "4 × 8 min at 235 W", written by the server.
+    public let detail: String?
 }
 
 public struct ReplaceableWorkout: Sendable, Equatable, Identifiable, Decodable {
