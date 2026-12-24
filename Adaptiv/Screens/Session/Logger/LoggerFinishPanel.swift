@@ -34,7 +34,9 @@ struct LoggerFinishPanel: View {
     }
 
     @ViewBuilder private var confirmation: some View {
-        Text(prompt).font(.dm(15)).foregroundStyle(Theme.muted)
+        // The title asks already.
+        let rest = prompt.replacingOccurrences(of: "Finish this workout?", with: "").trimmingCharacters(in: .whitespaces)
+        if !rest.isEmpty { Text(rest).font(.dm(15)).foregroundStyle(Theme.muted) }
         Button(isSending ? "Finishing…" : "Finish workout", action: finish)
             .buttonStyle(.pill(.large))
             .accessibilityIdentifier(AccessibilityID.loggerConfirmFinish)

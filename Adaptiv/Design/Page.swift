@@ -98,24 +98,31 @@ extension View {
 /// Whether the clock at the top stands on the blue sky.
 @MainActor
 enum StatusBar {
-    fileprivate(set) static var isOnSky = false
+    /// The pages on the sky that are showing. One page appears before the other is gone.
+    private static var pages: Set<UUID> = []
 
-    static func set(onSky: Bool) {
-        guard isOnSky != onSky else { return }
-        isOnSky = onSky
+    static func set(_ page: UUID, onSky: Bool) {
+        let before = pages.isEmpty
+        if onSky { pages.insert(page) } else { pages.remove(page) }
+        guard pages.isEmpty != before else { return }
         // SwiftUI's own controllers decide the style otherwise, and they do not ask the page.
-        UIApplication.shared.setStatusBarStyle(onSky ? .lightContent : .default, animated: true)
+        UIApplication.shared.setStatusBarStyle(pages.isEmpty ? .default : .lightContent, animated: true)
     }
 }
 
 private struct OnSky: ViewModifier {
     let isOn: Bool
+    @State private var page = UUID()
+
+    init(isOn: Bool) {
+        self.isOn = isOn
+    }
 
     func body(content: Content) -> some View {
         content
-            .onAppear { StatusBar.set(onSky: isOn) }
-            .onChange(of: isOn) { StatusBar.set(onSky: isOn) }
-            .onDisappear { StatusBar.set(onSky: false) }
+            .onAppear { StatusBar.set(page, onSky: isOn) }
+            .onChange(of: isOn) { StatusBar.set(page, onSky: isOn) }
+            .onDisappear { StatusBar.set(page, onSky: false) }
     }
 }
 
