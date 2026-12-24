@@ -71,7 +71,11 @@ private struct HistoryRow: View {
 
     /// The type shows in the icon and a finished workout needs no word: only what is unusual is said.
     private var detail: String {
-        let words = summary.chips.filter { $0.tone != .type && $0.tone != .success }.map(\.text)
+        let words = summary.chips
+            .filter { $0.tone != .type && $0.tone != .success }
+            // The line with Garmin's numbers already names it.
+            .filter { summary.garmin == nil || $0.text != "Garmin" }
+            .map(\.text)
         return [summary.when, summary.detail, summary.garmin, words.isEmpty ? nil : words.joined(separator: " · ")]
             .compactMap { $0 }.joined(separator: "\n")
     }

@@ -27,7 +27,9 @@ struct GoalHeroCard: View {
     }
 
     private var caption: String {
-        [page.typeLabel, page.roleLabel, page.statusLabel].compactMap { $0 }.joined(separator: ", ")
+        // A goal named after its type says it once.
+        [page.typeLabel == page.name ? nil : page.typeLabel, page.roleLabel, page.statusLabel]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 
     private var figures: some View {

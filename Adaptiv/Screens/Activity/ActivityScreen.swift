@@ -59,14 +59,9 @@ struct ActivityScreen: View {
     }
 
     private func header(_ detail: ActivityDetail) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            PageTitle(
-                icon: WorkoutStyle.icon(detail.type), color: WorkoutStyle.color(detail.type), title: detail.title,
-                subtitle: detail.subtitle)
-            Text("\(detail.sport), source: Garmin")
-                .font(.dm(14))
-                .foregroundStyle(Theme.muted)
-        }
+        PageTitle(
+            icon: WorkoutStyle.icon(detail.type), color: WorkoutStyle.color(detail.type), title: detail.title,
+            subtitle: "\(detail.subtitle)\n\(detail.sport), source: Garmin")
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 14)
     }

@@ -32,7 +32,9 @@ struct GoalFormFields: View {
 
     private var type: some View {
         VStack(alignment: .leading, spacing: 4) {
-            FormLine(label: "Type") {
+            HStack {
+                Text("Type").font(.dm(16, .medium)).foregroundStyle(Theme.foreground)
+                Spacer(minLength: 12)
                 Menu {
                     Picker("Type", selection: $form.type) {
                         ForEach(GoalForm.types, id: \.self) { type in
@@ -44,6 +46,7 @@ struct GoalFormFields: View {
                 }
                 .accessibilityIdentifier(AccessibilityID.goalFormType)
             }
+            .frame(minHeight: 44)
             problem(.goalType)
         }
     }
