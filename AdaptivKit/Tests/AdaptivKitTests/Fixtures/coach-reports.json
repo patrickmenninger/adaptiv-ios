@@ -1,0 +1,21 @@
+{
+  "timezone": "America/New_York",
+  "rows": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000071",
+      "data_window_start": "2026-12-17",
+      "data_window_end": "2026-12-23",
+      "generated_at": "2026-12-23T06:40:03.375048+00:00",
+      "summary": "Fictional weekly review: volume is on track, recovery dipped mid-week."
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000070",
+      "data_window_start": "2026-12-10",
+      "data_window_end": "2026-12-16",
+      "generated_at": "2026-12-16T07:40:03.375048+00:00",
+      "summary": "Fictional short review: a steady week."
+    }
+  ],
+  "older": false,
+  "nextCursor": null
+}

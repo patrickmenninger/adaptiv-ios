@@ -82,6 +82,7 @@ private struct MoreGroup: Identifiable {
 
 struct MoreView: View {
     @Environment(SessionModel.self) private var session
+    @Environment(CoachModel.self) private var coach
     @ScaledMetric private var tileSize: CGFloat = 40
 
     private let groups = [
@@ -150,6 +151,9 @@ struct MoreView: View {
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if destination == .coach, coach.pendingCount > 0 {
+                    pendingCount(coach.pendingCount)
+                }
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.muted)
@@ -162,6 +166,16 @@ struct MoreView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(AccessibilityID.moreRow(destination.rawValue))
+    }
+
+    private func pendingCount(_ count: Int) -> some View {
+        Text("\(count)")
+            .font(.footnote.weight(.semibold).monospacedDigit())
+            .foregroundStyle(Theme.onWorkout)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(Theme.accent, in: Capsule())
+            .accessibilityLabel(CoachPending.text(count))
     }
 
     private var signOutButton: some View {

@@ -1,0 +1,192 @@
+{
+  "goal": {
+    "id": "5eed0000-0000-4000-8000-000000000011",
+    "name": "Parity Autumn 10k",
+    "status": "active"
+  },
+  "proposal": {
+    "id": "5eed0000-0000-4000-8000-000000000700",
+    "status": "pending",
+    "rationale": "Fictional new plan.",
+    "decision_note": null,
+    "decided_at": null,
+    "created_at": "2026-12-23T07:40:03.375048+00:00"
+  },
+  "request": {
+    "id": "5eed0000-0000-4000-8000-000000000091",
+    "status": "proposed"
+  },
+  "today": "2026-12-23",
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "plan": {
+    "goal_id": "5eed0000-0000-4000-8000-000000000011",
+    "window": {
+      "from": "2026-12-24",
+      "to": "2027-03-23"
+    },
+    "overview": {
+      "summary": "Fictional 10 km plan.",
+      "weekly_structure": "Two runs and one lift.",
+      "progression": [
+        {
+          "phase": "base",
+          "objective": "Run easy",
+          "weekly_volume": "3 h",
+          "key_sessions": [
+            "Easy run"
+          ]
+        }
+      ],
+      "principles": [
+        "Keep easy days easy."
+      ],
+      "assumptions": [
+        "Fictional data."
+      ]
+    },
+    "phases": [
+      {
+        "name": "base",
+        "start_date": "2026-12-24",
+        "end_date": "2027-02-01",
+        "focus": "Base"
+      },
+      {
+        "name": "build",
+        "start_date": "2027-02-02",
+        "end_date": "2027-03-23",
+        "focus": "Build"
+      }
+    ],
+    "milestones": [
+      {
+        "name": "Parity tune-up 5 km",
+        "date": "2027-02-06",
+        "kind": "race"
+      }
+    ],
+    "workouts": [
+      {
+        "kind": "cardio",
+        "scheduled_date": "2026-12-26",
+        "title": "Parity Plan Run",
+        "planned_duration_s": 1800,
+        "goal_id": "5eed0000-0000-4000-8000-000000000011",
+        "sport": "run",
+        "steps": [
+          {
+            "step_type": "active",
+            "duration_s": 1800,
+            "targets": [
+              {
+                "metric": "hr_zone",
+                "low": 2,
+                "high": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "kind": "strength",
+        "scheduled_date": "2027-01-01",
+        "title": "Parity Plan Lift",
+        "goal_id": "5eed0000-0000-4000-8000-000000000011",
+        "exercises": [
+          {
+            "exercise_id": "0819993b-da21-4084-b878-ed0645ff9138",
+            "sets": [
+              {
+                "target_reps": 5,
+                "target_weight_kg": 80
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "overview": {
+    "summary": "Fictional 10 km plan.",
+    "weekly_structure": "Two runs and one lift.",
+    "progression": [
+      {
+        "phase": "base",
+        "objective": "Run easy",
+        "weekly_volume": "3 h",
+        "key_sessions": [
+          "Easy run"
+        ]
+      }
+    ],
+    "principles": [
+      "Keep easy days easy."
+    ],
+    "assumptions": [
+      "Fictional data."
+    ]
+  },
+  "exercises": [
+    {
+      "id": "0819993b-da21-4084-b878-ed0645ff9138",
+      "name": "Back Squat",
+      "category": "lower",
+      "equipment": "barbell",
+      "primary_muscles": [
+        "quadriceps"
+      ],
+      "secondary_muscles": [
+        "calves",
+        "glutes",
+        "hamstrings",
+        "lower_back"
+      ]
+    }
+  ],
+  "reviewable": true,
+  "closedReason": null,
+  "stale": null,
+  "milestoneDates": {
+    "min": "2026-12-24",
+    "max": "2027-03-23"
+  },
+  "superseded": {
+    "start": "2026-12-24",
+    "trimmed": [],
+    "removed": []
+  },
+  "conflicts": [
+    {
+      "existing": {
+        "id": "482692a5-94f2-48b4-a537-ddef0ae8f5e6",
+        "scheduled_date": "2026-12-26",
+        "title": "Long Ride",
+        "kind": "cardio",
+        "sport": "bike",
+        "status": "planned"
+      },
+      "proposedIndexes": [
+        0
+      ]
+    },
+    {
+      "existing": {
+        "id": "5eed0000-0000-4000-8000-000000000030",
+        "scheduled_date": "2026-12-26",
+        "title": "Parity Target Strength",
+        "kind": "strength",
+        "sport": null,
+        "status": "planned"
+      },
+      "proposedIndexes": [
+        0
+      ]
+    }
+  ]
+}

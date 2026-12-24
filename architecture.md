@@ -111,6 +111,14 @@ How logging works (A3):
 - **Other devices:** a running session that this device did not start shows a warning, since its log may be elsewhere.
 - **Finished workouts:** notes save as they are typed, one save at a time, newest value last (`NotesAutosave`). Unsaved input is held in memory only. A copy is never sent twice. "Save as a general workout" fills in the builder and is saved from there.
 
+How recovery, goals and coach work (A5):
+- **Kept on the phone:** `/recovery` (one copy per range), `/goals` and `/coach`, as in the PWA. The Garmin table, detail pages, reviews and coach memory stay in memory only.
+- **Gaps:** a day without a value is missing in a chart, never zero. Chart values and labels are built in AdaptivKit.
+- **Decisions and plan requests** are sent once, because a plan request can start a real coach run. After a lost answer the app reads the view again, and a pure rule in AdaptivKit (`PlanWrite`, `ProposalWrite`, `CoachMemoryDelete`) says what came of it.
+- **Accept and approve** are offered only when the server allows it and this build can show the whole change. An unknown kind of change can be rejected, not approved.
+- **Review text is untrusted:** `ReportMarkdown` ports the PWA's parser to plain blocks. HTML stays text, and links and images are not opened or loaded.
+- **Pending changes:** one shared `CoachModel` feeds the Coach page, the More tab's badge and Home's line (not in the PWA).
+
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.

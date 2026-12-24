@@ -1,0 +1,1154 @@
+{
+  "timezone": "America/New_York",
+  "primary": {
+    "id": "0de0c0de-0000-4000-8000-000000000001",
+    "name": "Half Ironman"
+  },
+  "hasActivePlan": true,
+  "weeklyReason": "not_enabled",
+  "otherActivePlan": null,
+  "pending": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000702",
+      "change_type": "new_plan",
+      "classification": "major",
+      "status": "pending",
+      "rationale": "Fictional plan.",
+      "payload": {
+        "phases": [
+          {
+            "name": "base",
+            "end_date": "2027-02-01",
+            "start_date": "2026-12-28"
+          }
+        ],
+        "goal_id": "5eed0000-0000-4000-8000-000000000012",
+        "workouts": [
+          {
+            "kind": "cardio",
+            "sport": "run",
+            "steps": [
+              {
+                "step_type": "active",
+                "duration_s": 1200
+              }
+            ],
+            "title": "Parity Old Plan Run",
+            "goal_id": "5eed0000-0000-4000-8000-000000000012",
+            "scheduled_date": "2026-12-28"
+          }
+        ],
+        "milestones": []
+      },
+      "policy_result": {},
+      "target_planned_workout_id": null,
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T07:40:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000703",
+      "change_type": "new_plan",
+      "classification": "major",
+      "status": "pending",
+      "rationale": "Fictional unreadable plan.",
+      "payload": {
+        "goal_id": "5eed0000-0000-4000-8000-000000000012"
+      },
+      "policy_result": {},
+      "target_planned_workout_id": null,
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T07:40:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000704",
+      "change_type": "new_plan",
+      "classification": "major",
+      "status": "pending",
+      "rationale": "Fictional plan.",
+      "payload": {
+        "phases": [
+          {
+            "name": "base",
+            "end_date": "2027-02-01",
+            "start_date": "2026-12-03"
+          }
+        ],
+        "goal_id": "5eed0000-0000-4000-8000-000000000013",
+        "workouts": [
+          {
+            "kind": "cardio",
+            "sport": "run",
+            "steps": [
+              {
+                "step_type": "active",
+                "duration_s": 1200
+              }
+            ],
+            "title": "Parity Old Plan Run",
+            "goal_id": "5eed0000-0000-4000-8000-000000000013",
+            "scheduled_date": "2026-12-03"
+          }
+        ],
+        "milestones": []
+      },
+      "policy_result": {},
+      "target_planned_workout_id": null,
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T07:40:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000700",
+      "change_type": "new_plan",
+      "classification": "major",
+      "status": "pending",
+      "rationale": "Fictional new plan.",
+      "payload": {
+        "phases": [
+          {
+            "name": "base",
+            "focus": "Base",
+            "end_date": "2027-02-01",
+            "start_date": "2026-12-24"
+          },
+          {
+            "name": "build",
+            "focus": "Build",
+            "end_date": "2027-03-23",
+            "start_date": "2027-02-02"
+          }
+        ],
+        "window": {
+          "to": "2027-03-23",
+          "from": "2026-12-24"
+        },
+        "goal_id": "5eed0000-0000-4000-8000-000000000011",
+        "overview": {
+          "summary": "Fictional 10 km plan.",
+          "principles": [
+            "Keep easy days easy."
+          ],
+          "assumptions": [
+            "Fictional data."
+          ],
+          "progression": [
+            {
+              "phase": "base",
+              "objective": "Run easy",
+              "key_sessions": [
+                "Easy run"
+              ],
+              "weekly_volume": "3 h"
+            }
+          ],
+          "weekly_structure": "Two runs and one lift."
+        },
+        "workouts": [
+          {
+            "kind": "cardio",
+            "sport": "run",
+            "steps": [
+              {
+                "targets": [
+                  {
+                    "low": 2,
+                    "high": 2,
+                    "metric": "hr_zone"
+                  }
+                ],
+                "step_type": "active",
+                "duration_s": 1800
+              }
+            ],
+            "title": "Parity Plan Run",
+            "goal_id": "5eed0000-0000-4000-8000-000000000011",
+            "scheduled_date": "2026-12-26",
+            "planned_duration_s": 1800
+          },
+          {
+            "kind": "strength",
+            "title": "Parity Plan Lift",
+            "goal_id": "5eed0000-0000-4000-8000-000000000011",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "target_reps": 5,
+                    "target_weight_kg": 80
+                  }
+                ],
+                "exercise_id": "0819993b-da21-4084-b878-ed0645ff9138"
+              }
+            ],
+            "scheduled_date": "2027-01-01"
+          }
+        ],
+        "milestones": [
+          {
+            "date": "2027-02-06",
+            "kind": "race",
+            "name": "Parity tune-up 5 km"
+          }
+        ]
+      },
+      "policy_result": {},
+      "target_planned_workout_id": null,
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T07:40:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000610",
+      "change_type": "move_workout",
+      "classification": "minor",
+      "status": "pending",
+      "rationale": "Fictional rationale for move workout.",
+      "payload": {
+        "new_date": "2027-01-02",
+        "workout_id": "5eed0000-0000-4000-8000-000000000034"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000034": 2
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000034",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:10:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000609",
+      "change_type": "move_workout",
+      "classification": "minor",
+      "status": "pending",
+      "rationale": "Fictional rationale for move workout.",
+      "payload": {
+        "new_date": "2027-01-01",
+        "workout_id": "5eed0000-0000-4000-8000-000000000030"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000030": 7
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:09:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000608",
+      "change_type": "extend_plan",
+      "classification": "major",
+      "status": "pending",
+      "rationale": "Fictional rationale for extend plan.",
+      "payload": {
+        "workouts": [
+          {
+            "kind": "cardio",
+            "sport": "run",
+            "steps": [
+              {
+                "step_type": "active",
+                "duration_s": 1800
+              }
+            ],
+            "title": "Parity Extension Run",
+            "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+            "scheduled_date": "2027-01-08"
+          },
+          {
+            "kind": "cardio",
+            "sport": "bike",
+            "steps": [
+              {
+                "step_type": "active",
+                "duration_s": 3600
+              }
+            ],
+            "title": "Parity Extension Ride",
+            "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+            "scheduled_date": "2027-01-09"
+          }
+        ]
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": false,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {}
+      },
+      "target_planned_workout_id": null,
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:08:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000607",
+      "change_type": "edit_workout",
+      "classification": "major",
+      "status": "pending",
+      "rationale": "Fictional rationale for edit workout.",
+      "payload": {
+        "workout": {
+          "kind": "strength",
+          "title": "Parity Replaced Strength",
+          "exercises": [
+            {
+              "sets": [
+                {
+                  "target_reps": 10,
+                  "target_weight_kg": 120
+                }
+              ],
+              "exercise_id": "c321566a-4734-48d4-bd2c-d90a2c81cfe1"
+            }
+          ],
+          "scheduled_date": "2026-12-29"
+        },
+        "workout_id": "5eed0000-0000-4000-8000-000000000033"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": false,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000033": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000033",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:07:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000606",
+      "change_type": "remove_workout",
+      "classification": "major",
+      "status": "pending",
+      "rationale": "Fictional rationale for remove workout.",
+      "payload": {
+        "reason": "Fictional: too much volume that week.",
+        "workout_id": "5eed0000-0000-4000-8000-000000000032"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": false,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000032": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000032",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:06:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000605",
+      "change_type": "add_workout",
+      "classification": "major",
+      "status": "pending",
+      "rationale": "Fictional rationale for add workout.",
+      "payload": {
+        "workout": {
+          "kind": "cardio",
+          "sport": "swim",
+          "steps": [
+            {
+              "step_type": "active",
+              "distance_m": 1500
+            }
+          ],
+          "title": "Parity Added Swim",
+          "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+          "scheduled_date": "2026-12-31"
+        }
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": false,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {}
+      },
+      "target_planned_workout_id": null,
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:05:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000604",
+      "change_type": "replace_exercise",
+      "classification": "minor",
+      "status": "pending",
+      "rationale": "Fictional rationale for replace exercise.",
+      "payload": {
+        "workout_id": "5eed0000-0000-4000-8000-000000000030",
+        "new_exercise_id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+        "planned_exercise_id": "5eed0000-0000-4000-8000-000000000101"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000030": 2
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:04:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000603",
+      "change_type": "move_workout",
+      "classification": "minor",
+      "status": "pending",
+      "rationale": "Fictional rationale for move workout.",
+      "payload": {
+        "new_date": "2026-12-30",
+        "workout_id": "5eed0000-0000-4000-8000-000000000032"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000032": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000032",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:03:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000602",
+      "change_type": "swap_workouts",
+      "classification": "minor",
+      "status": "pending",
+      "rationale": "Fictional rationale for swap workouts.",
+      "payload": {
+        "workout_a_id": "5eed0000-0000-4000-8000-000000000031",
+        "workout_b_id": "5eed0000-0000-4000-8000-000000000032"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000031": 1,
+          "5eed0000-0000-4000-8000-000000000032": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000031",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:02:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000601",
+      "change_type": "reduce_intensity",
+      "classification": "minor",
+      "status": "pending",
+      "rationale": "Fictional rationale for reduce intensity.",
+      "payload": {
+        "targets": [
+          {
+            "low": 2,
+            "high": 3,
+            "metric": "hr_zone",
+            "step_id": "5eed0000-0000-4000-8000-000000000301"
+          }
+        ],
+        "workout_id": "5eed0000-0000-4000-8000-000000000031"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000031": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000031",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:01:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000600",
+      "change_type": "reduce_volume",
+      "classification": "minor",
+      "status": "pending",
+      "rationale": "Fictional rationale for reduce volume.",
+      "payload": {
+        "exercises": [
+          {
+            "set_count": 2,
+            "planned_exercise_id": "5eed0000-0000-4000-8000-000000000100"
+          }
+        ],
+        "workout_id": "5eed0000-0000-4000-8000-000000000030"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000030": 2
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+      "decided_at": null,
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:00:03.375048+00:00"
+    }
+  ],
+  "decided": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000617",
+      "change_type": "move_workout",
+      "classification": "minor",
+      "status": "failed",
+      "rationale": "Fictional rationale for move workout.",
+      "payload": {
+        "new_date": "2027-01-05",
+        "workout_id": "5eed0000-0000-4000-8000-000000000032"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000032": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000032",
+      "decided_at": "2026-12-23T07:10:03.375048+00:00",
+      "decision_note": "The workout changed.",
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:17:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000616",
+      "change_type": "move_workout",
+      "classification": "minor",
+      "status": "expired",
+      "rationale": "Fictional rationale for move workout.",
+      "payload": {
+        "new_date": "2027-01-04",
+        "workout_id": "5eed0000-0000-4000-8000-000000000032"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000032": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000032",
+      "decided_at": "2026-12-23T07:10:03.375048+00:00",
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:16:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000615",
+      "change_type": "move_workout",
+      "classification": "minor",
+      "status": "superseded",
+      "rationale": "Fictional rationale for move workout.",
+      "payload": {
+        "new_date": "2027-01-03",
+        "workout_id": "5eed0000-0000-4000-8000-000000000032"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000032": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000032",
+      "decided_at": "2026-12-23T07:10:03.375048+00:00",
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:15:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000614",
+      "change_type": "swap_workouts",
+      "classification": "minor",
+      "status": "approved",
+      "rationale": "Fictional rationale for swap workouts.",
+      "payload": {
+        "workout_a_id": "5eed0000-0000-4000-8000-000000000031",
+        "workout_b_id": "5eed0000-0000-4000-8000-000000000032"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000031": 1,
+          "5eed0000-0000-4000-8000-000000000032": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000031",
+      "decided_at": "2026-12-23T07:10:03.375048+00:00",
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:14:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000613",
+      "change_type": "remove_workout",
+      "classification": "major",
+      "status": "rejected",
+      "rationale": "Fictional rationale for remove workout.",
+      "payload": {
+        "reason": "Fictional: rest instead.",
+        "workout_id": "5eed0000-0000-4000-8000-000000000033"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": false,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000033": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000033",
+      "decided_at": "2026-12-23T07:10:03.375048+00:00",
+      "decision_note": "Fictional: I want to keep it.",
+      "applied_revision": null,
+      "created_at": "2026-12-23T06:13:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000612",
+      "change_type": "move_workout",
+      "classification": "minor",
+      "status": "auto_applied",
+      "rationale": "Fictional rationale for move workout.",
+      "payload": {
+        "new_date": "2026-12-27",
+        "workout_id": "5eed0000-0000-4000-8000-000000000031"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000031": 1
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000031",
+      "decided_at": "2026-12-23T07:10:03.375048+00:00",
+      "decision_note": null,
+      "applied_revision": 2,
+      "created_at": "2026-12-23T06:12:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000611",
+      "change_type": "reduce_volume",
+      "classification": "minor",
+      "status": "applied",
+      "rationale": "Fictional rationale for reduce volume.",
+      "payload": {
+        "exercises": [
+          {
+            "set_count": 3,
+            "planned_exercise_id": "5eed0000-0000-4000-8000-000000000100"
+          }
+        ],
+        "workout_id": "5eed0000-0000-4000-8000-000000000030"
+      },
+      "policy_result": {
+        "rules": [
+          {
+            "id": "payload_valid",
+            "passed": true,
+            "reason": "The proposal is well-formed"
+          },
+          {
+            "id": "change_type_eligible",
+            "passed": true,
+            "reason": "Fictional policy reason"
+          }
+        ],
+        "revisions": {
+          "5eed0000-0000-4000-8000-000000000030": 2
+        }
+      },
+      "target_planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+      "decided_at": "2026-12-23T07:10:03.375048+00:00",
+      "decision_note": null,
+      "applied_revision": 2,
+      "created_at": "2026-12-23T06:11:03.375048+00:00"
+    },
+    {
+      "id": "5eed0000-0000-4000-8000-000000000701",
+      "change_type": "new_plan",
+      "classification": "major",
+      "status": "rejected",
+      "rationale": "Fictional plan.",
+      "payload": {
+        "phases": [
+          {
+            "name": "base",
+            "end_date": "2027-02-01",
+            "start_date": "2026-12-28"
+          }
+        ],
+        "goal_id": "5eed0000-0000-4000-8000-000000000012",
+        "workouts": [
+          {
+            "kind": "cardio",
+            "sport": "run",
+            "steps": [
+              {
+                "step_type": "active",
+                "duration_s": 1200
+              }
+            ],
+            "title": "Parity Old Plan Run",
+            "goal_id": "5eed0000-0000-4000-8000-000000000012",
+            "scheduled_date": "2026-12-28"
+          }
+        ],
+        "milestones": []
+      },
+      "policy_result": {},
+      "target_planned_workout_id": null,
+      "decided_at": "2026-12-21T07:40:03.375048+00:00",
+      "decision_note": "Fictional: too much running.",
+      "applied_revision": null,
+      "created_at": "2026-12-23T07:40:03.375048+00:00"
+    },
+    {
+      "id": "0de0c0de-0000-4000-8000-0000000000b1",
+      "change_type": "new_plan",
+      "classification": "major",
+      "status": "applied",
+      "rationale": "Synthetic demo plan (seed-demo.sql).",
+      "payload": {
+        "phases": [
+          {
+            "name": "base",
+            "focus": "Aerobic base, technique, general strength.",
+            "end_date": "2026-12-14",
+            "start_date": "2026-11-10"
+          },
+          {
+            "name": "build",
+            "focus": "Raise threshold work and long-session volume.",
+            "end_date": "2027-01-18",
+            "start_date": "2026-12-15"
+          },
+          {
+            "name": "peak",
+            "focus": "Race-specific sessions and bricks.",
+            "end_date": "2027-02-08",
+            "start_date": "2027-01-19"
+          },
+          {
+            "name": "taper",
+            "focus": "Cut volume, keep intensity.",
+            "end_date": "2027-02-22",
+            "start_date": "2027-02-09"
+          },
+          {
+            "name": "custom",
+            "focus": "Stay fresh, race on Sunday.",
+            "label": "Race week",
+            "end_date": "2027-03-01",
+            "start_date": "2027-02-23"
+          }
+        ],
+        "window": {
+          "to": "2027-03-01",
+          "from": "2026-09-30"
+        },
+        "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+        "overview": {
+          "summary": "Synthetic demo plan: 16 weeks to a half Ironman, base then build, peak, taper.",
+          "principles": [
+            "Keep easy days easy.",
+            "Recovery week every fourth week."
+          ],
+          "assumptions": [
+            "Demo data: not a real coaching output."
+          ],
+          "progression": [
+            {
+              "phase": "base",
+              "objective": "Build aerobic base",
+              "key_sessions": [
+                "Long Run",
+                "Long Ride"
+              ],
+              "weekly_volume": "6-7 h"
+            },
+            {
+              "phase": "build",
+              "objective": "Add threshold intensity",
+              "key_sessions": [
+                "Run Intervals, 6 x 800 m",
+                "Long Ride"
+              ],
+              "weekly_volume": "7-9 h"
+            },
+            {
+              "phase": "peak",
+              "objective": "Race-specific work",
+              "key_sessions": [
+                "Long brick"
+              ],
+              "weekly_volume": "9-10 h"
+            },
+            {
+              "phase": "taper",
+              "objective": "Shed fatigue",
+              "key_sessions": [
+                "Short race-pace efforts"
+              ],
+              "weekly_volume": "5-6 h"
+            },
+            {
+              "label": "Race week",
+              "phase": "custom",
+              "objective": "Arrive fresh",
+              "key_sessions": [
+                "Openers"
+              ],
+              "weekly_volume": "3 h"
+            }
+          ],
+          "weekly_structure": "Swim Mon and Thu, lift Tue and Thu, intervals Wed, long ride Sat, long run Sun, rest Fri."
+        },
+        "workouts": [
+          {
+            "kind": "cardio",
+            "sport": "run",
+            "steps": [
+              {
+                "targets": [
+                  {
+                    "low": 2,
+                    "high": 2,
+                    "metric": "hr_zone"
+                  }
+                ],
+                "step_type": "active",
+                "duration_s": 2700
+              }
+            ],
+            "title": "Easy Run, Zone 2",
+            "scheduled_date": "2026-12-24",
+            "planned_duration_s": 2700
+          }
+        ],
+        "milestones": [
+          {
+            "date": "2027-01-08",
+            "kind": "milestone",
+            "name": "Open-water swim, 1.9 km"
+          }
+        ]
+      },
+      "policy_result": {},
+      "target_planned_workout_id": null,
+      "decided_at": "2026-09-30T04:00:00+00:00",
+      "decision_note": null,
+      "applied_revision": null,
+      "created_at": "2026-12-23T07:40:01.59944+00:00"
+    }
+  ],
+  "heads": {
+    "5eed0000-0000-4000-8000-000000000031": {
+      "title": "Parity Target Tempo",
+      "scheduled_date": "2026-12-27",
+      "status": "planned",
+      "revision": 1,
+      "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+    },
+    "5eed0000-0000-4000-8000-000000000032": {
+      "title": "Parity Target Spin",
+      "scheduled_date": "2026-12-28",
+      "status": "planned",
+      "revision": 1,
+      "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+    },
+    "5eed0000-0000-4000-8000-000000000033": {
+      "title": "Parity Target Second",
+      "scheduled_date": "2026-12-29",
+      "status": "planned",
+      "revision": 1,
+      "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+    },
+    "5eed0000-0000-4000-8000-000000000030": {
+      "title": "Parity Target Strength",
+      "scheduled_date": "2026-12-26",
+      "status": "planned",
+      "revision": 2,
+      "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+    },
+    "5eed0000-0000-4000-8000-000000000034": {
+      "title": "Parity Cut Short",
+      "scheduled_date": "2026-12-20",
+      "status": "incomplete",
+      "revision": 2,
+      "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+    }
+  },
+  "audited": {
+    "5eed0000-0000-4000-8000-000000000611": [
+      "5eed0000-0000-4000-8000-000000000030"
+    ],
+    "5eed0000-0000-4000-8000-000000000612": [
+      "5eed0000-0000-4000-8000-000000000031"
+    ]
+  },
+  "blocked": {
+    "5eed0000-0000-4000-8000-000000000610": "A targeted workout is no longer planned",
+    "5eed0000-0000-4000-8000-000000000609": "A targeted workout changed since the coach proposed this"
+  },
+  "latest": {
+    "report": {
+      "id": "5eed0000-0000-4000-8000-000000000071",
+      "summary": "Fictional weekly review: volume is on track, recovery dipped mid-week.",
+      "generated_at": "2026-12-23T06:40:03.375048+00:00",
+      "data_window_start": "2026-12-17",
+      "data_window_end": "2026-12-23"
+    },
+    "recommendations": [
+      {
+        "id": "44cc4788-b039-4771-bca1-84ea77765f54",
+        "report_id": "5eed0000-0000-4000-8000-000000000071",
+        "planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+        "session_id": null,
+        "date": "2026-12-26",
+        "severity": "caution",
+        "topic": "training",
+        "title": "Ease into the strength day",
+        "body": "Fictional: leave one rep in reserve.",
+        "created_at": "2026-12-23T07:40:03.375048+00:00"
+      },
+      {
+        "id": "57e64904-53eb-4651-ae96-a724e2d3ca3b",
+        "report_id": "5eed0000-0000-4000-8000-000000000071",
+        "planned_workout_id": null,
+        "session_id": "5eed0000-0000-4000-8000-000000000040",
+        "date": "2026-12-20",
+        "severity": "important",
+        "topic": "recovery",
+        "title": "Watch the shoulder",
+        "body": "Fictional: stop if it hurts.",
+        "created_at": "2026-12-23T07:40:03.375048+00:00"
+      },
+      {
+        "id": "4b8a541d-87b0-4397-a232-1e9bf97d2abd",
+        "report_id": "5eed0000-0000-4000-8000-000000000071",
+        "planned_workout_id": null,
+        "session_id": null,
+        "date": null,
+        "severity": "info",
+        "topic": "nutrition",
+        "title": "Fuel the long ride",
+        "body": "Fictional: eat during sessions over an hour.",
+        "created_at": "2026-12-23T07:40:03.375048+00:00"
+      }
+    ]
+  },
+  "earlier": [
+    {
+      "id": "5eed0000-0000-4000-8000-000000000070",
+      "data_window_start": "2026-12-10",
+      "data_window_end": "2026-12-16",
+      "generated_at": "2026-12-16T07:40:03.375048+00:00",
+      "summary": "Fictional short review: a steady week."
+    }
+  ],
+  "hasMoreEarlier": false
+}

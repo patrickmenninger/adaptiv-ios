@@ -1,5 +1,10 @@
 import Foundation
 
+/// A workout of a kind this build does not know, so it cannot be read in full or written back.
+public struct UnknownWorkoutKind: Error, Equatable {
+    public let kind: String
+}
+
 // A workout as written (`ScheduledWorkout`, `StrengthTemplate`, `CardioTemplate`, `InputStep` in
 // api.md). Every write replaces the whole workout, so a value that is nil is sent as `null`. Row ids
 // are sent only when there is one: a row without `id` is new.
@@ -182,10 +187,9 @@ public struct WorkoutDraft: Sendable, Equatable, Codable {
             content = .cardio(
                 sport: try values.decode(ServerValue<Sport>.self, forKey: .sport),
                 steps: try values.decode([InputStep].self, forKey: .steps))
-        default:
+        case let other:
             // A kind this build does not know could not be written back.
-            throw DecodingError.dataCorruptedError(
-                forKey: .kind, in: values, debugDescription: "Unknown workout kind")
+            throw UnknownWorkoutKind(kind: other)
         }
     }
 
@@ -207,7 +211,7 @@ public struct WorkoutDraft: Sendable, Equatable, Codable {
 }
 
 /// A time as it is sent, "HH:MM". Reads give "HH:MM:SS".
-public struct InputTime: Sendable, Hashable, Encodable, CustomStringConvertible {
+public struct InputTime: Sendable, Hashable, Codable, CustomStringConvertible {
     public let hour: Int
     public let minute: Int
 
@@ -232,6 +236,14 @@ public struct InputTime: Sendable, Hashable, Encodable, CustomStringConvertible 
 
     public var description: String { "\(CivilTime.pad(hour, 2)):\(CivilTime.pad(minute, 2))" }
 
+    public init(from decoder: any Decoder) throws {
+        let text = try decoder.singleValueContainer().decode(String.self)
+        guard let value = InputTime(text) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "Not a time"))
+        }
+        self = value
+    }
+
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(description)
@@ -239,7 +251,7 @@ public struct InputTime: Sendable, Hashable, Encodable, CustomStringConvertible 
 }
 
 /// A workout on a day (`ScheduledWorkout` in api.md).
-public struct ScheduledWorkout: Sendable, Equatable, Encodable {
+public struct ScheduledWorkout: Sendable, Equatable, Codable {
     public var workout: WorkoutDraft
     public var scheduledDate: CalendarDate
     public var scheduledTime: InputTime?
@@ -262,6 +274,15 @@ public struct ScheduledWorkout: Sendable, Equatable, Encodable {
         case scheduledTime = "scheduled_time"
         case goalId = "goal_id"
         case phaseId = "phase_id"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        workout = try WorkoutDraft(from: decoder)
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        scheduledDate = try values.decode(CalendarDate.self, forKey: .scheduledDate)
+        scheduledTime = try values.decodeIfPresent(InputTime.self, forKey: .scheduledTime)
+        goalId = try values.decodeIfPresent(UUID.self, forKey: .goalId)
+        phaseId = try values.decodeIfPresent(UUID.self, forKey: .phaseId)
     }
 
     public func encode(to encoder: any Encoder) throws {

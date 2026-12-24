@@ -124,8 +124,10 @@ public struct APIClient: Sendable {
     }
 
     /// Reads a view and also returns the bytes it was decoded from, so that they can be cached.
-    public func fetch<View: APIView>(_ type: View.Type) async throws -> (value: View, data: Data) {
-        let url = try makeURL(base: configuration.apiBaseURL, path: type.path)
+    public func fetch<View: APIView>(
+        _ type: View.Type, query: [URLQueryItem] = []
+    ) async throws -> (value: View, data: Data) {
+        let url = try makeURL(base: configuration.apiBaseURL, path: type.path, query: query)
         let data = try await performData(URLRequest(url: url))
         return (try Self.decode(type, from: data), data)
     }

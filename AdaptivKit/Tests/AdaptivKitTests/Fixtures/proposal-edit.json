@@ -1,0 +1,82 @@
+{
+  "state": "proposal",
+  "proposal": {
+    "id": "5eed0000-0000-4000-8000-000000000607",
+    "change_type": "edit_workout",
+    "classification": "major",
+    "status": "pending",
+    "rationale": "Fictional rationale for edit workout.",
+    "created_at": "2026-12-23T06:07:03.375048+00:00",
+    "decided_at": null,
+    "decision_note": null,
+    "applied_revision": null
+  },
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "targets": [
+    "5eed0000-0000-4000-8000-000000000033"
+  ],
+  "policyRules": [
+    {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+    },
+    {
+      "id": "change_type_eligible",
+      "passed": false,
+      "reason": "Fictional policy reason"
+    }
+  ],
+  "diff": {
+    "ok": true,
+    "type": "revise",
+    "items": [
+      {
+        "workoutId": "5eed0000-0000-4000-8000-000000000033",
+        "title": "Parity Target Second",
+        "date": "2026-12-29",
+        "changes": [
+          {
+            "label": "Title",
+            "before": "Parity Target Second",
+            "after": "Parity Replaced Strength"
+          }
+        ],
+        "replacement": {
+          "before": [
+            "Back Squat — 3 sets: 8–10 reps @ 60 kg · RPE 8"
+          ],
+          "after": [
+            "Leg Press — 1 set: 10 reps @ 120 kg"
+          ]
+        }
+      }
+    ]
+  },
+  "exercises": [
+    {
+      "id": "0819993b-da21-4084-b878-ed0645ff9138",
+      "name": "Back Squat",
+      "category": "lower",
+      "equipment": "barbell",
+      "instructions": null
+    },
+    {
+      "id": "c321566a-4734-48d4-bd2c-d90a2c81cfe1",
+      "name": "Leg Press",
+      "category": "lower",
+      "equipment": "machine",
+      "instructions": null
+    }
+  ],
+  "blockers": [],
+  "canApprove": true,
+  "canReject": true,
+  "affectedWorkouts": []
+}

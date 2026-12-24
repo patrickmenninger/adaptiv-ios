@@ -1,5 +1,5 @@
 {
-  "recordedOn": "2026-12-22",
+  "recordedOn": "2026-12-23",
   "source": "local Supabase with adaptiv's synthetic seed data; no real person's data",
   "recorder": "scripts/record-fixtures.mjs",
   "note": "catalog.json holds only the first 40 items; samples only the first 1000 points",
@@ -111,6 +111,98 @@
     {
       "path": "/v1/views/sessions/5eed0000-0000-4000-8000-000000000042",
       "file": "session-garmin.json"
+    },
+    {
+      "path": "/v1/views/recovery?range=7",
+      "file": "recovery-7.json"
+    },
+    {
+      "path": "/v1/views/recovery?range=30",
+      "file": "recovery-30.json"
+    },
+    {
+      "path": "/v1/views/recovery/garmin?range=30",
+      "file": "recovery-garmin-30.json"
+    },
+    {
+      "path": "/v1/views/goals",
+      "file": "goals.json"
+    },
+    {
+      "path": "/v1/views/coach",
+      "file": "coach.json"
+    },
+    {
+      "path": "/v1/views/coach/reports",
+      "file": "coach-reports.json"
+    },
+    {
+      "path": "/v1/views/coach/memory",
+      "file": "coach-memory.json"
+    },
+    {
+      "path": "/v1/views/goals/0de0c0de-0000-4000-8000-000000000001",
+      "file": "goal-with-plan.json"
+    },
+    {
+      "path": "/v1/views/goals/5eed0000-0000-4000-8000-000000000010",
+      "file": "goal-with-request.json"
+    },
+    {
+      "path": "/v1/views/goals/5eed0000-0000-4000-8000-000000000011",
+      "file": "goal-with-review.json"
+    },
+    {
+      "path": "/v1/views/goals/0de0c0de-0000-4000-8000-000000000001/plan",
+      "file": "plan-request-form.json"
+    },
+    {
+      "path": "/v1/views/goals/5eed0000-0000-4000-8000-000000000011/plan",
+      "file": "plan-request-open.json"
+    },
+    {
+      "path": "/v1/views/goals/5eed0000-0000-4000-8000-000000000012/plan/5eed0000-0000-4000-8000-000000000703",
+      "file": "plan-review-unreadable.json"
+    },
+    {
+      "path": "/v1/views/goals/5eed0000-0000-4000-8000-000000000013/plan/5eed0000-0000-4000-8000-000000000704",
+      "file": "plan-review-stale.json"
+    },
+    {
+      "path": "/v1/views/goals/5eed0000-0000-4000-8000-000000000011/plan/5eed0000-0000-4000-8000-000000000700",
+      "file": "plan-review.json"
+    },
+    {
+      "path": "/v1/views/coach/proposals/5eed0000-0000-4000-8000-000000000608",
+      "file": "proposal-create.json"
+    },
+    {
+      "path": "/v1/views/coach/proposals/5eed0000-0000-4000-8000-000000000607",
+      "file": "proposal-edit.json"
+    },
+    {
+      "path": "/v1/views/coach/proposals/5eed0000-0000-4000-8000-000000000606",
+      "file": "proposal-remove.json"
+    },
+    {
+      "path": "/v1/views/coach/proposals/5eed0000-0000-4000-8000-000000000604",
+      "file": "proposal-revise.json"
+    },
+    {
+      "path": "/v1/views/coach/proposals/5eed0000-0000-4000-8000-000000000617",
+      "file": "proposal-decided.json"
+    },
+    {
+      "path": "/v1/views/coach/proposals/5eed0000-0000-4000-8000-000000000610",
+      "file": "proposal-blocked.json"
+    },
+    {
+      "path": "/v1/views/coach/reports/5eed0000-0000-4000-8000-000000000071",
+      "file": "coach-report.json"
+    },
+    {
+      "path": "/v1/views/coach/proposals/5eed0000-0000-4000-8000-000000000700",
+      "file": "proposal-plan.json"
     }
   ]
 }

@@ -1,0 +1,33 @@
+{
+  "goal": {
+    "id": "5eed0000-0000-4000-8000-000000000012",
+    "name": "Parity Winter Strength",
+    "status": "completed"
+  },
+  "proposal": {
+    "id": "5eed0000-0000-4000-8000-000000000703",
+    "status": "pending",
+    "rationale": "Fictional unreadable plan.",
+    "decision_note": null,
+    "decided_at": null,
+    "created_at": "2026-12-23T07:40:03.375048+00:00"
+  },
+  "request": null,
+  "today": "2026-12-23",
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "plan": null,
+  "overview": null,
+  "exercises": [],
+  "reviewable": false,
+  "closedReason": null,
+  "stale": null,
+  "milestoneDates": null,
+  "superseded": null,
+  "conflicts": []
+}

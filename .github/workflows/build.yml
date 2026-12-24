@@ -140,9 +140,9 @@ jobs:
       matrix:
         # A push runs light mode only. Dark mode and large text run once per milestone (`full`).
         appearance: ${{ fromJSON(inputs.full && '["light", "dark"]' || '["light"]') }}
-        # Eight groups at the same time. `screens` is everything that is in no other group, so a new
+        # Nine groups at the same time. `screens` is everything that is in no other group, so a new
         # test class always runs.
-        group: [foundation, training, workouts, builders, library, logging, sessions, screens]
+        group: [foundation, training, workouts, builders, library, logging, sessions, extras, screens]
     steps:
       - uses: actions/checkout@v4
 
@@ -193,12 +193,13 @@ jobs:
           set -o pipefail
           status=0
           foundation="SignInUITests ProfileUITests CalendarUITests ReviewUITests"
-          training="HistoryUITests ActivityUITests"
-          workouts="ActivityLinkUITests EditFinishedUITests"
+          training="HistoryUITests ActivityUITests GoalsUITests ProposalUITests"
+          workouts="ActivityLinkUITests RecoveryUITests PlanRequestUITests CoachUITests"
           builders="BuilderUITests CardioBuilderUITests TemplateUITests"
-          library="ExerciseUITests FinishedWorkoutUITests"
+          library="ExerciseUITests FinishedWorkoutUITests PlanReviewUITests"
           logging="LoggerUITests RestTimerUITests"
-          sessions="LoggerChangesUITests CardioSessionUITests WorkoutActivityUITests"
+          sessions="LoggerChangesUITests CardioSessionUITests"
+          extras="WorkoutActivityUITests EditFinishedUITests"
           case "$GROUP" in
             foundation) select=only; classes="$foundation" ;;
             training) select=only; classes="$training" ;;
@@ -207,7 +208,8 @@ jobs:
             library) select=only; classes="$library" ;;
             logging) select=only; classes="$logging" ;;
             sessions) select=only; classes="$sessions" ;;
-            screens) select=skip; classes="$foundation $training $workouts $builders $library $logging $sessions" ;;
+            extras) select=only; classes="$extras" ;;
+            screens) select=skip; classes="$foundation $training $workouts $builders $library $logging $sessions $extras" ;;
             *) echo "ERROR: unknown test group $GROUP" >&2; exit 1 ;;
           esac
           selection=()

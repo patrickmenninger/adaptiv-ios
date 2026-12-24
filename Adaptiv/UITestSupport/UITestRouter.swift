@@ -70,6 +70,23 @@ struct UITestRouter: Sendable {
         case ("exercises", 2): return exercise(route[1], query: query)
         case ("records", 1): return ok(fixture("records"))
         case ("performance", 1): return ok(fixture("performance"))
+        case ("recovery", 1): return recovery("recovery", query: query)
+        case ("recovery", 2) where route[1] == "garmin": return recovery("recovery-garmin", query: query)
+        case ("goals", 1): return ok(fixture("goals"))
+        // A new goal shows as a recorded one with its id.
+        case ("goals", 2) where route[1] == Self.newId: return newGoal()
+        case ("goals", 2):
+            return detail(route[1], key: "goal", of: ["goal-with-plan", "goal-with-request", "goal-with-review"])
+        case ("goals", 3) where route[2] == "plan":
+            return detail(route[1], key: "goal", of: ["plan-request-form", "plan-request-open"])
+        case ("goals", 4) where route[2] == "plan":
+            return detail(route[3], key: "proposal", of: ["plan-review", "plan-review-stale", "plan-review-unreadable"])
+        case ("coach", 1): return ok(fixture("coach"))
+        case ("coach", 2) where route[1] == "reports": return reports(query: query)
+        case ("coach", 2) where route[1] == "memory": return ok(fixture("coach-memory"))
+        case ("coach", 3) where route[1] == "reports":
+            return detail(route[2], key: "report", of: ["coach-report"])
+        case ("coach", 3) where route[1] == "proposals": return proposal(route[2])
         case ("sessions", 2):
             let names = [
                 "session-strength", "session-cardio", "session-garmin", "session-live-strength",
@@ -91,6 +108,48 @@ struct UITestRouter: Sendable {
         older[list] = [Any]()
         older["nextCursor"] = NSNull()
         return json(older)
+    }
+
+    /// The 7-day recording for a week, else the 30-day one, saying the range that was asked for. Training
+    /// load is recorded for 30 days only, and cut for a week.
+    private func recovery(_ name: String, query: [String: String]) -> Answer {
+        let range = query["range"].flatMap(Int.init) ?? 30
+        let recorded = name == "recovery" && range == 7 ? 7 : 30
+        var view = object(fixture("\(name)-\(recorded)"))
+        view["range"] = range
+        if let days = view["load"] as? [[String: Any]] {
+            let kept = Array(days.suffix(range))
+            view["load"] = kept
+            view["from"] = kept.first?["date"]
+        }
+        return ok(json(view))
+    }
+
+    /// The recorded reviews, or nothing older.
+    private func reports(query: [String: String]) -> Answer {
+        guard query["before"] != nil else { return ok(fixture("coach-reports")) }
+        var view = object(emptied(object(fixture("coach-reports")), list: "rows"))
+        view["older"] = true
+        return ok(json(view))
+    }
+
+    private func proposal(_ id: String) -> Answer? {
+        let pointer = fixture("proposal-plan")
+        if object(pointer)["proposalId"] as? String == id { return ok(pointer) }
+        return detail(
+            id, key: "proposal",
+            of: [
+                "proposal-revise", "proposal-edit", "proposal-remove", "proposal-create", "proposal-blocked",
+                "proposal-decided",
+            ])
+    }
+
+    private func newGoal() -> Answer {
+        var view = object(fixture("goal-with-request"))
+        var goal = view["goal"] as? [String: Any] ?? [:]
+        goal["id"] = Self.newId
+        view["goal"] = goal
+        return ok(json(view))
     }
 
     private func exercises(archived: Bool) -> Answer {
@@ -196,8 +255,87 @@ struct UITestRouter: Sendable {
             case "dismiss": return ok(["id": id])
             default: return nil
             }
+        case ("goals", _): return goalWrite(route, body: body)
+        case ("plan-requests", 3):
+            switch route[2] {
+            case "cancel": return ok(["id": route[1]])
+            case "retry": return ok(coachStarted(route[1]))
+            default: return nil
+            }
+        case ("plans", 3) where route[2] == "cancel":
+            return ok([
+                "id": route[1], "skipped_workouts": 2, "phases_trimmed": 1, "phases_deleted": 1,
+                "proposals_expired": 0, "requests_cancelled": 0,
+            ])
+        case ("plan-proposals", 3):
+            switch route[2] {
+            case "apply": return applied(route[1], body: body)
+            case "reject": return ok(["id": route[1]])
+            case "request-changes": return ok(coachStarted(Self.newId))
+            default: return nil
+            }
+        case ("coach", 4) where route[1] == "proposals":
+            switch route[3] {
+            case "approve": return approved(route[2])
+            case "reject": return ok(["id": route[2]])
+            default: return nil
+            }
+        case ("coach", 4) where route[1] == "memory" && route[3] == "delete":
+            return ok(["id": route[2]])
         default: return nil
         }
+    }
+
+    /// What the recorded proposal would change: its workouts revised, or new ones added.
+    private func approved(_ id: String) -> Answer {
+        let view = proposal(id).map { object($0.body) } ?? [:]
+        let diff = view["diff"] as? [String: Any]
+        let targets = view["targets"] as? [String] ?? []
+        let type = diff?["type"] as? String
+        let revised: [[String: Any]] = type == "revise" ? targets.map { ["workout_id": $0, "revision": 2] } : []
+        return ok([
+            "id": id, "applied_revision": revised.isEmpty ? NSNull() as Any : 2, "revised": revised,
+            "created": type == "create" ? [Self.newWorkoutId] : [], "skipped": type == "remove" ? targets : [],
+        ])
+    }
+
+    private func goalWrite(_ route: [String], body: [String: Any]) -> Answer? {
+        switch route.count {
+        case 2 where route[1] == "create": return ok(["id": Self.newId])
+        case 3:
+            let id = route[1]
+            switch route[2] {
+            case "update": return ok(["id": id, "updated_at": "2026-01-01T00:00:00.000001+00:00"])
+            case "status": return ok(["id": id, "status": body["status"] as? String ?? "active"])
+            case "make-primary": return ok(["id": id, "starts_later": NSNull()])
+            default: return nil
+            }
+        case 4 where route[2] == "milestones" && route[3] == "create": return ok(["id": Self.newId])
+        case 4 where route[2] == "plan-requests" && route[3] == "create": return ok(coachStarted(Self.newId))
+        case 5 where route[2] == "milestones" && (route[4] == "update" || route[4] == "delete"):
+            return ok(["id": route[3]])
+        default: return nil
+        }
+    }
+
+    private func coachStarted(_ id: String) -> [String: Any] {
+        ["id": id, "start": ["outcome": "fired", "error": NSNull()] as [String: Any]]
+    }
+
+    /// The counts of the recorded reviewable plan, less what was turned down.
+    private func applied(_ id: String, body: [String: Any]) -> Answer {
+        let review = object(fixture("plan-review"))
+        let plan = review["plan"] as? [String: Any]
+        let goal = review["goal"] as? [String: Any]
+        let milestones = body["milestones"] as? [[String: Any]] ?? []
+        let conflicts = body["conflicts"] as? [[String: Any]] ?? []
+        return ok([
+            "id": id, "goal_id": goal?["id"] as? String ?? "",
+            "phases": (plan?["phases"] as? [Any])?.count ?? 0,
+            "milestones": milestones.filter { $0["keep"] as? Bool == true }.count,
+            "workouts": (plan?["workouts"] as? [Any])?.count ?? 0,
+            "replaced": conflicts.filter { $0["action"] as? String == "replace" }.count,
+        ])
     }
 
     private func addFromCatalog(_ ids: [String]) -> Answer {

@@ -111,6 +111,14 @@ extension APIClient {
         try await fetch(ActiveSessionViewData.self).value
     }
 
+    public func goals() async throws -> GoalsViewData {
+        try await fetch(GoalsViewData.self).value
+    }
+
+    public func coach() async throws -> CoachViewData {
+        try await fetch(CoachViewData.self).value
+    }
+
     public func read<Response>(_ request: ViewRequest<Response>) async throws -> Response {
         try await get(request.path, query: request.query)
     }

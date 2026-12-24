@@ -31,6 +31,7 @@ struct HomeContent: View {
             if !reviewItems.isEmpty {
                 ReviewRow(items: reviewItems, unit: view.distanceUnit, open: openReview)
             }
+            CoachPendingRow()
             WeekSection(summary: WeekSummary(view))
             GoalSection(
                 goal: view.goal.map { GoalSummary($0, today: view.today) }, otherGoals: view.otherGoals)

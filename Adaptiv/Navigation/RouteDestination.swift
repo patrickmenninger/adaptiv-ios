@@ -7,6 +7,9 @@ struct RouteDestination: View {
 
     var body: some View {
         switch route {
+        case .recovery:
+            RecoveryScreen()
+                .activeWorkoutBar()
         case .history:
             HistoryScreen()
                 .activeWorkoutBar()
@@ -67,6 +70,41 @@ struct RouteDestination: View {
             }
         case .editTemplate(let id):
             EditTemplateScreen(id: id)
+        case .goals:
+            GoalsScreen()
+                .activeWorkoutBar()
+        case .goal(let id):
+            GoalDetailScreen(id: id)
+                .id(id)
+                .activeWorkoutBar()
+        // Forms have no active-workout bar, as the builders.
+        case .newGoal:
+            GoalFormScreen(goalID: nil)
+        case .editGoal(let id):
+            GoalFormScreen(goalID: id)
+        case .planRequest(let id):
+            PlanRequestScreen(goalID: id)
+        case .planReview(let goalID, let proposalID):
+            PlanReviewScreen(goalID: goalID, proposalID: proposalID)
+                .id(proposalID)
+        // Without the active-workout bar, as the review of a plan.
+        case .coachProposal(let id):
+            ProposalScreen(id: id)
+                .id(id)
+        case .coach:
+            CoachScreen()
+                .activeWorkoutBar()
+        case .coachReports(let before):
+            CoachReportsScreen(before: before)
+                .id(before)
+                .activeWorkoutBar()
+        case .coachReport(let id):
+            CoachReportScreen(id: id)
+                .id(id)
+                .activeWorkoutBar()
+        case .coachMemory:
+            CoachMemoryScreen()
+                .activeWorkoutBar()
         default:
             PlaceholderView(title: title, message: message)
                 .activeWorkoutBar()
@@ -86,6 +124,10 @@ struct RouteDestination: View {
         case .editWorkout: "Edit workout"
         case .newWorkoutType(let type, _): "New \(type.label.lowercased()) workout"
         case .goals: "Goals"
+        case .newGoal: "New goal"
+        case .editGoal: "Edit goal"
+        case .planRequest: "Plan with your coach"
+        case .planReview: "Review plan"
         case .recovery: "Recovery"
         case .calendar: "Calendar"
         case .newWorkout: "New workout"
@@ -93,6 +135,9 @@ struct RouteDestination: View {
         case .records: "Records"
         case .coach: "Coach"
         case .coachMemory: "What your coach knows"
+        case .coachReports: "Coach reviews"
+        case .coachReport: "Coach review"
+        case .coachProposal: "Proposed change"
         case .workouts: "Workouts"
         case .exercises: "Exercises"
         case .exercise: "Exercise"
@@ -102,10 +147,5 @@ struct RouteDestination: View {
         }
     }
 
-    private var message: String {
-        switch route {
-        case .goal: "Goal details come in a later update."
-        default: "This screen comes in a later update."
-        }
-    }
+    private var message: String { "This screen comes in a later update." }
 }

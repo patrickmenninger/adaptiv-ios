@@ -6,6 +6,7 @@ import SwiftUI
 private struct LeaveGuard: ViewModifier {
     let isDirty: Bool
     let isBusy: Bool
+    let title: String
     @Environment(\.dismiss) private var dismiss
     @State private var isAsking = false
 
@@ -30,7 +31,7 @@ private struct LeaveGuard: ViewModifier {
                     }
                 }
             }
-            .alert("Discard your changes to this workout?", isPresented: $isAsking) {
+            .alert(title, isPresented: $isAsking) {
                 Button("Keep editing", role: .cancel) {}
                 Button("Discard", role: .destructive) { dismiss() }
             } message: {
@@ -41,7 +42,9 @@ private struct LeaveGuard: ViewModifier {
 
 extension View {
     /// - Parameter isBusy: A save is running, so there is no leaving at all.
-    func leaveGuard(isDirty: Bool, isBusy: Bool) -> some View {
-        modifier(LeaveGuard(isDirty: isDirty, isBusy: isBusy))
+    func leaveGuard(
+        isDirty: Bool, isBusy: Bool, title: String = "Discard your changes to this workout?"
+    ) -> some View {
+        modifier(LeaveGuard(isDirty: isDirty, isBusy: isBusy, title: title))
     }
 }

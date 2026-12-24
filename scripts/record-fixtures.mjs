@@ -31,6 +31,13 @@ export const ENDPOINTS = [
   { path: "/v1/views/activities", file: "activities.json" },
   { path: "/v1/views/exercises?archived=1", file: "exercises.json" },
   { path: "/v1/views/records", file: "records.json" },
+  { path: "/v1/views/recovery?range=7", file: "recovery-7.json" },
+  { path: "/v1/views/recovery?range=30", file: "recovery-30.json" },
+  { path: "/v1/views/recovery/garmin?range=30", file: "recovery-garmin-30.json" },
+  { path: "/v1/views/goals", file: "goals.json" },
+  { path: "/v1/views/coach", file: "coach.json" },
+  { path: "/v1/views/coach/reports", file: "coach-reports.json" },
+  { path: "/v1/views/coach/memory", file: "coach-memory.json" },
 ];
 
 /** The catalog is the whole exercise database, so only its first items are kept. */
@@ -241,6 +248,7 @@ export async function collect(get) {
     rows.push({ file: `template-${kind}.json`, path, body: await get(path) });
   }
   await collectTraining(get, answers, rows, required);
+  await collectCoaching(get, answers, rows, required);
   return rows;
 }
 
@@ -340,6 +348,110 @@ async function recordPerformance(get, rows) {
   const session = strength.path.split("/").pop();
   const path = `/v1/views/performance?session=${session}&exercises=${ids.join(",")}`;
   rows.push({ file: "performance.json", path, body: await get(path) });
+}
+
+/** Goals, plan requests and reviews, weekly reviews and change proposals. */
+async function collectCoaching(get, answers, rows, required) {
+  const seen = new Map();
+  async function read(path) {
+    if (!seen.has(path)) seen.set(path, await get(path));
+    return seen.get(path);
+  }
+  /** Records, for each file of `wanted`, the first of `paths` whose answer it accepts. */
+  async function pick(paths, wanted) {
+    const missing = new Set(Object.keys(wanted));
+    for (const path of paths) {
+      if (missing.size === 0) break;
+      const body = await read(path);
+      const file = [...missing].find((name) => wanted[name][1](body));
+      if (file) {
+        missing.delete(file);
+        rows.push({ file, path, body });
+      }
+    }
+    for (const file of missing) required(false, wanted[file][0]);
+  }
+
+  // A goal can serve one file only, so each gets its own pass.
+  const goals = answers.get("goals.json").goals.map((goal) => `/v1/views/goals/${goal.id}`);
+  await pick(goals, { "goal-with-plan.json": ["goal with an active plan", (v) => v.plan != null] });
+  await pick(goals, {
+    "goal-with-request.json": [
+      "goal with an open plan request",
+      (v) => v.request?.status === "pending" || v.request?.status === "claimed",
+    ],
+  });
+  await pick(goals, {
+    "goal-with-review.json": [
+      "goal with a plan to review",
+      (v) => v.request?.status === "proposed" && v.request.proposal_id != null,
+    ],
+  });
+  const forms = goals.map((path) => `${path}/plan`);
+  await pick(forms, { "plan-request-form.json": ["plan request form", (v) => v.state === "form"] });
+  await pick(forms, { "plan-request-open.json": ["open plan request", (v) => v.state === "request_open"] });
+
+  const coach = answers.get("coach.json");
+  const listed = [...coach.pending, ...coach.decided];
+  const proposals = listed.map((row) => `/v1/views/coach/proposals/${row.id}`);
+  const pointers = [];
+  for (const row of listed.filter((row) => row.change_type === "new_plan")) {
+    const view = await read(`/v1/views/coach/proposals/${row.id}`);
+    if (view.state === "plan_review" && view.goalId != null) pointers.push(view);
+  }
+  const reviews = pointers.map((v) => `/v1/views/goals/${v.goalId}/plan/${v.proposalId}`);
+  await pick(reviews, {
+    "plan-review.json": [
+      "reviewable plan with a milestone",
+      (v) => v.reviewable && v.stale == null && (v.plan?.milestones?.length ?? 0) > 0,
+    ],
+    "plan-review-stale.json": [
+      "stale plan that supersedes phases",
+      (v) => v.stale != null && (v.superseded?.trimmed.length ?? 0) + (v.superseded?.removed.length ?? 0) > 0,
+    ],
+    "plan-review-unreadable.json": ["unreadable plan", (v) => v.plan == null],
+  });
+
+  const reviewable = rows.find((row) => row.file === "plan-review.json").body.proposal.id;
+  const items = (v) => (v.state === "proposal" && v.diff?.ok ? (v.diff.items ?? []) : []);
+  const kinds = {
+    "proposal-edit.json": ["proposal replacing a workout", (v) => items(v).some((i) => i.replacement != null)],
+    "proposal-revise.json": ["proposal with changes", (v) => items(v).some((i) => i.changes.length > 0)],
+    "proposal-remove.json": [
+      "proposal removing a workout",
+      (v) => v.state === "proposal" && v.diff?.ok && v.diff.type === "remove",
+    ],
+    "proposal-create.json": [
+      "proposal adding workouts",
+      (v) => v.state === "proposal" && v.diff?.ok && v.diff.type === "create",
+    ],
+    "proposal-blocked.json": [
+      "blocked proposal",
+      (v) => v.state === "proposal" && v.proposal.status === "pending" && !v.canApprove && v.blockers.length > 0,
+    ],
+    "proposal-decided.json": [
+      "decided proposal",
+      (v) => v.state === "proposal" && v.proposal.status !== "pending" && v.affectedWorkouts.length > 0,
+    ],
+    // The one whose review is recorded, so that the pointer can be followed.
+    "proposal-plan.json": [
+      "pointer to the reviewable plan",
+      (v) => v.state === "plan_review" && v.proposalId === reviewable,
+    ],
+  };
+  // The oldest first: the blocked ones are tried last, so that they do not stand in for another kind.
+  const unblocked = (path) => coach.blocked?.[path.split("/").at(-1)] == null;
+  await pick([...proposals.filter(unblocked), ...proposals.filter((p) => !unblocked(p))], kinds);
+
+  // The longest one, which holds the most Markdown.
+  const reports = [];
+  for (const { id } of answers.get("coach-reports.json").rows) {
+    const path = `/v1/views/coach/reports/${id}`;
+    reports.push({ path, body: await read(path) });
+  }
+  reports.sort((a, b) => b.body.report.body_md.length - a.body.report.body_md.length);
+  required(reports.length > 0, "weekly review");
+  rows.push({ file: "coach-report.json", ...reports[0] });
 }
 
 /** The rows to write. Every name in `only` must be a recorded file. */

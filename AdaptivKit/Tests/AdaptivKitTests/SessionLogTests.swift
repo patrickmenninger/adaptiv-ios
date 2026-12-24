@@ -115,7 +115,7 @@ struct SessionLogCodingTests {
         var log = initial()
         log.logRow(u(10), u(30), setId: u(70), now: start.addingTimeInterval(0.123456))
         log.setRest(u(10), seconds: 60)
-        log.addDeviation(LogDeviation(id: u(50), kind: .other, details: ["a": .int(1), "b": .null]))
+        log.addDeviation(LogDeviation(id: u(50), kind: .other, details: ["a": .number(1), "b": .null]))
         log.pause(now: minute(1), serverStatus: .inProgress)
         log.restTimer = RestTimer(endsAtMs: 1_000, total: 90, blockId: u(10), rowKey: u(30), name: "Squat", next: "x")
         log.steps = [step]

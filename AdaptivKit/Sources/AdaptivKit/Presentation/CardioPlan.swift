@@ -229,6 +229,17 @@ public enum CardioPlan {
 
     /// "HR Zone 2–3", "Pace 7:30–8:00 /mi", "Power 200–220 W".
     public static func targetLine(_ target: PlanTarget, paceUnit: PaceUnit = .km) -> String {
+        let parts = targetParts(target, paceUnit: paceUnit)
+        return "\(parts.label) \(parts.amount)"
+    }
+
+    /// The web app's `formatTarget`: "HR Zone: 2–3", as the steps of a proposed plan read.
+    public static func targetSummary(_ target: PlanTarget, paceUnit: PaceUnit = .km) -> String {
+        let parts = targetParts(target, paceUnit: paceUnit)
+        return "\(parts.label): \(parts.amount)"
+    }
+
+    private static func targetParts(_ target: PlanTarget, paceUnit: PaceUnit) -> (label: String, amount: String) {
         let isPace = target.metric == .paceSPerKm
         func text(_ value: Double) -> String {
             isPace ? UnitFormat.paceToInput(value, paceUnit) : JSNumber.string(value)
@@ -252,7 +263,7 @@ public enum CardioPlan {
         case .rpe: label = "RPE"
         }
         let range = target.low == target.high ? text(target.low) : "\(text(target.low))–\(text(target.high))"
-        return "\(label) \(range)\(unit)"
+        return (label, "\(range)\(unit)")
     }
 
     /// "10:00 · 2 km"; "" with neither.

@@ -39,7 +39,7 @@ struct GoalSection: View {
             Text("No active goals")
                 .fontWeight(.bold)
                 .foregroundStyle(Theme.foreground)
-            Button("Create a goal") { navigator.open(.goals) }
+            Button("Create a goal") { navigator.open(.newGoal) }
                 .font(.subheadline)
                 .underline()
                 .foregroundStyle(Theme.structureText)

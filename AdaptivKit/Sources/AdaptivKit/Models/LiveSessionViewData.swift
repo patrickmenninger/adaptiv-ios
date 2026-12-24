@@ -62,22 +62,6 @@ public struct ExercisePerformance: Sendable, Equatable, Decodable {
     public let best: Best?
 }
 
-extension KeyedDecodingContainer {
-    /// An object keyed by id, which `Codable` cannot decode into a UUID dictionary by itself.
-    func decodeByID<Value: Decodable>(_ type: Value.Type, forKey key: Key) throws -> [UUID: Value] {
-        let raw = try decode([String: Value].self, forKey: key)
-        var result: [UUID: Value] = [:]
-        for (text, value) in raw {
-            guard let id = UUID(uuidString: text) else {
-                throw DecodingError.dataCorruptedError(
-                    forKey: key, in: self, debugDescription: "A key is not a UUID")
-            }
-            result[id] = value
-        }
-        return result
-    }
-}
-
 /// `GET /v1/views/performance`: an exercise without history is absent.
 public struct PerformanceViewData: Sendable, Equatable, Decodable {
     public let performance: [UUID: ExercisePerformance]

@@ -93,8 +93,7 @@ public enum Rest {
         guard case .object(let object) = value else { return nil }
         let valid = object.compactMapValues { entry -> Int? in
             switch entry {
-            case .int(let seconds): clamp(Double(seconds))
-            case .double(let seconds) where seconds.isFinite: clamp(seconds)
+            case .number(let seconds) where seconds.isFinite: clamp(seconds)
             default: nil
             }
         }

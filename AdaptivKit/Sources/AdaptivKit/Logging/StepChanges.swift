@@ -54,8 +54,7 @@ extension SessionSteps {
     /// A number as it reads back from the log file.
     static func json(_ value: Double?) -> JSONValue {
         guard let value, value.isFinite else { return .null }
-        if value == value.rounded(), abs(value) < 1e15 { return .int(Int(value)) }
-        return .double(value)
+        return .number(value)
     }
 
     private static func stored(_ step: DraftStep, sport: String?, units: Units) -> Stored {
@@ -157,7 +156,7 @@ extension SessionSteps {
                         .other, id,
                         [
                             "change": .string("moved_step"), "step": from.brief,
-                            "from_position": .int(was.flat), "to_position": .int(item.flat),
+                            "from_position": .number(Double(was.flat)), "to_position": .number(Double(item.flat)),
                         ]))
             }
             var fields: [String: JSONValue] = [:]

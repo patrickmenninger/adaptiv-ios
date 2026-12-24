@@ -1,0 +1,56 @@
+{
+  "today": "2026-12-23",
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km"
+  },
+  "goal": {
+    "id": "5eed0000-0000-4000-8000-000000000010",
+    "name": "Parity Gravel Century",
+    "goal_type": "cycling_event",
+    "priority": "secondary",
+    "status": "active",
+    "start_date": null,
+    "target_date": "2027-04-22",
+    "notes": "Fictional goal with a plan request open.",
+    "updated_at": "2026-12-23T07:40:03.375048+00:00",
+    "goal_milestones": [],
+    "target_metrics": {},
+    "image": {
+      "src": "/goals/cycling-event-default-v1.webp",
+      "alt": "A cyclist on a winding forest road"
+    }
+  },
+  "role": "secondary",
+  "primaries": [
+    {
+      "id": "0de0c0de-0000-4000-8000-000000000001",
+      "name": "Half Ironman",
+      "priority": "primary",
+      "status": "active",
+      "start_date": null,
+      "target_date": "2027-03-01"
+    }
+  ],
+  "primaryWithPlan": {
+    "name": "Half Ironman"
+  },
+  "progress": {
+    "daysToTarget": 120,
+    "milestonesTotal": 0,
+    "milestonesPast": 0
+  },
+  "goalOpen": true,
+  "request": {
+    "id": "5eed0000-0000-4000-8000-000000000090",
+    "status": "pending",
+    "feedback": "Fictional: fewer weekday rides.",
+    "proposal_id": null
+  },
+  "startState": {
+    "kind": "not_started"
+  },
+  "showPlanRequest": true,
+  "plan": null
+}

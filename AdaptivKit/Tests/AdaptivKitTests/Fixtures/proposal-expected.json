@@ -1,0 +1,1177 @@
+{
+ "cases": [
+  {
+   "name": "revise",
+   "lines": [
+    "Replace an exercise",
+    "MinorWaiting for your decision· proposed 23 Dec 2026, 1:04 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for replace exercise.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Passed: Change type can be minor",
+    "Fictional policy reason",
+    "What would change",
+    "Parity Target Strength",
+    "Sat, 26 Dec 2026",
+    "Exercise swapped",
+    "Before: Barbell Row",
+    "After: Pull-ups",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "fixture": "proposal-revise"
+  },
+  {
+   "name": "edit",
+   "lines": [
+    "Edit a workout",
+    "MajorWaiting for your decision· proposed 23 Dec 2026, 1:07 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for edit workout.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Major.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Failed: Change type can be minor",
+    "Fictional policy reason",
+    "What would change",
+    "Parity Target Second",
+    "Tue, 29 Dec 2026",
+    "Title",
+    "Before: Parity Target Second",
+    "After: Parity Replaced Strength",
+    "Before",
+    "Back Squat — 3 sets: 8–10 reps @ 60 kg · RPE 8",
+    "After",
+    "Leg Press — 1 set: 10 reps @ 120 kg",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "fixture": "proposal-edit"
+  },
+  {
+   "name": "remove",
+   "lines": [
+    "Remove a workout",
+    "MajorWaiting for your decision· proposed 23 Dec 2026, 1:06 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for remove workout.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Major.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Failed: Change type can be minor",
+    "Fictional policy reason",
+    "What would change",
+    "Parity Target Spin",
+    "Mon, 28 Dec 2026 · currently planned",
+    "Reason from the coach: Fictional: too much volume that week.",
+    "Approving marks this workout as skipped with that reason. It stays in your history.",
+    "View the workout",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "fixture": "proposal-remove"
+  },
+  {
+   "name": "create",
+   "lines": [
+    "Extend the plan",
+    "MajorWaiting for your decision· proposed 23 Dec 2026, 1:08 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for extend plan.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Major.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Failed: Change type can be minor",
+    "Fictional policy reason",
+    "What would change",
+    "2 new workouts would be added to your calendar.",
+    "[weeks]",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "fixture": "proposal-create"
+  },
+  {
+   "name": "blocked",
+   "lines": [
+    "Move a workout",
+    "MinorWaiting for your decision· proposed 23 Dec 2026, 1:10 AM",
+    "A targeted workout is no longer planned. The diff below shows what would happen against the current workout, but approving is turned off.",
+    "Why the coach suggests this",
+    "Fictional rationale for move workout.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Passed: Change type can be minor",
+    "Fictional policy reason",
+    "What would change",
+    "Parity Cut Short",
+    "Sun, 20 Dec 2026",
+    "Date",
+    "Before: 20 Dec 2026",
+    "After: 2 Jan 2027",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "A targeted workout is no longer planned. It cannot be approved. You can reject it and ask for a new review.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "fixture": "proposal-blocked"
+  },
+  {
+   "name": "decided",
+   "lines": [
+    "Move a workout",
+    "MinorCould not be applied· proposed 23 Dec 2026, 1:17 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for move workout.",
+    "Policy check",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Passed: Change type can be minor",
+    "Fictional policy reason",
+    "Outcome",
+    "Could not be applied · 23 Dec 2026, 2:10 AM (America/New_York)",
+    "Note: The workout changed.",
+    "Parity Target Spin · 28 Dec 2026"
+   ],
+   "fixture": "proposal-decided"
+  },
+  {
+   "name": "approved",
+   "lines": [
+    "Replace an exercise",
+    "MinorApproved and applied· proposed 23 Dec 2026, 1:04 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for replace exercise.",
+    "Policy check",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Passed: Change type can be minor",
+    "Fictional policy reason",
+    "Outcome",
+    "Approved and applied · 23 Dec 2026, 2:30 AM (America/New_York)",
+    "Note: Looks good.\nGo ahead.",
+    "Applied as revision 2.",
+    "Parity Target Strength · 26 Dec 2026"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000604",
+     "change_type": "replace_exercise",
+     "classification": "minor",
+     "status": "applied",
+     "rationale": "Fictional rationale for replace exercise.",
+     "created_at": "2026-12-23T06:04:03.375048+00:00",
+     "decided_at": "2026-12-23T07:30:00+00:00",
+     "decision_note": "Looks good.\nGo ahead.",
+     "applied_revision": 2
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [
+     "5eed0000-0000-4000-8000-000000000030"
+    ],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+     },
+     {
+      "id": "change_type_eligible",
+      "passed": true,
+      "reason": "Fictional policy reason"
+     }
+    ],
+    "diff": null,
+    "exercises": [
+     {
+      "id": "3bc85be7-839b-4c69-806e-0079b4fbf4ac",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "987bd382-cc83-45ac-bc03-b587a9303b4d",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "instructions": null
+     }
+    ],
+    "blockers": [],
+    "canApprove": false,
+    "canReject": false,
+    "affectedWorkouts": [
+     {
+      "id": "5eed0000-0000-4000-8000-000000000030",
+      "title": "Parity Target Strength",
+      "scheduled_date": "2026-12-26"
+     }
+    ]
+   }
+  },
+  {
+   "name": "rejected",
+   "lines": [
+    "Edit a workout",
+    "MajorRejected· proposed 23 Dec 2026, 1:07 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for edit workout.",
+    "Policy check",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Major.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Failed: Change type can be minor",
+    "Fictional policy reason",
+    "Outcome",
+    "Rejected · 23 Dec 2026, 2:30 AM (America/New_York)",
+    "Note: Not this week."
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000607",
+     "change_type": "edit_workout",
+     "classification": "major",
+     "status": "rejected",
+     "rationale": "Fictional rationale for edit workout.",
+     "created_at": "2026-12-23T06:07:03.375048+00:00",
+     "decided_at": "2026-12-23T07:30:00+00:00",
+     "decision_note": "Not this week.",
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [
+     "5eed0000-0000-4000-8000-000000000033"
+    ],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+     },
+     {
+      "id": "change_type_eligible",
+      "passed": false,
+      "reason": "Fictional policy reason"
+     }
+    ],
+    "diff": null,
+    "exercises": [
+     {
+      "id": "0819993b-da21-4084-b878-ed0645ff9138",
+      "name": "Back Squat",
+      "category": "lower",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "c321566a-4734-48d4-bd2c-d90a2c81cfe1",
+      "name": "Leg Press",
+      "category": "lower",
+      "equipment": "machine",
+      "instructions": null
+     }
+    ],
+    "blockers": [],
+    "canApprove": false,
+    "canReject": false,
+    "affectedWorkouts": []
+   }
+  },
+  {
+   "name": "expired",
+   "lines": [
+    "Remove a workout",
+    "MajorExpired· proposed 23 Dec 2026, 1:06 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for remove workout.",
+    "Policy check",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Major.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Failed: Change type can be minor",
+    "Fictional policy reason",
+    "Outcome",
+    "Expired"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000606",
+     "change_type": "remove_workout",
+     "classification": "major",
+     "status": "expired",
+     "rationale": "Fictional rationale for remove workout.",
+     "created_at": "2026-12-23T06:06:03.375048+00:00",
+     "decided_at": null,
+     "decision_note": null,
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [
+     "5eed0000-0000-4000-8000-000000000032"
+    ],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+     },
+     {
+      "id": "change_type_eligible",
+      "passed": false,
+      "reason": "Fictional policy reason"
+     }
+    ],
+    "diff": null,
+    "exercises": [],
+    "blockers": [],
+    "canApprove": false,
+    "canReject": false,
+    "affectedWorkouts": []
+   }
+  },
+  {
+   "name": "added-and-approved",
+   "lines": [
+    "Add a workout",
+    "MajorApplied automatically· proposed 23 Dec 2026, 1:08 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for extend plan.",
+    "Policy check",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Major.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Failed: Change type can be minor",
+    "Fictional policy reason",
+    "The proposed workouts",
+    "1 new workout would be added to your calendar.",
+    "[weeks]",
+    "Outcome",
+    "Applied automatically · 23 Dec 2026, 2:30 AM (America/New_York)"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000608",
+     "change_type": "add_workout",
+     "classification": "major",
+     "status": "auto_applied",
+     "rationale": "Fictional rationale for extend plan.",
+     "created_at": "2026-12-23T06:08:03.375048+00:00",
+     "decided_at": "2026-12-23T07:30:00+00:00",
+     "decision_note": null,
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+     },
+     {
+      "id": "change_type_eligible",
+      "passed": false,
+      "reason": "Fictional policy reason"
+     }
+    ],
+    "diff": {
+     "ok": true,
+     "type": "create",
+     "workouts": [
+      {
+       "kind": "cardio",
+       "scheduled_date": "2027-01-08",
+       "title": "Parity Extension Run",
+       "planned_duration_s": 1800,
+       "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+       "sport": "run",
+       "steps": [
+        {
+         "step_type": "active",
+         "duration_s": 1800
+        }
+       ]
+      }
+     ]
+    },
+    "exercises": [],
+    "blockers": [],
+    "canApprove": false,
+    "canReject": false,
+    "affectedWorkouts": []
+   }
+  },
+  {
+   "name": "stale",
+   "lines": [
+    "Replace an exercise",
+    "MinorWaiting for your decision· proposed 23 Dec 2026, 1:04 AM",
+    "A targeted workout changed since the coach proposed this. The diff below shows what would happen against the current workout, but approving is turned off.",
+    "Why the coach suggests this",
+    "Fictional rationale for replace exercise.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Passed: Change type can be minor",
+    "Fictional policy reason",
+    "Failed: Workouts unchanged since proposed",
+    "A targeted workout changed since the coach proposed this",
+    "What would change",
+    "Parity Target Strength",
+    "Sat, 26 Dec 2026",
+    "Exercise swapped",
+    "Before: Barbell Row",
+    "After: Pull-ups",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "A targeted workout changed since the coach proposed this. It cannot be approved. You can reject it and ask for a new review.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000604",
+     "change_type": "replace_exercise",
+     "classification": "minor",
+     "status": "pending",
+     "rationale": "Fictional rationale for replace exercise.",
+     "created_at": "2026-12-23T06:04:03.375048+00:00",
+     "decided_at": null,
+     "decision_note": null,
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [
+     "5eed0000-0000-4000-8000-000000000030"
+    ],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+     },
+     {
+      "id": "change_type_eligible",
+      "passed": true,
+      "reason": "Fictional policy reason"
+     },
+     {
+      "id": "revision_unchanged",
+      "passed": false,
+      "reason": "A targeted workout changed since the coach proposed this"
+     }
+    ],
+    "diff": {
+     "ok": true,
+     "type": "revise",
+     "items": [
+      {
+       "workoutId": "5eed0000-0000-4000-8000-000000000030",
+       "title": "Parity Target Strength",
+       "date": "2026-12-26",
+       "changes": [
+        {
+         "label": "Exercise swapped",
+         "before": "Barbell Row",
+         "after": "Pull-ups"
+        }
+       ],
+       "replacement": null
+      }
+     ]
+    },
+    "exercises": [
+     {
+      "id": "3bc85be7-839b-4c69-806e-0079b4fbf4ac",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "987bd382-cc83-45ac-bc03-b587a9303b4d",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "instructions": null
+     }
+    ],
+    "blockers": [
+     "A targeted workout changed since the coach proposed this"
+    ],
+    "canApprove": false,
+    "canReject": true,
+    "affectedWorkouts": []
+   }
+  },
+  {
+   "name": "several-blockers-no-targets",
+   "lines": [
+    "Move a workout",
+    "MinorWaiting for your decision· proposed 23 Dec 2026, 1:10 AM",
+    "A targeted workout is no longer planned. Approving is turned off.",
+    "Why the coach suggests this",
+    "Fictional rationale for move workout.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Passed: Change type can be minor",
+    "Fictional policy reason",
+    "What would change",
+    "Parity Cut Short",
+    "Sun, 20 Dec 2026",
+    "Date",
+    "Before: 20 Dec 2026",
+    "After: 2 Jan 2027",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "A targeted workout is no longer planned. It cannot be approved. You can reject it and ask for a new review.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000610",
+     "change_type": "move_workout",
+     "classification": "minor",
+     "status": "pending",
+     "rationale": "Fictional rationale for move workout.",
+     "created_at": "2026-12-23T06:10:03.375048+00:00",
+     "decided_at": null,
+     "decision_note": null,
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+     },
+     {
+      "id": "change_type_eligible",
+      "passed": true,
+      "reason": "Fictional policy reason"
+     }
+    ],
+    "diff": {
+     "ok": true,
+     "type": "revise",
+     "items": [
+      {
+       "workoutId": "5eed0000-0000-4000-8000-000000000034",
+       "title": "Parity Cut Short",
+       "date": "2026-12-20",
+       "changes": [
+        {
+         "label": "Date",
+         "before": "20 Dec 2026",
+         "after": "2 Jan 2027"
+        }
+       ],
+       "replacement": null
+      }
+     ]
+    },
+    "exercises": [
+     {
+      "id": "3bc85be7-839b-4c69-806e-0079b4fbf4ac",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "987bd382-cc83-45ac-bc03-b587a9303b4d",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "instructions": null
+     },
+     {
+      "id": "5eed0000-0000-4000-8000-000000000001",
+      "name": "Parity Archived Lunge",
+      "category": "lower",
+      "equipment": "dumbbell",
+      "instructions": "Fictional exercise, archived with history."
+     }
+    ],
+    "blockers": [
+     "A targeted workout is no longer planned",
+     "A targeted workout is no longer in the future"
+    ],
+    "canApprove": false,
+    "canReject": true,
+    "affectedWorkouts": []
+   }
+  },
+  {
+   "name": "cannot-apply",
+   "lines": [
+    "Replace an exercise",
+    "MinorWaiting for your decision· proposed 23 Dec 2026, 1:04 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for replace exercise.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Passed: Change type can be minor",
+    "Fictional policy reason",
+    "What would change",
+    "This proposal cannot be applied as written: The workout was not found.",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "It cannot be applied as written: The workout was not found.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000604",
+     "change_type": "replace_exercise",
+     "classification": "minor",
+     "status": "pending",
+     "rationale": "Fictional rationale for replace exercise.",
+     "created_at": "2026-12-23T06:04:03.375048+00:00",
+     "decided_at": null,
+     "decision_note": null,
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [
+     "5eed0000-0000-4000-8000-000000000030"
+    ],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+     },
+     {
+      "id": "change_type_eligible",
+      "passed": true,
+      "reason": "Fictional policy reason"
+     }
+    ],
+    "diff": {
+     "ok": false,
+     "reason": "The workout was not found"
+    },
+    "exercises": [
+     {
+      "id": "3bc85be7-839b-4c69-806e-0079b4fbf4ac",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "987bd382-cc83-45ac-bc03-b587a9303b4d",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "instructions": null
+     }
+    ],
+    "blockers": [],
+    "canApprove": false,
+    "canReject": true,
+    "affectedWorkouts": []
+   }
+  },
+  {
+   "name": "no-rules",
+   "lines": [
+    "Replace an exercise",
+    "MinorWaiting for your decision· proposed 23 Dec 2026, 1:04 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for replace exercise.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "No rule details were stored for this proposal.",
+    "What would change",
+    "Parity Target Strength",
+    "Sat, 26 Dec 2026",
+    "Exercise swapped",
+    "Before: Barbell Row",
+    "After: Pull-ups",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000604",
+     "change_type": "replace_exercise",
+     "classification": "minor",
+     "status": "pending",
+     "rationale": "Fictional rationale for replace exercise.",
+     "created_at": "2026-12-23T06:04:03.375048+00:00",
+     "decided_at": null,
+     "decision_note": null,
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [
+     "5eed0000-0000-4000-8000-000000000030"
+    ],
+    "policyRules": [],
+    "diff": {
+     "ok": true,
+     "type": "revise",
+     "items": [
+      {
+       "workoutId": "5eed0000-0000-4000-8000-000000000030",
+       "title": "Parity Target Strength",
+       "date": "2026-12-26",
+       "changes": [
+        {
+         "label": "Exercise swapped",
+         "before": "Barbell Row",
+         "after": "Pull-ups"
+        }
+       ],
+       "replacement": null
+      }
+     ]
+    },
+    "exercises": [
+     {
+      "id": "3bc85be7-839b-4c69-806e-0079b4fbf4ac",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "987bd382-cc83-45ac-bc03-b587a9303b4d",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "instructions": null
+     }
+    ],
+    "blockers": [],
+    "canApprove": true,
+    "canReject": true,
+    "affectedWorkouts": []
+   }
+  },
+  {
+   "name": "other-rules",
+   "lines": [
+    "something_new",
+    "MinorWaiting for your decision· proposed 23 Dec 2026, 1:04 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for replace exercise.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "Fictional reason",
+    "Failed: Targeted workouts exist",
+    "Fictional reason",
+    "Passed: Within weekly load",
+    "Fictional reason",
+    "Failed: Max 2 a day",
+    "Fictional reason",
+    "What would change",
+    "Parity Target Strength",
+    "Sat, 26 Dec 2026",
+    "Exercise swapped",
+    "Before: Barbell Row",
+    "After: Pull-ups",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000604",
+     "change_type": "something_new",
+     "classification": "minor",
+     "status": "pending",
+     "rationale": "Fictional rationale for replace exercise.",
+     "created_at": "2026-12-23T06:04:03.375048+00:00",
+     "decided_at": null,
+     "decision_note": null,
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [
+     "5eed0000-0000-4000-8000-000000000030"
+    ],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "Fictional reason"
+     },
+     {
+      "id": "workouts_exist",
+      "passed": false,
+      "reason": "Fictional reason"
+     },
+     {
+      "id": "within_weekly_load",
+      "passed": true,
+      "reason": "Fictional reason"
+     },
+     {
+      "id": "max_2_a_day",
+      "passed": false,
+      "reason": "Fictional reason"
+     }
+    ],
+    "diff": {
+     "ok": true,
+     "type": "revise",
+     "items": [
+      {
+       "workoutId": "5eed0000-0000-4000-8000-000000000030",
+       "title": "Parity Target Strength",
+       "date": "2026-12-26",
+       "changes": [
+        {
+         "label": "Exercise swapped",
+         "before": "Barbell Row",
+         "after": "Pull-ups"
+        }
+       ],
+       "replacement": null
+      }
+     ]
+    },
+    "exercises": [
+     {
+      "id": "3bc85be7-839b-4c69-806e-0079b4fbf4ac",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "987bd382-cc83-45ac-bc03-b587a9303b4d",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "instructions": null
+     }
+    ],
+    "blockers": [],
+    "canApprove": true,
+    "canReject": true,
+    "affectedWorkouts": []
+   }
+  },
+  {
+   "name": "empty-changes",
+   "lines": [
+    "Replace an exercise",
+    "MinorWaiting for your decision· proposed 23 Dec 2026, 1:04 AM",
+    "Why the coach suggests this",
+    "Fictional rationale for replace exercise.",
+    "Policy check",
+    "Checked when the coach proposed this.",
+    "Minor means it could be applied automatically if you turn that on in Settings. Major means it needs your approval. This proposal is Minor.",
+    "Passed: Proposal is well-formed",
+    "The proposal is well-formed",
+    "Passed: Change type can be minor",
+    "Fictional policy reason",
+    "What would change",
+    "Parity Target Strength",
+    "Sat, 26 Dec 2026",
+    "No visible change to this workout.",
+    "Parity Target Strength",
+    "Sat, 26 Dec 2026",
+    "Before",
+    "Nothing planned.",
+    "After",
+    "Run 30:00",
+    "Parity Target Strength",
+    "Sat, 26 Dec 2026",
+    "Exercise swapped",
+    "Before: Barbell Row",
+    "After: Pull-ups",
+    "Before",
+    "Run 30:00",
+    "Walk 5:00",
+    "After",
+    "Nothing planned.",
+    "Your decision",
+    "Nothing changes until you approve. Approved changes are recorded in the workout's history.",
+    "Approve and apply",
+    "Reject",
+    "Note (optional)",
+    "Reject this change"
+   ],
+   "view": {
+    "state": "proposal",
+    "proposal": {
+     "id": "5eed0000-0000-4000-8000-000000000604",
+     "change_type": "replace_exercise",
+     "classification": "minor",
+     "status": "pending",
+     "rationale": "Fictional rationale for replace exercise.",
+     "created_at": "2026-12-23T06:04:03.375048+00:00",
+     "decided_at": null,
+     "decision_note": null,
+     "applied_revision": null
+    },
+    "timezone": "America/New_York",
+    "weekStart": 1,
+    "units": {
+     "weight": "kg",
+     "distance": "km",
+     "pace": "km"
+    },
+    "targets": [
+     "5eed0000-0000-4000-8000-000000000030"
+    ],
+    "policyRules": [
+     {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+     },
+     {
+      "id": "change_type_eligible",
+      "passed": true,
+      "reason": "Fictional policy reason"
+     }
+    ],
+    "diff": {
+     "ok": true,
+     "type": "revise",
+     "items": [
+      {
+       "workoutId": "5eed0000-0000-4000-8000-000000000030",
+       "title": "Parity Target Strength",
+       "date": "2026-12-26",
+       "changes": [],
+       "replacement": null
+      },
+      {
+       "workoutId": "5eed0000-0000-4000-8000-000000000031",
+       "title": "Parity Target Strength",
+       "date": "2026-12-26",
+       "changes": [],
+       "replacement": {
+        "before": [],
+        "after": [
+         "Run 30:00"
+        ]
+       }
+      },
+      {
+       "workoutId": "5eed0000-0000-4000-8000-000000000032",
+       "title": "Parity Target Strength",
+       "date": "2026-12-26",
+       "changes": [
+        {
+         "label": "Exercise swapped",
+         "before": "Barbell Row",
+         "after": "Pull-ups"
+        }
+       ],
+       "replacement": {
+        "before": [
+         "Run 30:00",
+         "Walk 5:00"
+        ],
+        "after": []
+       }
+      }
+     ]
+    },
+    "exercises": [
+     {
+      "id": "3bc85be7-839b-4c69-806e-0079b4fbf4ac",
+      "name": "Bench Press",
+      "category": "upper_push",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "987bd382-cc83-45ac-bc03-b587a9303b4d",
+      "name": "Barbell Row",
+      "category": "upper_pull",
+      "equipment": "barbell",
+      "instructions": null
+     },
+     {
+      "id": "2d500224-0e7b-4038-95a8-d90768c7f3ed",
+      "name": "Pull-ups",
+      "category": "upper_pull",
+      "equipment": "body only",
+      "instructions": null
+     }
+    ],
+    "blockers": [],
+    "canApprove": true,
+    "canReject": true,
+    "affectedWorkouts": []
+   }
+  }
+ ]
+}

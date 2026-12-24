@@ -1,0 +1,192 @@
+{
+  "today": "2026-12-23",
+  "timezone": "America/New_York",
+  "units": {
+    "weight": "kg",
+    "distance": "km"
+  },
+  "goal": {
+    "id": "0de0c0de-0000-4000-8000-000000000001",
+    "name": "Half Ironman",
+    "goal_type": "half_ironman",
+    "priority": "primary",
+    "status": "active",
+    "start_date": null,
+    "target_date": "2027-03-01",
+    "notes": "Synthetic demo goal. 1.9 km swim, 90 km bike, 21.1 km run. Target finish 5:40:00.",
+    "updated_at": "2026-12-23T07:40:01.59944+00:00",
+    "goal_milestones": [
+      {
+        "id": "4c9eb8f8-83f8-4319-b66d-5b8ada653167",
+        "date": "2026-12-02",
+        "kind": "milestone",
+        "name": "5 km time trial",
+        "notes": "Baseline fitness check.",
+        "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+      },
+      {
+        "id": "ab6a3061-1eba-4425-aeb1-ad04f7dbc407",
+        "date": "2027-01-08",
+        "kind": "milestone",
+        "name": "Open-water swim, 1.9 km",
+        "notes": "Continuous swim in a wetsuit.",
+        "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+      },
+      {
+        "id": "5a397a4c-cb63-4416-9f6f-7e3a94dbfeab",
+        "date": "2027-01-30",
+        "kind": "milestone",
+        "name": "Long brick: 80 km ride + 10 km run",
+        "notes": "Race-pace practice.",
+        "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+      },
+      {
+        "id": "c6f59f6a-326b-48ae-8117-f9feb240c9e5",
+        "date": "2027-02-13",
+        "kind": "event",
+        "name": "Olympic-distance tune-up race",
+        "notes": "Treat as a dress rehearsal.",
+        "goal_id": "0de0c0de-0000-4000-8000-000000000001"
+      }
+    ],
+    "target_metrics": {
+      "target_finish_time_s": 20400
+    },
+    "image": {
+      "src": "/goals/half-ironman-default-v1.webp",
+      "alt": "Three cyclists on a road"
+    }
+  },
+  "role": "primary",
+  "primaries": [
+    {
+      "id": "0de0c0de-0000-4000-8000-000000000001",
+      "name": "Half Ironman",
+      "priority": "primary",
+      "status": "active",
+      "start_date": null,
+      "target_date": "2027-03-01"
+    }
+  ],
+  "primaryWithPlan": null,
+  "progress": {
+    "daysToTarget": 68,
+    "milestonesTotal": 4,
+    "milestonesPast": 1
+  },
+  "goalOpen": true,
+  "request": null,
+  "startState": null,
+  "showPlanRequest": true,
+  "plan": {
+    "id": "0de0c0de-0000-4000-8000-0000000000c1",
+    "goal_id": "0de0c0de-0000-4000-8000-000000000001",
+    "overview": {
+      "summary": "Synthetic demo plan: 16 weeks to a half Ironman, base then build, peak, taper.",
+      "weekly_structure": "Swim Mon and Thu, lift Tue and Thu, intervals Wed, long ride Sat, long run Sun, rest Fri.",
+      "progression": [
+        {
+          "phase": "base",
+          "objective": "Build aerobic base",
+          "weekly_volume": "6-7 h",
+          "key_sessions": [
+            "Long Run",
+            "Long Ride"
+          ]
+        },
+        {
+          "phase": "build",
+          "objective": "Add threshold intensity",
+          "weekly_volume": "7-9 h",
+          "key_sessions": [
+            "Run Intervals, 6 x 800 m",
+            "Long Ride"
+          ]
+        },
+        {
+          "phase": "peak",
+          "objective": "Race-specific work",
+          "weekly_volume": "9-10 h",
+          "key_sessions": [
+            "Long brick"
+          ]
+        },
+        {
+          "phase": "taper",
+          "objective": "Shed fatigue",
+          "weekly_volume": "5-6 h",
+          "key_sessions": [
+            "Short race-pace efforts"
+          ]
+        },
+        {
+          "phase": "custom",
+          "label": "Race week",
+          "objective": "Arrive fresh",
+          "weekly_volume": "3 h",
+          "key_sessions": [
+            "Openers"
+          ]
+        }
+      ],
+      "principles": [
+        "Keep easy days easy.",
+        "Recovery week every fourth week."
+      ],
+      "assumptions": [
+        "Demo data: not a real coaching output."
+      ]
+    },
+    "start_date": "2026-09-30",
+    "end_date": "2027-03-01",
+    "accepted_at": "2026-09-30T04:00:00+00:00",
+    "openEnded": false,
+    "week": 13,
+    "totalWeeks": 22,
+    "currentPhase": {
+      "id": "0de0c0de-0000-4000-8000-0000000000a2",
+      "name": "build",
+      "label": null,
+      "start_date": "2026-12-15",
+      "end_date": "2027-01-18"
+    },
+    "phases": [
+      {
+        "id": "0de0c0de-0000-4000-8000-0000000000a1",
+        "name": "base",
+        "label": null,
+        "start_date": "2026-11-10",
+        "end_date": "2026-12-14"
+      },
+      {
+        "id": "0de0c0de-0000-4000-8000-0000000000a2",
+        "name": "build",
+        "label": null,
+        "start_date": "2026-12-15",
+        "end_date": "2027-01-18"
+      },
+      {
+        "id": "0de0c0de-0000-4000-8000-0000000000a3",
+        "name": "peak",
+        "label": null,
+        "start_date": "2027-01-19",
+        "end_date": "2027-02-08"
+      },
+      {
+        "id": "0de0c0de-0000-4000-8000-0000000000a4",
+        "name": "taper",
+        "label": null,
+        "start_date": "2027-02-09",
+        "end_date": "2027-02-22"
+      },
+      {
+        "id": "0de0c0de-0000-4000-8000-0000000000a5",
+        "name": "custom",
+        "label": "Race week",
+        "start_date": "2027-02-23",
+        "end_date": "2027-03-01"
+      }
+    ],
+    "upcomingCoachWorkouts": 19
+  }
+}

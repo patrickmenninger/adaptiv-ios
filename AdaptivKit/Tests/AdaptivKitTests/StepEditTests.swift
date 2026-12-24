@@ -117,11 +117,11 @@ struct StepRowsTests {
     @Test func changesInMilesUseTheExactPlanValuesAsFrom() {
         let state = plan(mi)
         let changes = devs(state, editChild(state, 1, 0) { $0.distance = "1" }, units: mi)
-        #expect(field(changes.first, "distance_m", "from") == .int(1200))
-        #expect(field(changes.first, "distance_m", "to") == .double(1609.3))
+        #expect(field(changes.first, "distance_m", "from") == .number(1200))
+        #expect(field(changes.first, "distance_m", "to") == .number(1609.3))
         #expect(
             changes.first?.details["step"]
-                == .object(["step_type": .string("active"), "distance_m": .int(1200), "duration_s": .int(300)]))
+                == .object(["step_type": .string("active"), "distance_m": .number(1200), "duration_s": .number(300)]))
         #expect(devs(state, state, reason: nil, units: mi).isEmpty)
         #expect(!SessionSteps.needsReason(before: state, after: state, planned: planned))
     }
@@ -194,7 +194,7 @@ struct StepRoundDeviationTests {
         #expect(kinds(changes) == ["removed_step"])
         #expect(
             change.details["step"]
-                == .object(["step_type": .string("cooldown"), "duration_s": .int(300), "distance_m": .null]))
+                == .object(["step_type": .string("cooldown"), "duration_s": .number(300), "distance_m": .null]))
     }
 
     @Test func aRemovedRepeatReportsOnlyTheRepeat() {
@@ -218,15 +218,15 @@ struct StepRoundDeviationTests {
         let duration = devs(b, editChild(b, 1, 0) { $0.duration = "8:00" })
         #expect(duration.count == 1 && duration[0].kind == .other && duration[0].plannedCardioStepId == u(3))
         #expect(kinds(duration) == ["edited_step"])
-        #expect(field(duration.first, "duration_s", "from") == .int(300))
-        #expect(field(duration.first, "duration_s", "to") == .int(480))
-        #expect(field(devs(b, editChild(b, 1, 0) { $0.distance = "1.5" }).first, "distance_m", "to") == .int(1500))
+        #expect(field(duration.first, "duration_s", "from") == .number(300))
+        #expect(field(duration.first, "duration_s", "to") == .number(480))
+        #expect(field(devs(b, editChild(b, 1, 0) { $0.distance = "1.5" }).first, "distance_m", "to") == .number(1500))
         let targets = devs(b, editChild(b, 1, 0) { $0.targets = [DraftTarget(low: "2", high: "3")] })
         #expect(
             field(targets.first, "targets", "from")
                 == .array([target(.paceSPerKm, 240, 255), target(.hrZone, 4, 5)]))
         #expect(field(targets.first, "targets", "to") == .array([target(.hrZone, 2, 3)]))
-        #expect(field(devs(b, edit(b, 1) { $0.repeatCount = "4" }).first, "repeat_count", "to") == .int(4))
+        #expect(field(devs(b, edit(b, 1) { $0.repeatCount = "4" }).first, "repeat_count", "to") == .number(4))
         #expect(field(devs(b, edit(b, 0) { $0.notes = "hard" }).first, "notes", "from") == .string("easy"))
         #expect(
             field(devs(b, edit(b, 0) { $0.stepType = .known(.active) }).first, "step_type", "to") == .string("active"))
@@ -242,7 +242,7 @@ struct StepRoundDeviationTests {
             $0.targets = [DraftTarget(metric: .known(.paceSPerKm), low: "8:00", high: "8:30")]
         }
         let changes = devs(b, after, units: mi)
-        #expect(field(changes.first, "distance_m", "to") == .double(1609.3))
+        #expect(field(changes.first, "distance_m", "to") == .number(1609.3))
         #expect(field(changes.first, "targets", "to") == .array([target(.paceSPerKm, 298.3, 316.9)]))
     }
 
@@ -268,7 +268,7 @@ struct StepRoundDeviationTests {
         let changes = devs(b, [b[0], b[2], b[1]])
         #expect(changes.count == 1 && changes[0].kind == .other && changes[0].plannedCardioStepId == u(5))
         #expect(kinds(changes) == ["moved_step"])
-        #expect(changes[0].details["from_position"] == .int(4) && changes[0].details["to_position"] == .int(1))
+        #expect(changes[0].details["from_position"] == .number(4) && changes[0].details["to_position"] == .number(1))
     }
 
     @Test func aMoveIntoARepeatAndOutOfIt() {
@@ -276,11 +276,11 @@ struct StepRoundDeviationTests {
         let into = [b[0], edit(b, 1) { $0.children.append(b[2]) }[1]]
         let entered = devs(b, into)
         #expect(entered.map(\.plannedCardioStepId) == [u(5)])
-        #expect(entered[0].details["from_position"] == .int(4) && entered[0].details["to_position"] == .int(4))
+        #expect(entered[0].details["from_position"] == .number(4) && entered[0].details["to_position"] == .number(4))
         let out = [b[0], edit(b, 1) { $0.children.removeLast() }[1], b[1].children[1], b[2]]
         let left = devs(b, out)
         #expect(left.map(\.plannedCardioStepId) == [u(4)] && kinds(left) == ["moved_step"])
-        #expect(left[0].details["from_position"] == .int(3) && left[0].details["to_position"] == .int(3))
+        #expect(left[0].details["from_position"] == .number(3) && left[0].details["to_position"] == .number(3))
     }
 
     @Test func aMovedAndEditedStepHasTwoChanges() {
@@ -297,7 +297,7 @@ struct StepRoundDeviationTests {
         #expect(
             added[0].details["step"]
                 == .object([
-                    "step_type": .string("cooldown"), "duration_s": .int(600), "distance_m": .null,
+                    "step_type": .string("cooldown"), "duration_s": .number(600), "distance_m": .null,
                     "repeat_count": .null,
                 ]))
         #expect(kinds(devs(b, edit(b, 1) { $0.children.append(mk(106)) })) == ["added_step"])
@@ -472,7 +472,7 @@ struct SessionStepChangeTextTests {
     @Test func aSwimShowsMetres() {
         let details: [String: JSONValue] = [
             "change": .string("removed_step"),
-            "step": .object(["step_type": .string("active"), "duration_s": .null, "distance_m": .int(400)]),
+            "step": .object(["step_type": .string("active"), "duration_s": .null, "distance_m": .number(400)]),
         ]
         func text(_ sport: String) -> String? {
             SessionText.describeStepChange(details, distanceUnit: .mi, paceUnit: .mi, sport: sport)
@@ -486,10 +486,10 @@ struct SessionStepChangeTextTests {
         let bad: [[String: JSONValue]] = [
             [:], ["change": .string("removed_step")], ["change": .string("removed_step"), "step": .object([:])],
             ["change": .string("nope"), "step": step], ["change": .string("edited_step"), "step": step],
-            ["change": .string("edited_step"), "step": step, "fields": .object(["duration_s": .int(5)])],
+            ["change": .string("edited_step"), "step": step, "fields": .object(["duration_s": .number(5)])],
             [
                 "change": .string("edited_step"), "step": step,
-                "fields": .object(["bogus": .object(["from": .int(1), "to": .int(2)])]),
+                "fields": .object(["bogus": .object(["from": .number(1), "to": .number(2)])]),
             ],
             ["change": .string("edited_step"), "step": step, "fields": .object([:])],
         ]

@@ -81,9 +81,12 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
                 pageButton(texts.older, identifier: AccessibilityID.pageOlder) { model.show(next) }
             }
             if model.cursor != nil { newestButton }
-            Text(footer(page))
-                .font(.footnote)
-                .foregroundStyle(Theme.muted)
+            let footerText = footer(page)
+            if !footerText.isEmpty {
+                Text(footerText)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+            }
         }
     }
 

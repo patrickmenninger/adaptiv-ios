@@ -221,6 +221,93 @@ enum AccessibilityID {
     /// `id` is the planned workout's id in lower case.
     static func assignReplace(_ id: String) -> String { "assign.replace.\(id)" }
 
+    static let goalNew = "goals.new"
+    static let goalsClosed = "goals.closed"
+    /// `id` is the goal's id in lower case.
+    static func goalRow(_ id: String) -> String { "goals.row.\(id)" }
+    static let goalEdit = "goal.edit"
+    static let goalMakePrimary = "goal.makePrimary"
+    static let goalNotice = "goal.notice"
+    /// `name` is the status to change to, for example "paused".
+    static func goalStatus(_ name: String) -> String { "goal.status.\(name)" }
+
+    static let goalFormName = "goal.form.name"
+    static let goalFormType = "goal.form.type"
+    static let goalFormPriority = "goal.form.priority"
+    static let goalFormDistance = "goal.form.distance"
+    static let goalFormFinishTime = "goal.form.finishTime"
+    static let goalFormSave = "goal.form.save"
+    static let goalFormError = "goal.form.error"
+    static let goalFormReload = "goal.form.reload"
+
+    static let milestoneAdd = "milestone.add"
+    static let milestoneName = "milestone.name"
+    static let milestoneSave = "milestone.save"
+    static let milestoneCancel = "milestone.cancel"
+    static let milestoneError = "milestone.error"
+    /// `id` is the milestone's id in lower case.
+    static func milestoneEdit(_ id: String) -> String { "milestone.edit.\(id)" }
+    static func milestoneDelete(_ id: String) -> String { "milestone.delete.\(id)" }
+
+    static let planStart = "plan.start"
+    static let planReview = "plan.review"
+    static let planRetry = "plan.retry"
+    static let planCancelRequest = "plan.cancelRequest"
+    static let planOverview = "plan.overview"
+    static let planCancel = "plan.cancel"
+    static let planCancelReason = "plan.cancel.reason"
+    static let planCancelConfirm = "plan.cancel.confirm"
+    static let planCancelKeep = "plan.cancel.keep"
+    static let planCancelError = "plan.cancel.error"
+    static let planNew = "plan.new"
+    static let planNext = "plan.form.next"
+    static let planBack = "plan.form.back"
+    static let planSend = "plan.form.send"
+    static let planError = "plan.form.error"
+    /// `id` is the question's id.
+    static func planField(_ id: String) -> String { "plan.form.\(id)" }
+    static func planOption(_ id: String, _ value: String) -> String { "plan.form.\(id).\(value)" }
+
+    static let planReviewAccept = "plan.review.accept"
+    static let planReviewError = "plan.review.error"
+    static let planReviewNotice = "plan.review.notice"
+    static let planReviewStale = "plan.review.stale"
+    static let planFeedback = "plan.review.feedback"
+    static let planRequestChanges = "plan.review.requestChanges"
+    static let planNote = "plan.review.note"
+    static let planReject = "plan.review.reject"
+    /// `index` is the milestone's place in the plan.
+    static func planMilestone(_ index: Int) -> String { "plan.review.milestone.\(index)" }
+    /// `id` is the planned workout's id in lower case.
+    static func planConflict(_ id: String, replace: Bool) -> String {
+        "plan.review.conflict.\(id).\(replace ? "replace" : "keep")"
+    }
+    /// `start` is the week's first day.
+    static func planWeek(_ start: String) -> String { "plan.review.week.\(start)" }
+
+    static let homeCoachPending = "home.coachPending"
+    static let coachStatusLink = "coach.status.link"
+    static let coachFullReport = "coach.fullReport"
+    static let coachOlderReviews = "coach.olderReviews"
+    static let coachMemoryLink = "coach.memoryLink"
+    /// `id` is the proposal's or the review's id in lower case.
+    static func coachProposal(_ id: String) -> String { "coach.proposal.\(id)" }
+    static let coachDone = "coach.done"
+    static let coachDoneWorkout = "coach.done.workout"
+    static let proposalApprove = "proposal.approve"
+    static let proposalReject = "proposal.reject"
+    static let proposalNote = "proposal.note"
+    static let proposalBlocked = "proposal.blocked"
+    static let proposalError = "proposal.error"
+    static func coachReview(_ id: String) -> String { "coach.review.\(id)" }
+    static let coachMemoryNotice = "coach.memory.notice"
+    static let coachMemoryError = "coach.memory.error"
+    static let coachMemoryRetired = "coach.memory.retired"
+    /// `id` is the note's id in lower case.
+    static func coachMemoryDelete(_ id: String) -> String { "coach.memory.delete.\(id)" }
+    static func coachMemoryConfirm(_ id: String) -> String { "coach.memory.confirm.\(id)" }
+    static func coachMemoryKeep(_ id: String) -> String { "coach.memory.keep.\(id)" }
+
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
 

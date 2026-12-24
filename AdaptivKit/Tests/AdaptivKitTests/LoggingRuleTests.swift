@@ -46,9 +46,9 @@ struct RestTests {
     }
 
     @Test func sanitizesOverrides() {
-        let value = JSONValue.object(["a": .int(60), "b": .string("x"), "c": .null, "d": .int(5000)])
+        let value = JSONValue.object(["a": .number(60), "b": .string("x"), "c": .null, "d": .number(5000)])
         #expect(Rest.sanitizeOverrides(value) == ["a": 60, "d": 3600])
-        for bad: JSONValue in [.object(["a": .string("x")]), .array([.int(1)]), .null, .string("x")] {
+        for bad: JSONValue in [.object(["a": .string("x")]), .array([.number(1)]), .null, .string("x")] {
             #expect(Rest.sanitizeOverrides(bad) == nil)
         }
     }
@@ -157,7 +157,7 @@ struct DeviationRuleTests {
         #expect(DeviationRules.replacedBy(good) == "ex-1")
         #expect(DeviationRules.replacementBlockId(good) == "blk-1")
         for bad: [String: JSONValue] in [
-            [:], ["replaced_by_exercise_id": .int(3), "replacement_block_id": .int(3)],
+            [:], ["replaced_by_exercise_id": .number(3), "replacement_block_id": .number(3)],
             ["replaced_by_exercise_id": .string(""), "replacement_block_id": .string("")],
         ] {
             #expect(DeviationRules.replacedBy(bad) == nil)

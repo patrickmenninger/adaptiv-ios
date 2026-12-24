@@ -18,6 +18,11 @@ enum AppRoute: Hashable {
     case editTemplate(UUID)
     case editWorkout(UUID)
     case goals
+    case newGoal
+    case editGoal(UUID)
+    /// The coach's questions for a goal, and the review of a plan it proposed.
+    case planRequest(UUID)
+    case planReview(goalID: UUID, proposalID: UUID)
     case recovery
     case calendar
     case activities
@@ -26,6 +31,10 @@ enum AppRoute: Hashable {
     /// The builder for a type chosen on "New workout".
     case newWorkoutType(PlanType, CalendarDate?)
     case history, records, coach, coachMemory, workouts, exercises
+    /// The weekly reviews, from the newest or from a cursor, and one of them.
+    case coachReports(before: String?)
+    case coachReport(UUID)
+    case coachProposal(UUID)
     case integrations, export, settings
 }
 
@@ -55,6 +64,12 @@ enum AppTab: Hashable {
     case home, calendar, goals, more
 }
 
+/// What a decided proposal leaves for the Coach page of its tab to say.
+struct LeftCoachNotice: Equatable {
+    let notice: CoachDoneNotice
+    let tab: AppTab
+}
+
 /// The selected tab and what is open on each.
 @MainActor
 @Observable
@@ -66,6 +81,9 @@ final class AppNavigator {
     var morePath: [AppRoute] = []
     /// What the Calendar tab shows, like the web app's address.
     var calendar = CalendarSelection()
+    /// Something for a goal's page to say, left by a write; the page takes it.
+    var goalNotice: GoalPageNotice?
+    var coachNotice: LeftCoachNotice?
 
     /// Shows the Calendar tab at a week or month; a nil date is today.
     func openCalendar(_ mode: CalendarViewMode = .week, date: CalendarDate? = nil) {
@@ -76,15 +94,51 @@ final class AppNavigator {
 
     /// Leaves a screen of the current tab, and whatever was opened on it.
     func close(_ route: AppRoute) {
-        func cut(_ path: inout [AppRoute]) {
+        editPath { path in
             if let index = path.lastIndex(of: route) { path.removeSubrange(index...) }
         }
-        switch tab {
-        case .home: cut(&homePath)
-        case .calendar: cut(&calendarPath)
-        case .goals: cut(&goalsPath)
-        case .more: cut(&morePath)
+    }
+
+    /// Puts another screen in the place of one of the current tab.
+    func replace(_ route: AppRoute, with next: AppRoute) {
+        editPath { path in
+            if let index = path.lastIndex(of: route) { path.replaceSubrange(index..., with: [next]) }
         }
+    }
+
+    /// Leaves a decided proposal for the Coach page, which is opened if it is not under it.
+    func showCoach(leaving proposal: AppRoute) {
+        close(proposal)
+        editPath { path in
+            if let index = path.lastIndex(of: .coach) {
+                path.removeSubrange((index + 1)...)
+            } else {
+                path.append(.coach)
+            }
+        }
+    }
+
+    private func editPath(_ change: (inout [AppRoute]) -> Void) {
+        switch tab {
+        case .home: change(&homePath)
+        case .calendar: change(&calendarPath)
+        case .goals: change(&goalsPath)
+        case .more: change(&morePath)
+        }
+    }
+
+    /// Leaves the review of a plan, and the questions under it, for the goal's page.
+    func showGoal(_ goalID: UUID, leaving review: AppRoute) {
+        close(review)
+        close(.planRequest(goalID))
+        let path =
+            switch tab {
+            case .home: homePath
+            case .calendar: calendarPath
+            case .goals: goalsPath
+            case .more: morePath
+            }
+        if path.last != .goal(goalID) { open(.goal(goalID)) }
     }
 
     /// Opens a screen on the current tab. Calendar and Goals are tabs of their own.

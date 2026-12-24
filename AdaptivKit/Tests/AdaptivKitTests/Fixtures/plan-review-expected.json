@@ -1,0 +1,921 @@
+{
+ "recorded": {
+  "plan-review": {
+   "weeks": {
+    "0": [
+     {
+      "start": "2026-12-20",
+      "title": "Sun 20 Dec – Sat 26 Dec",
+      "count": "1 workout",
+      "workouts": [
+       {
+        "index": 0,
+        "title": "Parity Plan Run",
+        "date": "Sat 26 Dec",
+        "meta": "Run · 30:00 · Base phase",
+        "exercises": null,
+        "rows": [
+         {
+          "name": "Active",
+          "movement": null,
+          "round": null,
+          "targets": "HR Zone: 2",
+          "notes": null,
+          "amount": "30:00"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "start": "2026-12-27",
+      "title": "Sun 27 Dec – Sat 2 Jan",
+      "count": "1 workout",
+      "workouts": [
+       {
+        "index": 1,
+        "title": "Parity Plan Lift",
+        "date": "Fri 1 Jan",
+        "meta": "Strength · Base phase",
+        "exercises": [
+         {
+          "name": "Back Squat",
+          "rest": null,
+          "sets": [
+           "5 reps @ 80 kg"
+          ]
+         }
+        ],
+        "rows": null
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "start": "2026-12-21",
+      "title": "Mon 21 Dec – Sun 27 Dec",
+      "count": "1 workout",
+      "workouts": [
+       {
+        "index": 0,
+        "title": "Parity Plan Run",
+        "date": "Sat 26 Dec",
+        "meta": "Run · 30:00 · Base phase",
+        "exercises": null,
+        "rows": [
+         {
+          "name": "Active",
+          "movement": null,
+          "round": null,
+          "targets": "HR Zone: 2",
+          "notes": null,
+          "amount": "30:00"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "start": "2026-12-28",
+      "title": "Mon 28 Dec – Sun 3 Jan",
+      "count": "1 workout",
+      "workouts": [
+       {
+        "index": 1,
+        "title": "Parity Plan Lift",
+        "date": "Fri 1 Jan",
+        "meta": "Strength · Base phase",
+        "exercises": [
+         {
+          "name": "Back Squat",
+          "rest": null,
+          "sets": [
+           "5 reps @ 80 kg"
+          ]
+         }
+        ],
+        "rows": null
+       }
+      ]
+     }
+    ]
+   },
+   "phaseDays": [
+    40,
+    50
+   ],
+   "staleness": null,
+   "decisions": [
+    {
+     "removed": [],
+     "dates": {},
+     "replaced": [],
+     "body": {
+      "milestones": [
+       {
+        "index": 0,
+        "keep": true,
+        "date": "2027-02-06"
+       }
+      ],
+      "conflicts": [
+       {
+        "planned_workout_id": "482692a5-94f2-48b4-a537-ddef0ae8f5e6",
+        "action": "keep"
+       },
+       {
+        "planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+        "action": "keep"
+       }
+      ]
+     },
+     "problem": null
+    },
+    {
+     "removed": [
+      0
+     ],
+     "dates": {},
+     "replaced": [
+      "5eed0000-0000-4000-8000-000000000030"
+     ],
+     "body": {
+      "milestones": [
+       {
+        "index": 0,
+        "keep": false
+       }
+      ],
+      "conflicts": [
+       {
+        "planned_workout_id": "482692a5-94f2-48b4-a537-ddef0ae8f5e6",
+        "action": "keep"
+       },
+       {
+        "planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+        "action": "replace"
+       }
+      ]
+     },
+     "problem": null
+    },
+    {
+     "removed": [],
+     "dates": {
+      "0": "2027-03-01"
+     },
+     "replaced": [
+      "482692a5-94f2-48b4-a537-ddef0ae8f5e6",
+      "5eed0000-0000-4000-8000-000000000030"
+     ],
+     "body": {
+      "milestones": [
+       {
+        "index": 0,
+        "keep": true,
+        "date": "2027-03-01"
+       }
+      ],
+      "conflicts": [
+       {
+        "planned_workout_id": "482692a5-94f2-48b4-a537-ddef0ae8f5e6",
+        "action": "replace"
+       },
+       {
+        "planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+        "action": "replace"
+       }
+      ]
+     },
+     "problem": null
+    },
+    {
+     "removed": [],
+     "dates": {
+      "0": "2026-12-23"
+     },
+     "replaced": [],
+     "body": {
+      "milestones": [
+       {
+        "index": 0,
+        "keep": true,
+        "date": "2026-12-23"
+       }
+      ],
+      "conflicts": [
+       {
+        "planned_workout_id": "482692a5-94f2-48b4-a537-ddef0ae8f5e6",
+        "action": "keep"
+       },
+       {
+        "planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+        "action": "keep"
+       }
+      ]
+     },
+     "problem": "Parity tune-up 5 km: the date must be in the future."
+    },
+    {
+     "removed": [],
+     "dates": {
+      "0": "2027-03-24"
+     },
+     "replaced": [],
+     "body": {
+      "milestones": [
+       {
+        "index": 0,
+        "keep": true,
+        "date": "2027-03-24"
+       }
+      ],
+      "conflicts": [
+       {
+        "planned_workout_id": "482692a5-94f2-48b4-a537-ddef0ae8f5e6",
+        "action": "keep"
+       },
+       {
+        "planned_workout_id": "5eed0000-0000-4000-8000-000000000030",
+        "action": "keep"
+       }
+      ]
+     },
+     "problem": "Parity tune-up 5 km: the date must be on or before 2027-03-23."
+    }
+   ]
+  },
+  "plan-review-stale": {
+   "weeks": {
+    "0": [
+     {
+      "start": "2026-11-29",
+      "title": "Sun 29 Nov – Sat 5 Dec",
+      "count": "1 workout",
+      "workouts": [
+       {
+        "index": 0,
+        "title": "Parity Old Plan Run",
+        "date": "Thu 3 Dec",
+        "meta": "Run · 20:00 · Base phase",
+        "exercises": null,
+        "rows": [
+         {
+          "name": "Active",
+          "movement": null,
+          "round": null,
+          "targets": null,
+          "notes": null,
+          "amount": "20:00"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "1": [
+     {
+      "start": "2026-11-30",
+      "title": "Mon 30 Nov – Sun 6 Dec",
+      "count": "1 workout",
+      "workouts": [
+       {
+        "index": 0,
+        "title": "Parity Old Plan Run",
+        "date": "Thu 3 Dec",
+        "meta": "Run · 20:00 · Base phase",
+        "exercises": null,
+        "rows": [
+         {
+          "name": "Active",
+          "movement": null,
+          "round": null,
+          "targets": null,
+          "notes": null,
+          "amount": "20:00"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "phaseDays": [
+    61
+   ],
+   "staleness": {
+    "firstWorkoutDate": "2026-12-03",
+    "firstWorkoutPast": true,
+    "pastPhaseCount": 0
+   },
+   "decisions": []
+  }
+ },
+ "made": {
+  "plan": {
+   "goal_id": "a6050397-3359-424d-bc91-78fa0a0d4b4b",
+   "phases": [
+    {
+     "name": "base",
+     "label": "Early",
+     "start_date": "2026-10-26",
+     "end_date": "2026-11-08"
+    },
+    {
+     "name": "build",
+     "start_date": "2026-11-02",
+     "end_date": "2026-11-15"
+    },
+    {
+     "name": "taper",
+     "start_date": "2026-11-16",
+     "end_date": "2026-11-22"
+    }
+   ],
+   "milestones": [],
+   "workouts": [
+    {
+     "kind": "cardio",
+     "sport": "bike",
+     "title": "Later",
+     "scheduled_date": "2026-12-06",
+     "steps": [
+      {
+       "step_type": "active",
+       "distance_m": 20000
+      }
+     ],
+     "planned_duration_s": 3700
+    },
+    {
+     "kind": "strength",
+     "title": "Lift",
+     "scheduled_date": "2026-11-01",
+     "scheduled_time": "18:05",
+     "planned_duration_s": 2700,
+     "instructions": "Easy.",
+     "exercises": [
+      {
+       "exercise_id": "c0000000-0000-4000-8000-0000000000e1",
+       "rest_s": 120,
+       "instructions": "Pause.",
+       "sets": [
+        {
+         "target_reps": 5,
+         "target_reps_max": 8,
+         "target_weight_kg": 82.5,
+         "target_rpe": 7.5
+        },
+        {
+         "target_weight_kg": 40
+        },
+        {}
+       ]
+      },
+      {
+       "exercise_id": "c0000000-0000-4000-8000-0000000000e2",
+       "sets": []
+      }
+     ]
+    },
+    {
+     "kind": "cardio",
+     "sport": "run",
+     "title": "Intervals",
+     "scheduled_date": "2026-11-01",
+     "scheduled_time": "06:30",
+     "steps": [
+      {
+       "step_type": "warmup",
+       "duration_s": 600,
+       "notes": "Gently."
+      },
+      {
+       "step_type": "repeat",
+       "repeat_count": 3,
+       "children": [
+        {
+         "step_type": "active",
+         "distance_m": 800,
+         "targets": [
+          {
+           "metric": "pace_s_per_km",
+           "low": 270,
+           "high": 285
+          },
+          {
+           "metric": "hr_zone",
+           "low": 4,
+           "high": 4
+          }
+         ]
+        },
+        {
+         "step_type": "recovery",
+         "duration_s": 90,
+         "targets": [
+          {
+           "metric": "hr_bpm",
+           "low": 120,
+           "high": 140
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "step_type": "cooldown",
+       "duration_s": 300,
+       "distance_m": 1000,
+       "targets": [
+        {
+         "metric": "rpe",
+         "low": 2,
+         "high": 3
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "cardio",
+     "sport": "swim",
+     "title": "Swim",
+     "scheduled_date": "2026-11-02",
+     "steps": [
+      {
+       "step_type": "active",
+       "distance_m": 3150
+      },
+      {
+       "step_type": "rest",
+       "duration_s": 45
+      }
+     ]
+    },
+    {
+     "kind": "cardio",
+     "sport": "other",
+     "title": "Circuit",
+     "scheduled_date": "2026-11-18",
+     "steps": [
+      {
+       "step_type": "active",
+       "duration_s": 60,
+       "exercise_id": "c0000000-0000-4000-8000-0000000000e1",
+       "targets": [
+        {
+         "metric": "power_w",
+         "low": 200,
+         "high": 220
+        },
+        {
+         "metric": "cadence_rpm",
+         "low": 85,
+         "high": 95
+        }
+       ]
+      },
+      {
+       "step_type": "active",
+       "duration_s": 60,
+       "exercise_id": "c0000000-0000-4000-8000-0000000000e2"
+      }
+     ]
+    },
+    {
+     "kind": "cardio",
+     "sport": "run",
+     "title": "Empty",
+     "scheduled_date": "2026-11-25",
+     "steps": []
+    }
+   ]
+  },
+  "exercises": [
+   {
+    "id": "c0000000-0000-4000-8000-0000000000e1",
+    "name": "Back Squat",
+    "category": "lower",
+    "equipment": "barbell"
+   }
+  ],
+  "units": {
+   "weight": "lb",
+   "distance": "mi",
+   "pace": "mi"
+  },
+  "weeks": {
+   "0": [
+    {
+     "start": "2026-11-01",
+     "title": "Sun 1 Nov – Sat 7 Nov",
+     "count": "3 workouts",
+     "workouts": [
+      {
+       "index": 1,
+       "title": "Lift",
+       "date": "Sun 1 Nov 6:05 PM",
+       "meta": "Strength · 45:00 · Early phase",
+       "exercises": [
+        {
+         "name": "Back Squat",
+         "rest": "Rest 2:00",
+         "sets": [
+          "5–8 reps @ 181.9 lb · RPE 7.5",
+          "@ 88.2 lb",
+          "No targets"
+         ]
+        },
+        {
+         "name": "Unknown exercise",
+         "rest": null,
+         "sets": []
+        }
+       ],
+       "rows": null
+      },
+      {
+       "index": 2,
+       "title": "Intervals",
+       "date": "Sun 1 Nov 6:30 AM",
+       "meta": "Run · Early phase",
+       "exercises": null,
+       "rows": [
+        {
+         "name": "Warm-up",
+         "movement": null,
+         "round": null,
+         "targets": null,
+         "notes": "Gently.",
+         "amount": "10:00"
+        },
+        {
+         "name": "Active",
+         "movement": null,
+         "round": "round 1/3",
+         "targets": "Pace: 7:15–7:39 /mi · HR Zone: 4",
+         "notes": null,
+         "amount": "0.50 mi"
+        },
+        {
+         "name": "Recovery",
+         "movement": null,
+         "round": "round 1/3",
+         "targets": "Heart rate: 120–140 bpm",
+         "notes": null,
+         "amount": "1:30"
+        },
+        {
+         "name": "Active",
+         "movement": null,
+         "round": "round 2/3",
+         "targets": "Pace: 7:15–7:39 /mi · HR Zone: 4",
+         "notes": null,
+         "amount": "0.50 mi"
+        },
+        {
+         "name": "Recovery",
+         "movement": null,
+         "round": "round 2/3",
+         "targets": "Heart rate: 120–140 bpm",
+         "notes": null,
+         "amount": "1:30"
+        },
+        {
+         "name": "Active",
+         "movement": null,
+         "round": "round 3/3",
+         "targets": "Pace: 7:15–7:39 /mi · HR Zone: 4",
+         "notes": null,
+         "amount": "0.50 mi"
+        },
+        {
+         "name": "Recovery",
+         "movement": null,
+         "round": "round 3/3",
+         "targets": "Heart rate: 120–140 bpm",
+         "notes": null,
+         "amount": "1:30"
+        },
+        {
+         "name": "Cool-down",
+         "movement": null,
+         "round": null,
+         "targets": "RPE: 2–3",
+         "notes": null,
+         "amount": "5:00 · 0.62 mi"
+        }
+       ]
+      },
+      {
+       "index": 3,
+       "title": "Swim",
+       "date": "Mon 2 Nov",
+       "meta": "Swim · Early phase",
+       "exercises": null,
+       "rows": [
+        {
+         "name": "Active",
+         "movement": null,
+         "round": null,
+         "targets": null,
+         "notes": null,
+         "amount": "3,150 m"
+        },
+        {
+         "name": "Rest",
+         "movement": null,
+         "round": null,
+         "targets": null,
+         "notes": null,
+         "amount": "0:45"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "start": "2026-11-15",
+     "title": "Sun 15 Nov – Sat 21 Nov",
+     "count": "1 workout",
+     "workouts": [
+      {
+       "index": 4,
+       "title": "Circuit",
+       "date": "Wed 18 Nov",
+       "meta": "Other · 2:00 · Taper phase",
+       "exercises": null,
+       "rows": [
+        {
+         "name": "Active",
+         "movement": "Back Squat",
+         "round": null,
+         "targets": "Power: 200–220 W · Cadence: 85–95 rpm",
+         "notes": null,
+         "amount": "1:00"
+        },
+        {
+         "name": "Active",
+         "movement": "Unknown exercise",
+         "round": null,
+         "targets": null,
+         "notes": null,
+         "amount": "1:00"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "start": "2026-11-22",
+     "title": "Sun 22 Nov – Sat 28 Nov",
+     "count": "1 workout",
+     "workouts": [
+      {
+       "index": 5,
+       "title": "Empty",
+       "date": "Wed 25 Nov",
+       "meta": "Run",
+       "exercises": null,
+       "rows": []
+      }
+     ]
+    },
+    {
+     "start": "2026-12-06",
+     "title": "Sun 6 Dec – Sat 12 Dec",
+     "count": "1 workout",
+     "workouts": [
+      {
+       "index": 0,
+       "title": "Later",
+       "date": "Sun 6 Dec",
+       "meta": "Bike · 1:01:40",
+       "exercises": null,
+       "rows": [
+        {
+         "name": "Active",
+         "movement": null,
+         "round": null,
+         "targets": null,
+         "notes": null,
+         "amount": "12.43 mi"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "1": [
+    {
+     "start": "2026-10-26",
+     "title": "Mon 26 Oct – Sun 1 Nov",
+     "count": "2 workouts",
+     "workouts": [
+      {
+       "index": 1,
+       "title": "Lift",
+       "date": "Sun 1 Nov 6:05 PM",
+       "meta": "Strength · 45:00 · Early phase",
+       "exercises": [
+        {
+         "name": "Back Squat",
+         "rest": "Rest 2:00",
+         "sets": [
+          "5–8 reps @ 181.9 lb · RPE 7.5",
+          "@ 88.2 lb",
+          "No targets"
+         ]
+        },
+        {
+         "name": "Unknown exercise",
+         "rest": null,
+         "sets": []
+        }
+       ],
+       "rows": null
+      },
+      {
+       "index": 2,
+       "title": "Intervals",
+       "date": "Sun 1 Nov 6:30 AM",
+       "meta": "Run · Early phase",
+       "exercises": null,
+       "rows": [
+        {
+         "name": "Warm-up",
+         "movement": null,
+         "round": null,
+         "targets": null,
+         "notes": "Gently.",
+         "amount": "10:00"
+        },
+        {
+         "name": "Active",
+         "movement": null,
+         "round": "round 1/3",
+         "targets": "Pace: 7:15–7:39 /mi · HR Zone: 4",
+         "notes": null,
+         "amount": "0.50 mi"
+        },
+        {
+         "name": "Recovery",
+         "movement": null,
+         "round": "round 1/3",
+         "targets": "Heart rate: 120–140 bpm",
+         "notes": null,
+         "amount": "1:30"
+        },
+        {
+         "name": "Active",
+         "movement": null,
+         "round": "round 2/3",
+         "targets": "Pace: 7:15–7:39 /mi · HR Zone: 4",
+         "notes": null,
+         "amount": "0.50 mi"
+        },
+        {
+         "name": "Recovery",
+         "movement": null,
+         "round": "round 2/3",
+         "targets": "Heart rate: 120–140 bpm",
+         "notes": null,
+         "amount": "1:30"
+        },
+        {
+         "name": "Active",
+         "movement": null,
+         "round": "round 3/3",
+         "targets": "Pace: 7:15–7:39 /mi · HR Zone: 4",
+         "notes": null,
+         "amount": "0.50 mi"
+        },
+        {
+         "name": "Recovery",
+         "movement": null,
+         "round": "round 3/3",
+         "targets": "Heart rate: 120–140 bpm",
+         "notes": null,
+         "amount": "1:30"
+        },
+        {
+         "name": "Cool-down",
+         "movement": null,
+         "round": null,
+         "targets": "RPE: 2–3",
+         "notes": null,
+         "amount": "5:00 · 0.62 mi"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "start": "2026-11-02",
+     "title": "Mon 2 Nov – Sun 8 Nov",
+     "count": "1 workout",
+     "workouts": [
+      {
+       "index": 3,
+       "title": "Swim",
+       "date": "Mon 2 Nov",
+       "meta": "Swim · Early phase",
+       "exercises": null,
+       "rows": [
+        {
+         "name": "Active",
+         "movement": null,
+         "round": null,
+         "targets": null,
+         "notes": null,
+         "amount": "3,150 m"
+        },
+        {
+         "name": "Rest",
+         "movement": null,
+         "round": null,
+         "targets": null,
+         "notes": null,
+         "amount": "0:45"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "start": "2026-11-16",
+     "title": "Mon 16 Nov – Sun 22 Nov",
+     "count": "1 workout",
+     "workouts": [
+      {
+       "index": 4,
+       "title": "Circuit",
+       "date": "Wed 18 Nov",
+       "meta": "Other · 2:00 · Taper phase",
+       "exercises": null,
+       "rows": [
+        {
+         "name": "Active",
+         "movement": "Back Squat",
+         "round": null,
+         "targets": "Power: 200–220 W · Cadence: 85–95 rpm",
+         "notes": null,
+         "amount": "1:00"
+        },
+        {
+         "name": "Active",
+         "movement": "Unknown exercise",
+         "round": null,
+         "targets": null,
+         "notes": null,
+         "amount": "1:00"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "start": "2026-11-23",
+     "title": "Mon 23 Nov – Sun 29 Nov",
+     "count": "1 workout",
+     "workouts": [
+      {
+       "index": 5,
+       "title": "Empty",
+       "date": "Wed 25 Nov",
+       "meta": "Run",
+       "exercises": null,
+       "rows": []
+      }
+     ]
+    },
+    {
+     "start": "2026-11-30",
+     "title": "Mon 30 Nov – Sun 6 Dec",
+     "count": "1 workout",
+     "workouts": [
+      {
+       "index": 0,
+       "title": "Later",
+       "date": "Sun 6 Dec",
+       "meta": "Bike · 1:01:40",
+       "exercises": null,
+       "rows": [
+        {
+         "name": "Active",
+         "movement": null,
+         "round": null,
+         "targets": null,
+         "notes": null,
+         "amount": "12.43 mi"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

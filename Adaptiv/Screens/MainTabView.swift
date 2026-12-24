@@ -10,6 +10,7 @@ struct MainTabView: View {
     @State private var changes = DataChanges()
     @State private var activeSession = RemoteViewModel<ActiveSessionViewData>()
     @State private var finishedEdits = FinishedEdits()
+    @State private var coach = CoachModel()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -20,17 +21,21 @@ struct MainTabView: View {
             .environment(changes)
             .environment(activeSession)
             .environment(finishedEdits)
+            .environment(coach)
             // Before the app is suspended, which it may not come back from.
             .onChange(of: scenePhase) { _, phase in
                 if phase != .active { finishedEdits.flush() }
             }
             .task(id: loadKey) { await loadActiveSession() }
+            // On its own, so that Home does not wait for it.
+            .task(id: loadKey) { await loadCoach() }
             .task { await workout?.reconcile() }
             .onReturnToForeground {
                 Task {
                     await workout?.reconcile()
                     await loadActiveSession()
                 }
+                Task { await loadCoach() }
             }
     }
 
@@ -53,7 +58,7 @@ struct MainTabView: View {
 
             Tab("Goals", systemImage: "target", value: AppTab.goals) {
                 stack($navigator.goalsPath) {
-                    PlaceholderView(title: "Goals", message: "Goals come in a later update.")
+                    GoalsScreen()
                 }
             }
             .accessibilityIdentifier(AccessibilityID.tabGoals)
@@ -63,6 +68,8 @@ struct MainTabView: View {
                     MoreView()
                 }
             }
+            // The changes waiting for a decision; none shows no badge.
+            .badge(coach.pendingCount)
             .accessibilityIdentifier(AccessibilityID.tabMore)
         }
         // The active tab uses the text colour; tappable text inside each tab uses `structure-text`.
@@ -97,5 +104,10 @@ struct MainTabView: View {
         {
             await workout?.serverRunning(answer.session?.id)
         }
+    }
+
+    private func loadCoach() async {
+        guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
+        await coach.load(userId: userId, dependencies: dependencies, revision: changes.revision)
     }
 }

@@ -1,0 +1,91 @@
+{
+  "goal": {
+    "id": "5eed0000-0000-4000-8000-000000000013",
+    "name": "Parity Spring Half",
+    "status": "active"
+  },
+  "proposal": {
+    "id": "5eed0000-0000-4000-8000-000000000704",
+    "status": "pending",
+    "rationale": "Fictional plan.",
+    "decision_note": null,
+    "decided_at": null,
+    "created_at": "2026-12-23T07:40:03.375048+00:00"
+  },
+  "request": {
+    "id": "5eed0000-0000-4000-8000-000000000094",
+    "status": "proposed"
+  },
+  "today": "2026-12-23",
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "plan": {
+    "goal_id": "5eed0000-0000-4000-8000-000000000013",
+    "phases": [
+      {
+        "name": "base",
+        "start_date": "2026-12-03",
+        "end_date": "2027-02-01"
+      }
+    ],
+    "milestones": [],
+    "workouts": [
+      {
+        "kind": "cardio",
+        "scheduled_date": "2026-12-03",
+        "title": "Parity Old Plan Run",
+        "goal_id": "5eed0000-0000-4000-8000-000000000013",
+        "sport": "run",
+        "steps": [
+          {
+            "step_type": "active",
+            "duration_s": 1200
+          }
+        ]
+      }
+    ]
+  },
+  "overview": null,
+  "exercises": [],
+  "reviewable": true,
+  "closedReason": null,
+  "stale": {
+    "firstWorkoutDate": "2026-12-03",
+    "firstWorkoutPast": true,
+    "pastPhaseCount": 0
+  },
+  "milestoneDates": {
+    "min": "2026-12-24",
+    "max": "2027-04-02"
+  },
+  "superseded": {
+    "start": "2026-12-03",
+    "trimmed": [
+      {
+        "phase": {
+          "id": "5eed0000-0000-4000-8000-000000000960",
+          "name": "base",
+          "label": "Parity Earlier Base",
+          "start_date": "2026-11-13",
+          "end_date": "2027-01-12"
+        },
+        "newEndDate": "2026-12-02"
+      }
+    ],
+    "removed": [
+      {
+        "id": "5eed0000-0000-4000-8000-000000000961",
+        "name": "build",
+        "label": null,
+        "start_date": "2027-01-22",
+        "end_date": "2027-02-21"
+      }
+    ]
+  },
+  "conflicts": []
+}

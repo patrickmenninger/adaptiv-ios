@@ -15,12 +15,17 @@ workouts are found from the list answers. `catalog.json` is cut to its first 40 
 
 The dates are those of the recording day, so tests that compare them change when the files are recorded again.
 
+The recovery, goal, plan and coach files need adaptiv's `supabase/seed-parity.sql` on top of the demo
+seed. The ids of the goals, proposals and reports are found from the list answers; `proposal-*.json` are one of
+each kind of change, and `plan-review*.json` a reviewable, a stale and an unreadable plan.
+
 `session-live-strength.json`, `session-live-cardio.json` and `performance.json` were **written by hand** from the
 types in adaptiv's `docs/api.md`, not recorded: a running session needs writes, and the database was not to be
 used. Their values are made up (ids such as `00000000-0000-4000-8000-000000000101`; the exercises and their library
 rows are those of `planning.json`). `recording.json` does not list them. They were compared with
-real local answers on 2026-12-23: same fields and types (the seed has no example of `exerciseNotes`). The recorder can read `performance.json` (a plain read), so the next recording replaces the
-hand-made one; it cannot make the two live sessions.
+real local answers on 2026-12-23: same fields and types (the seed has no example of `exerciseNotes`). The
+recorder can read `performance.json` (a plain read), so the next recording replaces the hand-made one; it cannot
+make the two live sessions.
 
 Cases the seed does not have (missing data, unknown values) are made in the tests by
 editing these files in memory, not stored here.
@@ -43,6 +48,31 @@ whenever they are recorded again.
 `activity-expected.json` is not an API answer either: it holds the texts of the web app's own activity page
 (`garmin-details.tsx`, rendered on 2026-12-22 from `activity-gps`, `activity-no-gps` and `activity-no-hr`), in
 kilometres and in miles. `ActivityParityTests` compares the app with it.
+
+`plan-questionnaire-expected.json` is what the web app's `domain/coaching/questionnaires.ts` says: the questions
+of all nine goal types, what `validateAnswers` gives for made-up answers, `prefill` and `eventDateDiffers`. It was
+made by a Node 24 script that runs that file (with `zod` from the web app's modules and `isRealIsoDate` from its
+goal schema); make it again when the questionnaire changes. `PlanQuestionnaireParityTests` compares the app with it.
+
+`plan-review-expected.json` is what the web app's plan review says about `plan-review.json`,
+`plan-review-stale.json` and a made-up plan written in the file: the weeks for both week starts with each
+workout's lines, the decision bodies and refusals for some choices, phase lengths and staleness. It was made by a
+Node 24 script that runs `domain/coaching/plan-proposal.ts` and the format functions `weeks.tsx` calls; make it
+again when those files are recorded again. `PlanReviewParityTests` compares the app with it.
+
+`coach-expected.json` is what the web app's own code says about made-up coach data: the blocks its
+`domain/coaching/report-markdown.ts` reads from the texts in the file (the recorded report among them), the subject,
+targets and goal of made-up proposals (`proposal-diff.ts`, `proposal-targets.ts`), the labels, the order of
+recommendations (`recommendations.ts`), the "Covers … written …" line (`report-body.tsx`) and the cursor
+(`report-list.ts`). It was made by a Node 24 script that bundles those files with rolldown from the web app's
+modules; make it again when they or `coach-report.json` change. `CoachParityTests` compares the app with it.
+
+`proposal-expected.json` is what the web app's own proposal page says: `coach/proposals/[id]/page.tsx`, with its
+`diff-view.tsx` and `decision-forms.tsx`, rendered to static HTML for the `proposal-*.json` recordings and for
+views made from them by editing (decided, stale, unreadable diff, unknown rules; kept in the file), one line for
+each block. The week list is replaced by a marker. It was made by a Node 24 script that bundles the page with
+rolldown from the web app's modules, with the data loading stubbed; make it again when the page or those
+recordings change. `ProposalParityTests` compares the app with it.
 
 `cardio-expected.json` is the same for the cardio builder: form states with the payload or problems the web app's
 `cardio-builder`, `schema` and `plan-issues` modules give for them, its step summaries and preview, and how typed

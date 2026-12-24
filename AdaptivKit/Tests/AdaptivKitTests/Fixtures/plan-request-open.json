@@ -1,0 +1,12 @@
+{
+  "state": "request_open",
+  "goal": {
+    "id": "5eed0000-0000-4000-8000-000000000011",
+    "name": "Parity Autumn 10k"
+  },
+  "request": {
+    "id": "5eed0000-0000-4000-8000-000000000091",
+    "status": "proposed",
+    "proposal_id": "5eed0000-0000-4000-8000-000000000700"
+  }
+}

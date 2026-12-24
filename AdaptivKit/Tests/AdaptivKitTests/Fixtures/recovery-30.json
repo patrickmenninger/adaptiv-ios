@@ -1,0 +1,1089 @@
+{
+  "range": 30,
+  "from": "2026-11-24",
+  "to": "2026-12-23",
+  "latestSleep": {
+    "id": "97a58d3a-e36d-42d1-b75d-74184aed9dff",
+    "user_id": "11111111-1111-1111-1111-111111111111",
+    "provider": "garmin",
+    "calendar_date": "2026-12-23",
+    "raw_record_id": "0a876798-1daf-4d6e-b26b-e21dd034b4d7",
+    "sleep_start": "2026-12-23T03:26:00+00:00",
+    "sleep_end": "2026-12-23T10:45:00+00:00",
+    "total_sleep_s": 24660,
+    "deep_s": 3817,
+    "light_s": 14727,
+    "rem_s": 6116,
+    "awake_s": 1680,
+    "unmeasurable_s": 0,
+    "nap_s": null,
+    "source_sleep_score": 76,
+    "extra_metrics": {
+      "utc_offset_end_min": -300,
+      "utc_offset_start_min": -300,
+      "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+    },
+    "created_at": "2026-12-23T07:40:01.59944+00:00",
+    "updated_at": "2026-12-23T07:40:01.59944+00:00"
+  },
+  "latest": {
+    "sleep.score": {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-23",
+      "value": 76,
+      "value_text": null,
+      "unit": null
+    },
+    "sleep.score_qualifier": {
+      "metric_key": "sleep.score_qualifier",
+      "calendar_date": "2026-12-23",
+      "value": null,
+      "value_text": "FAIR",
+      "unit": null
+    },
+    "hrv.status": {
+      "metric_key": "hrv.status",
+      "calendar_date": "2026-12-23",
+      "value": null,
+      "value_text": "BALANCED",
+      "unit": null
+    },
+    "hrv.overnight_avg": {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-23",
+      "value": 66,
+      "value_text": null,
+      "unit": "ms"
+    },
+    "hrv.baseline_balanced_low": {
+      "metric_key": "hrv.baseline_balanced_low",
+      "calendar_date": "2026-12-23",
+      "value": 55,
+      "value_text": null,
+      "unit": "ms"
+    },
+    "hrv.baseline_balanced_upper": {
+      "metric_key": "hrv.baseline_balanced_upper",
+      "calendar_date": "2026-12-23",
+      "value": 71,
+      "value_text": null,
+      "unit": "ms"
+    },
+    "rhr.daily": {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-23",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    "body_battery.at_wake": {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-23",
+      "value": 51,
+      "value_text": null,
+      "unit": null
+    },
+    "body_battery.high": {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-23",
+      "value": 59,
+      "value_text": null,
+      "unit": null
+    },
+    "body_battery.low": {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-23",
+      "value": 19,
+      "value_text": null,
+      "unit": null
+    },
+    "stress.avg": {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-23",
+      "value": 34,
+      "value_text": null,
+      "unit": null
+    },
+    "respiration.avg": {
+      "metric_key": "respiration.avg",
+      "calendar_date": "2026-12-23",
+      "value": 14.4,
+      "value_text": null,
+      "unit": "brpm"
+    }
+  },
+  "sleeps": [
+    {
+      "id": "a5b82741-15ea-445c-9687-ddcdb6f7f8e6",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-10",
+      "raw_record_id": "fbaea76f-ed02-4bbd-85c7-ff27e4dac4a8",
+      "sleep_start": "2026-12-10T03:54:00+00:00",
+      "sleep_end": "2026-12-10T11:19:00+00:00",
+      "total_sleep_s": 24360,
+      "deep_s": 4086,
+      "light_s": 14531,
+      "rem_s": 5743,
+      "awake_s": 2340,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 76,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "cf06dc21-5271-4ac8-91d0-af4ca85e171a",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-11",
+      "raw_record_id": "80377347-bc28-416a-bd15-b275dd55f9ab",
+      "sleep_start": "2026-12-11T03:26:00+00:00",
+      "sleep_end": "2026-12-11T11:09:00+00:00",
+      "total_sleep_s": 26520,
+      "deep_s": 4970,
+      "light_s": 14986,
+      "rem_s": 6564,
+      "awake_s": 1260,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 76,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "a766eefb-e2d4-44f4-9c47-c3d302c62b24",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-12",
+      "raw_record_id": "5b7018bc-87c7-46de-89a4-95ace933dabc",
+      "sleep_start": "2026-12-12T03:10:00+00:00",
+      "sleep_end": "2026-12-12T10:42:00+00:00",
+      "total_sleep_s": 24540,
+      "deep_s": 4362,
+      "light_s": 14508,
+      "rem_s": 5670,
+      "awake_s": 2580,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 77,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "6bba99d9-97c6-485f-8b48-63bd903ffb71",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-13",
+      "raw_record_id": "2e2083bd-b69a-4faf-ad6f-4d2c2c0c83e1",
+      "sleep_start": "2026-12-13T03:46:00+00:00",
+      "sleep_end": "2026-12-13T10:52:00+00:00",
+      "total_sleep_s": 24180,
+      "deep_s": 4184,
+      "light_s": 14349,
+      "rem_s": 5647,
+      "awake_s": 1380,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 68,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "4db5fab9-f985-45ce-98b4-d30aa7239984",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-14",
+      "raw_record_id": "3f7abfcb-8386-4c42-a350-8b7ac235f038",
+      "sleep_start": "2026-12-14T03:35:00+00:00",
+      "sleep_end": "2026-12-14T10:58:00+00:00",
+      "total_sleep_s": 23940,
+      "deep_s": 4839,
+      "light_s": 13997,
+      "rem_s": 5104,
+      "awake_s": 2640,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 71,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "0eb996de-90ba-4a30-8329-f9719e816b0e",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-15",
+      "raw_record_id": "814cd2a9-fbeb-4d33-bf46-df5f3293ec6d",
+      "sleep_start": "2026-12-15T03:16:00+00:00",
+      "sleep_end": "2026-12-15T10:56:00+00:00",
+      "total_sleep_s": 25020,
+      "deep_s": 4166,
+      "light_s": 15438,
+      "rem_s": 5416,
+      "awake_s": 2580,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 74,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "1d0f3b6e-1e4a-4028-896e-24d1f024cdf2",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-16",
+      "raw_record_id": "8698c6cf-aaf7-42ee-88fb-0ed5ab5ea80b",
+      "sleep_start": "2026-12-16T03:44:00+00:00",
+      "sleep_end": "2026-12-16T11:25:00+00:00",
+      "total_sleep_s": 25740,
+      "deep_s": 4408,
+      "light_s": 15286,
+      "rem_s": 6046,
+      "awake_s": 1920,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 73,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "cd114bca-c75b-4e46-99d5-19b19f28c4f3",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-17",
+      "raw_record_id": "4f7e2709-ae74-4d37-9d14-a39a10b91a66",
+      "sleep_start": "2026-12-17T03:31:00+00:00",
+      "sleep_end": "2026-12-17T11:30:00+00:00",
+      "total_sleep_s": 27360,
+      "deep_s": 5087,
+      "light_s": 16639,
+      "rem_s": 5634,
+      "awake_s": 1380,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 88,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "262019bb-dc3f-460c-bba3-88bbc548806d",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-19",
+      "raw_record_id": "b1320406-b86b-4379-ab6d-427698d45034",
+      "sleep_start": "2026-12-19T03:39:00+00:00",
+      "sleep_end": "2026-12-19T11:03:00+00:00",
+      "total_sleep_s": 25380,
+      "deep_s": 4162,
+      "light_s": 15998,
+      "rem_s": 5220,
+      "awake_s": 1260,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 82,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "0b831d1b-6fa4-4896-928a-b94ea1218adf",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-20",
+      "raw_record_id": "6b60675e-1df9-4e18-aa77-7c3f76cdd7d2",
+      "sleep_start": "2026-12-20T03:41:00+00:00",
+      "sleep_end": "2026-12-20T10:47:00+00:00",
+      "total_sleep_s": 24120,
+      "deep_s": 3750,
+      "light_s": 15269,
+      "rem_s": 5101,
+      "awake_s": 1440,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 76,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "7b5122b5-a8c6-4f96-9958-ebca866dec5e",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-21",
+      "raw_record_id": "0b7d8c81-f9a2-4314-8547-5409c8bc3ee3",
+      "sleep_start": "2026-12-21T03:23:00+00:00",
+      "sleep_end": "2026-12-21T11:06:00+00:00",
+      "total_sleep_s": 26280,
+      "deep_s": 4040,
+      "light_s": 16192,
+      "rem_s": 6048,
+      "awake_s": 1500,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 74,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "8ae51c5f-9bdb-4c5d-883b-d55cbdf1b56f",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-22",
+      "raw_record_id": "241de0dd-4690-48bb-b415-e35dcf58e873",
+      "sleep_start": "2026-12-22T03:19:00+00:00",
+      "sleep_end": "2026-12-22T11:05:00+00:00",
+      "total_sleep_s": 26220,
+      "deep_s": 3974,
+      "light_s": 16711,
+      "rem_s": 5535,
+      "awake_s": 1740,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 75,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    },
+    {
+      "id": "97a58d3a-e36d-42d1-b75d-74184aed9dff",
+      "user_id": "11111111-1111-1111-1111-111111111111",
+      "provider": "garmin",
+      "calendar_date": "2026-12-23",
+      "raw_record_id": "0a876798-1daf-4d6e-b26b-e21dd034b4d7",
+      "sleep_start": "2026-12-23T03:26:00+00:00",
+      "sleep_end": "2026-12-23T10:45:00+00:00",
+      "total_sleep_s": 24660,
+      "deep_s": 3817,
+      "light_s": 14727,
+      "rem_s": 6116,
+      "awake_s": 1680,
+      "unmeasurable_s": 0,
+      "nap_s": null,
+      "source_sleep_score": 76,
+      "extra_metrics": {
+        "utc_offset_end_min": -300,
+        "utc_offset_start_min": -300,
+        "sleepWindowConfirmationType": "ENHANCED_CONFIRMED_FINAL"
+      },
+      "created_at": "2026-12-23T07:40:01.59944+00:00",
+      "updated_at": "2026-12-23T07:40:01.59944+00:00"
+    }
+  ],
+  "rows": [
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-03",
+      "value": 54,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-03",
+      "value": 41,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-07",
+      "value": 58,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-10",
+      "value": 58,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-10",
+      "value": 61,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-10",
+      "value": 21,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-10",
+      "value": 61,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-10",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-10",
+      "value": 76,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-10",
+      "value": 28,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-11",
+      "value": 52,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-11",
+      "value": 56,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-11",
+      "value": 24,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-11",
+      "value": 62,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-11",
+      "value": 53,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-11",
+      "value": 76,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-11",
+      "value": 27,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-12",
+      "value": 53,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-12",
+      "value": 55,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-12",
+      "value": 19,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-12",
+      "value": 61,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-12",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-12",
+      "value": 77,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-12",
+      "value": 32,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-13",
+      "value": 51,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-13",
+      "value": 58,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-13",
+      "value": 22,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-13",
+      "value": 61,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-13",
+      "value": 53,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-13",
+      "value": 68,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-13",
+      "value": 36,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-14",
+      "value": 53,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-14",
+      "value": 59,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-14",
+      "value": 19,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-14",
+      "value": 62,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-14",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-14",
+      "value": 71,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-14",
+      "value": 28,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-15",
+      "value": 57,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-15",
+      "value": 58,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-15",
+      "value": 19,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-15",
+      "value": 58,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-15",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-15",
+      "value": 74,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-15",
+      "value": 32,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-16",
+      "value": 58,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-16",
+      "value": 59,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-16",
+      "value": 25,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-16",
+      "value": 58,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-16",
+      "value": 53,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-16",
+      "value": 73,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-16",
+      "value": 27,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-17",
+      "value": 64,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-17",
+      "value": 67,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-17",
+      "value": 27,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-17",
+      "value": 66,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-17",
+      "value": 52,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-17",
+      "value": 88,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-17",
+      "value": 27,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-19",
+      "value": 62,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-19",
+      "value": 66,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-19",
+      "value": 22,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-19",
+      "value": 65,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-19",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-19",
+      "value": 82,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-19",
+      "value": 27,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-20",
+      "value": 52,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-20",
+      "value": 59,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-20",
+      "value": 18,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-20",
+      "value": 65,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-20",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-20",
+      "value": 76,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-20",
+      "value": 29,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-21",
+      "value": 56,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-21",
+      "value": 63,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-21",
+      "value": 19,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-21",
+      "value": 64,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-21",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-21",
+      "value": 74,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-21",
+      "value": 32,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-22",
+      "value": 47,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-22",
+      "value": 52,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-22",
+      "value": 17,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-22",
+      "value": 63,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-22",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-22",
+      "value": 75,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-22",
+      "value": 34,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.at_wake",
+      "calendar_date": "2026-12-23",
+      "value": 51,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.high",
+      "calendar_date": "2026-12-23",
+      "value": 59,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "body_battery.low",
+      "calendar_date": "2026-12-23",
+      "value": 19,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "hrv.overnight_avg",
+      "calendar_date": "2026-12-23",
+      "value": 66,
+      "value_text": null,
+      "unit": "ms"
+    },
+    {
+      "metric_key": "rhr.daily",
+      "calendar_date": "2026-12-23",
+      "value": 51,
+      "value_text": null,
+      "unit": "bpm"
+    },
+    {
+      "metric_key": "sleep.score",
+      "calendar_date": "2026-12-23",
+      "value": 76,
+      "value_text": null,
+      "unit": null
+    },
+    {
+      "metric_key": "stress.avg",
+      "calendar_date": "2026-12-23",
+      "value": 34,
+      "value_text": null,
+      "unit": null
+    }
+  ]
+}

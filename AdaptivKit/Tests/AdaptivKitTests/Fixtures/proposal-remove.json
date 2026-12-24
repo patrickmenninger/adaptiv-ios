@@ -1,0 +1,52 @@
+{
+  "state": "proposal",
+  "proposal": {
+    "id": "5eed0000-0000-4000-8000-000000000606",
+    "change_type": "remove_workout",
+    "classification": "major",
+    "status": "pending",
+    "rationale": "Fictional rationale for remove workout.",
+    "created_at": "2026-12-23T06:06:03.375048+00:00",
+    "decided_at": null,
+    "decision_note": null,
+    "applied_revision": null
+  },
+  "timezone": "America/New_York",
+  "weekStart": 1,
+  "units": {
+    "weight": "kg",
+    "distance": "km",
+    "pace": "km"
+  },
+  "targets": [
+    "5eed0000-0000-4000-8000-000000000032"
+  ],
+  "policyRules": [
+    {
+      "id": "payload_valid",
+      "passed": true,
+      "reason": "The proposal is well-formed"
+    },
+    {
+      "id": "change_type_eligible",
+      "passed": false,
+      "reason": "Fictional policy reason"
+    }
+  ],
+  "diff": {
+    "ok": true,
+    "type": "remove",
+    "workout": {
+      "id": "5eed0000-0000-4000-8000-000000000032",
+      "title": "Parity Target Spin",
+      "date": "2026-12-28",
+      "status": "planned"
+    },
+    "reason": "Fictional: too much volume that week."
+  },
+  "exercises": [],
+  "blockers": [],
+  "canApprove": true,
+  "canReject": true,
+  "affectedWorkouts": []
+}
