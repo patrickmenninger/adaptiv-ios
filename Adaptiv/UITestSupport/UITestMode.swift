@@ -91,7 +91,15 @@ enum UITestMode {
         case ("records", _): navigator.open(.records)
         case ("workouts", _): navigator.open(.workouts)
         case ("coach", _): navigator.open(.coach)
-        case ("settings", _): navigator.open(.settings)
+        case ("settings", _): navigator.tab = .settings
+        case ("settings-you", _): openSettings(navigator, .you)
+        case ("settings-units", _): openSettings(navigator, .units)
+        case ("settings-numbers", _): openSettings(navigator, .numbers)
+        case ("settings-coach", _): openSettings(navigator, .coach)
+        case ("settings-access", _): openSettings(navigator, .coachAccess)
+        case ("settings-notifications", _): openSettings(navigator, .notifications)
+        case ("settings-appearance", _): openSettings(navigator, .appearance)
+        case ("settings-garmin", _): openSettings(navigator, .garmin)
         case ("weight", _): navigator.open(.weight)
         case ("widgets", _): navigator.open(.widgets)
         case ("integrations", _): navigator.open(.integrations)
@@ -110,6 +118,13 @@ enum UITestMode {
         case ("proposal", let id?): navigator.open(.coachProposal(id))
         default: fatalError("Unknown UI-test screen: \(name)")
         }
+    }
+
+    /// On the Settings tab, as a tap on its menu would.
+    @MainActor
+    private static func openSettings(_ navigator: AppNavigator, _ page: SettingsPage) {
+        navigator.tab = .settings
+        navigator.open(.settingsPage(page))
     }
 
     @MainActor private static var hasStarted = false

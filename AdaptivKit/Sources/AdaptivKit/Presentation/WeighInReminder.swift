@@ -69,6 +69,24 @@ public enum WeighInPermission: Sendable, Equatable {
     case notAsked, allowed, denied
 }
 
+/// The rest timer's row on the Notifications page. It has nothing to choose: it says whether iOS lets
+/// the notification through.
+public enum RestTimerRow {
+    public static let title = "Rest timer"
+    public static let subtitle = "A notification when your rest is over"
+
+    public static func state(_ permission: WeighInPermission) -> String {
+        switch permission {
+        case .allowed: "Allowed"
+        case .denied: "Blocked"
+        case .notAsked: "Not asked yet"
+        }
+    }
+
+    public static let blockedText =
+        "Notifications are blocked for Adaptiv, so no reminder can be sent. Allow them in iOS Settings."
+}
+
 /// What the reminder needs of the notification centre.
 public protocol WeighInNotifying: Sendable {
     func permission() async -> WeighInPermission

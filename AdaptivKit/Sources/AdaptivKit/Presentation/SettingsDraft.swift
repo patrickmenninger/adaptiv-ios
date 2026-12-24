@@ -58,19 +58,14 @@ public struct SettingsProblems: Sendable, Equatable {
         fields[field] = message
     }
 
-    /// Drops the messages of what was edited since.
-    public mutating func clear(from old: SettingsFields, to new: SettingsFields) {
-        if old.displayName != new.displayName { fields[.displayName] = nil }
-        if old.timezone != new.timezone { fields[.timezone] = nil }
-        if old.weekStart != new.weekStart { fields[.weekStart] = nil }
-        if old.weightUnit != new.weightUnit { fields[.weightUnit] = nil }
-        if old.distanceUnit != new.distanceUnit { fields[.distanceUnit] = nil }
-        if old.paceUnit != new.paceUnit { fields[.paceUnit] = nil }
-        if old.maxHr != new.maxHr { fields[.maxHr] = nil }
-        if old.ftp != new.ftp { fields[.ftp] = nil }
-        if old.css != new.css { fields[.css] = nil }
-        if old.thresholdPace != new.thresholdPace { fields[.thresholdPace] = nil }
-    }
+}
+
+/// One change of the settings.
+public enum SettingsChange: Sendable, Equatable {
+    case unchanged
+    case refused(String)
+    /// The draft with the change, and what saves it.
+    case send(SettingsDraft, SettingsBody)
 }
 
 /// The settings form over the profile it was made from: the web app's `settings-form.tsx` and
@@ -113,6 +108,18 @@ public struct SettingsDraft: Sendable, Equatable {
     /// The form after the server accepted `body`.
     public mutating func saved(_ body: SettingsBody, updatedAt: String) {
         self = SettingsDraft(base.applying(body, updatedAt: updatedAt))
+    }
+
+    /// What saving one change by itself comes to. All fields are sent, the others exactly as stored.
+    public func changing(_ field: SettingsField, _ edit: (inout SettingsFields) -> Void) -> SettingsChange {
+        var edited = self
+        edit(&edited.fields)
+        if edited.fields == fields { return .unchanged }
+        let result = edited.check()
+        if !result.problems.isEmpty {
+            return .refused(result.problems[field] ?? SettingsText.fixFields)
+        }
+        return .send(edited, result.body)
     }
 
     /// Why the form cannot be sent, by field; empty when it can.

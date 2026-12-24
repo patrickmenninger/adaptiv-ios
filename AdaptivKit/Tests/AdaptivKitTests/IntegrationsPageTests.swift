@@ -245,3 +245,16 @@ private func page(at time: Date = now, _ change: (inout [String: Any]) -> Void =
         #expect(draft.isDirty && draft.earliest(today: today) == today)
     }
 }
+
+@Suite struct IntegrationsBriefTests {
+    @Test func momentInAFewWords() throws {
+        // Wed 23 Dec 2026, 13:00 UTC.
+        let now = Date(timeIntervalSince1970: 1_798_030_800)
+        func brief(_ secondsAgo: Double) -> String {
+            IntegrationsText.brief(Instant(now.addingTimeInterval(-secondsAgo)), timeZone: "UTC", now: now)
+        }
+        #expect(brief(3600) == "12:00 PM")
+        #expect(brief(3 * 86_400) == "Sun")
+        #expect(brief(10 * 86_400) == "Dec 13")
+    }
+}

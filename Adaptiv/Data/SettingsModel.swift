@@ -26,27 +26,26 @@ extension AppDependencies {
     }
 }
 
-/// The settings screen: the view, the form over it and its save. A save is never sent twice: after a
-/// lost answer the settings are read again, and `Profile.shows` decides.
+/// The settings behind the Settings pages: the view, the draft over it and the saving of one change at a
+/// time. A save is never sent twice: after a lost answer the settings are read again, and `Profile.shows`
+/// decides.
 @MainActor
 @Observable
 final class SettingsModel {
     struct Failure: Equatable {
         var message: String
         var details: [String] = []
-        /// The settings changed on the server, so the latest can be loaded instead.
+        /// The latest settings could not be read, so they can be asked for.
         var canReload = false
     }
 
     private(set) var state = ViewState<SettingsViewData>()
     /// Nil until the settings are first known.
     private(set) var draft: SettingsDraft?
-    private(set) var problems = SettingsProblems()
-    /// The line over the Save button: saved, or that fields need fixing.
-    private(set) var status: String?
-    private(set) var isStatusError = false
-    private(set) var failure: Failure?
-    private(set) var isSaving = false
+    /// The field being saved.
+    private(set) var saving: SettingsField?
+    /// What is being saved, which the pages show meanwhile.
+    private var pending: SettingsFields?
     private(set) var isReloading = false
     /// The coach switch being saved.
     private(set) var switching: CoachSwitchKind?
@@ -65,26 +64,17 @@ final class SettingsModel {
     /// Only the newest load may change the state.
     @ObservationIgnored private var latest = 0
 
-    /// One write at a time: the form, the switches and the tokens.
-    var isBusy: Bool { isSaving || isReloading || switching != nil || isWritingToken }
-    var isDirty: Bool { draft?.isDirty ?? false }
+    /// One write at a time: a field, the switches and the tokens.
+    var isBusy: Bool { saving != nil || isReloading || switching != nil || isWritingToken }
 
-    /// A change made in the form.
-    func edit<Value: Equatable>(_ field: WritableKeyPath<SettingsFields, Value>, _ value: Value) {
-        guard var draft, draft.fields[keyPath: field] != value else { return }
-        let old = draft.fields
-        draft.fields[keyPath: field] = value
-        self.draft = draft
-        problems.clear(from: old, to: draft.fields)
-        status = nil
-    }
+    /// What the pages show.
+    var shown: SettingsFields? { pending ?? draft?.fields }
 
-    /// Reads the settings. Typed text is never replaced (`SettingsDraft.receive`).
+    /// Reads the settings.
     func load(userId: String, dependencies: AppDependencies, revision: Int, force: Bool = false) async {
         if userId != self.userId {
             state.reset()
             draft = nil
-            clearMessages()
             switchNotes = [:]
             confirmed = [:]
             isStampOld = false
@@ -112,31 +102,13 @@ final class SettingsModel {
             })
     }
 
-    /// The user's "Reload": the newest settings replace the form.
-    func reload(userId: String, dependencies: AppDependencies) async {
-        guard !isBusy else { return }
+    /// The user's "Reload" after a conflict. Nil when it worked.
+    func reload(userId: String, dependencies: AppDependencies) async -> Failure? {
+        guard !isBusy else { return nil }
         isReloading = true
         defer { isReloading = false }
-        latest += 1
-        let request = latest
-        await loader(dependencies).load(
-            userId: userId,
-            force: true,
-            onCacheFailure: Self.logCacheFailure,
-            apply: { event in
-                guard request == self.latest else { return }
-                switch event {
-                case .cached: return
-                case .fetched(let value, _):
-                    self.take(value)
-                    self.draft = SettingsDraft(value.profile)
-                    self.clearMessages()
-                case .failed(let error):
-                    self.failure = Failure(message: error.message, canReload: true)
-                case .fetching, .cancelled: break
-                }
-                self.state.apply(event)
-            })
+        return await readAgain(userId: userId, dependencies: dependencies) == nil
+            ? Failure(message: SettingsText.conflict, canReload: true) : nil
     }
 
     /// What a switch shows: the server's value. Nil until the settings are known.
@@ -152,7 +124,6 @@ final class SettingsModel {
         switching = kind
         defer { switching = nil }
         switchNotes[kind] = nil
-        status = nil
         let api = dependencies.api
 
         let note: CoachSwitchNote
@@ -237,73 +208,89 @@ final class SettingsModel {
         receive(view.profile)
     }
 
-    func save(userId: String, dependencies: AppDependencies, changes: DataChanges) async {
-        guard !isBusy else { return }
+    /// Saves one change, all other fields as stored.
+    /// - Returns: why it was not saved; nil when it was, or there was nothing to save.
+    func save(
+        _ field: SettingsField, userId: String, dependencies: AppDependencies, changes: DataChanges,
+        _ edit: (inout SettingsFields) -> Void
+    ) async -> Failure? {
+        guard !isBusy else { return nil }
+        saving = field
+        defer {
+            saving = nil
+            pending = nil
+        }
         if isStampOld {
-            isSaving = true
             _ = await readAgain(userId: userId, dependencies: dependencies)
-            isSaving = false
         }
-        guard !isBusy, var draft else { return }
-        clearMessages()
-        problems = draft.problems()
-        guard let body = draft.body() else {
-            status = SettingsText.fixFields
-            isStatusError = true
-            return
+        guard let draft else { return Failure(message: SettingsText.notSaved) }
+        let edited: SettingsDraft
+        let body: SettingsBody
+        switch draft.changing(field, edit) {
+        case .unchanged: return nil
+        case .refused(let message): return Failure(message: message)
+        case .send(let draft, let sent): (edited, body) = (draft, sent)
         }
-        isSaving = true
-        defer { isSaving = false }
+        pending = edited.fields
         let api = dependencies.api
 
         do throws(WriteFailure) {
             let saved = try await api.updateSettings(body)
-            draft.saved(body, updatedAt: saved.updatedAt)
-            self.draft = draft
-            status = SettingsText.saved
+            var after = edited
+            after.saved(body, updatedAt: saved.updatedAt)
+            self.draft = after
             await dependencies.outdateProfileViews(userId: userId)
             changes.changed()
+            return nil
         } catch {
+            var failure: Failure?
             if case .uncertain = error {
-                await readBack(after: body, api: api)
+                failure = await readBack(after: body, api: api)
             } else {
-                show(error)
+                failure = Self.failure(error, field: field)
             }
             if error.requiresReload {
                 await dependencies.outdateProfileViews(userId: userId)
+                if case .conflict = error {
+                    failure =
+                        await readAgain(userId: userId, dependencies: dependencies) == nil
+                        ? Failure(message: SettingsText.conflict, canReload: true)
+                        : Failure(message: SettingsText.conflictReloaded)
+                }
                 changes.changed()
             }
+            return failure
         }
     }
 
     /// The answer was lost: the settings are read, and the write is not sent again.
-    private func readBack(after body: SettingsBody, api: APIClient) async {
+    private func readBack(after body: SettingsBody, api: APIClient) async -> Failure? {
         do {
             let profile = try await api.settings().profile
             if profile.shows(body) {
                 draft = SettingsDraft(profile)
-                status = SettingsText.saved
-            } else {
-                draft?.receive(profile)
-                failure = Failure(message: SettingsText.notSaved)
+                return nil
             }
+            draft?.receive(profile)
+            return Failure(message: SettingsText.notSaved)
         } catch {
             Logger(subsystem: "Adaptiv", category: "settings")
                 .notice("Reading back failed: \(String(describing: type(of: error)), privacy: .public)")
-            failure = Failure(message: SettingsText.unsure)
+            return Failure(message: SettingsText.unsure)
         }
     }
 
-    private func show(_ error: WriteFailure) {
+    private static func failure(_ error: WriteFailure, field: SettingsField) -> Failure {
         switch error {
         case .refused(let message, let details, let issues):
             let refusal = SettingsText.refusal(message: message, details: details, issues: issues)
-            problems = refusal.problems
-            failure = Failure(message: refusal.message, details: refusal.details)
+            // The changed field's sentence says more than "Please fix the highlighted fields.".
+            if let problem = refusal.problems[field] { return Failure(message: problem) }
+            return Failure(message: refusal.message, details: refusal.details)
         case .conflict:
-            failure = Failure(message: SettingsText.conflict, canReload: true)
+            return Failure(message: SettingsText.conflict, canReload: true)
         default:
-            failure = Failure(message: error.userFacingError.message)
+            return Failure(message: error.userFacingError.message)
         }
     }
 
@@ -313,13 +300,6 @@ final class SettingsModel {
         } else {
             draft?.receive(profile)
         }
-    }
-
-    private func clearMessages() {
-        problems = SettingsProblems()
-        status = nil
-        isStatusError = false
-        failure = nil
     }
 
     private func loader(_ dependencies: AppDependencies) -> ViewLoader<SettingsViewData> {

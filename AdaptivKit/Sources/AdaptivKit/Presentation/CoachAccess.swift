@@ -5,12 +5,20 @@ import Foundation
 public enum CoachSwitchKind: String, Sendable, Hashable, CaseIterable {
     case weeklyReview, nutrition, autoApply
 
-    /// The heading over the card; the nutrition card has none of its own.
-    public var heading: String? {
+    /// The switch's short name on the Coach page of the settings.
+    public var rowTitle: String {
         switch self {
-        case .weeklyReview: "Weekly coaching"
-        case .nutrition: nil
-        case .autoApply: "Coach changes"
+        case .weeklyReview: "Weekly review"
+        case .nutrition: "Share food and weight"
+        case .autoApply: "Small changes without asking"
+        }
+    }
+
+    public var rowSubtitle: String {
+        switch self {
+        case .weeklyReview: "Looks back and suggests changes"
+        case .nutrition: "From MyNetDiary, for the weekly review. Never stored."
+        case .autoApply: "Off means you approve every change"
         }
     }
 
@@ -184,6 +192,16 @@ public enum CoachTokenText {
         case .refused(let message, _, _): return message ?? revokeFailed
         case .conflict, .gone, .signedOut: return failure.userFacingError.message
         }
+    }
+}
+
+public enum CoachAccessText {
+    public static let title = "Coach access"
+    public static let subtitle = "What Claude can read and suggest"
+
+    /// "1 active": the tokens that are not revoked.
+    public static func active(_ tokens: [CoachToken]) -> String {
+        "\(tokens.filter { $0.revokedAt == nil }.count) active"
     }
 }
 

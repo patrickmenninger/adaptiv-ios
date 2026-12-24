@@ -94,9 +94,10 @@ struct RouteDestination: View {
             IntegrationsScreen()
         case .export:
             ExportScreen()
-        // A form, so without the active-workout bar.
         case .settings:
-            SettingsScreen()
+            SettingsPageView(page: .coach)
+        case .settingsPage(let page):
+            SettingsPageView(page: page)
         case .weight:
             WeightScreen()
         default:
@@ -139,6 +140,7 @@ struct RouteDestination: View {
         case .export: "Export data"
         case .usage: "Usage"
         case .settings: "Settings"
+        case .settingsPage(let page): page.title
         case .weight: "Weight"
         }
     }

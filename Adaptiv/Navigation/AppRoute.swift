@@ -35,7 +35,10 @@ enum AppRoute: Hashable {
     case coachReports(before: String?)
     case coachReport(UUID)
     case coachProposal(UUID)
-    case widgets, integrations, export, settings
+    case widgets, integrations, export
+    /// The Coach page of the settings, which the coach's own page links to.
+    case settings
+    case settingsPage(SettingsPage)
     /// The month of weigh-ins, opened from Settings.
     case weight
     case usage

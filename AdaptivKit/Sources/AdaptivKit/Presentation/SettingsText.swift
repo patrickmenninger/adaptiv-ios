@@ -3,7 +3,7 @@ import Foundation
 /// The settings screen's words, and how a refused save is shown.
 public enum SettingsText {
     public static let subtitle = "Profile, units and coach access."
-    public static let themeHelp = "System follows your device. Saved on this device only."
+    public static let themeHelp = "Match iPhone follows your device. Saved on this device only."
     public static let weekStartHelp =
         "Calendar weeks, Home's week, weekly totals and your coach's weeks start on this day. Nothing you planned moves."
     public static let maxHrHelp = "Used for the app's effort estimate and by your coach."
@@ -14,8 +14,18 @@ public enum SettingsText {
     public static let fixFields = "Please fix the highlighted fields."
     public static let conflict =
         "Your settings changed on another device since you opened this screen. Reload to see the latest settings."
+    /// A change that met a conflict, after the latest settings were read.
+    public static let conflictReloaded =
+        "Your settings changed on another device, so this change was not saved. The latest settings are shown now."
     public static let notSaved = "Your settings were not saved. Try again."
     public static let unsure = "Not sure your settings were saved. Check before trying again."
+
+    public static let notSet = "Not set"
+
+    /// The place of an IANA name: "America/New_York" is "New York".
+    public static func place(_ timezone: String) -> String {
+        (timezone.split(separator: "/").last.map(String.init) ?? timezone).replacingOccurrences(of: "_", with: " ")
+    }
 
     public static func weekday(_ day: WeekStart) -> String {
         day.name.capitalized
