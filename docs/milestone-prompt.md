@@ -3,8 +3,8 @@
 Paste this into a **new session for each milestone**, replacing `B1` with the milestone to run. Use Opus with medium effort.
 
 Start the session from the right environment (preset):
-- **B1–B6 (backend):** main folder `adaptiv`, with `adaptiv-ios` added as an extra folder.
-- **A1–A7 (app):** main folder `adaptiv-ios`, with `adaptiv` added as an extra folder. The main folder must be `adaptiv-ios` so its CLAUDE.md and secret-blocking hook load.
+- **B1–B7 (backend):** main folder `adaptiv`, with `adaptiv-ios` added as an extra folder.
+- **A1–A8 (app):** main folder `adaptiv-ios`, with `adaptiv` added as an extra folder. The main folder must be `adaptiv-ios` so its CLAUDE.md and secret-blocking hook load.
 
 ```text
 You are the Opus orchestrator for the Adaptiv migration. Run milestone B1 of the plan in C:\Users\patri\code\projects\adaptiv-ios\docs\migration-plan.md, and only that milestone.
