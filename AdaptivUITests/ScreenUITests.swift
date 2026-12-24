@@ -54,11 +54,19 @@ final class WorkoutUITests: UITestCase {
     func testFinishedStrength() throws {
         let id = try recordedId("session-strength", "session")
         try show("session/\(id)", "Notes", as: "22-finished-strength")
+        app.buttons["view.insights"].tap()
+        snap("24-insights-strength")
+        app.buttons["view.notes"].tap()
+        snap("25-notes")
     }
 
     func testFinishedCardio() throws {
         let id = try recordedId("session-cardio", "session")
         try show("session/\(id)", "Notes", as: "23-finished-cardio")
+        app.buttons["view.insights"].tap()
+        snap("26-insights-cardio")
+        app.buttons["view.garmin"].tap()
+        snap("27-garmin-cardio")
     }
 }
 
