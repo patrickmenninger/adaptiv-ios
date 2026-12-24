@@ -1,7 +1,8 @@
 import AdaptivKit
 import SwiftUI
 
-/// The running workout, which is logged in the web app for now, or the finished page of any other.
+/// A running strength workout's logger, a running cardio workout's session, or the finished page of any
+/// other.
 struct SessionScreen: View {
     let id: UUID
 
@@ -12,16 +13,39 @@ struct SessionScreen: View {
     @State var model = RemoteViewModel<ActiveSessionViewData>()
     @State var writer = SessionDiscardModel()
     @State var isConfirming = false
+    /// The logger said that the session is over, which the running workout may not have caught up with.
+    @State var isOver = false
+    /// This device holds a strength log of the session, so the logger can open without the server.
+    @State var holdsLog = false
+    /// The same for a cardio log.
+    @State var holdsCardio = false
 
     var body: some View {
         Group {
-            if model.value != nil, running == nil {
+            if isOver || (model.value != nil && running == nil) {
                 FinishedWorkoutScreen(id: id)
+                    .safeAreaInset(edge: .top, spacing: 0) { LeftoverLogNotice(id: id) }
+            } else if showsLogger, let logs = session.dependencies?.logs {
+                StrengthLoggerScreen(
+                    id: id, logs: logs,
+                    discard: StrengthLoggerScreen.Discard(
+                        failure: writer.failure, isRunning: writer.isRunning, ask: { isConfirming = true }),
+                    ended: { isOver = true })
+            } else if showsCardio, let logs = session.dependencies?.logs {
+                CardioSessionScreen(
+                    id: id, logs: logs,
+                    discard: StrengthLoggerScreen.Discard(
+                        failure: writer.failure, isRunning: writer.isRunning, ask: { isConfirming = true }),
+                    ended: { isOver = true })
             } else {
                 runningScreen
             }
         }
-        .task(id: loadKey) { await load() }
+        .task(id: loadKey) {
+            holdsLog = session.dependencies?.logs.holdsStrengthLog(id) == true
+            holdsCardio = session.dependencies?.logs.holdsCardioLog(id) == true
+            await load()
+        }
         .onReturnToForeground { Task { await load() } }
         .alert("Discard this workout?", isPresented: $isConfirming) {
             Button("Discard", role: .destructive) { discard() }
@@ -29,6 +53,17 @@ struct SessionScreen: View {
         } message: {
             Text(ActiveSessionViewData.Session.discardConfirmation)
         }
+    }
+
+    private var showsLogger: Bool {
+        if let running { return running.kind.value == .strength }
+        // Until the running workout is known, what is on this device can be logged.
+        return model.value == nil && holdsLog
+    }
+
+    private var showsCardio: Bool {
+        if let running { return running.kind.value == .cardio }
+        return model.value == nil && holdsCardio
     }
 
     private var runningScreen: some View {
@@ -81,7 +116,7 @@ struct SessionScreen: View {
                         .font(.title.weight(.bold).monospacedDigit())
                         .foregroundStyle(WorkoutStyle.color(running.workoutType))
                 }
-                Text("Log it in the web app for now.")
+                Text("This version of the app cannot record this workout. Log it in the web app.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.muted)
             }
@@ -133,6 +168,7 @@ struct SessionScreen: View {
             let isGone = await writer.discard(
                 id, userId: userId, api: dependencies.api, session: model, changes: changes)
             if isGone {
+                dependencies.logs.finished(id)
                 // Left first, so that this screen does not reload to say the workout is not running.
                 navigator.close(.session(id))
                 changes.changed()

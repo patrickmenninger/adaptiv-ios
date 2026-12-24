@@ -240,3 +240,102 @@ public struct ActivityAdded: Sendable, Equatable, Decodable {
         case sessionId = "session_id"
     }
 }
+
+// MARK: - Sessions
+
+/// The five note fields; every write replaces all of them, so each is sent, `null` for one not set.
+public struct SessionNotesInput: Sendable, Equatable, Codable {
+    /// 1 to 10 in steps of 0.5.
+    public var perceivedEffortRpe: Double?
+    /// 1 to 5.
+    public var feeling: Int?
+    public var fatigue: Int?
+    /// 0 to 5; 0 is "no pain", a real answer.
+    public var painLevel: Int?
+    public var notes: String?
+
+    public init(
+        perceivedEffortRpe: Double? = nil, feeling: Int? = nil, fatigue: Int? = nil, painLevel: Int? = nil,
+        notes: String? = nil
+    ) {
+        self.perceivedEffortRpe = perceivedEffortRpe
+        self.feeling = feeling
+        self.fatigue = fatigue
+        self.painLevel = painLevel
+        self.notes = notes
+    }
+
+    public init(_ session: SessionInfo) {
+        self.init(
+            perceivedEffortRpe: session.perceivedEffortRpe, feeling: session.feeling, fatigue: session.fatigue,
+            painLevel: session.painLevel, notes: session.notes)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case feeling, fatigue, notes
+        case perceivedEffortRpe = "perceived_effort_rpe"
+        case painLevel = "pain_level"
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(perceivedEffortRpe, forKey: .perceivedEffortRpe)
+        try values.encode(feeling, forKey: .feeling)
+        try values.encode(fatigue, forKey: .fatigue)
+        try values.encode(painLevel, forKey: .painLevel)
+        try values.encode(notes, forKey: .notes)
+    }
+}
+
+/// `sessions/:id/times`: `null` keeps the stored value.
+public struct TimesBody: Sendable, Equatable, Encodable {
+    /// "YYYY-MM-DDTHH:MM", wall clock in the profile timezone.
+    public var startedLocal: String?
+    public var activeDurationS: Int?
+    public var reason: String?
+
+    public init(startedLocal: String?, activeDurationS: Int?, reason: String? = nil) {
+        self.startedLocal = startedLocal
+        self.activeDurationS = activeDurationS
+        self.reason = reason
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case reason
+        case startedLocal = "started_local"
+        case activeDurationS = "active_duration_s"
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(startedLocal, forKey: .startedLocal)
+        try values.encode(activeDurationS, forKey: .activeDurationS)
+        try values.encodeIfPresent(reason, forKey: .reason)
+    }
+}
+
+public enum FinishOutcome: String, Sendable, Equatable, Codable {
+    /// "Finish".
+    case completed
+    /// "End early"; needs a reason.
+    case incomplete
+}
+
+/// `sessions/:id/finish`.
+public struct FinishBody: Sendable, Equatable, Encodable {
+    public var outcome: FinishOutcome
+    public var reason: String?
+    public var log: FinishLog
+
+    public init(outcome: FinishOutcome, reason: String? = nil, log: FinishLog) {
+        self.outcome = outcome
+        self.reason = reason
+        self.log = log
+    }
+}
+
+public struct FinishResult: Sendable, Equatable, Decodable {
+    public let id: UUID
+    /// The stored status.
+    public let status: ServerValue<SessionStatus>
+}

@@ -59,6 +59,33 @@ enum UITestMode {
     /// Where the writes the mock receives are appended, if the test asks for them.
     static let writesFile = environment["ADAPTIV_UITEST_WRITES"].map { URL(filePath: $0) }
 
+    /// Where the notifications and activities are appended, if the test asks for them.
+    private static let signalsFile = environment["ADAPTIV_UITEST_SIGNALS"].map { URL(filePath: $0) }
+    private static let signalsLock = OSAllocatedUnfairLock(initialState: ())
+
+    /// As if the athlete had refused notifications.
+    static let alertsAreRefused = environment["ADAPTIV_UITEST_ALERTS_OFF"] == "1"
+
+    /// Show the Live Activity's views instead of the app, for screenshots.
+    static let showsActivityGallery = scenario != nil && environment["ADAPTIV_UITEST_GALLERY"] == "1"
+
+    /// Show the running workout's activity above the app, so that a test can press its buttons.
+    static let showsLiveActivity = scenario != nil && environment["ADAPTIV_UITEST_ACTIVITY"] == "1"
+
+    static func record(_ signal: UITestSignal) {
+        guard let file = signalsFile else { return }
+        signalsLock.withLock { _ in
+            do {
+                var lines = FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : Data()
+                lines.append(try JSONEncoder().encode(signal))
+                lines.append(0x0a)
+                try lines.write(to: file, options: .atomic)
+            } catch {
+                fatalError("UI-test mock: the signal could not be recorded: \(error)")
+            }
+        }
+    }
+
     static let host = "api.example.test"
 
     private static let keychainAccount = "supabase-uitest"
@@ -86,6 +113,12 @@ enum UITestMode {
         }
     }
 
+    private static var logDirectory: URL {
+        URL.applicationSupportDirectory.appending(path: "SessionLogs-uitest", directoryHint: .isDirectory)
+    }
+
+    private static let logs = SessionLogStore(directory: logDirectory)
+
     /// Once per launch, however often the dependencies are built.
     private static let resetIfAsked: Void = {
         guard environment["ADAPTIV_UITEST_RESET"] == "1" else { return }
@@ -93,7 +126,7 @@ enum UITestMode {
         UserDefaults.standard.removeObject(forKey: ThemeChoice.defaultsKey)
         do {
             try KeychainSessionStore(account: keychainAccount).clear()
-            for directory in [cacheDirectory, widgetDirectory]
+            for directory in [cacheDirectory, widgetDirectory, logDirectory]
             where FileManager.default.fileExists(atPath: directory.path) {
                 try FileManager.default.removeItem(at: directory)
             }
@@ -133,6 +166,7 @@ enum UITestMode {
                 transport: URLSessionTransport(timeout: 600, protocolClasses: [UITestURLProtocol.self]),
                 sessionStore: sessionStore,
                 cacheDirectory: cacheDirectory,
+                logs: logs,
                 cacheClock: { Date().addingTimeInterval(clockOffset) },
                 widgetStore: WidgetSnapshotFile(directory: widgetDirectory),
                 weighIn: UITestWeighIn.keeper(),
@@ -211,7 +245,7 @@ private final class UITestURLProtocol: URLProtocol {
         let change = Self.change(method: method, path: segments)
         if change?.hang == true { return }
 
-        let answer: UITestRouter.Answer
+        var answer: UITestRouter.Answer
         if let change, change.status != nil || change.fixture != nil || change.body != nil {
             let data =
                 change.fixture.map { router.fixture($0) } ?? change.body.map { Data($0.utf8) } ?? Data("{}".utf8)
@@ -222,15 +256,51 @@ private final class UITestURLProtocol: URLProtocol {
             fatalError("UI-test mock: unmatched request \(method) /\(path)")
         }
 
+        // As the server: what was saved on a session is what is read afterwards.
+        if answer.status == 200 {
+            answer.body = Self.remember(method: method, path: segments, body: body, answer: answer.body)
+        }
+        let sent = answer
+
         guard let delay = change?.delaySeconds else {
-            respond(answer.status, body: answer.body, headers: answer.headers)
+            respond(sent.status, body: sent.body, headers: sent.headers)
             return
         }
         // The loading system allows an answer from any thread; a stopped request gets none.
         nonisolated(unsafe) let loading = self
         DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
             if loading.isStopped.withLock({ $0 }) { return }
-            loading.respond(answer.status, body: answer.body, headers: answer.headers)
+            loading.respond(sent.status, body: sent.body, headers: sent.headers)
+        }
+    }
+
+    /// The notes and results saved on each session, as JSON.
+    private static let savedOnSessions = OSAllocatedUnfairLock(initialState: [String: [String: Data]]())
+
+    private static func remember(method: String, path: [String], body: String, answer: Data) -> Data {
+        if method == "POST", path.count == 4, path[1] == "sessions", path[3] == "notes" || path[3] == "cardio-results" {
+            let saved = Data(body.utf8)
+            savedOnSessions.withLock { $0[path[2].lowercased(), default: [:]][path[3]] = saved }
+            return answer
+        }
+        guard method == "GET", path.count == 4, path[1] == "views", path[2] == "sessions",
+            let saved = savedOnSessions.withLock({ $0[path[3].lowercased()] })
+        else { return answer }
+        do {
+            guard var view = try JSONSerialization.jsonObject(with: answer) as? [String: Any] else { return answer }
+            if let notes = saved["notes"],
+                let fields = try JSONSerialization.jsonObject(with: notes) as? [String: Any]
+            {
+                var session = view["session"] as? [String: Any] ?? [:]
+                session.merge(fields) { _, new in new }
+                view["session"] = session
+            }
+            if let results = saved["cardio-results"] {
+                view["results"] = try JSONSerialization.jsonObject(with: results)
+            }
+            return try JSONSerialization.data(withJSONObject: view)
+        } catch {
+            fatalError("UI-test mock: a saved session could not be read back: \(error)")
         }
     }
 

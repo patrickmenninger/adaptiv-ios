@@ -3,8 +3,8 @@ import Foundation
 import Observation
 @preconcurrency import UserNotifications
 
-/// The notification centre for the weigh-in reminder. It touches only its own identifier, and sets no
-/// delegate or categories.
+/// The notification centre for the weigh-in reminder. It touches only its own identifier. What a banner
+/// and a tap do is in `RestNotificationPresenter`, the app's one delegate.
 struct SystemWeighInNotifications: WeighInNotifying {
     func permission() async -> WeighInPermission {
         let settings = await UNUserNotificationCenter.current().notificationSettings()

@@ -43,6 +43,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIRequiresFullScreen: true
+        # The workout's activity on the Lock Screen and in the Dynamic Island (WorkoutCoordinator).
+        NSSupportsLiveActivities: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         # Public values only, filled in from Config.xcconfig (CLAUDE.md §2). Read by BundledConfiguration.

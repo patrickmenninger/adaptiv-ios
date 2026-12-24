@@ -16,10 +16,10 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
 | A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
-| A3 | adaptiv-ios | Logging and Live Activities | NOT STARTED |
+| A3 | adaptiv-ios | Logging and Live Activities | IN REVIEW (2026-12-24; built and checked on `milestone/A3-logging`; merge, release and device checks wait for the user; run ahead of B6, user decision) |
 | A4 | adaptiv-ios | History, activities, exercises and records | DONE (2026-12-23; merged into `main`, released as 0.1.6 for dev; device checks passed, confirmed by the user; run before A3, user decision) |
 | A5 | adaptiv-ios | Recovery, goals and coach | DONE (2026-12-23; merged into `main`, released as 0.1.7 for dev; device checks passed, confirmed by the user; run ahead of A3 and B6, user decision) |
-| A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | IN REVIEW (built in parallel with A3 and ahead of B6, user decision; open: A3 merged, merge, release and device checks) |
+| A6 | adaptiv-ios | Settings, integrations, export, weight, weekly widget | IN REVIEW (built in parallel with A3 and ahead of B6, user decision; A3 merged in 2026-12-24; open: full CI after that merge, merge, release and device checks) |
 | A7 | both | Parity review and PWA retirement | NOT STARTED |
 
 ## Phase 0 — Repository setup (DONE)
@@ -37,7 +37,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 |---|---|---|
 | T-101 | SideStore pipeline: XcodeGen app + widget extension + App Group, unsigned CI build, ad-hoc signing with entitlements, GitHub Release, SideStore source on Pages, install, refresh and update on the phone | DONE |
 | T-102 | Rest-timer Live Activity | Moved to A3.3 |
-| T-103 | Cardio step advance in the background (`HKWorkoutSession` under SideStore) | Moved to A3.5 |
+| T-103 | Cardio step advance in the background (`HKWorkoutSession` under SideStore) | Dropped: HealthKit is not used (user decision, 2026-12-23) |
 | T-104 | Workers free-plan check | Moved to B1.5 and B5.2; Workers dropped 2026-12-18 (D-4) |
 | T-105 | Swift toolchain on Windows and AdaptivKit | Moved to A1.1 (T-106) |
 
@@ -194,6 +194,99 @@ Decisions (user, 2026-12-22):
 - **On-device checklist (user, after the release):** Home shows today and the week; Calendar week and month, and a day's sheet; plan a strength workout and a run (type a time and a pace, and correct a digit in the middle: the cursor must not jump); edit, reschedule, skip, unskip and delete one; assign a general workout to days; Start workout, then Discard; the same screens in airplane mode show an error, or Home's saved copy.
 - **On-device checks, confirmed by the user (2026-12-23):** every item above passed on 0.1.5. The build of `main` at `4eef650` (51237485722) is green.
 
+## Milestone A3 — Logging and Live Activities (approved 2026-12-23)
+
+Plan: `docs/migration-plan.md` A3, §0.3 and the shared A-milestone rules. Branch `milestone/A3-logging` from `main` at `4854fe8`, in the worktree `.claude/worktrees/A3-logging`. The go-ahead covers T-121–T-129 without stops, and commits and pushes to this branch. Merging, releasing, production and resets of the **local** database are not covered: ask the user. `../adaptiv` is read-only for A3.
+
+**Decisions (user, 2026-12-23, unless marked Opus):**
+- **A3-1** No HealthKit and no `HKWorkoutSession` spike (T-120 dropped). Cardio steps advance by a tap on Next, as in the PWA; a notification fires when a timed step ends.
+- **A3-2** One Live Activity per workout. The strength one shows the rest countdown while resting, else the next set.
+- **A3-3** "Log set" does what ticking the set in the app does, with the values already filled in, and changes only the local log. It never calls the API.
+- **A3-4** Rest buttons: −15 s and +15 s in the app, as in the PWA; +30 s and Skip on the Live Activity.
+- **A3-5** An unfinished log is kept until the session is finished or discarded. The PWA drops it after 48 hours.
+- **A3-6** A running session with no log on this device that this device did not start shows a warning: its sets may exist only where it was started.
+- **A3-7** (Opus) The log is a file in the app's own container, not the App Group: a `LiveActivityIntent` runs in the app's process. Its file protection is "until first unlock", so that intents work on a locked phone. It holds no Garmin data (P34-2) and is excluded from backup.
+
+**Checks for every task:** local `swift test` in `AdaptivKit`; script tests; CI Build (with Swift tests and light-mode UI tests) and Secret scan green on the pushed branch; Opus reads the diff and reviews new screenshots. Dark mode and large text run once, in T-129 (`full` input).
+
+### T-121 Logging engine — DONE (2026-12-23)
+- **Scope:** AdaptivKit only, plus fixtures, recorder rows and mock routes. Live strength and cardio view models (replacing `LiveSessionSummary`), the performance view, the write calls start (if missing), finish, notes, times, cardio results and copy; Swift ports of `src/domain/sessions/` local-log, blocks, superset, next-set, next-set-label, logger-focus, previous, rest, weight-limit, finish-payload and session stats; a file-backed log store.
+- **Excluded:** screens; cardio step editing, live-step text and tracker (T-124); notifications and ActivityKit.
+- **Acceptance:** decode tests for both live modes and missing values; the PWA's test cases for the ported modules pass with the same strings; the finish body matches `docs/api.md` (lower-case UUIDs, explicit `null`, exact kg for untouched weights, `steps` only when edited); a log survives save and load, an unreadable file is reported and not overwritten silently, and an ended session's log cannot come back through a late write.
+- **Result (Opus):** diff reviewed; 641 Swift and 31 script tests pass; CI green on `6a5ad3a`. Cleared reps of a logged set are refused, where the web app sends 0. The live and performance fixtures are hand-made from `api.md`; T-129 compares them with real answers.
+
+### T-122 Strength logger — DONE (2026-12-23)
+- **Scope:** the strength screen replaces "in progress" (A2-1): one open exercise, the rest collapsed; sets, reps, weight, RPE, exercise and workout notes, add and remove an extra set, previous performance; pause, finish, end early with a reason, discard; the warning of A3-6.
+- **Excluded:** T-123's exercise changes; the rest timer (T-125).
+- **Acceptance:** nothing is sent until Finish, End early or Discard; a failed finish keeps the log and says so; a refused set is named in plain words; a UI test kills and relaunches the app mid-workout and finds every set and note; loading, empty, error and success states.
+- **Added after T-121 (Opus):** the log also keeps the weight unit, exercise names and library rest defaults, so that a unit change mid-workout cannot misread typed weights and the Live Activity button works offline. Cardio keeps the old "in progress" page until T-124.
+- **Result (Opus):** diff and screenshots 49, 93, 94, 160–171 reviewed; 657 Swift tests, script tests and all seven UI groups green in CI on `6eb7265`. The server answers a repeated finish without storing anything, so the log stays after a finish until the finished session is seen to hold it; otherwise a notice keeps it until the user deletes it.
+
+### T-123 Exercise changes — DONE (2026-12-23)
+- **Scope:** add, replace and remove exercises; remove a planned set with a reason; undo; supersets; reorder; note a change from the plan; the list of changes; previous performance for exercises added mid-workout.
+- **Acceptance:** the recorded deviations equal the PWA's for the same actions; removing or replacing something planned needs a reason, something added does not.
+- **Result (Opus):** diff and screenshots 160, 172–181 reviewed; 672 Swift and 37 script tests pass locally; CI green on `fdbb68d`, all seven UI groups. "Remove set" for a planned set sits in the exercise's menu, not under every set.
+- **PWA quirk kept:** when a replacement without logged sets is itself replaced, the recorded change still names the first replacement, and undo removes only the change. For the user to decide at close-out, for both clients.
+
+### T-124 Cardio session — DONE (2026-12-23)
+- **Scope:** ports of step-edits, live-steps, tracker-edit, step-alarm and intervals; the step tracker for run, bike and other; the swim length counter; step editing during the workout; results, changes and notes; finish with `steps`.
+- **Acceptance:** the PWA's step-edit, live-step and tracker test cases pass; done steps are locked; an untouched field keeps the plan's exact value; the tracker and swim counter survive a kill.
+- **Result (Opus):** diff and screenshots 182–189 reviewed; 796 Swift tests pass locally; CI green on `196ef0d`, all seven UI groups. `CardioSessionUITests.testAFailedFinishKeepsTheLog` failed once before it reached the log (the simulator did not answer for 80 s) and passed on its repeat; the logs of five runs show the same stalls in the first three tests of almost every group, on every branch. The large-text test runs in T-129. The swim button's text was centred after that run, so T-125's CI checks it.
+
+### T-125 Rest timer and Live Activity — DONE
+- **Scope:** rest per exercise with an override, the in-app timer (±15 s, Skip), the end-of-rest notification and its permission, `NSSupportsLiveActivities`, the workout activity showing rest, with +30 s and Skip intents.
+- **Acceptance:** one rest state drives the app, the notification and the activity; +30 s moves the notification and Skip cancels it; rest follows the superset rule; unticking the set stops its timer; the app works with notifications or Live Activities turned off; the activity ends with the workout.
+- **Added before the start (Opus):** the log's stored `restTimer` is the one rest state, and one coordinator follows the log store for the notification and the activity. Permission for notifications is asked when the first rest starts. Milestone A6 changes the widget extension at the same time: add new files, and touch its bundle and `project.yml` as little as possible.
+- **Result (Opus):** diff and screenshots 160–189 and 200–205 reviewed; 819 Swift and 37 script tests pass locally; CI green on `4cb5c21`, now eight UI groups (`logging` was split, it had outgrown its 40 minutes). The screenshots showed wrapped words on the rest bar's buttons and a wrapped time in the expanded island; both were fixed after that run, so the next one checks them. Screenshots 206/207 (large text) run in T-129. Signing out does not end the activity or a pending alert, and an activity iOS ends after 8 hours is not started again. Lock Screen, Dynamic Island, alerts and buttons on a locked phone need the device check.
+
+### T-126 Strength Live Activity — DONE
+- **Scope:** current exercise, set and target on the Lock Screen and in the Dynamic Island; the "Log set" intent (A3-3).
+- **Acceptance:** "Log set" gives the same log as ticking the set, also when the app was killed, and starts the rest; a second tap cannot log the next set by accident; a set that cannot be logged as it stands opens the app instead.
+- **Added (Opus):** "Log set" is ignored for 1.5 s after another press of the activity took effect, so that a double tap never logs the next set. Tapping the activity opens the running workout (`adaptiv://session/<id>`, not registered as a scheme).
+- **Result (Opus):** diff and screenshots 200, 203–205 and 208–212 reviewed, T-125's two layout fixes with them; 837 Swift and 37 script tests pass locally; CI green on `7a2310f`, all eight UI groups. Three tests, each the first to run in its group, failed on simulator timeouts of 34–82 s and passed on their repeat. The UI tests press the real button on the real Lock Screen view drawn inside the app; the locked phone, a killed app and opening by a tap need the device check. The minimal island's countdown was centred after that run, so T-127's CI checks it.
+
+### T-127 Cardio Live Activity — DONE (2026-12-23)
+- **Scope:** the current step with its countdown and target, a Next intent, and the notification at the end of a timed step.
+- **Acceptance:** app, activity and notification always agree on the step, also after a kill; Next on the last step does nothing harmful; pausing does not cancel the step alarm (PWA rule).
+- **Result (Opus):** diff and screenshots 182–189, 200, 204, 205, 208, 209 and 211–217 reviewed; 866 Swift and 37 script tests pass; CI green on `289decf` (51434710983, no test repeated), secret scan included. The step's alert also comes while the workout is paused, since the step's countdown runs on. Steps finished from the Lock Screen while the steps are being edited stay as they were.
+- **Fixed after the screenshots:** "left" and "in step" stood far from the countdown; checked in T-129's full run.
+- **Known limit:** if the app is killed between moving a step and rescheduling its alert, the old alert can still come.
+
+### T-128 Editing finished workouts — DONE (2026-12-23)
+- **Scope:** on the finished page: results, notes and time; copy the workout; save it as a general workout.
+- **Acceptance:** each saves through the API, shows errors, and refreshes what it changed; Garmin values are not editable.
+- **Added before the start (Opus):** "Save as a general workout" is new, the PWA has none. It opens the general workout builder filled in by the rules of the server's copy (strength: what was logged as targets; cardio: the steps), so that the user checks and names it before it is saved; no API change.
+- **Result (Opus):** diff and screenshots 31, 32, 35–37, 100, 101 and 218–226 reviewed; 888 Swift and 37 script tests pass; CI green on `5b7749b` (51437991255), secret scan included. Two tests passed on the automatic repeat: `LoggerUITests.testAFailedFinishKeepsTheLog` (the simulator did not launch the app) and `SignInUITests.testSignInTabsAndMoreScreens` (the Back tap on Exercises had no effect; cause not known, code not changed by A3).
+- **Copy and general workout differ for edited cardio steps:** "Copy workout" repeats the plan (the server's rule), "Save as a general workout" takes the steps as done.
+- **Known limits:** unsaved notes and results are lost when the app is ended or the user signs out. An archived exercise shows as "Unknown exercise" in the filled builder, as when a general workout is edited, and the server refuses to save it.
+
+### T-129 Close-out (Opus) — IN REVIEW
+- **Scope:** the full UI run (dark mode and large text) with its screenshots reviewed, plan §0.3, A3 porting tests (logging round trip against the PWA's; the kill test), docs, the on-device checklist. Merge, release, device checks and the local database need the user.
+- **Checks (2026-12-23):**
+  - This repo: the full run (51457407628, on `77b05ca`) is green: Build, 888 Swift tests, 37 script tests, UI tests in light and dark mode with large text, no test repeated. Secret scan green; gitleaks over the milestone's 22 commits finds nothing. A3's screenshots in both modes and large text reviewed. Fixed after them: in dark mode the chosen button had black text on blue, now white as in the PWA.
+  - The log survives the app being killed: `LoggerUITests` ends and reopens the app (screenshot 164).
+  - adaptiv, which A3 does not change, on an exported copy of `development` (`291e773`): lint, typecheck, build (`check-bundle-secrets: OK`, without its comparison with real values, which the copy does not have), and in `api/` typecheck, build (1,899,065 B of 2 MB) and 620 unit tests pass. `npm test`: 3691 pass, 2 skipped, 1 failed: the `report-markdown` speed test (1355 ms against 1000 under load); it passes alone.
+- **Local database (user's go-ahead, 2026-12-23; reset and seeded again afterwards):**
+  - `supabase test db` 2386 tests, `api/` `test:local` 133 tests and `smoke:local` pass. The first reset stopped in Supabase's own setup (the realtime service had written the same migration row); the second worked. `test:local` needs `npm run seed:parity` after a reset.
+  - **Logging round trip passes:** a strength and a cardio workout were started, logged and finished with the app's own code (`APIClient`, `SessionLogStore`, `SetLogger`, `applyStepEdit`, `SessionFinish`), the log read back from its file and Finish sent twice. The session, history and records views equal those after the web app's server actions (build of `291e773`), ids and the times of the writes aside. Strength was held against a log written independently; for cardio (a step changed, one added, a pause) the web app was given the app's log, so this shows that both store it alike, while the building of that log rests on the ported tests. The test and its driver were temporary and are not in the repo.
+  - The hand-written `session-live-strength`, `session-live-cardio` and `performance` fixtures have the fields and types of real answers. Only `exerciseNotes` had no real example in the seed.
+- **CI after the dark-mode fix** (51479079535, on `8b248e1`): Build, Swift, script and light-mode UI tests green, secret scan too. `LoggerUITests.testAFailedFinishKeepsTheLog` passed only on the automatic repeat, as on 51437991255: the simulator stopped answering the test tool (`kAXErrorIPCTimeout`; the first time it did not launch the app). It runs first on a fresh simulator, and stopped here before the workout was opened. That run has no dark mode; the full run after the merge shows the white button text.
+- **Not run:** anything on a device, and iOS 18 (the simulators run iOS 26).
+- **Merge of `main` into the branch (user's go-ahead, 2026-12-24):** `origin/main` at `76fc810`, with A5; 8 conflicts resolved. `JSONValue` keeps A5's one number case (5 and 5.0 are the same number), and one `decodeByID` is left of two. CI has a ninth UI group, `extras`, since the groups end after 40 minutes. 1073 Swift and 38 script tests pass locally. The full CI run (51509206525, on `3032d0b`) is green: Build, Swift and script tests, all 18 UI groups in light and dark mode with large text, secret scan. Three tests passed on the automatic repeat after simulator timeouts: `CalendarUITests.testLargeText`, `HomeUITests.testLargeText` and `ActivityLinkUITests.testConflictAndUncertainWrites`. The longest group took 37 of its 40 minutes (`training`, dark): split it before adding tests to it. A3's screenshots compared with the run before the merge: only clocks and the More badge differ; the white button text in dark mode is confirmed. The next release must be above 0.1.7.
+- **On-device checklist (user, after the release):**
+  1. SideStore installs the update, and the app still opens signed in.
+  2. Strength: typing is smooth, the number keyboard closes with Done, and a set and a note are still there after closing the app in the app switcher.
+  3. In airplane mode: log a set, and Finish fails but keeps everything. Back online, Finish works.
+  4. The first rest asks for permission to send notifications. The rest shows on the Lock Screen and in the Dynamic Island, and changes to "Rest over" by itself.
+  5. With the phone locked, "Rest over" comes once, with sound. With the app open there is a sound and a vibration, but no banner.
+  6. With the phone locked: +30 s, Skip and "Log set" work, also after the app was closed. A double tap on "Log set" logs one set.
+  7. Cardio, with the phone locked: "Start step" and Next work, also after the app was closed, and a double tap moves one step. "Step done" comes at the end of a timed step, also while paused, and goes away on Next.
+  8. Tapping the activity opens the running workout. Finish and Discard remove it. Swiped away, it stays away.
+  9. The Lock Screen and Dynamic Island are readable in light and dark mode and with large text.
+  10. On a finished workout: change a note, the results and the time, copy it, and save it as a general workout.
+- **Known limits:** iOS ends a Live Activity after 8 hours and the app does not restart it. Signing out removes neither the activity nor a pending alert. A tap on Skip or +30 s just as the rest ends may land on "Log set"; the set can be unticked.
+- **Follow-up outside A3:** the builders still lack the PWA's "Manage exercises" link.
+
 ## Milestone A4 — History, activities, exercises and records (approved 2026-12-22)
 
 Plan: `docs/migration-plan.md` A4, §0.3 and the shared A-milestone rules. Branch `milestone/A4-history` from `milestone/A2-planning` at T-112 (`e13ebe4`), in the worktree `.claude/worktrees/A4-history`. The go-ahead covers T-130–T-136 without stops, starting before A2 and A3 are done, running alongside A2's subagent, and commits and pushes to this branch only. Merging, releasing and production are not covered. A2 merges first. T-120–T-129 are kept for A3.
@@ -347,7 +440,7 @@ Plan: `docs/migration-plan.md` A6, §0.3 and the shared A-milestone rules. Branc
 - **Open until A3 is merged:** "the widget updates after finishing a workout" (on the device). A6 is not DONE before it passes.
 
 Decisions (user, 2026-12-23):
-- **A6-1** The weigh-in reminder is off until turned on, then Sundays at 18:00; day and time can be changed. Until A3 is merged, tapping it only opens the app.
+- **A6-1** The weigh-in reminder is off until turned on, then Sundays at 18:00; day and time can be changed. Until A3 is merged, tapping it only opens the app. (Since the merge a tap opens the Weight page, as in the PWA.)
 - **A6-2** The widget is medium only and always dark, as the PWA's image.
 - **A6-3** The widget is refreshed only when the app runs. After its week has ended it asks to open the app and shows no old numbers.
 - **A6-4** The App Group holds the week's hours per sport, which can include time from Garmin workouts, and no individual activity.
@@ -379,7 +472,7 @@ Decisions (user, 2026-12-23):
 - **Acceptance:** automatic changes ask first; a token is shown once and revoking asks first; a day without a weigh-in is a gap; one repeating reminder at most, removed at sign-out; blocked notifications are explained.
 - **Result:** `c718bdd`, `9b65482`. 812 Swift tests and 38 script tests pass; Build and Secret scan are green; screenshots reviewed. The first CI run cut off the `screens` group at its 40 minutes, so the settings tests have a group of their own (`settings`).
 - **To check on the device (T-155):** iOS asks for permission only when the reminder is turned on; the reminder arrives at the chosen day and time; turning it off and signing out remove it; blocking notifications shows the notice, and its button opens the app's page in iOS Settings; a copied token can be pasted on the iPhone, not on another device, and is gone after 2 minutes.
-- **When A3 is merged:** its notification delegate plays a sound without a banner for every notification while the app is open. The weigh-in (`WeighInReminder.identifier`) should show its banner. A3 also changes the test groups in `build.yml`.
+- **Since A3 is merged:** the weigh-in shows its banner while the app is open, and a tap opens the Weight page. The workout's alerts keep their sound without a banner.
 
 ### T-154 Integrations and export — DONE
 - **Scope:** Garmin and MyNetDiary status, recent syncs, metrics, sync now, key date; CSV export through the share sheet.
@@ -398,12 +491,12 @@ Decisions (user, 2026-12-23):
 - **This repo:** the full run (51465004907, on `fa84bf2`) is green: Build, 830 Swift tests (also run on Windows), script tests, all UI groups in light and dark mode with large text. Two UI tests passed on their second attempt after simulator timeouts: `CoachAccessUITests.testLargeText` and `HomeUITests.testLargeText`, both dark. Gitleaks over the branch finds nothing. A6's screenshots in both modes and with large text were reviewed.
 - **After that run:** one line changed ("Use this device's timezone" is left-aligned when it wraps). Only the light run on push covers it, and that run takes no large-text screenshot.
 - **Not run:** all of adaptiv's checks (lint, typecheck, tests, build, `api/`, database). A6 does not change that repo, and they ran on the same commit (`291e773`) in A5, with the one failure noted there. Also not run: the app beside the PWA in a browser, a real Garmin sync, and iOS 18 (the simulators run iOS 26).
-- **CI time:** the dark `settings` group took 37 of its 40 minutes. Split it before adding tests to it.
-- **When A3 is merged:** expect conflicts in the navigation, the test mock, `build.yml` and this file; show the weigh-in's banner (T-153); remove `PlaceholderView` if nothing uses it.
+- **CI time:** the dark `settings` group took 37 of its 40 minutes, so it is now two groups, `settings` and `integrations`: eleven in all.
+- **Merge of `main` with A3 into the branch (2026-12-24, `ea9dfba`):** 7 conflicts, all resolved by keeping both sides; the spike widget is gone. Two names existed on both sides (a test helper and a UI-test class), so A6's were renamed. The weigh-in's banner and tap are new (T-153). Finishing a strength or cardio workout announces a data change, which refreshes the widget; the device check confirms it. 1184 Swift and 38 script tests pass locally, and gitleaks finds nothing. The full CI run on the merged branch is still to be recorded here.
 - **On-device checklist (user, after the release):**
   - Widget: remove the old test widget and add the medium "This Week" widget; its smallest text is readable, a tinted Home Screen looks right, the numbers match the PWA and survive a restart, and the Widgets page shows no data-sharing notice.
-  - **After A3 is merged: the widget updates after finishing a workout.**
-  - Weigh-in: iOS asks for permission only when it is turned on; it arrives at the chosen day and time; turning it off or signing out stops it; with notifications blocked, the notice's button opens iOS Settings.
+  - **The widget updates after finishing a workout** (needed for DONE).
+  - Weigh-in: iOS asks for permission only when it is turned on, unless a workout's first rest asked before; it arrives at the chosen day and time, with a banner also while the app is open; a tap opens the Weight page; turning it off or signing out stops it; with notifications blocked, the notice's button opens iOS Settings.
   - Settings: change a unit and see it elsewhere; switch the theme and look at sheets, alerts and the sign-in screen.
   - Coach token: create, copy, paste on the iPhone, revoke; the clipboard is empty after 2 minutes and the token does not reach another device.
   - Integrations: the status matches the PWA. Sync now on dev reads real Garmin data, so only on purpose.

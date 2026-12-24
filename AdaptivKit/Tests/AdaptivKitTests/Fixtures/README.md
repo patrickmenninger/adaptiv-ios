@@ -19,7 +19,15 @@ The recovery, goal, plan and coach files need adaptiv's `supabase/seed-parity.sq
 seed. The ids of the goals, proposals and reports are found from the list answers; `proposal-*.json` are one of
 each kind of change, and `plan-review*.json` a reviewable, a stale and an unreadable plan.
 
-Cases the seed does not have (missing data, unknown values, a running session) are made in the tests by
+`session-live-strength.json`, `session-live-cardio.json` and `performance.json` were **written by hand** from the
+types in adaptiv's `docs/api.md`, not recorded: a running session needs writes, and the database was not to be
+used. Their values are made up (ids such as `00000000-0000-4000-8000-000000000101`; the exercises and their library
+rows are those of `planning.json`). `recording.json` does not list them. They were compared with
+real local answers on 2026-12-23: same fields and types (the seed has no example of `exerciseNotes`). The
+recorder can read `performance.json` (a plain read), so the next recording replaces the hand-made one; it cannot
+make the two live sessions.
+
+Cases the seed does not have (missing data, unknown values) are made in the tests by
 editing these files in memory, not stored here.
 
 The UI tests bundle these files too and serve them from the app's mock (`Adaptiv/UITestSupport`).

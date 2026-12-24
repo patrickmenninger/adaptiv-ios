@@ -41,7 +41,7 @@ Replace the Adaptiv PWA with a native Swift iOS app, and the Next.js backend on 
 | Updates need a higher version | SideStore offers an update only when `CFBundleShortVersionString` increases; it ignores the build number (`InstalledApp.hasUpdate`). Releases use `<major>.<minor>.<build>`. |
 | 10 App IDs per 7 days | Avoid changing bundle IDs; install and reinstall carefully during spikes. |
 | No Push Notifications capability | No remote notifications and no push-updated Live Activities. Everything is driven by the app on the device. |
-| Capabilities are limited | App Groups (to share data with the extension) and HealthKit under SideStore: App Groups verified in T-101; HealthKit is tested in A3.5. |
+| Capabilities are limited | App Groups (to share data with the extension) and HealthKit under SideStore: App Groups verified in T-101; HealthKit is not used (user decision, 2026-12-23). |
 | Re-signing renames IDs | SideStore gives the app `<bundle>.<TEAMID>`, the extension `<bundle>.<TEAMID>.widgets` and each app group `<group>.<TEAMID>`, and reads the requested groups from the binary's code-signature entitlements (verified in SideStore's source, 2026-12-17). So builds are ad-hoc signed with entitlements, and code never hardcodes the group ID: `Shared/AppGroup.swift` resolves it at runtime from `embedded.mobileprovision`, falling back to the bundle-ID suffix. |
 
 One-time setup the user does on Windows: install SideStore (iloader), create the pairing file, install WireGuard and import SideStore's exported tunnel config, sign in with the Apple ID inside SideStore (docs/sidestore-setup.md). Claude never handles the Apple ID password.
@@ -101,9 +101,15 @@ How planning works (A2):
 - **Kept in memory only:** Calendar, workout and general workout answers, since they hold training that came from Garmin.
 
 How history and activities work (A4):
-- **Read-only results:** `SessionScreen` shows the running workout, or the finished-workout page of any other session. Editing results is A3.
+- **Read-only results:** `SessionScreen` shows the running workout, or the finished-workout page of any other session. Its notes, results and times can be changed (A3); Garmin's values cannot.
 - **Rules in AdaptivKit:** charts, route, records, reps and labels are ports of the PWA's code; `ActivityParityTests` compares the activity page with the PWA's own rendered page.
 - **Kept in memory only:** no A4 view conforms to `CacheableView`.
+
+How logging works (A3):
+- **The log is a file:** `SessionLogStore` (AdaptivKit) keeps one log per running session in the app's container, readable after the first unlock, left out of backups and without Garmin data. Every change is written at once, so a killed app loses nothing. The log stays until the workout is finished or discarded.
+- **One write at the end:** nothing is sent while logging, except cardio results on "Save results". Finish sends the whole log in one transactional write that is safe to repeat; a failed Finish keeps the log.
+- **Other devices:** a running session that this device did not start shows a warning, since its log may be elsewhere.
+- **Finished workouts:** notes save as they are typed, one save at a time, newest value last (`NotesAutosave`). Unsaved input is held in memory only. A copy is never sent twice. "Save as a general workout" fills in the builder and is saved from there.
 
 How recovery, goals and coach work (A5):
 - **Kept on the phone:** `/recovery` (one copy per range), `/goals` and `/coach`, as in the PWA. The Garmin table, detail pages, reviews and coach memory stay in memory only.
@@ -115,7 +121,7 @@ How recovery, goals and coach work (A5):
 
 How settings, the widget and export work (A6):
 - **Weekly widget:** the app reads the week summary and writes it to the App Group: the week's hours per sport and the timezone, no single activity. The widget never calls the API and holds no session. It is refreshed only when the app runs; once its week has ended it asks to open the app. Sign-out deletes the data.
-- **Weigh-in reminder:** one repeating local notification with a fixed identifier (`WeighInKeeper`), off until turned on and removed at sign-out. The setting lives on the phone, not on the server.
+- **Weigh-in reminder:** one repeating local notification with a fixed identifier (`WeighInKeeper`), off until turned on and removed at sign-out. The setting lives on the phone, not on the server. Its banner also shows while the app is open, and a tap opens the Weight page, as in the PWA. The app has one notification delegate, `RestNotificationPresenter`, which also serves the workout's alerts.
 - **Coach tokens:** a new token is shown once and never stored, cached or logged. Copying keeps it on this device's clipboard for 2 minutes.
 - **Sync:** sent once with a long timeout. The app reads the page again after any answer, a lost one included.
 - **Export:** the CSV bytes from the API go unchanged into a temporary file with complete file protection, which is deleted after sharing and at sign-out.
@@ -124,8 +130,12 @@ How settings, the widget and export work (A6):
 ## 6. Live Activities without push
 
 - **Rest timer:** the countdown uses `Text(timerInterval:)`, which ticks on its own. Buttons (+30 s, skip) are `LiveActivityIntent`s that run in the app process and update the activity. A local notification fires at the end of the rest.
-- **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that calls the API.
-- **Cardio intervals:** each step's countdown ticks on its own, but advancing to the next step at the right time needs the app to be running. Option A: an iPhone `HKWorkoutSession` (iOS 26) keeps the app alive during the workout. Option B, the fallback: a local notification at each step end, with the activity advancing when the app next runs or a button is tapped. A3.5 decides (spike first).
+- **Active strength workout:** shows the current exercise, set and target. "Log set" is a `LiveActivityIntent` that updates the local log on the device, like ticking the set in the app; nothing is sent until Finish. While resting, the same activity shows the rest countdown (one activity per workout).
+- **Cardio intervals:** each step's countdown ticks on its own. A local notification fires when a timed step ends, and the user taps Next (in the app or on the activity, a `LiveActivityIntent`) to advance, as in the PWA. Steps do not advance by themselves while the phone is locked: that would need an iPhone `HKWorkoutSession`, and HealthKit was dropped (user decision, 2026-12-23).
+- **One source:** the log is the only state, the running rest and step included. `WorkoutCoordinator` follows the store and derives the activity and the pending alert from it (`WorkoutOutside`, AdaptivKit), so a change made in the app, by a button or found after a relaunch ends up the same.
+- **Buttons:** the intents run in the app's process and change the log through the coordinator, also after the app was killed. "Log set" and Next carry what the activity showed, so an outdated button changes nothing, and a second tap within 1.5 s is ignored.
+- **Opening the app:** a tap opens `adaptiv://session/<id>`; the scheme is not registered with iOS, so that no other app can use it.
+- **Limits:** iOS ends an activity after 8 hours and the app does not restart it. An activity that the user swipes away stays away for that workout.
 
 ## 7. Backend notes (Supabase Edge Function, D-4)
 
@@ -148,7 +158,7 @@ The repo, the GitHub Releases `.ipa` and the SideStore source are public. The `.
 |---|---|
 | Apple keeps removing apps SideStore depends on (LocalDevVPN, 2026-12-10) | WireGuard is the replacement. If on-device refresh breaks entirely, fall back to reinstalling with iloader from the PC once a week (whether that keeps app data is unverified). Nothing in the app or backend depends on SideStore itself. |
 | SideStore may not sign the extension or App Group correctly | Resolved by T-101: both work on the device. |
-| Cardio step changes while the app is in the background | A3.5 spike (§6). |
+| Cardio step changes while the app is in the background | Resolved without background running: a notification at each timed step end and a Next button (§6). |
 | Edge Function cold starts (7.6 s first call in T-437) | T-441 measures them; a pg_cron keep-warm ping if needed. The app shows cached data first (A1). |
 | No local simulator | The GitHub macOS runner has simulators: a CI UI-test job screenshots every screen against a fixture mock API for review (plan P-10). Keep logic in AdaptivKit with tests; on-device checklists only for Live Activities, notifications and the widget. |
 | CI simulators run iOS 26 only | The minimum is iOS 18, but behaviour there is not tested; on-device checks cover only the user's iOS version. |

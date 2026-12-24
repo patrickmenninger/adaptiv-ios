@@ -55,6 +55,19 @@ extension ViewRequest where Response == SessionViewData {
     }
 }
 
+extension ViewRequest where Response == PerformanceViewData {
+    /// Earlier sets of exercises added during a workout. `exercises` is 1 to 50 ids (more are cut off);
+    /// `session` is the running one, left out of the answer.
+    public static func performance(session: UUID, exercises: [UUID]) -> Self {
+        Self(
+            path: "v1/views/performance",
+            query: [
+                URLQueryItem(name: "session", value: session.wire),
+                URLQueryItem(name: "exercises", value: exercises.prefix(50).map(\.wire).joined(separator: ",")),
+            ])
+    }
+}
+
 private func cursorQuery(_ before: String?) -> [URLQueryItem] {
     before.map { [URLQueryItem(name: "before", value: $0)] } ?? []
 }

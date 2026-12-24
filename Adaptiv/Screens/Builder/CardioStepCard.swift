@@ -34,19 +34,22 @@ private struct StepMoves: View {
     let key: UUID
     let place: String
     let label: String
+    let locked: Set<UUID>
 
     var body: some View {
         HStack(spacing: 4) {
             StepButton(
                 text: "Up", label: "Move \(label) up", identifier: AccessibilityID.builderStep(place, "up"),
-                isOff: !draft.canMove(key, by: -1)
+                isOff: !draft.canMove(key, by: -1, locked: locked)
             ) { draft.move(key, by: -1) }
             StepButton(
                 text: "Down", label: "Move \(label) down",
-                identifier: AccessibilityID.builderStep(place, "down"), isOff: !draft.canMove(key, by: 1)
+                identifier: AccessibilityID.builderStep(place, "down"),
+                isOff: !draft.canMove(key, by: 1, locked: locked)
             ) { draft.move(key, by: 1) }
             StepButton(
-                text: "Remove", label: "Remove \(label)", identifier: AccessibilityID.builderStep(place, "remove")
+                text: "Remove", label: "Remove \(label)", identifier: AccessibilityID.builderStep(place, "remove"),
+                isOff: !draft.canRemove(key, locked: locked)
             ) { draft.remove(key) }
         }
     }
@@ -67,8 +70,40 @@ struct CardioStepCard: View {
     /// The name of its movement, in an "other" workout.
     let movement: String?
     let chooseMovement: () -> Void
+    /// Done steps of a running workout; this one is read only when it is among them.
+    var locked: Set<UUID> = []
 
     var body: some View {
+        if locked.contains(step.key) {
+            done
+        } else {
+            card
+        }
+    }
+
+    /// The summary only, with no way to open, move or remove it.
+    private var done: some View {
+        let summary = draft.summary(of: step, units: units, movement: movement)
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(summary.title)
+                    .font(.subheadline.weight(.heavy))
+                    .foregroundStyle(Theme.foreground)
+                Text(summary.detail)
+                    .font(.caption)
+                    .foregroundStyle(Theme.muted)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            DoneBadge()
+        }
+        .frame(minHeight: 44)
+        .opacity(0.7)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): \(summary.title), \(summary.detail), Done")
+        .accessibilityIdentifier(AccessibilityID.builderStep(place, "done"))
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
             if cards.isOpen(step) {
@@ -123,10 +158,10 @@ struct CardioStepCard: View {
     }
 
     @ViewBuilder private var moves: some View {
-        let repeats = draft.repeatsNextTo(step.key)
+        let repeats = draft.repeatsNextTo(step.key, locked: locked)
         VStack(alignment: .leading, spacing: 0) {
-            StepMoves(draft: $draft, key: step.key, place: place, label: label)
-            if isChild {
+            StepMoves(draft: $draft, key: step.key, place: place, label: label, locked: locked)
+            if isChild && draft.canMoveOut(step.key, locked: locked) {
                 StepButton(
                     text: "Move out", label: "Move \(label) out of the repeat",
                     identifier: AccessibilityID.builderStep(place, "moveOut")
@@ -156,24 +191,54 @@ struct CardioRepeatCard<Child: View>: View {
     /// Its place from 1.
     let place: Int
     let showsEmptyError: Bool
+    /// Done steps of a running workout; a repeat among them keeps its count, notes and steps.
+    var locked: Set<UUID> = []
     let child: (DraftStep, Int) -> Child
+
+    private var isDone: Bool { locked.contains(step.key) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            toggle
-            rounds
-            if cards.isOpen(step) {
-                StepMoves(draft: $draft, key: step.key, place: "\(place)", label: label)
-                notes
+            if isDone {
+                doneHeader
                 children
             } else {
-                Text(collapsed)
-                    .font(.caption)
-                    .foregroundStyle(Theme.muted)
+                toggle
+                rounds
+                openPart
             }
         }
         .padding(12)
         .background(Theme.soft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private var doneHeader: some View {
+        HStack(spacing: 8) {
+            Text("Repeat")
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(Theme.foreground)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("\(step.repeatCount) times")
+                .font(.subheadline.weight(.heavy).monospacedDigit())
+                .foregroundStyle(Theme.foreground)
+            DoneBadge()
+        }
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): repeat, \(step.repeatCount) times, Done")
+        .accessibilityIdentifier(AccessibilityID.builderStep("\(place)", "done"))
+    }
+
+    @ViewBuilder private var openPart: some View {
+        if cards.isOpen(step) {
+            StepMoves(draft: $draft, key: step.key, place: "\(place)", label: label, locked: locked)
+            notes
+            children
+        } else {
+            Text(collapsed)
+                .font(.caption)
+                .foregroundStyle(Theme.muted)
+        }
     }
 
     private var label: String { "Step \(place)" }
@@ -275,23 +340,40 @@ struct CardioRepeatCard<Child: View>: View {
                     .padding(10)
                     .background(Theme.bg, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            Button {
-                Keyboard.hide()
-                if let key = draft.addChild(to: step.key) { cards.open(key) }
-            } label: {
-                Label("Add step to repeat", systemImage: "plus")
-                    .font(.footnote.weight(.heavy))
-                    .foregroundStyle(Theme.muted)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Theme.line, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                    .contentShape(Rectangle())
+            if !isDone {
+                addChild
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Add step to \(label)")
-            .accessibilityIdentifier(AccessibilityID.builderStep("\(place)", "addChild"))
         }
         .padding(.leading, 8)
+    }
+
+    private var addChild: some View {
+        Button {
+            Keyboard.hide()
+            if let key = draft.addChild(to: step.key) { cards.open(key) }
+        } label: {
+            Label("Add step to repeat", systemImage: "plus")
+                .font(.footnote.weight(.heavy))
+                .foregroundStyle(Theme.muted)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Theme.line, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Add step to \(label)")
+        .accessibilityIdentifier(AccessibilityID.builderStep("\(place)", "addChild"))
+    }
+}
+
+private struct DoneBadge: View {
+    var body: some View {
+        Text("Done")
+            .font(.caption2.weight(.heavy))
+            .foregroundStyle(Theme.muted)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Theme.cell, in: Capsule())
     }
 }

@@ -1,17 +1,17 @@
 import Foundation
 
-/// The page of one workout session: the web app's `sessions/[id]`, read-only. Worked out once per
+/// The page of one workout session: the web app's `sessions/[id]`. Worked out once per
 /// answer, because a recording has thousands of samples.
 ///
 /// Holds Garmin activity data, so it is only kept in memory (rule P34-2).
 public enum FinishedWorkoutPage: Sendable, Equatable {
     /// In progress or paused: not shown as finished.
-    case running(LiveSessionSummary)
+    case running(LiveSessionView)
     case finished(FinishedWorkout)
 
     public init(_ data: SessionViewData) {
         switch data {
-        case .live(let summary): self = .running(summary)
+        case .live(let live): self = .running(live)
         case .finishedStrength(let view): self = .finished(FinishedWorkout(view))
         case .finishedCardio(let view): self = .finished(FinishedWorkout(view))
         }
@@ -111,6 +111,7 @@ public struct FinishedWorkout: Sendable, Equatable {
     public let notes: [Field]
     public let generalNotes: String?
     public let timezoneNote: String
+    public let actions: FinishedActions
 
     init(_ view: FinishedStrengthView) {
         let nameOf = Self.names(view.exercises)
@@ -123,7 +124,7 @@ public struct FinishedWorkout: Sendable, Equatable {
             deviations: view.deviations, recommendations: view.recommendations, nameOf: nameOf,
             timezone: view.timezone, units: view.units, records: records, recordsSource: "from your logged sets",
             fromGarmin: isGarmin, linkStatus: view.linkStatus, activity: view.activity, samples: view.samples,
-            content: .strength(FinishedStrength(view)))
+            content: .strength(FinishedStrength(view)), actions: .strength(view))
     }
 
     init(_ view: FinishedCardioView) {
@@ -136,7 +137,7 @@ public struct FinishedWorkout: Sendable, Equatable {
             records: view.newRecords.map(RecordFormat.newCardioLines),
             recordsSource: confirmed ? "calculated from Garmin data" : "from your results",
             fromGarmin: isGarmin && view.results == nil, linkStatus: view.linkStatus, activity: view.activity,
-            samples: view.samples, content: .cardio(FinishedCardio(view)))
+            samples: view.samples, content: .cardio(FinishedCardio(view)), actions: .cardio(view))
     }
 
     private init(
@@ -144,9 +145,10 @@ public struct FinishedWorkout: Sendable, Equatable {
         recommendations: [Recommendation], nameOf: (UUID) -> String, timezone: String, units: Units,
         records: [RecordLine]?, recordsSource: String, fromGarmin: Bool,
         linkStatus: ServerValue<LinkedActivity.Status>?, activity: GarminActivity?, samples: ActivitySamples?,
-        content: Content
+        content: Content, actions: FinishedActions
     ) {
         sessionId = session.id
+        self.actions = actions
         let completed = session.status == .known(.completed)
         header = Header(
             status: completed ? "✓ Completed" : HomeText.statusLabel(session.status.rawValue),

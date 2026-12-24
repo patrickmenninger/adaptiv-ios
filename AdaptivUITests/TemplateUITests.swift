@@ -7,7 +7,8 @@ final class TemplateUITests: UITestCase {
     private static let pushDayId = "5eed0000-0000-4000-8000-000000000020"
     private static let plannedLiftId = "9af27f8b-cae7-4b4c-8b54-7f80e38b4130"
     private static let todaysRunId = "d13bf6b7-52dc-44da-90cb-dd8c20cad474"
-    private static let runningId = "00000000-0000-4000-8000-00000000f009"
+    /// The session of "session-live-strength".
+    private static let runningId = "00000000-0000-4000-8000-000000009001"
     /// The started session's page; the mock's active session stays empty, so it is shown as finished.
     private static let sessionPage = UITestRoute("GET /v1/views/sessions/*", fixture: "session-cardio")
 
@@ -127,7 +128,7 @@ final class TemplateUITests: UITestCase {
         require(link, "the way to the running workout")
         snap("148-workout-detail-blocked")
         tap(link)
-        require(app.buttons[AccessibilityID.sessionDiscard], "the running workout")
+        require(loggerMenu, "the running workout")
         XCTAssertEqual(try recordedWrites().count, 0)
     }
 

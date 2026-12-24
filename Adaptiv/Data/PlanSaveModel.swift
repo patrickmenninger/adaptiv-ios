@@ -119,20 +119,25 @@ final class PlanSaveModel {
     }
 
     /// - Returns: the running session, or nil with `failure` set.
-    func start(_ body: StartAdhocBody, api: APIClient, changes: DataChanges) async -> UUID? {
+    func start(
+        _ body: StartAdhocBody, api: APIClient, logs: SessionLogStore, changes: DataChanges
+    ) async -> UUID? {
         guard !isSaving else { return nil }
         isSaving = true
         failure = nil
         defer { isSaving = false }
 
         do throws(WriteFailure) {
-            return try await api.startAdhoc(body).sessionId
+            let id = try await api.startAdhoc(body).sessionId
+            logs.noteStarted(id)
+            return id
         } catch {
             var result = Self.describe(error)
             if case .uncertain = error {
                 do {
                     let view = try await api.activeSession()
                     if let id = StartRules.started(view) {
+                        logs.noteStarted(id)
                         changes.changed()
                         return id
                     }

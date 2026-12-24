@@ -10,6 +10,8 @@ struct StructureChartView: View {
     var line: [StructureChart.Point] = []
     var lineLabel: String?
     var showsCaption = true
+    /// The progress of each bar while the workout runs; empty: not running.
+    var states: [StepState] = []
 
     // Not private: a private property would make the memberwise initializer private.
     @Environment(\.dynamicTypeSize) var typeSize
@@ -20,12 +22,12 @@ struct StructureChartView: View {
                 // The layout is in a 350 × 92 box that is scaled to the width, as the web app's SVG is.
                 let scale = size.width / layout.width
                 context.scaleBy(x: scale, y: scale)
-                for bar in layout.bars {
+                for (index, bar) in layout.bars.enumerated() {
                     let radius = max(0, min(3, bar.width / 2, bar.height))
                     let path = Path(
                         roundedRect: CGRect(x: bar.x, y: bar.y, width: bar.width, height: bar.height),
                         cornerRadii: RectangleCornerRadii(topLeading: radius, topTrailing: radius))
-                    context.fill(path, with: .color(color.opacity(bar.kind == .work ? 1 : 0.35)))
+                    context.fill(path, with: fill(bar, at: index))
                     if !bar.durationKnown {
                         context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
                     }
@@ -50,6 +52,17 @@ struct StructureChartView: View {
                     .font(.caption2)
                     .foregroundStyle(Theme.muted2)
             }
+        }
+    }
+
+    private func fill(_ bar: StructureChart.Bar, at index: Int) -> GraphicsContext.Shading {
+        let isWork = bar.kind == .work
+        let state = states.indices.contains(index) ? states[index] : nil
+        switch state {
+        case .current: return .color(Theme.accent)
+        case .done: return .color(color.opacity(isWork ? 0.9 : 0.35))
+        case .todo: return .color(color.opacity(isWork ? 0.22 : 0.12))
+        case nil: return .color(color.opacity(isWork ? 1 : 0.35))
         }
     }
 

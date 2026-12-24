@@ -62,6 +62,12 @@ struct RouteDestination: View {
             StrengthBuilderScreen(target: .createTemplate)
         case .newTemplateType(let type):
             CardioBuilderScreen(model: .cardio(Sport(rawValue: type.rawValue) ?? .other, .createTemplate))
+        case .newTemplateFrom(let seed):
+            if case .cardio(let sport, _) = seed.workout.content {
+                CardioBuilderScreen(model: .cardio(sport.value ?? .other, .createTemplate, seed: seed))
+            } else {
+                StrengthBuilderScreen(model: .strength(.createTemplate, seed: seed))
+            }
         case .editTemplate(let id):
             EditTemplateScreen(id: id)
         case .goals:
@@ -127,7 +133,7 @@ struct RouteDestination: View {
         case .activities: "Garmin activities"
         case .goal: "Goal"
         case .template: "General workout"
-        case .newTemplate, .newTemplateType: "New workout"
+        case .newTemplate, .newTemplateType, .newTemplateFrom: "New workout"
         case .editTemplate: "Edit workout"
         case .editWorkout: "Edit workout"
         case .newWorkoutType(let type, _): "New \(type.label.lowercased()) workout"

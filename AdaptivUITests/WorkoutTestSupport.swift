@@ -24,9 +24,12 @@ extension UITestCase {
     /// Scrolls until the element can be tapped, so clear of anything pinned over the content.
     func reveal(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
         require(element, "element to scroll to", file: file, line: line)
+        // A button half behind the rest bar counts as hittable, and the bar gets the tap.
+        let restBar = app.descendants(matching: .any).matching(identifier: AccessibilityID.restBar).firstMatch
         for _ in 0..<30 {
-            if element.isHittable { return }
-            drag(up: element.frame.midY > app.windows.firstMatch.frame.midY)
+            let isUnderRestBar = restBar.exists && element.frame.maxY > restBar.frame.minY - 8
+            if element.isHittable && !isUnderRestBar { return }
+            drag(up: isUnderRestBar || element.frame.midY > app.windows.firstMatch.frame.midY)
         }
         XCTFail("Could not scroll to the element", file: file, line: line)
     }
@@ -41,5 +44,14 @@ extension UITestCase {
         let item = app.buttons[AccessibilityID.workoutAction(action.lowercased())]
         require(item, "\(action) in the menu")
         item.tap()
+    }
+}
+
+extension UITestCase {
+    /// The logger's "Workout options". A toolbar menu may not carry its identifier.
+    var loggerMenu: XCUIElement {
+        app.navigationBars.buttons.matching(
+            NSPredicate(format: "identifier == %@ OR label == %@", AccessibilityID.loggerOptions, "Workout options")
+        ).firstMatch
     }
 }

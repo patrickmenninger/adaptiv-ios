@@ -38,23 +38,33 @@ final class WorkoutActionUITests: UITestCase {
         ]
         let active = String(
             decoding: try JSONSerialization.data(withJSONObject: ["session": session]), as: UTF8.self)
+        let live = try changedAnswer("session-live-strength") { view in
+            var session = view["session"] as? [String: Any] ?? [:]
+            session["id"] = Self.sessionId
+            view["session"] = session
+        }
         try openWorkout(routes: [
             workoutRoute(body: try strength()),
             UITestRoute("GET /v1/views/active-session", body: active),
+            UITestRoute("GET /v1/views/sessions/*", body: live),
         ])
         reveal(workoutStart)
         workoutStart.tap()
 
-        let discard = app.buttons[AccessibilityID.sessionDiscard]
-        require(discard, "discard button")
-        require(element(containing: "Log it in the web app for now."), "hint")
+        let options = loggerMenu
+        require(options, "the logger")
+        require(app.buttons[AccessibilityID.loggerFinish], "finish button")
+        // Started on this phone, so no warning about sets logged elsewhere.
+        XCTAssertFalse(
+            app.descendants(matching: .any).matching(identifier: AccessibilityID.loggerElsewhere).firstMatch.exists)
         requireGone(app.buttons[AccessibilityID.activeWorkoutBar], "bar on its own screen")
         snap("93-session-running")
-        discard.tap()
+        options.tap()
+        app.buttons["Discard workout"].firstMatch.tap()
         require(element(containing: "Delete this workout and all logged sets? This can't be undone."), "confirmation")
         snap("94-session-discard-confirm")
         app.alerts.buttons["Discard"].tap()
-        requireGone(discard, "session screen")
+        requireGone(options, "session screen")
         require(workoutStart, "back on the workout")
 
         let writes = try recordedWrites()

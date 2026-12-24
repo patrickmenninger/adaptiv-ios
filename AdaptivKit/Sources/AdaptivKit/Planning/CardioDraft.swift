@@ -3,7 +3,7 @@ import Foundation
 // Port of `domain/plan/cardio-builder.ts`: the cardio builder's form, where every number is the text
 // that was typed. Stored values are metric; distances and paces are typed in the profile's units.
 
-public struct DraftTarget: Sendable, Equatable, Identifiable {
+public struct DraftTarget: Sendable, Equatable, Identifiable, Codable {
     /// Only for the screen; not sent.
     public var key: UUID
     public var metric: ServerValue<TargetMetric>
@@ -53,7 +53,7 @@ public struct DraftTarget: Sendable, Equatable, Identifiable {
     }
 }
 
-public struct DraftStep: Sendable, Equatable, Identifiable {
+public struct DraftStep: Sendable, Equatable, Identifiable, Codable {
     public var key: UUID
     /// The stored row; nil for a new one.
     public var rowId: UUID?
@@ -140,30 +140,37 @@ public struct CardioDraft: Sendable, Equatable {
         "Distance (\(distanceUnit(sport, unit).rawValue))"
     }
 
-    /// A stored workout with its row ids. The steps arrive in any order.
-    public init(_ plan: WorkoutPlan, units: Units) {
-        let sport = plan.sport?.value ?? .other
-        let lengthUnit = Self.distanceUnit(sport, units.distance)
-        let rows = plan.plannedCardioSteps
+    /// The steps as typed text, from stored rows that arrive in any order. Each keeps its row's id as its
+    /// key, and what a display rounds is kept beside the text (`LoadedValue`).
+    public static func steps(from rows: [SessionStepRow], sport: Sport, units: Units) -> [DraftStep] {
+        let lengthUnit = distanceUnit(sport, units.distance)
 
-        func children(of parent: UUID?) -> [CardioStep] {
+        func children(of parent: String?) -> [SessionStepRow] {
             rows.filter { $0.parentStepId == parent }.sorted { $0.position < $1.position }
         }
-        func step(_ row: CardioStep, _ inner: [DraftStep]) -> DraftStep {
+        func step(_ row: SessionStepRow, _ inner: [DraftStep]) -> DraftStep {
             let distance = row.distanceM.map { UnitFormat.distanceInputValue($0, lengthUnit) }
+            let id = UUID(uuidString: row.id)
             return DraftStep(
-                key: row.id, rowId: row.id, stepType: row.stepType,
+                key: id ?? UUID(), rowId: id, stepType: row.stepType,
                 repeatCount: row.repeatCount.map(String.init) ?? "",
                 duration: row.durationS.map { DurationText.format(seconds: Double($0)) } ?? "",
                 distance: distance ?? "", notes: row.notes ?? "", exerciseId: row.exerciseId,
-                targets: Self.targets(row.targets, pace: units.pace), children: inner,
+                targets: targets(row.targets, pace: units.pace), children: inner,
                 loadedDistance: row.distanceM.flatMap { metres in
                     distance.map { LoadedValue(display: $0, stored: metres) }
                 })
         }
-        let steps = children(of: nil).map { row in
+        return children(of: nil).map { row in
             step(row, children(of: row.id).map { step($0, []) })
         }
+    }
+
+    /// A stored workout with its row ids. The steps arrive in any order.
+    public init(_ plan: WorkoutPlan, units: Units) {
+        let sport = plan.sport?.value ?? .other
+        let rows = plan.plannedCardioSteps
+        let steps = Self.steps(from: rows.map(SessionStepRow.init), sport: sport, units: units)
 
         var details = PlanDetails(plan)
         // The planned duration is filled in only when it is not the sum of the steps, so that the sum

@@ -100,7 +100,10 @@ function fakeTraining(path, { noHr = true } = {}) {
   id = /^\/v1\/views\/exercises\/(.+)$/.exec(path)?.[1];
   if (id) return { history: [{}], records: [{}] };
   id = /^\/v1\/views\/sessions\/(.+)$/.exec(path)?.[1];
-  if (id === "hs") return { mode: "finished_strength", session: { source: "logged" } };
+  if (id === "hs") {
+    const blocks = [{ exercise_id: "e1" }, { exercise_id: "e2" }, { exercise_id: "e1" }];
+    return { mode: "finished_strength", session: { source: "logged" }, blocks };
+  }
   if (id) {
     const source = id === "hg" ? "garmin" : "logged";
     const reps = { status: id === "hc" ? "matched" : "none" };
@@ -228,6 +231,7 @@ test("finds the history, activity, exercise and session ids", async () => {
   assert.equal(paths["session-strength.json"], "/v1/views/sessions/hs");
   assert.equal(paths["session-cardio.json"], "/v1/views/sessions/hc");
   assert.equal(paths["session-garmin.json"], "/v1/views/sessions/hg");
+  assert.equal(paths["performance.json"], "/v1/views/performance?session=hs&exercises=e1,e2");
   assert.ok(!asked.includes("/v1/views/activities/unread"));
   const gps = rows.find((row) => row.file === "activity-gps.json").body.samples;
   assert.equal(gps.lat.length, SAMPLE_LIMIT);

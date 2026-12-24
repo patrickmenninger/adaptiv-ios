@@ -39,7 +39,7 @@ public enum PlanNumber: Sendable, Equatable {
 
 /// A stored value and the text it was loaded as. While the text is unchanged the stored value is sent
 /// back, so that rounding for display never edits a plan.
-public struct LoadedValue: Sendable, Equatable {
+public struct LoadedValue: Sendable, Equatable, Codable {
     public let display: String
     public let stored: Double
 

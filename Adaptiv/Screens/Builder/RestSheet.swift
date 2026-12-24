@@ -5,6 +5,7 @@ import SwiftUI
 struct RestSheet: View {
     let title: String
     let seconds: Int
+    var note = "Rest timer after each set of this exercise."
     let change: (Int) -> Void
     @Environment(\.dismiss) var dismiss
 
@@ -12,7 +13,7 @@ struct RestSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    Text("Rest timer after each set of this exercise.")
+                    Text(note)
                         .font(.subheadline)
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)

@@ -1,0 +1,57 @@
+{
+  "performance": {
+    "b84cc078-dd99-408e-a808-1f1d65afa4cb": {
+      "sessions": [
+        {
+          "sessionId": "00000000-0000-4000-8000-000000000801",
+          "date": "2026-12-10",
+          "sets": [
+            {
+              "reps": 5,
+              "weight_kg": 100,
+              "rpe": 8
+            },
+            {
+              "reps": 5,
+              "weight_kg": 102.5,
+              "rpe": null
+            }
+          ]
+        },
+        {
+          "sessionId": "00000000-0000-4000-8000-000000000802",
+          "date": "2026-12-03",
+          "sets": [
+            {
+              "reps": 5,
+              "weight_kg": 97.5,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "best": {
+        "reps": 5,
+        "weight_kg": 102.5,
+        "e1rm": 119.6,
+        "date": "2026-12-10"
+      }
+    },
+    "5914883f-5c17-467b-bbc6-be85ca65f072": {
+      "sessions": [
+        {
+          "sessionId": "00000000-0000-4000-8000-000000000803",
+          "date": "2026-12-10",
+          "sets": [
+            {
+              "reps": 10,
+              "weight_kg": null,
+              "rpe": null
+            }
+          ]
+        }
+      ],
+      "best": null
+    }
+  }
+}

@@ -165,6 +165,16 @@ enum AccessibilityID {
     static let finishedPlan = "finished.plan"
     static let finishedActivity = "finished.activity"
     static let finishedActivities = "finished.activities"
+    static let finishedMenu = "finished.menu"
+    /// `name` is "editTime", "copy" or "template".
+    static func finishedAction(_ name: String) -> String { "finished.menu.\(name)" }
+    static let finishedNotesStatus = "finished.notes.status"
+    static let finishedNotesRetry = "finished.notes.retry"
+    static let editTimeStart = "finished.editTime.start"
+    static let editTimeDuration = "finished.editTime.duration"
+    static let editTimeReason = "finished.editTime.reason"
+    static let editTimeSave = "finished.editTime.save"
+    static let copyConfirm = "finished.copy.confirm"
 
     static let workoutMenu = "workout.menu"
     static let workoutStart = "workout.start"
@@ -357,4 +367,109 @@ enum AccessibilityID {
 
     static let sessionDiscard = "session.discard"
     static let sessionError = "session.error"
+
+    // The strength logger. `exercise` and `set` are places from 1; `field` is "weight", "reps", "rpe",
+    // "check", "previous", "error", "remove" or "removed", with "undo" for a removed set.
+    static let loggerPause = "logger.pause"
+    static let loggerExercises = "logger.exercises"
+    static let loggerVolume = "logger.volume"
+    static let loggerOptions = "logger.options"
+    static let loggerElsewhere = "logger.elsewhere"
+    static let loggerOffline = "logger.offline"
+    static let loggerSaveFailed = "logger.saveFailed"
+    static let loggerStartNewLog = "logger.startNewLog"
+    static let loggerSessionNotes = "logger.sessionNotes"
+    static let loggerFinish = "logger.finish"
+    static let loggerConfirmFinish = "logger.confirmFinish"
+    static let loggerKeepGoing = "logger.keepGoing"
+    static let loggerEndEarly = "logger.endEarly"
+    static let loggerReason = "logger.reason"
+    static let loggerEndConfirm = "logger.endConfirm"
+    static func loggerRest(_ exercise: Int) -> String { "logger.exercise.\(exercise).rest" }
+    static let loggerRestAfterRound = "logger.restAfterRound"
+    static let restBar = "rest.bar"
+    static let restLabel = "rest.label"
+    static let restTime = "rest.time"
+    static let restSubtract = "rest.subtract"
+    static let restAdd = "rest.add"
+    static let restSkip = "rest.skip"
+    static let restNote = "rest.note"
+    static func gallerySample(_ name: String) -> String { "gallery.\(name)" }
+    /// A closed exercise.
+    static func loggerClosed(_ exercise: Int) -> String { "logger.closed.\(exercise)" }
+    /// The name of an open one.
+    static func loggerName(_ exercise: Int) -> String { "logger.exercise.\(exercise)" }
+    static func loggerNotes(_ exercise: Int) -> String { "logger.exercise.\(exercise).notes" }
+    static func loggerAddSet(_ exercise: Int) -> String { "logger.exercise.\(exercise).addSet" }
+    static func loggerSet(_ exercise: Int, _ set: Int, _ field: String) -> String {
+        "logger.exercise.\(exercise).set.\(set).\(field)"
+    }
+    /// `field` is "feeling", "fatigue", "rpe" or "pain".
+    static func loggerRating(_ field: String, _ value: Int) -> String { "logger.rating.\(field).\(value)" }
+
+    // Changing the workout. `change` is a place in "Changes from the plan", from 1.
+    static let loggerAddExercise = "logger.addExercise"
+    static func loggerMenu(_ exercise: Int) -> String { "logger.exercise.\(exercise).menu" }
+    static func loggerReplaces(_ exercise: Int) -> String { "logger.exercise.\(exercise).replaces" }
+    /// The line of a removed or replaced exercise, which also shows and hides its sets.
+    static func loggerRemoved(_ exercise: Int) -> String { "logger.exercise.\(exercise).removed" }
+    static func loggerUndo(_ exercise: Int) -> String { "logger.exercise.\(exercise).undo" }
+    static let loggerFormReason = "logger.form.reason"
+    static let loggerFormError = "logger.form.error"
+    static let loggerFormConfirm = "logger.form.confirm"
+    static let loggerFormCancel = "logger.form.cancel"
+    static func loggerSupersetPick(_ exercise: Int) -> String { "logger.superset.pick.\(exercise)" }
+    static let loggerSupersetSave = "logger.superset.save"
+    static let loggerReorderDone = "logger.reorder.done"
+    static func loggerReorderName(_ exercise: Int) -> String { "logger.reorder.\(exercise).name" }
+    static func loggerMoveUp(_ exercise: Int) -> String { "logger.reorder.\(exercise).up" }
+    static func loggerMoveDown(_ exercise: Int) -> String { "logger.reorder.\(exercise).down" }
+    static let loggerNoteKind = "logger.note.kind"
+    static let loggerNoteExercise = "logger.note.exercise"
+    static let loggerNoteText = "logger.note.text"
+    static let loggerNoteError = "logger.note.error"
+    static let loggerNoteSave = "logger.note.save"
+    static func loggerChange(_ change: Int) -> String { "logger.change.\(change)" }
+    static func loggerChangeDelete(_ change: Int) -> String { "logger.change.\(change).delete" }
+
+    // The cardio session. The finish panel, the menu and the changes use the logger's ids, and the step
+    // editor the builder's.
+    static let cardioElapsed = "cardio.elapsed"
+    static let cardioStep = "cardio.step"
+    static let cardioRep = "cardio.rep"
+    static let cardioSwum = "cardio.swum"
+    static let cardioPlanned = "cardio.planned"
+    static let cardioNowTitle = "cardio.now.title"
+    static let cardioNowPlace = "cardio.now.place"
+    static let cardioTimer = "cardio.now.timer"
+    static let cardioZones = "cardio.zones"
+    static let cardioTargetPower = "cardio.target.power"
+    static let cardioTargetCadence = "cardio.target.cadence"
+    static let cardioTargetPace = "cardio.target.pace"
+    static let cardioBack = "cardio.back"
+    static let cardioNext = "cardio.next"
+    static let cardioStepsToggle = "cardio.steps.toggle"
+    static let cardioNote = "cardio.note"
+    static let cardioEdit = "cardio.edit"
+    static let cardioEditCancel = "cardio.edit.cancel"
+    static let cardioEditSave = "cardio.edit.save"
+    static let cardioEditReason = "cardio.edit.reason"
+    static let cardioEditConfirm = "cardio.edit.confirm"
+    static let cardioEditError = "cardio.edit.error"
+    static let cardioAddLength = "cardio.swim.add"
+    static let cardioRemoveLength = "cardio.swim.remove"
+    static let cardioUseDistance = "cardio.swim.use"
+    static let cardioSwimDistance = "cardio.swim.distance"
+    static func cardioPool(_ pool: String) -> String { "cardio.swim.pool.\(pool)" }
+    static let cardioResultsToggle = "cardio.results.toggle"
+    /// `field` is "duration", "distance", "avgHr", "maxHr", "avgPower", "avgCadence", "elevation" or "notes".
+    static func cardioResult(_ field: String) -> String { "cardio.results.\(field)" }
+    static let cardioSaveResults = "cardio.results.save"
+    static let cardioResultsStatus = "cardio.results.status"
+    static let cardioNoteToggle = "cardio.note.toggle"
+    /// A row of the step list, by its place from 1.
+    static func cardioRow(_ place: Int) -> String { "cardio.row.\(place)" }
+
+    static let leftoverNotice = "leftover.notice"
+    static let leftoverRemove = "leftover.remove"
 }

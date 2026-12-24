@@ -332,6 +332,7 @@ async function collectTraining(get, answers, rows, required) {
     "session-strength.json", "/v1/views/sessions", logged("strength").filter((s) => s.set_count > 0),
     (v) => v.mode === "finished_strength", "finished strength session with sets",
   );
+  await recordPerformance(get, rows);
   await find(
     "session-cardio.json", "/v1/views/sessions", logged("cardio"),
     (v) => v.mode === "finished_cardio" && (v.reps.status === "matched" || v.paceLine != null),
@@ -341,6 +342,16 @@ async function collectTraining(get, answers, rows, required) {
     "session-garmin.json", "/v1/views/sessions", sessions.filter((s) => s.source === "garmin"),
     (v) => v.mode.startsWith("finished_") && v.session.source === "garmin", "session recorded from Garmin",
   );
+}
+
+/** The earlier sets of the recorded strength session's exercises, leaving that session out. */
+async function recordPerformance(get, rows) {
+  const strength = rows.find((row) => row.file === "session-strength.json");
+  const ids = [...new Set((strength?.body.blocks ?? []).map((block) => block.exercise_id))].slice(0, 50);
+  if (ids.length === 0) return;
+  const session = strength.path.split("/").pop();
+  const path = `/v1/views/performance?session=${session}&exercises=${ids.join(",")}`;
+  rows.push({ file: "performance.json", path, body: await get(path) });
 }
 
 /** Goals, plan requests and reviews, weekly reviews and change proposals. */

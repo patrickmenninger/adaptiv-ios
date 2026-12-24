@@ -19,12 +19,9 @@ public enum SessionClock {
     /// Active seconds: the sum of start/resume to pause/finish. An open interval counts up to `now`
     /// when given. Other events are ignored. At most 48 h.
     public static func activeSeconds(_ events: [SessionClockEvent], now: Date? = nil) -> Int {
-        let sorted = events.filter { rank[$0.event] != nil }.sorted {
-            $0.at != $1.at ? $0.at < $1.at : (rank[$0.event] ?? 0) < (rank[$1.event] ?? 0)
-        }
         var open: Date?
         var total = 0.0
-        for event in sorted {
+        for event in ordered(events) {
             if event.event == "start" || event.event == "resume" {
                 if open == nil { open = event.at }
             } else if let started = open {
@@ -34,6 +31,25 @@ public enum SessionClock {
         }
         if let open, let now { total += max(0, now.timeIntervalSince(open)) }
         return min(Int(JSNumber.round(total)), 172_800)
+    }
+
+    /// When the interval that is still running began; nil while paused or finished.
+    public static func openSince(_ events: [SessionClockEvent]) -> Date? {
+        var open: Date?
+        for event in ordered(events) {
+            if event.event == "start" || event.event == "resume" {
+                if open == nil { open = event.at }
+            } else {
+                open = nil
+            }
+        }
+        return open
+    }
+
+    private static func ordered(_ events: [SessionClockEvent]) -> [SessionClockEvent] {
+        events.filter { rank[$0.event] != nil }.sorted {
+            $0.at != $1.at ? $0.at < $1.at : (rank[$0.event] ?? 0) < (rank[$1.event] ?? 0)
+        }
     }
 
     /// "m:ss", or "h:mm:ss" from one hour up.

@@ -35,6 +35,8 @@ struct CardioStepsEditor: View {
     let movementName: (UUID) -> String
     /// The step's key and its name.
     let chooseMovement: (UUID, String) -> Void
+    /// Done steps of a running workout: shown, and not changed.
+    var locked: Set<UUID> = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -111,7 +113,8 @@ struct CardioStepsEditor: View {
 
     private func repeatCard(_ step: DraftStep, place: Int) -> some View {
         CardioRepeatCard(
-            draft: $draft, cards: $cards, step: step, place: place, showsEmptyError: showsEmptyRepeatError
+            draft: $draft, cards: $cards, step: step, place: place, showsEmptyError: showsEmptyRepeatError,
+            locked: locked
         ) { child, index in
             stepCard(child, place: "\(place).\(index + 1)", label: "Step \(place), step \(index + 1)", isChild: true)
         }
@@ -121,7 +124,7 @@ struct CardioStepsEditor: View {
         let movement = draft.sport == .other ? step.exerciseId.map(movementName) : nil
         return CardioStepCard(
             draft: $draft, cards: $cards, step: step, place: place, label: label, isChild: isChild,
-            units: units, movement: movement, chooseMovement: { chooseMovement(step.key, label) })
+            units: units, movement: movement, chooseMovement: { chooseMovement(step.key, label) }, locked: locked)
     }
 
     private func addButton(_ text: String, identifier: String, action: @escaping () -> Void) -> some View {

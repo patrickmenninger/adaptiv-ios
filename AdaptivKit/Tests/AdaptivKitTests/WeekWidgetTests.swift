@@ -47,7 +47,7 @@ private func week(
         })
 }
 
-private func moment(_ text: String) throws -> Date {
+private func weekMoment(_ text: String) throws -> Date {
     try #require(Instant(text)).date
 }
 
@@ -132,7 +132,7 @@ private func expectArcs(_ arcs: [WeekWidgetContent.Arc], _ expected: [Reference.
 
 @Suite struct WeekWidgetStateTests {
     private func isCurrent(_ snapshot: WidgetSnapshot, _ text: String) throws -> Bool {
-        if case .current = WeekWidgetState.at(snapshot, now: try moment(text)) { return true }
+        if case .current = WeekWidgetState.at(snapshot, now: try weekMoment(text)) { return true }
         return false
     }
 
@@ -145,8 +145,8 @@ private func expectArcs(_ arcs: [WeekWidgetContent.Arc], _ expected: [Reference.
     ])
     func currentOnlyWithinTheWeekOfTheSavedZone(zone: String, first: String, end: String) throws {
         let snapshot = WidgetSnapshot(week: try week(), timezone: zone)
-        let start = try moment(first)
-        let after = try moment(end)
+        let start = try weekMoment(first)
+        let after = try weekMoment(end)
         #expect(WeekWidgetState.at(snapshot, now: start.addingTimeInterval(-1)) == .ended)
         #expect(try isCurrent(snapshot, first))
         #expect(WeekWidgetState.at(snapshot, now: after.addingTimeInterval(-1)) != .ended)
@@ -157,9 +157,9 @@ private func expectArcs(_ arcs: [WeekWidgetContent.Arc], _ expected: [Reference.
     @Test func aWeekOverAClockChangeEndsAtLocalMidnight() throws {
         // Clocks go forward on 8 March and back on 1 November 2026 in New York.
         let spring = WidgetSnapshot(week: try week("2026-03-02", "2026-03-08"), timezone: "America/New_York")
-        #expect(WeekWidgetState.weekEndInstant(spring) == (try moment("2026-03-09T04:00:00Z")))
+        #expect(WeekWidgetState.weekEndInstant(spring) == (try weekMoment("2026-03-09T04:00:00Z")))
         let autumn = WidgetSnapshot(week: try week("2026-10-26", "2026-11-01"), timezone: "America/New_York")
-        #expect(WeekWidgetState.weekEndInstant(autumn) == (try moment("2026-11-02T05:00:00Z")))
+        #expect(WeekWidgetState.weekEndInstant(autumn) == (try weekMoment("2026-11-02T05:00:00Z")))
         #expect(try isCurrent(autumn, "2026-11-02T04:30:00Z"))
     }
 
@@ -171,7 +171,7 @@ private func expectArcs(_ arcs: [WeekWidgetContent.Arc], _ expected: [Reference.
     }
 
     @Test func noSnapshotIsEmptyAndAnUnknownZoneShowsNoNumbers() throws {
-        let now = try moment("2026-12-23T12:00:00Z")
+        let now = try weekMoment("2026-12-23T12:00:00Z")
         #expect(WeekWidgetState.at(nil, now: now) == .empty)
         let snapshot = WidgetSnapshot(week: try week(), timezone: "Mars/Olympus_Mons")
         #expect(WeekWidgetState.at(snapshot, now: now) == .ended)

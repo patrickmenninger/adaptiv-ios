@@ -4,26 +4,40 @@ import SwiftUI
 /// The web app's tab bar: Home, Calendar, Goals, More.
 struct MainTabView: View {
     @Environment(SessionModel.self) private var session
+    @Environment(WorkoutCoordinator.self) private var workout: WorkoutCoordinator?
     // Held here, so that signing out drops all of it.
     @State private var navigator = AppNavigator()
     @State private var changes = DataChanges()
     @State private var activeSession = RemoteViewModel<ActiveSessionViewData>()
+    @State private var finishedEdits = FinishedEdits()
     @State private var coach = CoachModel()
     @State private var garmin = GarminModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         tabs
+            // Inside the environment below, which it reads.
+            .modifier(OpensWorkoutLinks())
             .environment(navigator)
             .environment(changes)
             .environment(activeSession)
+            .environment(finishedEdits)
             .environment(coach)
             .environment(garmin)
             .refreshesWidget(changes: changes, coach: coach)
+            // Before the app is suspended, which it may not come back from.
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active { finishedEdits.flush() }
+            }
             .task(id: loadKey) { await loadActiveSession() }
             // On its own, so that Home does not wait for it.
             .task(id: loadKey) { await loadCoach() }
+            .task { await workout?.reconcile() }
             .onReturnToForeground {
-                Task { await loadActiveSession() }
+                Task {
+                    await workout?.reconcile()
+                    await loadActiveSession()
+                }
                 Task { await loadCoach() }
             }
     }
@@ -85,7 +99,14 @@ struct MainTabView: View {
 
     private func loadActiveSession() async {
         guard case .signedIn(let userId, _) = session.state, let dependencies = session.dependencies else { return }
-        await activeSession.load(userId: userId, api: dependencies.api)
+        let revision = changes.revision
+        // Only an answer of the server says what is running; a failed load says nothing. Nor does one asked
+        // for before a write, such as the start of the workout: it would end the new activity.
+        if let answer = await activeSession.load(userId: userId, api: dependencies.api),
+            revision == changes.revision
+        {
+            await workout?.serverRunning(answer.session?.id)
+        }
     }
 
     private func loadCoach() async {

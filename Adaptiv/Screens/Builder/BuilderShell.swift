@@ -305,7 +305,8 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
     private func saveWorkout(_ workout: ScheduledWorkout, api: APIClient) async {
         if model.target.isAdhoc {
             let body = StartAdhocBody(workout: workout, replaces: model.replaces)
-            if let id = await saver.start(body, api: api, changes: changes) {
+            guard let logs = session.dependencies?.logs else { return }
+            if let id = await saver.start(body, api: api, logs: logs, changes: changes) {
                 isSaved = true
                 changes.changed()
                 startFlow?.sessionId = id
@@ -342,7 +343,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
         } else if let id = await saver.createTemplate(workout, api: api, changes: changes) {
             isSaved = true
             changes.changed()
-            navigator.close(.newTemplate)
+            navigator.close(model.seed.map { AppRoute.newTemplateFrom($0) } ?? .newTemplate)
             navigator.open(.template(id))
         }
         announceFailure()

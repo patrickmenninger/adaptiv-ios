@@ -16,12 +16,12 @@ enum UITestWeighIn {
     static func keeper() -> WeighInKeeper {
         _ = resetIfAsked
         return WeighInKeeper(
-            notifications: UITestNotifications(isBlocked: environment["ADAPTIV_UITEST_NOTIFICATIONS"] == "blocked"),
+            notifications: UITestWeighInNotifications(isBlocked: environment["ADAPTIV_UITEST_NOTIFICATIONS"] == "blocked"),
             store: store)
     }
 }
 
-private actor UITestNotifications: WeighInNotifying {
+private actor UITestWeighInNotifications: WeighInNotifying {
     private var state: WeighInPermission
     private var scheduled: WeighInReminder?
 

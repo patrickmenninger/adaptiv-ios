@@ -51,7 +51,7 @@ extension CardioDraft {
             steps: steps.map { payload($0, units: units, isChild: false) })
     }
 
-    private func payload(_ step: DraftStep, units: Units, isChild: Bool) -> CardioPayload.Step {
+    func payload(_ step: DraftStep, units: Units, isChild: Bool) -> CardioPayload.Step {
         let isRepeat = step.isRepeat
         return CardioPayload.Step(
             id: step.rowId, stepType: step.stepType,

@@ -247,7 +247,9 @@ struct TemplateDetailScreen: View {
     private func start() {
         guard let dependencies = session.dependencies else { return }
         Task {
-            if let sessionId = await actions.start(id, api: dependencies.api, changes: changes) {
+            if let sessionId = await actions.start(
+                id, api: dependencies.api, logs: dependencies.logs, changes: changes)
+            {
                 navigator.open(.session(sessionId))
                 changes.changed()
             } else {
