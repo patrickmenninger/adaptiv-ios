@@ -12,6 +12,8 @@ struct MainTabView: View {
     @State private var finishedEdits = FinishedEdits()
     @State private var coach = CoachModel()
     @State private var garmin = GarminModel()
+    /// One draft and one save at a time for all Settings pages.
+    @State private var settings = SettingsModel()
     @Environment(\.scenePhase) private var scenePhase
     /// The floating bar with the workout in progress above it.
     @State private var barHeight: CGFloat = 70
@@ -28,6 +30,7 @@ struct MainTabView: View {
             .environment(finishedEdits)
             .environment(coach)
             .environment(garmin)
+            .environment(settings)
             .refreshesWidget(changes: changes, coach: coach)
             // Before the app is suspended, which it may not come back from.
             .onChange(of: scenePhase) { _, phase in
@@ -70,7 +73,7 @@ struct MainTabView: View {
                 stack($navigator.workoutsPath) { WorkoutsScreen() }
             }
             Tab(value: AppTab.settings) {
-                stack($navigator.settingsPath) { MoreView() }
+                stack($navigator.settingsPath) { SettingsMenuScreen() }
             }
         }
         .tint(Theme.structureText)

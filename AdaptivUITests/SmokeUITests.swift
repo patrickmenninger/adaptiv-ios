@@ -19,7 +19,7 @@ final class SmokeUITests: UITestCase {
         tap(app.buttons[AccessibilityID.tabWorkouts], "Workouts tab")
         require(element(containing: "Workouts"), "Workouts")
         tap(app.buttons[AccessibilityID.tabSettings], "Settings tab")
-        require(element(containing: "Settings"), "Settings")
+        require(element(containing: "Training numbers"), "Settings")
         snap("03-settings")
         tap(app.buttons[AccessibilityID.tabHome], "Home tab")
         require(app.staticTexts["This week"], "Home again")

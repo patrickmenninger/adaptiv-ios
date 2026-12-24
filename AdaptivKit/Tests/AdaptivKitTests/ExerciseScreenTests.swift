@@ -208,12 +208,24 @@ import Testing
         let content = RecordsContent(try decoded(RecordsViewData.self, from: edited("records") { _ in }))
         #expect(content.since == "Garmin workouts count from Wed, Sep 23, 2026.")
         #expect(!content.isEmpty)
-        #expect(content.cardio.map(\.title) == ["Run", "Swim", "Bike"])
-        #expect(content.strength.first?.name == "Back Squat")
-        #expect(
-            content.closing
-                == "Calculated by adaptiv from your logged sets, results and Garmin recordings. "
-                + "These are not Garmin's own records. Dates shown in America/New_York.")
+        let squat = try #require(content.lifting.first)
+        #expect(squat.name == "Back Squat" && squat.oneRep == nil)
+        #expect(squat.bestSet?.value == "100 kg × 6")
+        #expect(squat.bestSet?.destination != nil)
+        let runs = content.cardio(.run)
+        #expect(runs.map(\.title).prefix(2) == ["1 mile", "5K"])
+        #expect(runs.first?.record?.value == "8:00")
+        #expect(runs.last?.record == nil)
+        #expect(content.cardio(.swim).allSatisfy { $0.record == nil })
+        #expect(content.cardio(.lifting).isEmpty)
+    }
+
+    @Test func recordDatesNameTheYearOnlyWhenItIsNotThisOne() throws {
+        let view = try decoded(RecordsViewData.self, from: edited("records") { _ in })
+        let december = Date(timeIntervalSince1970: 1_798_000_000)  // 23 Dec 2026
+        #expect(RecordsContent(view, now: december).cardio(.run).first?.record?.date == "15 Dec")
+        let later = december.addingTimeInterval(40 * 86_400)
+        #expect(RecordsContent(view, now: later).cardio(.run).first?.record?.date == "15 Dec 2026")
     }
 
     @Test func emptyRecords() throws {

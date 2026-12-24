@@ -9,5 +9,5 @@ public enum ThemeChoice: String, Sendable, CaseIterable {
         self = stored.flatMap(ThemeChoice.init(rawValue:)) ?? .system
     }
 
-    public var label: String { rawValue.capitalized }
+    public var label: String { self == .system ? "Match iPhone" : rawValue.capitalized }
 }

@@ -1,7 +1,7 @@
 import AdaptivKit
 import SwiftUI
 
-/// The web app's Export page: the CSV datasets, each handed to the share sheet as a file.
+/// The CSV datasets, each handed to the share sheet as a file.
 struct ExportScreen: View {
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
@@ -9,24 +9,10 @@ struct ExportScreen: View {
     @State private var downloads = ExportModel()
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(ExportText.subtitle)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.muted)
-                Text(
-                    "\(ExportText.introStart)\(Text(ExportText.introColumn).monospaced())\(ExportText.introEnd)"
-                )
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
-                content
-            }
-            .padding(16)
+        SettingsScaffold(title: ExportText.title) {
+            content
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle(ExportText.title)
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
         .onDisappear { downloads.leave() }
@@ -40,18 +26,13 @@ struct ExportScreen: View {
     @ViewBuilder private var content: some View {
         if let value = model.value {
             if let error = model.state.error {
-                VStack(alignment: .leading, spacing: 4) {
-                    NoticeView(tone: .warning, text: "\(ExportText.loadFailed) \(error.message)")
-                    if error.isRetryable {
-                        Button("Try again") { retry() }
-                            .font(.app(.subheadline, .medium))
-                            .foregroundStyle(Theme.structureText)
-                            .frame(minHeight: 44)
-                            .accessibilityIdentifier(AccessibilityID.errorRetry)
-                    }
-                }
+                SettingsStaleNotice(
+                    text: "\(ExportText.loadFailed) \(error.message)",
+                    retry: error.isRetryable ? { retry() } : nil)
             }
-            list(value.datasets)
+            ForEach(value.datasets) { row($0) }
+            SettingsNote(
+                text: "\(ExportText.subtitle) \(ExportText.introStart)\(ExportText.introColumn)\(ExportText.introEnd)")
         } else if let error = model.state.error {
             ErrorView(
                 title: ExportText.loadFailed, message: error.message,
@@ -61,48 +42,20 @@ struct ExportScreen: View {
         }
     }
 
-    private func list(_ datasets: [ExportViewData.Dataset]) -> some View {
-        VStack(spacing: 0) {
-            ForEach(datasets) { dataset in
-                if dataset.id != datasets.first?.id { RowDivider() }
-                row(dataset)
-            }
-        }
-        .padding(.horizontal, 16)
-        .card()
-    }
-
     private func row(_ dataset: ExportViewData.Dataset) -> some View {
         let isDownloading = downloads.downloading == dataset.key
         return VStack(alignment: .leading, spacing: 4) {
             Button {
                 download(dataset.key)
             } label: {
-                HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(dataset.title)
-                            .font(.app(.subheadline, .medium))
-                            .foregroundStyle(Theme.foreground)
-                        Text(dataset.description)
-                            .font(.app(.footnote))
-                            .foregroundStyle(Theme.muted)
+                SettingsLine(title: dataset.title) {
+                    if isDownloading {
+                        ProgressView()
+                    } else {
+                        Icon.download.view(20)
+                            .foregroundStyle(Theme.structureText)
                     }
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Group {
-                        if isDownloading {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "arrow.down.to.line")
-                                .fontWeight(.semibold)
-                                .foregroundStyle(Theme.structureText)
-                        }
-                    }
-                    .frame(width: 40, height: 40)
-                    .background(Theme.structure.opacity(0.25), in: Circle())
                 }
-                .padding(.vertical, 12)
-                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(downloads.downloading != nil)
@@ -112,13 +65,10 @@ struct ExportScreen: View {
             .accessibilityIdentifier(AccessibilityID.exportRow(dataset.key))
             if let problem = downloads.problems[dataset.key] {
                 Text(problem)
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.exportProblem(dataset.key))
-                Button("Try again") { download(dataset.key) }
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
+                SettingsLink(title: "Try again") { download(dataset.key) }
                     .disabled(downloads.downloading != nil)
                     .accessibilityIdentifier(AccessibilityID.exportRetry(dataset.key))
             }

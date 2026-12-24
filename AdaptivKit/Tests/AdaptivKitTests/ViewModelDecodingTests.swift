@@ -290,20 +290,6 @@ import Testing
         #expect(throws: DecodingError.self) { try decodeSettings(data) }
     }
 
-    @Test func profileSummary() throws {
-        let profile = try decodeSettings(fixture("settings")).profile
-        let summary = ProfileSummary(profile: profile, email: "dev@adaptiv.test")
-        #expect(summary.name == "Alex")
-        #expect(summary.email == "dev@adaptiv.test")
-        #expect(summary.unitsAndTimezone == "kg · km · America/New_York")
-
-        let unnamed = try decodeSettings(
-            edited("settings") { object in edit(&object, "profile") { $0["display_name"] = NSNull() } })
-        let fallback = ProfileSummary(profile: unnamed.profile, email: "dev@adaptiv.test")
-        #expect(fallback.name == "dev@adaptiv.test")
-        #expect(fallback.email == nil)
-    }
-
     @Test func typedEndpoints() async throws {
         let body = try fixture("settings")
         let home = try fixture("home")

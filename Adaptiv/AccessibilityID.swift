@@ -16,7 +16,6 @@ enum AccessibilityID {
     static func moreRow(_ name: String) -> String { "more.\(name)" }
 
     static let signOut = "more.signOut"
-    static let profileCard = "more.profile"
     static let errorRetry = "error.retry"
 
     static let widgetPreview = "widgets.preview"
@@ -35,6 +34,9 @@ enum AccessibilityID {
     static let settingsCss = "settings.css"
     static let settingsPace = "settings.thresholdPace"
     static let settingsSave = "settings.save"
+    static let settingsClear = "settings.clear"
+    static let restTimerRow = "settings.restTimer"
+    static let coachAccess = "settings.coach.access"
     static let settingsStatus = "settings.status"
     static let settingsError = "settings.error"
     static let settingsReload = "settings.reload"

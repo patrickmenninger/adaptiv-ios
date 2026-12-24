@@ -22,14 +22,22 @@ struct TimezonePickerSheet: View {
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-                List(TimezoneChoices.matching(query, in: names), id: \.self) { name in
-                    row(name)
+                List {
+                    Button("Use this device's timezone") {
+                        pick(TimeZone.current.identifier)
+                        dismiss()
+                    }
+                    .foregroundStyle(Theme.structureText)
+                    .accessibilityIdentifier(AccessibilityID.settingsDeviceTimezone)
+                    ForEach(TimezoneChoices.matching(query, in: names), id: \.self) { name in
+                        row(name)
+                    }
                 }
                 .onAppear { proxy.scrollTo(selected, anchor: .center) }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
             .autocorrectionDisabled()
-            .navigationTitle("Timezone")
+            .navigationTitle("Time zone")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

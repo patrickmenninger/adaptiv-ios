@@ -131,12 +131,72 @@ final class HistoryUITests: UITestCase {
 }
 
 final class SettingsUITests: UITestCase {
-    func testSettings() throws {
-        try show("settings", "Training thresholds", as: "80-settings")
+    func testMenu() throws {
+        try show("settings", "Training numbers", as: "80-settings")
     }
 
-    func testUsage() throws {
-        try show("usage", "Never used", as: "81-usage")
+    func testYouRecordsAndWeight() throws {
+        try show("settings-you", "Week starts on", as: "81-settings-you")
+        tap(app.buttons[AccessibilityID.moreRow("records")], "Records row")
+        require(element(containing: "One rep"), "Records")
+        snap("89-records")
+        tap(app.buttons["filter.run"], "Run")
+        require(element(containing: "Half marathon"), "Run records")
+        snap("891-records-run")
+        tap(app.buttons["page.back"], "Back")
+        tap(app.buttons[AccessibilityID.settingsWeight], "Weight row")
+        require(element(containing: "Recent weigh-ins"), "Weight")
+        snap("892-weight")
+    }
+
+    func testUnitsAreSavedOneByOne() throws {
+        try show("settings-units", "Distance", as: "82-settings-units")
+        tap(app.buttons["\(AccessibilityID.settingsWeightUnit).lb"], "Pounds")
+        requireWrite("/v1/settings/update")
+    }
+
+    func testTrainingNumbers() throws {
+        try show("settings-numbers", "Run threshold", as: "83-settings-numbers")
+        tap(app.buttons[AccessibilityID.settingsFtp], "Bike FTP")
+        require(app.buttons[AccessibilityID.settingsSave], "Save")
+        snap("831-settings-number-popup")
+    }
+
+    func testCoach() throws {
+        try show("settings-coach", "Weekly review", as: "84-settings-coach")
+        tap(app.buttons[AccessibilityID.coachAccess], "Coach access")
+        require(element(containing: "Coach tokens"), "Coach access")
+        snap("841-settings-coach-access")
+    }
+
+    func testNotifications() throws {
+        try show("settings-notifications", "Rest timer", as: "85-settings-notifications")
+    }
+
+    func testConnections() throws {
+        try launch("settings")
+        tap(app.buttons[AccessibilityID.moreRow("integrations")], "Connections row")
+        require(element(containing: "MyNetDiary"), "Connections")
+        snap("86-connections")
+        tap(app.buttons[AccessibilityID.moreRow("garmin")], "Garmin row")
+        require(element(containing: "Recent syncs"), "Garmin")
+        snap("861-garmin")
+    }
+
+    func testAppearance() throws {
+        try show("settings-appearance", "Match iPhone", as: "87-appearance")
+    }
+
+    func testExport() throws {
+        try launch("settings")
+        tap(app.buttons[AccessibilityID.moreRow("export")], "Export row")
+        require(element(containing: "Planned workouts"), "Export data")
+        snap("88-export")
+    }
+
+    func testUsageAndWidgets() throws {
+        try show("usage", "Never used", as: "893-usage")
+        try show("widgets", "Add it to your Home Screen", as: "894-widgets")
     }
 }
 

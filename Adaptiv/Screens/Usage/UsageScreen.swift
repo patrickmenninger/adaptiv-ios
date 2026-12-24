@@ -8,36 +8,32 @@ struct UsageScreen: View {
     @State private var source = UsageViewData.Source.app
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                content
-            }
-            .padding(16)
-        }
+        SettingsScaffold(title: "Usage", trailing: { share }, content: { content })
         .refreshable { await Task { await load() }.value }
-        .screenBackground()
-        .navigationTitle("Usage")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if let value = model.value {
-                ShareLink(item: UsagePage.text(value))
+        .task { await load() }
+    }
+
+    @ViewBuilder private var share: some View {
+        if let value = model.value {
+            ShareLink(item: UsagePage.text(value)) {
+                Label("Share", systemImage: "square.and.arrow.up")
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(Theme.structureText)
+                    .frame(minWidth: 44, minHeight: 44)
             }
         }
-        .task { await load() }
     }
 
     @ViewBuilder private var content: some View {
         if let value = model.value {
             let page = UsagePage(value, source: source)
             Text(page.subtitle)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.muted)
-            Picker("Show", selection: $source) {
-                Text("App").tag(UsageViewData.Source.app)
-                Text("Server calls").tag(UsageViewData.Source.api)
-                Text("Coach").tag(UsageViewData.Source.mcp)
-            }
-            .pickerStyle(.segmented)
+                .padding(.bottom, 8)
+            FilterPills(
+                options: [(UsageViewData.Source.app, "App"), (.api, "Server calls"), (.mcp, "Coach")],
+                selection: $source)
             section("Never used", page.unused)
             section("Used", page.used)
             section("Rarely needed", page.rare)
@@ -52,28 +48,18 @@ struct UsageScreen: View {
 
     @ViewBuilder private func section(_ title: String, _ rows: [UsagePage.Row]) -> some View {
         if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("\(title) (\(rows.count))")
-                    .font(.app(.headline))
-                    .foregroundStyle(Theme.foreground)
-                    .accessibilityAddTraits(.isHeader)
-                LazyVStack(spacing: 0) {
-                    ForEach(rows) { row in
-                        HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(row.name).foregroundStyle(Theme.foreground)
-                                Text(row.detail).font(.app(.footnote)).foregroundStyle(Theme.muted)
-                            }
-                            Spacer()
-                            Text("\(row.count)").monospacedDigit().foregroundStyle(Theme.foreground)
-                        }
-                        .font(.app(.subheadline))
-                        .padding(.vertical, 8)
-                        .accessibilityElement(children: .combine)
+            SectionTitle(title: "\(title) (\(rows.count))")
+                .padding(.top, 24)
+            LazyVStack(spacing: 0) {
+                ForEach(rows) { row in
+                    SettingsLine(title: row.name, subtitle: row.detail, height: 52) {
+                        Text("\(row.count)")
+                            .font(.dm(17))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.foreground)
                     }
+                    .accessibilityElement(children: .combine)
                 }
-                .padding(.horizontal, 16)
-                .card()
             }
         }
     }

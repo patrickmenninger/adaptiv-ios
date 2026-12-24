@@ -53,7 +53,8 @@ extension AppRoute {
         case .coachProposal: .coachProposal
         case .integrations: .integrations
         case .export: .export
-        case .settings: .settings
+        case .settings: .settingsCoach
+        case .settingsPage(let page): page.feature
         case .widgets: .widgets
         case .weight: .weight
         case .usage: .usage

@@ -9,20 +9,15 @@ struct WidgetsScreen: View {
     @Environment(WidgetModel.self) private var model
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Your week on your iPhone Home Screen.")
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.muted)
-                content
-                steps
-            }
-            .padding(16)
+        SettingsScaffold(title: "Widgets") {
+            Text("Your week on your iPhone Home Screen.")
+                .font(.dm(15))
+                .foregroundStyle(Theme.muted)
+                .padding(.bottom, 16)
+            content
+            steps
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle("Widgets")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     @ViewBuilder private var content: some View {
@@ -62,36 +57,31 @@ struct WidgetsScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             NoticeView(tone: .warning, text: text)
             if canRetry {
-                Button("Try again", action: retry)
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
+                SettingsLink(title: "Try again", action: retry)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
             }
         }
     }
 
     private var steps: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Add it to your Home Screen")
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            Group {
-                Text("1. Touch and hold an empty part of the Home Screen.")
-                Text("2. Tap Edit, then Add Widget.")
-                Text("3. Search for Adaptiv and add the medium This Week widget.")
-            }
-            .font(.app(.subheadline))
-            .foregroundStyle(Theme.foreground)
-            Text("The widget updates when you open the app.")
-                .font(.app(.footnote))
-                .foregroundStyle(Theme.muted)
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(title: "Add it to your Home Screen")
+                .padding(.top, 30)
+            step("1. Touch and hold an empty part of the Home Screen.")
+            step("2. Tap Edit, then Add Widget.")
+            step("3. Search for Adaptiv and add the medium This Week widget.")
+            SettingsNote(text: "The widget updates when you open the app.")
                 .accessibilityIdentifier(AccessibilityID.widgetSteps)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+    }
+
+    private func step(_ text: String) -> some View {
+        Text(text)
+            .font(.dm(16))
+            .foregroundStyle(Theme.foreground)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 12)
+            .overlay(alignment: .bottom) { Hairline() }
     }
 
     private func refresh() async {

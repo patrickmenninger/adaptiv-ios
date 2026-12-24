@@ -8,19 +8,14 @@ struct WeightScreen: View {
     @State private var model = RemoteViewModel<WeightViewData>()
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(WeightText.subtitle)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.muted)
-                content
-            }
-            .padding(16)
+        SettingsScaffold(title: WeightText.title) {
+            Text(WeightText.subtitle)
+                .font(.dm(15))
+                .foregroundStyle(Theme.muted)
+                .padding(.bottom, 14)
+            content
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle(WeightText.title)
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
     }
@@ -28,16 +23,9 @@ struct WeightScreen: View {
     @ViewBuilder private var content: some View {
         if let value = model.value {
             if let error = model.state.error {
-                VStack(alignment: .leading, spacing: 4) {
-                    NoticeView(tone: .warning, text: "\(WeightText.loadFailed) \(error.message)")
-                    if error.isRetryable {
-                        Button("Try again") { retry() }
-                            .font(.app(.subheadline, .medium))
-                            .foregroundStyle(Theme.structureText)
-                            .frame(minHeight: 44)
-                            .accessibilityIdentifier(AccessibilityID.errorRetry)
-                    }
-                }
+                SettingsStaleNotice(
+                    text: "\(WeightText.loadFailed) \(error.message)",
+                    retry: error.isRetryable ? { retry() } : nil)
             }
             month(WeightMonth(value))
         } else if let error = model.state.error {
@@ -51,62 +39,46 @@ struct WeightScreen: View {
 
     @ViewBuilder private func month(_ month: WeightMonth) -> some View {
         if let latest = month.latest {
-            latestCard(latest)
+            latestWeight(latest)
             RecoveryTrendChart(trend: month.chart)
-                .padding(16)
+                .padding(.vertical, 18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .card()
             recent(month.recent)
         } else {
-            EmptyCard(title: WeightText.emptyTitle, hint: WeightText.emptyHint)
+            Text(WeightText.emptyTitle)
+                .font(.dm(18, .bold))
+                .foregroundStyle(Theme.foreground)
+            SettingsNote(text: WeightText.emptyHint)
         }
-        Text(month.updated)
-            .font(.app(.caption))
-            .foregroundStyle(Theme.muted)
+        SettingsNote(text: month.updated)
             .accessibilityIdentifier(AccessibilityID.weightUpdated)
     }
 
-    private func latestCard(_ latest: WeightMonth.Entry) -> some View {
+    private func latestWeight(_ latest: WeightMonth.Entry) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(WeightText.latestCaption)
-                .font(.app(.caption))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
             Text(latest.display)
-                .font(.app(.largeTitle, .bold))
+                .font(.dm(40, .light))
                 .foregroundStyle(Theme.foreground)
             Text(latest.longDate)
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.weightLatest)
     }
 
-    private func recent(_ entries: [WeightMonth.Entry]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(WeightText.recentTitle)
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(entries) { entry in
-                    HStack {
-                        Text(entry.shortDate)
-                        Spacer()
-                        Text(entry.display)
-                            .fontWeight(.medium)
-                    }
-                    .font(.app(.subheadline))
+    @ViewBuilder private func recent(_ entries: [WeightMonth.Entry]) -> some View {
+        SectionTitle(title: WeightText.recentTitle)
+        ForEach(entries) { entry in
+            SettingsLine(title: entry.shortDate, height: 48) {
+                Text(entry.display)
+                    .font(.dm(17))
                     .foregroundStyle(Theme.foreground)
-                    .frame(minHeight: 48)
-                    .accessibilityElement(children: .combine)
-                }
             }
-            .padding(.horizontal, 16)
-            .card()
+            .accessibilityElement(children: .combine)
         }
     }
 

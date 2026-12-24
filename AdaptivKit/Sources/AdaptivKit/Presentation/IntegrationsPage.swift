@@ -49,6 +49,18 @@ public enum IntegrationsText {
         return "\(DateText.usMonths[day.month - 1]) \(day.day), \(clock) (\(name))"
     }
 
+    /// A moment in a few words: the time today, the weekday within the last week, else the date.
+    public static func brief(_ instant: Instant, timeZone: String, now: Date) -> String {
+        let zone = TimeZone(identifier: timeZone) ?? .gmt
+        let wall = DateText.wallClock(instant.date, in: zone)
+        let today = DateText.wallClock(now, in: zone).epochDays
+        if wall.epochDays == today { return TimeFormat.split12(hour: wall.hour, minute: wall.minute).text }
+        let day = CivilTime.date(epochDays: wall.epochDays)
+        let date = CalendarDate(year: day.year, month: day.month, day: day.day)
+        if let date, (1..<7).contains(today - wall.epochDays) { return DateText.weekdays[date.weekday] }
+        return "\(DateText.usMonths[day.month - 1]) \(day.day)"
+    }
+
     /// When the next sync is due, or how long the server is backing off.
     public static func schedule(backoffUntil: Instant?, dailyHour: Int, timeZone: String, now: Date) -> String {
         if let backoffUntil, backoffUntil.date > now {
@@ -144,6 +156,8 @@ public struct IntegrationsPage: Sendable, Equatable {
 
     public struct Garmin: Sendable, Equatable {
         public let status: Status
+        /// For the row on the Connections page: "Synced 7:42 AM", or the status.
+        public let summary: String
         public let action: String?
         public let lines: [Line]
         /// The key date and the sync button are shown.
@@ -157,6 +171,8 @@ public struct IntegrationsPage: Sendable, Equatable {
 
     public struct MyNetDiary: Sendable, Equatable {
         public let status: Status
+        /// "Weight read Sun", or the status.
+        public let summary: String
         public let action: String?
         public let lines: [Line]
         public let note: String?
@@ -197,6 +213,10 @@ public struct IntegrationsPage: Sendable, Equatable {
         }
         garmin = Garmin(
             status: Self.status(source.status, keyProblem: "Key problem", never: "Never synced"),
+            summary: Self.summary(
+                "Synced", of: source.status, at: source.lastSuccessAt,
+                else: Self.status(source.status, keyProblem: "Key problem", never: "Never synced"),
+                timeZone: zone, now: now),
             action: source.action, lines: lines, canSync: source.sync.allowed, retry: source.sync.retry,
             keyNote: source.sync.allowed ? note : nil,
             blockedReason: source.sync.allowed ? nil : reason)
@@ -204,6 +224,10 @@ public struct IntegrationsPage: Sendable, Equatable {
         let diary = view.mynetdiary
         myNetDiary = MyNetDiary(
             status: Self.status(diary.status, keyProblem: "Sign-in problem", never: "Never read"),
+            summary: Self.summary(
+                "Weight read", of: diary.status, at: diary.lastSuccessAt,
+                else: Self.status(diary.status, keyProblem: "Sign-in problem", never: "Never read"),
+                timeZone: zone, now: now),
             action: diary.action,
             lines: [
                 Line(label: "Last read", value: IntegrationsText.time(diary.lastSuccessAt, timeZone: zone)),
@@ -229,6 +253,14 @@ public struct IntegrationsPage: Sendable, Equatable {
         }
         available = view.metrics.available
         unavailable = view.metrics.unavailable.map { "\($0.name): \($0.reason)" }
+    }
+
+    private static func summary(
+        _ words: String, of value: ServerValue<IntegrationsViewData.SyncStatus>?, at last: Instant?,
+        else status: Status, timeZone: String, now: Date
+    ) -> String {
+        guard value?.value == .ok, let last else { return status.label }
+        return "\(words) \(IntegrationsText.brief(last, timeZone: timeZone, now: now))"
     }
 
     /// A status this build does not know reads as the web app's default: never synced.

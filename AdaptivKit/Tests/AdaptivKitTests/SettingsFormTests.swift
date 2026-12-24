@@ -142,21 +142,16 @@ private func draft(_ changes: [String: Any] = [:]) throws -> SettingsDraft {
         #expect(mi.problems()[.thresholdPace] == "Enter the threshold pace as m:ss, for example 7:30.")
     }
 
-    @Test func allProblemsAtOnceAndClearedByEditing() throws {
+    @Test func allProblemsAtOnce() throws {
         var draft = try draft()
         draft.fields.displayName = String(repeating: "a", count: 101)
         draft.fields.maxHr = "1"
         draft.fields.ftp = "1"
         draft.fields.css = "1"
         draft.fields.thresholdPace = "1"
-        var problems = draft.problems()
+        let problems = draft.problems()
         #expect(Set(problems.fields.keys) == [.displayName, .maxHr, .ftp, .css, .thresholdPace])
         #expect(problems[.displayName] == "Display name can be at most 100 characters.")
-
-        let before = draft.fields
-        draft.fields.ftp = "2"
-        problems.clear(from: before, to: draft.fields)
-        #expect(problems[.ftp] == nil && problems[.maxHr] != nil && problems[.css] != nil)
     }
 
     @Test func displayName() throws {
@@ -220,13 +215,63 @@ private func draft(_ changes: [String: Any] = [:]) throws -> SettingsDraft {
     }
 }
 
+@Suite struct SingleChangeTests {
+    @Test func oneChangeSendsTheRestAsStored() throws {
+        let draft = try draft(["css_s_per_100m": 95.5, "ftp_w": 240])
+        guard case .send(let edited, let body) = draft.changing(.weightUnit, { $0.weightUnit = .lb }) else {
+            Issue.record("not sent")
+            return
+        }
+        #expect(edited.fields.weightUnit == .lb)
+        #expect(body.weightUnit == .lb && body.cssSPer100m == 95.5 && body.ftpW == 240)
+        #expect(body.expectedUpdatedAt == "2026-12-22T16:22:44.446206+00:00")
+    }
+
+    @Test func nothingChangedIsNotSent() throws {
+        let draft = try draft(["css_s_per_100m": 95.5])
+        #expect(draft.changing(.css, { $0.css = "1:36" }) == .unchanged)
+        #expect(draft.changing(.weekStart, { $0.weekStart = draft.fields.weekStart }) == .unchanged)
+    }
+
+    @Test func refusedValueGivesItsSentence() throws {
+        let draft = try draft()
+        #expect(draft.changing(.ftp, { $0.ftp = "2" }) == .refused("FTP must be 50-600"))
+    }
+
+    @Test func clearedNumberIsSentAsNothing() throws {
+        let draft = try draft(["max_hr_bpm": 188])
+        guard case .send(_, let body) = draft.changing(.maxHr, { $0.maxHr = "" }) else {
+            Issue.record("not sent")
+            return
+        }
+        #expect(body.maxHrBpm == nil)
+    }
+
+    @Test func numbersReadWithTheirUnit() throws {
+        let draft = try draft(["max_hr_bpm": 188, "pace_unit": "mi", "run_threshold_pace_s_per_km": 280])
+        #expect(TrainingNumber.maxHr.display(draft, fields: draft.fields) == "188 bpm")
+        #expect(TrainingNumber.thresholdPace.display(draft, fields: draft.fields).hasSuffix("/mi"))
+        #expect(TrainingNumber.ftp.display(draft, fields: draft.fields) == "Not set")
+    }
+
+    @Test func placeOfATimezone() {
+        #expect(SettingsText.place("America/Argentina/Buenos_Aires") == "Buenos Aires")
+        #expect(SettingsText.place("UTC") == "UTC")
+    }
+
+    @Test func activeTokensAreThoseNotRevoked() throws {
+        let view = try decoded(SettingsViewData.self, from: edited("settings") { _ in })
+        #expect(CoachAccessText.active(view.tokens) == "1 active")
+    }
+}
+
 @Suite struct SettingsTextTests {
     @Test func words() {
         #expect(WeekStart.allCases.map(SettingsText.weekday).first == "Sunday")
         #expect(SettingsText.weekday(.saturday) == "Saturday")
         #expect(SettingsText.saved == "Settings saved.")
         #expect(SettingsText.fixFields == "Please fix the highlighted fields.")
-        #expect(SettingsText.themeHelp == "System follows your device. Saved on this device only.")
+        #expect(SettingsText.themeHelp == "Match iPhone follows your device. Saved on this device only.")
     }
 
     @Test func refusedFieldGetsItsSentence() {
@@ -259,7 +304,7 @@ private func draft(_ changes: [String: Any] = [:]) throws -> SettingsDraft {
         #expect(ThemeChoice(stored: nil) == .system)
         #expect(ThemeChoice(stored: "sepia") == .system)
         #expect(ThemeChoice(stored: "dark") == .dark)
-        #expect(ThemeChoice.allCases.map(\.label) == ["System", "Dark", "Light"])
+        #expect(ThemeChoice.allCases.map(\.label) == ["Match iPhone", "Dark", "Light"])
     }
 
     @Test func pickerCalendarOnlyChangesTheFirstWeekday() throws {

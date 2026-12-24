@@ -51,35 +51,94 @@ public enum ExerciseRecords: Sendable, Equatable {
     }
 }
 
+/// The sports of the Records page, one pill each.
+public enum RecordSport: String, Sendable, Hashable, CaseIterable {
+    case lifting, run, bike, swim
+
+    public var title: String { rawValue.capitalized }
+}
+
+/// One record: its value, its date and where it leads.
+public struct RecordCell: Sendable, Equatable {
+    public let value: String
+    public let date: String
+    public let destination: RecordDestination?
+}
+
+/// An exercise's two records; nil where there is none yet.
+public struct LiftRecord: Sendable, Equatable, Identifiable {
+    public let id: UUID
+    public let name: String
+    public let oneRep: RecordCell?
+    public let bestSet: RecordCell?
+}
+
+/// One effort of a run, ride or swim; no record yet without a cell.
+public struct CardioRecord: Sendable, Equatable, Identifiable {
+    /// The effort's key, "run_5k".
+    public let id: String
+    public let title: String
+    public let record: RecordCell?
+}
+
 /// The Records page: the web app's `records/page.tsx`.
 public struct RecordsContent: Sendable, Equatable {
-    public static let subtitle = "Your best lifts, times and power."
+    public static let subtitle = "Your best lifts, times and power"
     public static let emptyTitle = "No records yet"
     public static let emptyHint =
         "Log a strength set with a weight, or finish a run, swim or ride, and your bests show here."
     public static let noStrength = "No weighted sets logged yet."
+    public static let noRecord = "None yet"
+    public static let oneRep = "One rep"
+    public static let bestSet = "Best set"
+    public static let closing =
+        "Worked out by Adaptiv from your sets and Garmin recordings. These are not Garmin's own records."
 
     /// "Garmin workouts count from …"; nil without a Garmin connection.
     public let since: String?
     public let isEmpty: Bool
-    public let cardio: [CardioRecordGroup]
-    public let strength: [StrengthRecordGroup]
-    public let closing: String
+    public let lifting: [LiftRecord]
+    private let cardio: [String: [CardioRecord]]
 
-    public init(_ view: RecordsViewData) {
-        let dateOf = { (instant: Instant) in Self.date(instant, timeZone: view.timezone) }
-        since = view.recordsSince.map { "Garmin workouts count from \(dateOf($0))." }
+    public init(_ view: RecordsViewData, now: Date = Date()) {
+        let zone = view.timezone
+        let dateOf = { (instant: Instant) in Self.brief(instant, timeZone: zone, now: now) }
+        since = view.recordsSince.map { "Garmin workouts count from \(Self.date($0, timeZone: zone))." }
         isEmpty = view.cardio.isEmpty && view.strength.isEmpty
-        cardio = RecordFormat.cardioGroups(view.cardio, dateOf: dateOf)
-        strength = view.strength.map {
-            StrengthRecordGroup(
-                id: $0.id, name: $0.name,
-                lines: RecordFormat.exerciseLines(
-                    $0.bests, exerciseId: $0.id, unit: view.weightUnit, dateOf: dateOf))
+        lifting = view.strength.map { exercise in
+            func cell(_ kind: StrengthKind) -> RecordCell? {
+                guard let best = exercise.bests.first(where: { $0.kind == .known(kind) }) else { return nil }
+                let weight = UnitFormat.formatWeight(best.weightKg, view.weightUnit)
+                return RecordCell(
+                    value: kind == .oneRepMax ? weight : "\(weight) × \(best.reps)",
+                    date: dateOf(best.startedAt), destination: .session(best.sessionId))
+            }
+            return LiftRecord(id: exercise.id, name: exercise.name, oneRep: cell(.oneRepMax), bestSet: cell(.setVolume))
         }
-        closing =
-            "Calculated by adaptiv from your logged sets, results and Garmin recordings. "
-            + "These are not Garmin's own records. Dates shown in \(view.timezone)."
+        cardio = Dictionary(
+            uniqueKeysWithValues: RecordFormat.cardioGroups(view.cardio, dateOf: dateOf).map { group in
+                (
+                    group.id,
+                    group.lines.map { line in
+                        CardioRecord(
+                            id: line.id, title: line.title,
+                            record: line.meta.map {
+                                RecordCell(value: line.value, date: $0, destination: line.destination)
+                            })
+                    }
+                )
+            })
+    }
+
+    /// The efforts of one sport; empty for lifting.
+    public func cardio(_ sport: RecordSport) -> [CardioRecord] { cardio[sport.rawValue] ?? [] }
+
+    /// "8 Oct", with the year when it is not this one. A dash for an unknown timezone.
+    static func brief(_ instant: Instant, timeZone: String, now: Date) -> String {
+        guard let day = DateText.today(in: timeZone, now: instant.date) else { return "—" }
+        let full = DateText.formatCalendarDate(day.description)
+        guard let today = DateText.today(in: timeZone, now: now), today.year == day.year else { return full }
+        return full.split(separator: " ").dropLast().joined(separator: " ")
     }
 
     /// The athlete's date of a moment, "Wed, Oct 28, 2026". A dash for an unknown timezone.
