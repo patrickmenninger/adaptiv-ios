@@ -519,7 +519,7 @@ The user asked for the order A3, A6, B7, A8, then B6, to be worked through witho
 - **App:** `UsageCounter` keeps counts in a file and sends each batch until it is answered; opened screens, tabs and the Lock Screen buttons are counted. Failed decodes, refused writes, crashes and hangs go to `POST /v1/log`, without ids or text.
 - **Changed from the plan:** no report script; the Usage page in the app shows and shares the list.
 - **Checks:** 17 database tests, the API's own tests for usage, log, MCP and docs, 7 new Swift tests; CI green on `f05ec6b` with all 17 UI tests.
-- **Open:** the migration `20261224100000` and the deploy to adaptiv-dev need the user's go-ahead. Until then the app keeps its counts.
+- **adaptiv-dev (user's go-ahead, 2026-12-24):** migration `20261224100000` applied and the function deployed together with A8.0. Health is 200 and `/v1/usage` refuses a call without a sign-in. Not checked: counting with a real sign-in.
 
 ## Milestone A8 — UI redesign (user, 2026-12-24)
 
@@ -527,8 +527,9 @@ Approved mockups for almost every page (private canvas "Adaptiv"). Rules, reques
 
 ### T-170 A8.0 API additions — IN REVIEW
 - adaptiv `feature/A8-api` (on `feature/B7-usage-log`): last sets, last step averages, goal build, training days, insights of finished workouts, workout details, fatigue 0 to 5, the weight unit in the exercises answer. `docs/api.md` describes them.
-- **Checks:** typecheck of both projects, API tests (docs, views), the docs check against a local database. Not run: parity, `next build`, all pgTAP files.
-- **Open:** migrations `20261224110000` and `20261224110100` and the deploy to adaptiv-dev need the user's go-ahead. Until then the new values are missing in the app, never zero.
+- **Checks:** typecheck of both projects, all 638 API tests, all 2,415 database checks, the docs check against a local database. Not run: parity, `next build`.
+- **adaptiv-dev (user's go-ahead, 2026-12-24):** migrations `20261224110000` and `20261224110100` applied, the only ones pending besides B7's, and the function deployed from `80c1f2f`. The views refuse a call without a sign-in. Not checked: the new values with a real sign-in.
+- `feature/A8-api` is not merged into adaptiv's `development` yet.
 - The fixtures have the new fields **by hand**; the next recording replaces them.
 
 ### T-171 A8.1 Foundation — IN REVIEW
