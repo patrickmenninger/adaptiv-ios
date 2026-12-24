@@ -48,6 +48,13 @@ public struct AmountBar: Sendable, Equatable, Identifiable {
     public let value: String
     /// Of the largest, 0 to 1.
     public let part: Double
+
+    public init(id: String, name: String, value: String, part: Double) {
+        self.id = id
+        self.name = name
+        self.value = value
+        self.part = part
+    }
 }
 
 public struct StrengthInsights: Sendable, Equatable {

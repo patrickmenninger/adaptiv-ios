@@ -43,6 +43,11 @@ public struct GarminDetailContent: Sendable, Equatable {
         public let label: String
         public let value: String
         public var id: String { label }
+
+        public init(label: String, value: String) {
+            self.label = label
+            self.value = value
+        }
     }
 
     public struct Zone: Sendable, Equatable, Identifiable {

@@ -87,6 +87,11 @@ public struct FinishedWorkout: Sendable, Equatable {
         public let label: String
         public let value: String
         public var id: String { label }
+
+        public init(label: String, value: String) {
+            self.label = label
+            self.value = value
+        }
     }
 
     public enum Content: Sendable, Equatable {
