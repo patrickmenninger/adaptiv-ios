@@ -13,11 +13,11 @@ struct CalendarRowLabel: View {
                 .frame(width: symbolWidth)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title)
-                    .font(.app(.subheadline, .heavy))
+                    .font(.dm(15, .bold))
                     .foregroundStyle(Theme.foreground)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 Text(row.meta)
-                    .font(.app(.caption).monospacedDigit())
+                    .font(.dm(13).monospacedDigit())
                     .foregroundStyle(Theme.muted)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 if typeSize.isAccessibilitySize {
@@ -30,7 +30,7 @@ struct CalendarRowLabel: View {
                 status
             }
             Image(systemName: "chevron.forward")
-                .font(.app(.caption, .semibold))
+                .font(.dm(13, .semibold))
                 .foregroundStyle(Theme.muted)
         }
         .frame(minHeight: 44)
@@ -52,11 +52,11 @@ struct CalendarRowLabel: View {
         if let status = row.status {
             if status == .done {
                 Image(systemName: "checkmark")
-                    .font(.app(.subheadline, .heavy))
+                    .font(.dm(15, .bold))
                     .foregroundStyle(Theme.structureText)
             } else {
                 Text(status.text)
-                    .font(.app(.caption, .bold))
+                    .font(.dm(13, .bold))
                     .foregroundStyle(color(status))
             }
         }
@@ -82,12 +82,12 @@ struct CalendarReviewLine: View {
         Button(action: open) {
             HStack(spacing: 12) {
                 Text(short)
-                    .font(.app(.footnote, .semibold).monospacedDigit())
+                    .font(.dm(14, .semibold).monospacedDigit())
                     .foregroundStyle(Theme.foreground)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Review")
-                    .font(.app(.caption, .bold))
+                    .font(.dm(13, .bold))
                     .foregroundStyle(Theme.structureText)
             }
             .frame(minHeight: 44)

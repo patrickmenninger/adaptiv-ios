@@ -168,7 +168,7 @@ struct ActivityGallery: View {
                     ActivityIslandTitle(content: content, isStale: false)
                     Spacer()
                     ActivityIslandTime(content: content, isStale: false, isExpanded: true)
-                        .font(.app(.title2, .heavy))
+                        .font(.dm(22, .bold))
                 }
                 ActivityIslandBottom(content: content, sessionId: Self.session, isStale: false)
             }
@@ -182,7 +182,7 @@ struct ActivityGallery: View {
 
     private func heading(_ text: String) -> some View {
         Text(text)
-            .font(.app(.footnote, .bold))
+            .font(.dm(14, .bold))
             .foregroundStyle(Theme.muted)
     }
 }

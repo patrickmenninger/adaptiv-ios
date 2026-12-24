@@ -31,7 +31,7 @@ struct AdaptivApp: App {
             root
                 .environment(session)
                 .appTheme()
-                .font(.app(.body))
+                .font(.dm(17))
                 .environment(workout)
                 .environment(link)
                 .onOpenURL { url in

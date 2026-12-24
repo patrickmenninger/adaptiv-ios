@@ -173,7 +173,7 @@ struct CalendarScreen: View {
             NoticeView(tone: .warning, text: "Could not refresh. Showing what was loaded before. \(error.message)")
             if error.isRetryable {
                 Button("Try again") { retry() }
-                    .font(.app(.subheadline, .medium))
+                    .font(.dm(15, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
