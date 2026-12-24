@@ -31,6 +31,12 @@ public struct SetCell: Sendable, Equatable {
             effort: rpe.map(Self.effort))
     }
 
+    /// "45 kg × 8", then "RPE 8".
+    public var lines: [String] {
+        let main = [weight, reps].compactMap { $0 }.joined(separator: " × ")
+        return [main.isEmpty ? nil : main, effort].compactMap { $0 }
+    }
+
     public static func effort(_ rpe: Double) -> String { "RPE \(JSNumber.string(rpe))" }
 
     public var spoken: String {
@@ -117,7 +123,7 @@ public struct StepItem: Sendable, Equatable, Identifiable {
     }
 
     /// "10 km" as "10" and "km".
-    static func split(_ text: String, label: String) -> LabelledValue {
+    public static func split(_ text: String, label: String) -> LabelledValue {
         let parts = text.split(separator: " ", maxSplits: 1).map(String.init)
         return LabelledValue(value: parts.first ?? text, unit: parts.count > 1 ? parts[1] : nil, label: label)
     }

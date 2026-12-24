@@ -13,10 +13,11 @@ struct FinishedWorkoutScreen: View {
     @Environment(DataChanges.self) private var changes
     @Environment(AppNavigator.self) private var navigator
     @Environment(FinishedEdits.self) private var edits
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: RemoteViewModel<FinishedWorkoutPage>
     @State private var tab = Tab.workout
-    /// The open exercise or superset; nil opens the first.
+    /// Big records to show before the page, right after Finish or when Garmin's recording came later.
+    @State private var moments: Moments?
+    /// The open exercise.
     @State private var openUnit: String?
     @State private var isResultsOpen = false
     @State private var sheet: ActionSheet?
@@ -24,6 +25,12 @@ struct FinishedWorkoutScreen: View {
     @State private var refusal: String?
 
     private let id: UUID
+
+    private struct Moments {
+        let records: [RecordMoment]
+        let type: String
+        let title: String
+    }
 
     private enum ActionSheet: Identifiable {
         case editTime(FinishedActions.EditTime)
@@ -48,23 +55,31 @@ struct FinishedWorkoutScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTop {
+                    if let actions { menu(actions) }
+                }
                 content
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .refreshable { await refresh() }
         .screenBackground()
-        .navigationTitle("Workout")
-        .navigationBarTitleDisplayMode(.inline)
+        .ownTop()
         .toolbar {
-            if let actions {
-                ToolbarItem(placement: .topBarTrailing) { menu(actions) }
-            }
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { Keyboard.hide() }
+            }
+        }
+        .fullScreenCover(isPresented: Binding(get: { moments != nil }, set: { if !$0 { moments = nil } })) {
+            if let moments {
+                RecordMomentsView(moments: moments.records, type: moments.type, title: moments.title) {
+                    self.moments = nil
+                }
             }
         }
         .sheet(item: $sheet) { sheet in
@@ -121,9 +136,9 @@ struct FinishedWorkoutScreen: View {
                 .accessibilityIdentifier(AccessibilityID.finishedAction("template"))
             }
         } label: {
-            Image(systemName: "ellipsis.circle")
-                .accessibilityLabel("Workout actions")
+            CircleIcon(icon: .more)
         }
+        .accessibilityLabel("Workout actions")
         .accessibilityIdentifier(AccessibilityID.finishedMenu)
     }
 
@@ -159,89 +174,24 @@ struct FinishedWorkoutScreen: View {
     }
 
     @ViewBuilder private func finished(_ workout: FinishedWorkout) -> some View {
-        header(workout.header)
-        tabs
+        let color = WorkoutStyle.color(workout.header.type)
+        PageTitle(
+            icon: WorkoutStyle.icon(workout.header.type), color: color, title: workout.header.title,
+            subtitle: [workout.header.when, workout.header.stateLine].compactMap { $0 }.joined(separator: ", "))
+        .padding(.top, 14)
+        UnderlineTabs(tabs: Self.tabs, selection: $tab).padding(.top, 12)
         switch tab {
         case .workout:
             FinishedWorkoutTab(
                 workout: workout, openUnit: $openUnit, results: edits.results(id),
                 isResultsOpen: $isResultsOpen, saveResults: { saveResults() })
         case .garmin: FinishedGarminTab(garmin: workout.garmin)
-        case .insights: FinishedInsightsTab(content: workout.content)
+        case .insights: FinishedInsightsTab(content: workout.content, color: color)
         case .notes: FinishedNotesTab(model: edits.notes(id))
         }
-        Text(workout.timezoneNote)
-            .font(.app(.footnote))
-            .foregroundStyle(Theme.muted)
-            .frame(maxWidth: .infinity)
     }
 
-    private func header(_ header: FinishedWorkout.Header) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ChipView(header.status, color: color(header.tone))
-                .frame(maxWidth: .infinity)
-            HStack(alignment: .top, spacing: 10) {
-                WorkoutStyle.icon(header.type).view()
-                    .font(.app(.title))
-                    .foregroundStyle(WorkoutStyle.color(header.type))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(header.title)
-                        .font(.app(.title2, .heavy))
-                        .foregroundStyle(Theme.foreground)
-                        .accessibilityAddTraits(.isHeader)
-                    if let date = header.date {
-                        Text(date)
-                            .font(.app(.footnote, .semibold))
-                            .foregroundStyle(Theme.muted)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-
-    private func color(_ tone: FinishedWorkout.Tone) -> Color {
-        switch tone {
-        case .good: Theme.good
-        case .warning: Theme.warn
-        case .muted: Theme.muted
-        }
-    }
-
-    // Not a segmented picker, which neither grows with the text nor is 44 points high.
-    private var tabs: some View {
-        let perRow = typeSize.isAccessibilitySize ? 2 : Tab.allCases.count
-        return Grid(horizontalSpacing: 4, verticalSpacing: 4) {
-            ForEach(Array(stride(from: 0, to: Tab.allCases.count, by: perRow)), id: \.self) { start in
-                GridRow {
-                    ForEach(Tab.allCases[start..<min(start + perRow, Tab.allCases.count)], id: \.self) { item in
-                        tabButton(item)
-                    }
-                }
-            }
-        }
-        .padding(4)
-        .background(Theme.cell, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-    }
-
-    private func tabButton(_ item: Tab) -> some View {
-        let isSelected = tab == item
-        return Button {
-            tab = item
-        } label: {
-            Text(item.title)
-                .font(.app(.subheadline, .semibold))
-                .foregroundStyle(isSelected ? Color.white : Theme.foreground)
-                .padding(.horizontal, 4)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(isSelected ? Theme.structure : Color.clear, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier(AccessibilityID.finishedTab(item.rawValue))
-    }
+    private static let tabs: [(value: Tab, title: String)] = Tab.allCases.map { (value: $0, title: $0.title) }
 
     private var loadKey: LoadKey? {
         guard case .signedIn(let userId, _) = session.state else { return nil }
@@ -253,6 +203,9 @@ struct FinishedWorkoutScreen: View {
         let marks = edits.marks(id)
         guard case .finished(let workout)? = await model.load(userId: userId, api: dependencies.api) else { return }
         edits.loaded(id, workout.actions, since: marks, api: dependencies.api, changes: changes)
+        if RecordWatch.shared.takes(id, hasRecords: !workout.moments.isEmpty) {
+            moments = Moments(records: workout.moments, type: workout.header.type, title: workout.header.title)
+        }
     }
 
     private func saveResults() {

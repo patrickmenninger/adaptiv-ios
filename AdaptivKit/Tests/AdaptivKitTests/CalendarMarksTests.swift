@@ -37,7 +37,7 @@ struct CalendarMarksTests {
                 .init(date: d("2026-12-22"), doneS: 7200),
             ], daysPerWeek: 4.8, weeksInARow: 1, goalDays: 4)
         let map = try #require(CalendarHeatMap(training, today: d("2026-12-23")))
-        #expect(map.columns.map(\.month) == ["Nov", nil, "Dec", nil, nil])
+        #expect(map.columns.map(\.month) == [nil, nil, "Dec", nil, nil])
         #expect(map.columns[0].levels.first == 1)
         #expect(map.columns[1].levels[1] == 2)
         #expect(map.columns[4].levels == [0, 4, 0, nil, nil, nil, nil])

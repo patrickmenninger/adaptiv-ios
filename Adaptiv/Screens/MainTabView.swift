@@ -38,6 +38,7 @@ struct MainTabView: View {
             // On its own, so that Home does not wait for it.
             .task(id: loadKey) { await loadCoach() }
             .task { await workout?.reconcile() }
+            .task(id: loadKey) { await showLateRecords() }
             .task {
                 Usage.count(.home)
                 await sendUsage()
@@ -52,6 +53,7 @@ struct MainTabView: View {
                     await loadActiveSession()
                 }
                 Task { await loadCoach() }
+                Task { await showLateRecords() }
             }
     }
 
@@ -114,6 +116,19 @@ struct MainTabView: View {
     private func sendUsage() async {
         guard let api = session.dependencies?.api else { return }
         await Usage.send(api)
+    }
+
+    /// Opens a finished workout whose big records came with Garmin's recording; its page shows them first.
+    private func showLateRecords() async {
+        guard loadKey != nil, let api = session.dependencies?.api, navigator.path.isEmpty else { return }
+        for id in RecordWatch.shared.sessions {
+            guard let view = try? await api.read(ViewRequest<SessionViewData>.session(id)),
+                case .finished(let workout) = FinishedWorkoutPage(view), !workout.moments.isEmpty
+            else { continue }
+            // Something may have been opened while this was read.
+            if navigator.path.isEmpty { navigator.open(.session(id)) }
+            return
+        }
     }
 
     private func loadCoach() async {

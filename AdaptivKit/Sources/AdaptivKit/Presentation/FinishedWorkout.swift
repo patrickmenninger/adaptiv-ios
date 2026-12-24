@@ -32,6 +32,10 @@ public struct FinishedWorkout: Sendable, Equatable {
         public let type: String
         /// Nil for a timezone this device does not know.
         public let date: String?
+        /// "Wednesday 23 December, 6:10 AM".
+        public let when: String
+        /// How it ended, when it was not simply completed: "Incomplete".
+        public let stateLine: String?
     }
 
     /// Calculated by Adaptiv.
@@ -112,6 +116,8 @@ public struct FinishedWorkout: Sendable, Equatable {
     public let generalNotes: String?
     public let timezoneNote: String
     public let actions: FinishedActions
+    /// The records with a screen of their own.
+    public let moments: [RecordMoment]
 
     init(_ view: FinishedStrengthView) {
         let nameOf = Self.names(view.exercises)
@@ -124,7 +130,8 @@ public struct FinishedWorkout: Sendable, Equatable {
             deviations: view.deviations, recommendations: view.recommendations, nameOf: nameOf,
             timezone: view.timezone, units: view.units, records: records, recordsSource: "from your logged sets",
             fromGarmin: isGarmin, linkStatus: view.linkStatus, activity: view.activity, samples: view.samples,
-            content: .strength(FinishedStrength(view)), actions: .strength(view))
+            content: .strength(FinishedStrength(view)), actions: .strength(view),
+            moments: RecordMoment.all(view.newRecords ?? [], nameOf: nameOf, unit: view.units.weight))
     }
 
     init(_ view: FinishedCardioView) {
@@ -137,7 +144,8 @@ public struct FinishedWorkout: Sendable, Equatable {
             records: view.newRecords.map(RecordFormat.newCardioLines),
             recordsSource: confirmed ? "calculated from Garmin data" : "from your results",
             fromGarmin: isGarmin && view.results == nil, linkStatus: view.linkStatus, activity: view.activity,
-            samples: view.samples, content: .cardio(FinishedCardio(view)), actions: .cardio(view))
+            samples: view.samples, content: .cardio(FinishedCardio(view)), actions: .cardio(view),
+            moments: RecordMoment.all(view.newRecords ?? []))
     }
 
     private init(
@@ -145,16 +153,22 @@ public struct FinishedWorkout: Sendable, Equatable {
         recommendations: [Recommendation], nameOf: (UUID) -> String, timezone: String, units: Units,
         records: [RecordLine]?, recordsSource: String, fromGarmin: Bool,
         linkStatus: ServerValue<LinkedActivity.Status>?, activity: GarminActivity?, samples: ActivitySamples?,
-        content: Content, actions: FinishedActions
+        content: Content, actions: FinishedActions, moments: [RecordMoment]
     ) {
         sessionId = session.id
         self.actions = actions
+        self.moments = moments
         let completed = session.status == .known(.completed)
         header = Header(
             status: completed ? "✓ Completed" : HomeText.statusLabel(session.status.rawValue),
             tone: completed ? .good : session.status == .known(.incomplete) ? .warning : .muted,
             title: plan?.title ?? "Unplanned workout", type: type,
-            date: SessionText.cardioDateLabel(session.startedAt.date, timeZone: timezone))
+            date: SessionText.cardioDateLabel(session.startedAt.date, timeZone: timezone),
+            when: [
+                DateText.today(in: timezone, now: session.startedAt.date).map(HomeText.fullDate),
+                TimeFormat.formatInstantTime12(session.startedAt.date, timeZone: timezone),
+            ].compactMap { $0 }.joined(separator: ", "),
+            stateLine: completed ? nil : HomeText.statusLabel(session.status.rawValue))
         self.records = records.flatMap { lines in
             lines.isEmpty
                 ? nil
@@ -293,6 +307,11 @@ public struct FinishedStrength: Sendable, Equatable {
         public let reason: String?
         /// "(extra)".
         public let tag: String?
+        /// As big numbers; nil when nothing was logged.
+        public var cell: SetCell?
+        /// "45 kg × 8" and "RPE 8".
+        public var plannedLines: [String] = []
+        public var actualLines: [String] = []
 
         /// What the Actual column says when nothing was logged.
         public var missingActual: String {
@@ -322,6 +341,8 @@ public struct FinishedStrength: Sendable, Equatable {
         public let done: Int
         public let total: Int
         public let isRemoved: Bool
+        /// A new record in this workout.
+        public var hasRecord = false
 
         public var initials: String { SessionText.exerciseInitials(name) }
         public var progress: String { "\(done)/\(total)" }
@@ -351,6 +372,9 @@ public struct FinishedStrength: Sendable, Equatable {
     public let volumeTotal: VolumeFigures
     /// Set when there is nothing in the volume table.
     public let volumeEmptyText: String?
+    /// Active time, exercises, sets, volume.
+    public let figures: [LabelledValue]
+    public let insights: StrengthInsights
 
     init(_ view: FinishedStrengthView) {
         let weight = view.units.weight
@@ -364,7 +388,30 @@ public struct FinishedStrength: Sendable, Equatable {
 
         let built = Self.exercises(view, isGarmin: isGarmin)
         emptyText = built.emptyText
-        units = Self.units(built.exercises)
+        let best = Set((view.newRecords ?? []).map(\.exerciseId))
+        let exercises = built.exercises.map { exercise in
+            var exercise = exercise
+            exercise.hasRecord = best.contains(exercise.exerciseId)
+            return exercise
+        }
+        units = Self.units(exercises)
+        let planned = exercises.reduce(0) { $0 + $1.total }
+        let done = exercises.reduce(0) { $0 + $1.done }
+        var figures: [LabelledValue] = []
+        if let active = view.session.activeDurationS {
+            figures.append(LabelledValue(value: HomeText.hoursMinutes(Double(active)), label: "active time"))
+        }
+        if let totals = view.totals {
+            figures.append(
+                LabelledValue(
+                    value: "\(totals.exercisesDone)", label: totals.exercisesDone == 1 ? "exercise" : "exercises"))
+            figures.append(LabelledValue(value: "\(done)", unit: planned > done ? "/ \(planned)" : nil, label: "sets"))
+            if let volume = totals.volumeKg {
+                figures.append(StepItem.split(UnitFormat.formatVolume(volume, weight), label: "volume"))
+            }
+        }
+        self.figures = figures
+        insights = StrengthInsights(view, now: Date())
 
         let nameOf = FinishedWorkout.names(view.exercises)
         let table = SessionText.volumeByExercise(view.sets, unit: weight)
@@ -424,6 +471,10 @@ public struct FinishedStrength: Sendable, Equatable {
         func logged(_ reps: Int, _ weightKg: Double?, _ rpe: Double?) -> String {
             SessionText.loggedSet(reps: reps, weightKg: weightKg, rpe: rpe, unit: weight)
         }
+        // A set without a weight was done with body weight.
+        func cell(_ reps: Int?, _ weightKg: Double?, _ rpe: Double?, max: Int? = nil) -> SetCell {
+            SetCell(reps: reps, repsMax: max, weightKg: weightKg, rpe: rpe, unit: weight, isBodyWeight: true)
+        }
 
         if let comparison = view.comparison {
             let list = comparison.cards.map { card -> Exercise in
@@ -438,7 +489,9 @@ public struct FinishedStrength: Sendable, Equatable {
                     let rows = card.rows.map { row in
                         SetRow(
                             planned: nil, actual: row.actual.map { logged($0.reps, $0.weightKg, $0.rpe) },
-                            state: .extra, reason: nil, tag: nil)
+                            state: .extra, reason: nil, tag: nil,
+                            cell: row.actual.map { cell($0.reps, $0.weightKg, $0.rpe) },
+                            actualLines: row.actual.map { cell($0.reps, $0.weightKg, $0.rpe).lines } ?? [])
                     }
                     return exercise(
                         key, card.exerciseId, rows: rows, summary: summary,
@@ -461,7 +514,14 @@ public struct FinishedStrength: Sendable, Equatable {
                                 unit: weight)
                         },
                         actual: row.actual.map { logged($0.reps, $0.weightKg, $0.rpe) }, state: state,
-                        reason: row.reason, tag: state == .extra ? "(extra)" : nil)
+                        reason: row.reason, tag: state == .extra ? "(extra)" : nil,
+                        cell: state == .removed
+                            ? SetCell(reps: nil, weight: nil, effort: nil, isRemoved: true)
+                            : row.actual.map { cell($0.reps, $0.weightKg, $0.rpe) },
+                        plannedLines: row.planned.map {
+                            cell($0.reps, $0.weightKg, $0.rpe, max: $0.repsMax).lines
+                        } ?? [],
+                        actualLines: row.actual.map { cell($0.reps, $0.weightKg, $0.rpe).lines } ?? [])
                 }
                 guard card.removed else { return exercise(key, card.exerciseId, rows: rows, summary: summary) }
                 let replacedWith = card.replacedBy.map { known[$0]?.name ?? "another exercise" }
@@ -482,7 +542,8 @@ public struct FinishedStrength: Sendable, Equatable {
                         planned: SessionText.setSummary(
                             reps: set.reps, repsMax: set.repsMax, weightKg: set.weightKg, rpe: set.rpe,
                             unit: weight),
-                        actual: nil, state: .open, reason: nil, tag: nil)
+                        actual: nil, state: .open, reason: nil, tag: nil,
+                        plannedLines: cell(set.reps, set.weightKg, set.rpe, max: set.repsMax).lines)
                 }
                 let summary = SessionText.doneExerciseSummary(
                     planned.sets.map { _ in DoneSet(logged: nil, isPlanned: true, isRemoved: false) }, unit: weight)
@@ -510,7 +571,8 @@ public struct FinishedStrength: Sendable, Equatable {
                 rows: group.sets.map { set in
                     SetRow(
                         planned: nil, actual: logged(set.reps, set.weightKg, set.rpe), state: .done, reason: nil,
-                        tag: nil)
+                        tag: nil, cell: cell(set.reps, set.weightKg, set.rpe),
+                        actualLines: cell(set.reps, set.weightKg, set.rpe).lines)
                 },
                 summary: SessionText.doneExerciseSummary(
                     group.sets.map { set in
@@ -537,6 +599,10 @@ public struct FinishedCardio: Sendable, Equatable {
         public let heartRate: String
         /// Outside the target pace.
         public let isMiss: Bool
+        /// "4 s slow"; nil on target.
+        public let missText: String?
+        /// "4:50–5:00".
+        public let target: String?
     }
 
     public struct RepTable: Sendable, Equatable {
@@ -592,6 +658,12 @@ public struct FinishedCardio: Sendable, Equatable {
     /// Nil when none were entered.
     public let results: Results?
     public let insights: [FinishedWorkout.Field]
+    /// Time, distance, pace, heart rate: only what is known.
+    public let figures: [LabelledValue]
+    public let graphs: CardioInsights
+    public let paceUnit: PaceUnit
+    /// The steps as they are shown; empty without a plan.
+    public let items: [StepItem]
 
     init(_ view: FinishedCardioView) {
         let sport = view.plan?.sport?.rawValue
@@ -609,6 +681,11 @@ public struct FinishedCardio: Sendable, Equatable {
             planDuration: planned.flatMap { $0.duration == CardioPlan.missing ? nil : $0.duration },
             distanceUnit: view.units.distance)
         summary = done.stats
+        figures = done.stats.filter { $0.value != SessionText.missing }.map {
+            LabelledValue(value: $0.value, unit: $0.unit.isEmpty ? nil : $0.unit, label: $0.label.lowercased())
+        }
+        graphs = CardioInsights(view, now: Date())
+        paceUnit = view.units.pace.forSport(sport)
         summaryCaption = done.caption
 
         let names = Dictionary(view.exercises.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
@@ -617,6 +694,9 @@ public struct FinishedCardio: Sendable, Equatable {
         structure = Self.structure(
             view, intervals: CardioPlan.intervals(doneSteps, names: names),
             labels: StructureChart.axisLabels(tree, unit: unit, sport: sport))
+        items =
+            view.planAt != nil || view.doneSteps.edited
+            ? CardioPlan.items(tree, sport: sport, distanceUnit: unit, paceUnit: view.units.pace.forSport(sport)) : []
         steps =
             view.planAt != nil || view.doneSteps.edited
             ? Steps(tree: tree, distanceUnit: unit, paceUnit: view.units.pace.forSport(sport)) : nil
@@ -705,11 +785,22 @@ public struct FinishedCardio: Sendable, Equatable {
                     bar: SessionText.repBarPercent(pace: rep.paceSPerKm, fastest: matched.fastestPace) / 100,
                     pace: rep.paceSPerKm.map { UnitFormat.paceToInput($0, paceUnit) } ?? SessionText.missing,
                     heartRate: rep.hrBpm.map { JSNumber.string(JSNumber.round($0)) } ?? SessionText.missing,
-                    isMiss: rep.miss == true)
+                    isMiss: rep.miss == true, missText: Self.missText(rep, paceUnit: paceUnit),
+                    target: (rep.target ?? matched.targetLabel).map {
+                        StepItem.target(
+                            PlanTarget(metric: .paceSPerKm, low: $0.low, high: $0.high), paceUnit: paceUnit).value
+                    })
             }
             let aside = [target, "Garmin laps"].compactMap { $0 }.joined(separator: " · ")
             return .table(RepTable(aside: aside, reps: reps, footnote: footnote))
         }
+    }
+
+    private static func missText(_ rep: RepsResult.Rep, paceUnit: PaceUnit) -> String? {
+        guard rep.miss == true, let pace = rep.paceSPerKm, let target = rep.target else { return nil }
+        let off = pace > target.high ? pace - target.high : target.low - pace
+        let seconds = max(1, Int((off * paceUnit.metres / 1000).rounded()))
+        return "\(seconds) s \(pace > target.high ? "slow" : "fast")"
     }
 
     private static func results(

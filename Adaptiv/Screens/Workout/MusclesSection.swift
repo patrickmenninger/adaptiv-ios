@@ -8,15 +8,9 @@ struct MusclesSection: View {
     /// The exercises without muscle data lead to the library, where they are set.
     var linksToExercises = false
 
-    // Not private: a private property would make the memberwise initializer private.
-    @Environment(\.dynamicTypeSize) var typeSize
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+            SectionTitle(title: title, detail: "sets")
             if summary.isEmpty {
                 Text("No sets yet, so no muscles to show.")
                     .font(.app(.subheadline))
@@ -34,9 +28,7 @@ struct MusclesSection: View {
                 }
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     @ViewBuilder private var unknown: some View {
@@ -59,31 +51,17 @@ struct MusclesSection: View {
     }
 
     private var list: some View {
-        let layout =
-            typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
-        return VStack(alignment: .leading, spacing: 0) {
-            Text("Sets per muscle. Weighted (calculated) = primary sets + half of secondary sets.")
-                .font(.app(.caption))
-                .foregroundStyle(Theme.muted)
-                .padding(.bottom, 4)
-            ForEach(summary.rows, id: \.muscle) { row in
-                layout {
-                    Text(MuscleSummary.label(row.muscle))
-                        .font(.app(.subheadline, .medium))
-                        .foregroundStyle(Theme.foreground)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(row.detail)
-                        .font(.app(.caption).monospacedDigit())
-                        .foregroundStyle(Theme.muted)
-                }
-                .padding(.vertical, 8)
-                .overlay(alignment: .top) {
-                    Rectangle().fill(Theme.line).frame(height: 1)
-                }
-                .accessibilityElement(children: .combine)
-            }
+        let most = summary.rows.map(\.weighted).max() ?? 0
+        return VStack(alignment: .leading, spacing: 12) {
+            AmountBars(
+                bars: summary.rows.map { row in
+                    AmountBar(
+                        id: row.muscle.rawValue, name: MuscleSummary.label(row.muscle),
+                        value: LoggerText.number(row.weighted), part: most > 0 ? row.weighted / most : 0)
+                }, color: Theme.cLift)
+            Text("Main muscles count a full set, helpers half a set.").font(.dm(14)).foregroundStyle(Theme.muted)
         }
+        .padding(.top, 8)
     }
 }
 

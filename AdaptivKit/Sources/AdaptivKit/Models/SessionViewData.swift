@@ -285,6 +285,17 @@ public struct FinishedStrengthView: Sendable, Equatable, Decodable {
     public let muscles: Muscles
     /// App-calculated; nil: could not be read.
     public let newRecords: [NewStrengthRecord]?
+    /// Against earlier sessions of the same workout, oldest first and this one last. Nil: could not be read.
+    public let insights: Insights?
+
+    public struct Insights: Sendable, Equatable, Decodable {
+        public struct Volume: Sendable, Equatable, Decodable {
+            public let date: CalendarDate
+            public let volumeKg: Double
+        }
+
+        public let volumes: [Volume]
+    }
 }
 
 /// A value and where it came from.
@@ -411,4 +422,32 @@ public struct FinishedCardioView: Sendable, Equatable, Decodable {
     public let reps: RepsResult
     /// App-calculated; nil: could not be read.
     public let newRecords: [NewCardioRecord]?
+    /// Against earlier sessions, oldest first and this one last. Nil: could not be read.
+    public let insights: Insights?
+
+    public struct Insights: Sendable, Equatable, Decodable {
+        /// Averages of the efforts, from Garmin's laps, else of the whole session.
+        public struct Effort: Sendable, Equatable, Decodable {
+            public let date: CalendarDate
+            public let paceSPerKm: Double?
+            public let powerW: Double?
+            public let hrBpm: Double?
+        }
+
+        public struct Week: Sendable, Equatable, Decodable {
+            public let weekStart: CalendarDate
+            public let distanceM: Double
+        }
+
+        public struct Best: Sendable, Equatable, Decodable {
+            public let key: ServerValue<EffortKey>
+            public let value: Double
+            public let best: Double
+            public let isNew: Bool
+        }
+
+        public let efforts: [Effort]
+        public let weeks: [Week]
+        public let best: [Best]
+    }
 }

@@ -10,25 +10,29 @@ struct GarminDetailsView<AfterMetrics: View>: View {
     @Environment(\.dynamicTypeSize) var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 24) {
+            if !content.top.isEmpty { ValueRow(values: content.top, size: 26).padding(.top, 18) }
             route
-            if !content.metrics.isEmpty {
-                tiles(content.metrics)
-            }
             afterMetrics()
-            if !content.scores.isEmpty {
-                section("Garmin scores") { tiles(content.scores) }
-            }
+            charts
             if !content.zones.isEmpty {
-                section("Garmin HR zones") { zones }
+                section("Time in heart rate zones") { zones }
+            }
+            if !content.effect.isEmpty {
+                section("Effect on your body") { rows(content.effect) }
+            }
+            if !content.more.isEmpty {
+                section("More") { rows(content.more) }
             }
             if !content.strengthSets.isEmpty {
-                section("Strength sets (Garmin)") { strengthSets }
+                section("Sets your watch counted") {
+                    rows(content.strengthSets.map { GarminDetailContent.Metric(label: $0.name, value: $0.detail) })
+                }
             }
-            charts
             if !content.laps.isEmpty {
-                section("Garmin laps") { laps }
+                section("Laps") { laps }
             }
+            Text("Recorded by your Garmin watch").font(.dm(14)).foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -36,126 +40,41 @@ struct GarminDetailsView<AfterMetrics: View>: View {
     @ViewBuilder private var route: some View {
         if let route = content.route {
             RouteMapView(route: route)
-        } else {
-            muted("No GPS track for this activity")
         }
     }
 
     private func section<Rows: View>(_ title: String, @ViewBuilder rows: () -> Rows) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeading(title: title) { EmptyView() }
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(title: title)
             rows()
         }
     }
 
     private func muted(_ text: String) -> some View {
-        Text(text)
-            .font(.app(.subheadline))
-            .foregroundStyle(Theme.muted)
+        Text(text).font(.dm(14)).foregroundStyle(Theme.muted)
     }
 
-    // Not a lazy grid: its rows would be missing for VoiceOver until they are scrolled near.
-    private func tiles(_ metrics: [GarminDetailContent.Metric]) -> some View {
-        let columns = typeSize.isAccessibilitySize ? 1 : 2
-        return Grid(alignment: .topLeading, horizontalSpacing: 10, verticalSpacing: 10) {
-            ForEach(Array(stride(from: 0, to: metrics.count, by: columns)), id: \.self) { start in
-                GridRow {
-                    ForEach(metrics[start..<min(start + columns, metrics.count)]) { metric in
-                        tile(metric)
-                    }
-                }
+    private func rows(_ metrics: [GarminDetailContent.Metric]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(metrics.enumerated()), id: \.offset) { _, metric in
+                FinishedFieldRow(field: FinishedWorkout.Field(label: metric.label, value: metric.value))
             }
         }
-    }
-
-    private func tile(_ metric: GarminDetailContent.Metric) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(metric.label)
-                .font(.app(.caption))
-                .foregroundStyle(Theme.muted)
-            Text(metric.value)
-                .font(.app(.title3, .semibold))
-                .foregroundStyle(Theme.foreground)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.soft2, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(metric.label): \(metric.value)")
     }
 
     private var zones: some View {
-        // Every row gives its texts the same width, so that the bars can be compared.
-        let widest = content.zones.map(\.time).max { $0.count < $1.count } ?? ""
-        return VStack(spacing: 10) {
-            ForEach(content.zones) { zone in
-                HStack(spacing: 8) {
-                    Text("Zone \(zone.id)")
-                    ProgressBar(fraction: zone.fraction, color: Theme.structureText)
-                        .accessibilityHidden(true)
-                    Text(widest)
-                        .hidden()
-                        .overlay(alignment: .trailing) {
-                            Text(zone.time)
-                                .fixedSize()
-                        }
-                }
-                .font(.app(.subheadline).monospacedDigit())
-                .foregroundStyle(Theme.foreground)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Zone \(zone.id): \(zone.time == "—" ? "no data" : zone.time)")
-            }
-        }
-        .padding(16)
-        .card()
-    }
-
-    private var strengthSets: some View {
-        VStack(spacing: 0) {
-            ForEach(content.strengthSets) { entry in
-                if entry.id != content.strengthSets.first?.id { RowDivider() }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
-                        setName(entry)
-                        Spacer()
-                        muted(entry.detail)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        setName(entry)
-                        muted(entry.detail)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.vertical, 12)
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .padding(.horizontal, 16)
-        .card()
-    }
-
-    private func setName(_ entry: GarminDetailContent.StrengthSet) -> some View {
-        Text(entry.name)
-            .font(.app(.subheadline, .medium))
-            .foregroundStyle(Theme.foreground)
+        AmountBars(
+            bars: content.zones.map {
+                AmountBar(id: "\($0.id)", name: "Zone \($0.id)", value: $0.time, part: $0.fraction)
+            }, color: Theme.structureText)
     }
 
     @ViewBuilder private var charts: some View {
         if !content.hasSamples {
-            section("Charts") {
-                muted(
-                    "No time-series data yet. It appears after the next Garmin sync imports this activity's file.")
-            }
+            muted("The graphs come with the next Garmin sync.")
         } else if !content.charts.isEmpty {
-            section("Charts") {
-                VStack(alignment: .leading, spacing: 16) {
-                    ForEach(content.charts) { chart in
-                        ActivityChartView(chart: chart)
-                    }
-                }
-                .padding(16)
-                .card()
+            VStack(alignment: .leading, spacing: 24) {
+                ForEach(content.charts) { ActivityChartView(chart: $0) }
             }
         }
     }
@@ -163,12 +82,9 @@ struct GarminDetailsView<AfterMetrics: View>: View {
     private var laps: some View {
         VStack(spacing: 0) {
             ForEach(content.laps) { lap in
-                if lap.id != content.laps.first?.id { RowDivider() }
-                lapRow(lap)
+                lapRow(lap).overlay(alignment: .bottom) { Hairline() }
             }
         }
-        .padding(.horizontal, 16)
-        .card()
     }
 
     private func lapRow(_ lap: GarminDetailContent.Lap) -> some View {
@@ -177,7 +93,7 @@ struct GarminDetailsView<AfterMetrics: View>: View {
         if let power = lap.power { second += " · Power \(power)" }
         return VStack(alignment: .leading, spacing: 2) {
             Text(first)
-                .font(.app(.subheadline, .medium))
+                .font(.dm(16, .medium))
                 .foregroundStyle(Theme.foreground)
             muted(second)
         }

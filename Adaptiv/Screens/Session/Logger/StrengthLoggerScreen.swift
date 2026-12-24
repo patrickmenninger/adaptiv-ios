@@ -308,6 +308,7 @@ struct StrengthLoggerScreen: View {
         Task {
             if await model.finish(outcome, reason: reason, api: dependencies.api, changes: changes) {
                 step = nil
+                RecordWatch.shared.finished(model.sessionId)
                 ended()
             } else if let failure = model.failure {
                 AccessibilityNotification.Announcement(failure).post()

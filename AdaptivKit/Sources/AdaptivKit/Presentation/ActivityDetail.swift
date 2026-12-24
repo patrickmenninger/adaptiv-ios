@@ -79,6 +79,12 @@ public struct GarminDetailContent: Sendable, Equatable {
     public let scores: [Metric]
     /// All five, or none when Garmin gave no zone.
     public let zones: [Zone]
+    /// The four numbers on top: average and highest heart rate, calories and training load.
+    public let top: [LabelledValue]
+    /// What the workout did, as Garmin rates it.
+    public let effect: [Metric]
+    /// The other values.
+    public let more: [Metric]
     public let strengthSets: [StrengthSet]
     /// False: the activity's file has not been imported.
     public let hasSamples: Bool
@@ -94,6 +100,18 @@ public struct GarminDetailContent: Sendable, Equatable {
         route = samples.flatMap(RouteGeo.init(samples:))
         metrics = Self.metrics(activity, distanceUnit: distanceUnit, paceUnit: paceUnit)
         scores = Self.scores(activity)
+        let named: [(metric: Metric, label: String)] =
+            metrics.compactMap { metric in
+                [("Avg HR", "average"), ("Max HR", "highest"), ("Calories", "calories")]
+                    .first { $0.0 == metric.label }.map { (metric, $0.1) }
+            } + scores.filter { $0.label == "Garmin training load" }.map { ($0, "training load") }
+        top = named.map { StepItem.split($0.metric.value, label: $0.label) }
+        more = metrics.filter { metric in !named.contains { $0.metric == metric } }
+        effect = scores.filter { $0.label != "Garmin training load" }.map {
+            Metric(
+                label: $0.label.hasSuffix("anaerobic") ? "Anaerobic training effect" : "Aerobic training effect",
+                value: $0.value)
+        }
         zones = Self.zones(activity.extraMetrics.hrTimeInZones)
         strengthSets = Self.strengthSets(activity.extraMetrics.summarizedExerciseSets ?? [])
         hasSamples = samples != nil
