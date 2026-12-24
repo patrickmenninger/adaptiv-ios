@@ -397,17 +397,6 @@ struct TemplateViewTests {
         #expect(totals.duration == "40:00" && totals.steps == 3 && totals.distance == CardioPlan.missing)
         #expect(got.sessions.map(\.summary) == ["20:00 · —"])
     }
-
-    @Test func list() throws {
-        let data = try decoded(TemplatesViewData.self, from: fixture("templates"))
-        let all = TemplateList.rows(data, showsArchived: true)
-        let active = TemplateList.rows(data, showsArchived: false)
-        #expect(active.map(\.title) == ["Parity Tempo Run", "Parity Push Day"])
-        #expect(active.first?.meta.hasPrefix("Run · ") == true)
-        #expect(active.last?.meta.hasPrefix("Strength · ") == true)
-        #expect(all.count == 4 && all.filter(\.isArchived).count == 2)
-        #expect(TemplateList.emptyText(showsArchived: true) == "No saved or archived workouts yet.")
-    }
 }
 
 struct TemplateSaveTests {

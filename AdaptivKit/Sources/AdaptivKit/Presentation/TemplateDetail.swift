@@ -1,33 +1,6 @@
 import Foundation
 
-/// The general workouts' list, in words. Port of `templates/page.tsx`.
-public enum TemplateList {
-    public struct Row: Sendable, Equatable, Identifiable {
-        public let id: UUID
-        /// "strength", the cardio sport, or "other".
-        public let type: String
-        public let title: String
-        /// "Run · 3 steps".
-        public let meta: String
-        public let isArchived: Bool
-    }
-
-    /// In the server's order: the last changed first.
-    public static func rows(_ view: TemplatesViewData, showsArchived: Bool) -> [Row] {
-        view.templates.filter { showsArchived || $0.archivedAt == nil }.map { item in
-            let type = type(kind: item.kind, sport: item.sport)
-            return Row(
-                id: item.id, type: type, title: item.title,
-                meta: "\(type == "strength" ? "Strength" : HomeText.sportLabel(type)) · \(item.summary)", isArchived: item.archivedAt != nil)
-        }
-    }
-
-    public static func emptyText(showsArchived: Bool) -> String {
-        showsArchived
-            ? "No saved or archived workouts yet."
-            : "No saved workouts. Create one to reuse it on any day."
-    }
-
+enum TemplateList {
     static func type(kind: ServerValue<WorkoutKind>, sport: ServerValue<Sport>?) -> String {
         kind.value == .strength ? "strength" : sport?.rawValue ?? "other"
     }

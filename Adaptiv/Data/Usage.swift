@@ -32,7 +32,7 @@ extension AppRoute {
         case .exercise: .exercise
         case .goal: .goal
         case .template: .template
-        case .newTemplate, .newWorkout: nil
+        case .newWorkout: nil
         case .newTemplateType, .newTemplateFrom, .newWorkoutType: .workoutCreate
         case .editTemplate, .editWorkout: .workoutEdit
         case .goals: .goals

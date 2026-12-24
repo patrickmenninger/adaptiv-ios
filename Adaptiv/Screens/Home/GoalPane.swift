@@ -311,7 +311,9 @@ struct WeekBars: View {
                                 .foregroundStyle(group.isCurrent ? Theme.foreground : Theme.muted)
                                 .lineLimit(1)
                                 .fixedSize()
-                                .frame(width: 0, alignment: .leading)
+                                // The last name may run to the left, so that it stays on the page.
+                                .frame(width: 0, alignment: group.id == groups.last?.id && groups.count > 1 ? .trailing : .leading)
+                                .frame(maxWidth: .infinity, alignment: group.id == groups.last?.id && groups.count > 1 ? .trailing : .leading)
                         }
                     }
                     .fixedSize(horizontal: true, vertical: false)

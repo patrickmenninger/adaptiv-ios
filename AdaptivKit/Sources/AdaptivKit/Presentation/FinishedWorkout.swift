@@ -226,7 +226,7 @@ public struct FinishedWorkout: Sendable, Equatable {
         let reason = deviation.reason
         // A change to a cardio step has words of its own.
         let step = SessionText.describeStepChange(
-            deviation.details, distanceUnit: units.distance, paceUnit: units.pace, sport: plan?.sport?.rawValue)
+            deviation.details, distanceUnit: units.distance, paceUnit: units.pace.forSport(plan?.sport?.rawValue), sport: plan?.sport?.rawValue)
         return Change(
             id: deviation.id, label: step ?? SessionText.deviationLabel(deviation.kind), target: target,
             reason: reason?.isEmpty == false ? reason : nil)
@@ -619,9 +619,9 @@ public struct FinishedCardio: Sendable, Equatable {
             labels: StructureChart.axisLabels(tree, unit: unit, sport: sport))
         steps =
             view.planAt != nil || view.doneSteps.edited
-            ? Steps(tree: tree, distanceUnit: unit, paceUnit: view.units.pace) : nil
+            ? Steps(tree: tree, distanceUnit: unit, paceUnit: view.units.pace.forSport(sport)) : nil
 
-        reps = Self.reps(view.reps, paceUnit: view.units.pace)
+        reps = Self.reps(view.reps, paceUnit: view.units.pace.forSport(sport))
         results = view.results.map {
             Self.results($0, sport: sport, distanceUnit: view.units.distance, paceUnit: view.units.pace)
         }

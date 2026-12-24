@@ -67,17 +67,20 @@ struct StartWorkoutSheet: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                WorkoutTypeGrid { path.append($0) }
-                    .padding(16)
+                VStack(alignment: .leading, spacing: 24) {
+                    HStack {
+                        Text("Start workout").font(.dm(28, .bold)).foregroundStyle(Theme.foreground)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        CircleButton(icon: .close, label: "Close", identifier: AccessibilityID.startClose) { dismiss() }
+                    }
+                    TypeChoice { path.append($0) }
+                }
+                .padding(22)
             }
             .screenBackground()
-            .navigationTitle("Start workout")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { closeButton }
-            .navigationDestination(for: PlanType.self) { type in
-                builder(type)
-                    .toolbar { closeButton }
-            }
+            .ownTop()
+            .navigationDestination(for: PlanType.self) { builder($0) }
         }
         .environment(flow)
         .tint(Theme.structureText)
@@ -85,13 +88,6 @@ struct StartWorkoutSheet: View {
             guard let id else { return }
             started(id)
             dismiss()
-        }
-    }
-
-    private var closeButton: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("Close") { dismiss() }
-                .accessibilityIdentifier(AccessibilityID.startClose)
         }
     }
 

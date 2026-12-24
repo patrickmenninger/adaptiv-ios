@@ -214,15 +214,24 @@ struct CardioDraftTests {
         let (b, c, d) = (step(), step(), step())
         let (full, more) = named(
             [warm, repeated("3", [b, c, d]), cool], [(warm, "warm"), (b, "a"), (c, "b"), (d, "c"), (cool, "cool")])
-        var out = full
-        out.moveOutOfRepeat(b.key)
-        #expect(shape(out, more) == ["warm", "a", "R[b,c]", "cool"])
-        out = full
-        out.moveOutOfRepeat(c.key)
-        #expect(shape(out, more) == ["warm", "R[a,c]", "b", "cool"])
-        out = full
-        out.moveOutOfRepeat(warm.key)
-        #expect(shape(out, more) == ["warm", "R[a,b,c]", "cool"])
+        func shifted(_ step: DraftStep, _ offset: Int) -> [String] {
+            var value = full
+            value.shift(step.key, by: offset)
+            return shape(value, more)
+        }
+        #expect(shifted(b, -1) == ["warm", "a", "R[b,c]", "cool"])
+        #expect(shifted(b, 1) == ["warm", "R[b,a,c]", "cool"])
+        #expect(shifted(d, 1) == ["warm", "R[a,b]", "c", "cool"])
+        #expect(shifted(warm, 1) == ["R[warm,a,b,c]", "cool"])
+        #expect(shifted(cool, -1) == ["warm", "R[a,b,c,cool]"])
+        #expect(shifted(warm, -1) == ["warm", "R[a,b,c]", "cool"])
+        // The last step out takes the repeat with it.
+        var one = value
+        one.shift(a.key, by: 1)
+        #expect(shape(one, names) == ["warm", "a", "cool", "x"])
+        one = value
+        one.shift(block.key, by: 1)
+        #expect(shape(one, names) == ["warm", "cool", "R[a]", "x"])
     }
 
     @Test func durationsFillFromTheRight() {
@@ -384,15 +393,23 @@ struct CardioDraftTests {
         #expect(block.steps[0].children.map(\.key) == [children[2].key, children[1].key])
     }
 
-    @Test func stepsAreAddedAndRoundsCounted() {
+    @Test func stepsAreAddedAndRoundsCounted() throws {
         var value = draft(.run, [])
-        let block = value.addStep(.repeat)
-        let child = value.addChild(to: block)
-        #expect(child != nil)
-        #expect(value.hasEmptyRepeat == false)
-        #expect(value.addChild(to: UUID()) == nil)
-        value.addStep(.repeat)
-        #expect(value.hasEmptyRepeat)
+        let added = value.add(.repeat)
+        let block = try #require(added)
+        #expect(value.steps[0].children.map(\.stepType.value) == [.active, .recovery])
+        #expect(value.steps[0].children[0].targets.map(\.metric.value) == [.paceSPerKm])
+        let rest = value.add(.rest, toRepeat: block)
+        let child = try #require(rest)
+        #expect(value.step(child)?.targets == [])
+        let (stray, nested) = (value.add(.active, toRepeat: UUID()), value.add(.repeat, toRepeat: block))
+        #expect(stray == nil && nested == nil)
+        value.duplicate(child)
+        #expect(value.steps[0].children.count == 4)
+        value.duplicate(block)
+        #expect(value.steps.count == 2 && Set(value.steps.flatMap(\.children).map(\.key)).count == 8)
+        value.steps[0].children.map(\.key).forEach { value.remove($0) }
+        #expect(value.steps.count == 1)
 
         var rounds = repeated("", [])
         rounds.changeRounds(by: 1)
@@ -501,5 +518,26 @@ struct CardioDraftTests {
         ] {
             #expect(lines.contains(line), "\(line) in \(lines)")
         }
+    }
+
+    @Test func oneTypedValueIsLowAndHigh() throws {
+        func targets(_ low: String, _ high: String, _ metric: TargetMetric = .hrZone) -> [DraftTarget] {
+            [DraftStep(targets: [DraftTarget(metric: .known(metric), low: low, high: high)])].forSaving[0].targets
+        }
+        #expect(targets("", "").isEmpty)
+        #expect(targets("2", "").map { [$0.low, $0.high] } == [["2", "2"]])
+        #expect(targets("", "5:00", .paceSPerKm).map { [$0.low, $0.high] } == [["5:00", "5:00"]])
+        #expect(targets("1", "2").map { [$0.low, $0.high] } == [["1", "2"]])
+        // Shown as one value, and saved as it was.
+        let loaded = [DraftStep(targets: [
+            DraftTarget(
+                metric: .known(.paceSPerKm), low: "4:50", high: "4:50",
+                loadedLow: LoadedValue(display: "4:50", stored: 290.2), loadedHigh: LoadedValue(display: "4:50", stored: 290.2)),
+            DraftTarget(
+                metric: .known(.paceSPerKm), low: "4:50", high: "4:50",
+                loadedLow: LoadedValue(display: "4:50", stored: 290.2), loadedHigh: LoadedValue(display: "4:50", stored: 290.4)),
+        ])]
+        #expect(loaded.forEditing[0].targets.map(\.high) == ["", "4:50"])
+        #expect(loaded.forEditing.forSaving == loaded)
     }
 }

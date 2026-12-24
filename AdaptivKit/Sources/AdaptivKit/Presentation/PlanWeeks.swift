@@ -179,7 +179,7 @@ public struct PlanWeek: Sendable, Equatable, Identifiable {
         let distanceUnit = UnitFormat.displayDistanceUnit(sport: sport, units.distance)
         func row(_ step: InputStep, id: String, round: String?) -> PlanIntervalRow {
             let targets = PlanTarget.parse(step.targets)
-                .map { CardioPlan.targetSummary($0, paceUnit: units.pace) }
+                .map { CardioPlan.targetSummary($0, paceUnit: units.pace.forSport(sport)) }
             return PlanIntervalRow(
                 id: id, name: CardioPlan.stepTypeLabel(step.stepType.rawValue),
                 movement: step.exerciseId.map { library[$0]?.name ?? "Unknown exercise" }, round: round,

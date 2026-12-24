@@ -46,7 +46,7 @@ struct SettingsFormView: View {
             options: DistanceUnit.allCases, label: SettingsText.distanceUnit)
         picker(
             "Pace unit", \.paceUnit, .paceUnit, identifier: AccessibilityID.settingsPaceUnit,
-            options: PaceUnit.allCases, label: SettingsText.paceUnit)
+            options: PaceUnit.profileUnits, label: SettingsText.paceUnit)
         text(
             "Max heart rate (bpm)", \.maxHr, .maxHr, identifier: AccessibilityID.settingsMaxHr,
             keyboard: .numberPad, help: SettingsText.maxHrHelp)

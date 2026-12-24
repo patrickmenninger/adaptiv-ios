@@ -1,5 +1,6 @@
 import AdaptivKit
 import SwiftUI
+import UIKit
 
 /// The four tabs under the floating bar: Home, Calendar, Workouts, Settings.
 struct MainTabView: View {
@@ -15,6 +16,8 @@ struct MainTabView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// The floating bar with the workout in progress above it.
     @State private var barHeight: CGFloat = 70
+    /// The bar makes room for the keyboard, so that a search field stands right above it.
+    @State private var isTyping = false
 
     var body: some View {
         tabs
@@ -40,6 +43,12 @@ struct MainTabView: View {
                 Usage.count(.home)
                 await sendUsage()
             }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                isTyping = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                isTyping = false
+            }
             #if DEBUG
             .task { UITestMode.start(navigator) }
             #endif
@@ -62,7 +71,7 @@ struct MainTabView: View {
                 stack($navigator.calendarPath) { CalendarScreen() }
             }
             Tab(value: AppTab.workouts) {
-                stack($navigator.workoutsPath) { TemplateListScreen() }
+                stack($navigator.workoutsPath) { WorkoutsScreen() }
             }
             Tab(value: AppTab.settings) {
                 stack($navigator.settingsPath) { MoreView() }
@@ -76,15 +85,15 @@ struct MainTabView: View {
     ) -> some View {
         NavigationStack(path: path) {
             content()
-                .roomForNavBar(barHeight)
+                .roomForNavBar(isTyping ? 0 : barHeight)
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
-                        .roomForNavBar(route.hidesNavBar ? 0 : barHeight)
+                        .roomForNavBar(route.hidesNavBar || isTyping ? 0 : barHeight)
                 }
         }
         .toolbar(.hidden, for: .tabBar)
         .overlay(alignment: .bottom) {
-            if path.wrappedValue.last?.hidesNavBar != true {
+            if path.wrappedValue.last?.hidesNavBar != true, !isTyping {
                 FloatingNavBar()
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
             }

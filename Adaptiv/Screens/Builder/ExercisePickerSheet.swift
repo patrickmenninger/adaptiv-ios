@@ -1,14 +1,16 @@
 import AdaptivKit
 import SwiftUI
 
-/// Exercises from the library and the exercise database: search, category filter, quantities.
+/// Exercises from the library and the exercise database, over the whole screen.
 ///
 /// The search, the filter and what is ticked start empty on every opening.
 struct ExercisePickerSheet: View {
     let library: [PickerExercise]
     let catalog: RemoteViewModel<CatalogViewData>
+    /// What was lifted last, when that is known.
+    var last: ExercisesViewData?
     let loadCatalog: @MainActor () async -> Void
-    /// Library rows in the order they were picked, quantities expanded.
+    /// Library rows in the order they were picked.
     let add: @MainActor ([PickerExercise]) -> Void
     /// One exercise, chosen by tapping it.
     var isSingle = false
@@ -24,119 +26,79 @@ struct ExercisePickerSheet: View {
     @State var isAdding = false
     @State var error: String?
 
+    private static let filters: [(value: ExerciseCategory?, title: String)] = {
+        var filters: [(value: ExerciseCategory?, title: String)] = [(value: nil, title: "All")]
+        for (category, title) in LibrarySearch.ExerciseFilter.categories {
+            filters.append((value: category, title: title))
+        }
+        return filters
+    }()
+
     static let unreachable = "Could not reach the server. Check your connection and try again."
 
     var body: some View {
         let items = ExercisePickerList.merge(library: library, catalog: catalog.value?.items ?? [])
         let shown = ExercisePickerList.filter(items, query: query, category: category)
-        NavigationStack {
-            VStack(spacing: 0) {
-                VStack(spacing: 8) {
-                    search
-                    categories
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
-                ScrollView {
-                    LazyVStack(spacing: 6) {
-                        catalogState
-                        if shown.items.isEmpty && !catalog.state.isLoading && !items.isEmpty {
-                            message("No exercises match.")
-                        }
-                        if items.isEmpty && catalog.value != nil {
-                            message("No exercises yet.")
-                        }
-                        ForEach(shown.items) { item in
-                            row(item)
-                        }
-                        if shown.total > shown.items.count {
-                            message("Showing \(shown.items.count) of \(shown.total). Refine your search.")
-                        }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 14) {
+                CircleButton(icon: .close, label: "Close", identifier: AccessibilityID.pickerClose) { dismiss() }
+                    .disabled(isAdding)
+                Text(title).font(.dm(24, .bold)).foregroundStyle(Theme.foreground).accessibilityAddTraits(.isHeader)
+            }
+            FilterPills(options: Self.filters, selection: $category)
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    if shown.items.isEmpty && !catalog.state.isLoading { nothing(items) }
+                    ForEach(shown.items) { row($0) }
+                    if shown.total > shown.items.count {
+                        message("Showing \(shown.items.count) of \(shown.total). Search to see the others.")
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
+                    catalogState
                 }
-                .scrollDismissesKeyboard(.immediately)
+                .padding(.bottom, 24)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                addBar(items)
-            }
-            .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
-                        .disabled(isAdding)
-                        .accessibilityIdentifier(AccessibilityID.pickerClose)
-                }
-            }
+            .scrollDismissesKeyboard(.immediately)
         }
+        .padding(.horizontal, 22)
+        .padding(.top, 8)
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottom(items) }
+        .screenBackground()
         .tint(Theme.structureText)
-        .interactiveDismissDisabled(isAdding)
         .task { await loadCatalog() }
     }
 
-    private var search: some View {
-        HStack(spacing: 0) {
-            TextField("Search exercises", text: $query)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-                .accessibilityLabel("Search exercises")
-                .accessibilityIdentifier(AccessibilityID.pickerSearch)
-            if !query.isEmpty {
-                Button {
-                    query = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(Theme.muted)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear search")
+    @ViewBuilder private func nothing(_ items: [PickerItem]) -> some View {
+        let elsewhere = ExercisePickerList.filter(items, query: query, category: nil).total
+        VStack(spacing: 4) {
+            Text(query.isEmpty ? "No exercises here yet" : "Nothing found")
+                .font(.dm(18, .semibold))
+                .foregroundStyle(Theme.foreground)
+            if category != nil, elsewhere > 0 {
+                link("\(elsewhere) \(elsewhere == 1 ? "match" : "matches") in All") { category = nil }
+            } else if !query.isEmpty {
+                link("Clear search") { query = "" }
             }
         }
-        .padding(.leading, 12)
-        .frame(minHeight: 44)
-        .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .frame(maxWidth: .infinity)
+        .padding(.top, 80)
     }
 
-    private var categories: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(ExercisePickerList.categories, id: \.category) { entry in
-                    let isOn = category == entry.category
-                    Button {
-                        category = isOn ? nil : entry.category
-                    } label: {
-                        Text(entry.label)
-                            .font(.app(.subheadline))
-                            .foregroundStyle(isOn ? Theme.onPrimary : Theme.muted)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 44)
-                            .background(isOn ? Theme.primary : Theme.cell, in: Capsule())
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
-            }
-        }
-        .scrollIndicators(.hidden)
+    private func link(_ text: String, action: @escaping () -> Void) -> some View {
+        Button(text, action: action)
+            .font(.dm(16, .semibold))
+            .foregroundStyle(Theme.structureText)
+            .frame(minHeight: 44)
+            .buttonStyle(.plain)
     }
 
     @ViewBuilder private var catalogState: some View {
         if let failure = catalog.state.error, catalog.value == nil {
             VStack(alignment: .leading, spacing: 4) {
                 NoticeView(tone: .error, text: "Could not load the exercise database. \(failure.message)")
-                Button("Retry") {
-                    Task { await loadCatalog() }
-                }
-                .font(.app(.subheadline, .medium))
-                .frame(minHeight: 44)
-                .accessibilityIdentifier(AccessibilityID.pickerRetry)
+                link("Retry") { Task { await loadCatalog() } }
+                    .accessibilityIdentifier(AccessibilityID.pickerRetry)
             }
+            .padding(.top, 12)
         } else if catalog.value == nil {
             message("Loading the exercise database…")
         }
@@ -144,107 +106,72 @@ struct ExercisePickerSheet: View {
 
     private func message(_ text: String) -> some View {
         Text(text)
-            .font(.app(.subheadline))
+            .font(.dm(14))
             .foregroundStyle(Theme.muted)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
+            .padding(.vertical, 16)
     }
 
     private func row(_ item: PickerItem) -> some View {
-        let quantity = selection.quantity(of: item.id)
+        let isOn = selection.quantity(of: item.id) > 0
         let isExcluded = item.source == .library && item.itemId == excluded
-        return HStack(spacing: 4) {
-            Button {
-                if isSingle {
-                    commit([item])
-                } else {
-                    selection.toggle(item.id)
-                }
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name)
-                        .font(.app(.body, .medium))
-                        .foregroundStyle(Theme.foreground)
-                    Text(item.detail)
-                        .font(.app(.caption))
-                        .foregroundStyle(Theme.muted)
+        return Button {
+            if isSingle { commit([item]) } else { selection.toggle(item.id) }
+        } label: {
+            LibraryRow(title: item.name, detail: isExcluded ? "Being replaced" : item.words) {
+                HStack(spacing: 14) {
                     if item.source == .library {
-                        Text(isExcluded ? "Being replaced" : "In your library")
-                            .font(.app(.caption2))
-                            .foregroundStyle(Theme.structureText)
+                        LastTime(set: last?.exercises.first { $0.id == item.itemId }?.last, unit: last?.unit)
                     }
+                    if !isSingle { mark(isOn) }
                 }
-                .multilineTextAlignment(.leading)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay {
-                    if quantity > 0 {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Theme.structureText, lineWidth: 2)
-                    }
-                }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .disabled(isAdding || isExcluded)
-            .opacity(isExcluded ? 0.5 : 1)
-            .accessibilityAddTraits(quantity > 0 ? .isSelected : [])
-            .accessibilityIdentifier(AccessibilityID.pickerRow(item.name))
-            if quantity > 0 {
-                stepper("minus", label: "Fewer \(item.name)") { selection.setQuantity(item.id, quantity - 1) }
-                Text("\(quantity)")
-                    .font(.app(.subheadline).monospacedDigit())
-                    .accessibilityLabel("Quantity \(quantity)")
-                stepper("plus", label: "More \(item.name)") { selection.setQuantity(item.id, quantity + 1) }
-            }
-        }
-    }
-
-    private func stepper(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(isAdding)
-        .accessibilityLabel(label)
+        .disabled(isAdding || isExcluded)
+        .opacity(isExcluded ? 0.5 : 1)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier(AccessibilityID.pickerRow(item.name))
     }
 
-    private func addBar(_ items: [PickerItem]) -> some View {
-        VStack(spacing: 6) {
+    private func mark(_ isOn: Bool) -> some View {
+        ZStack {
+            if isOn {
+                Circle().fill(Theme.primary)
+                Icon.check.view(15).foregroundStyle(Theme.onPrimary)
+            } else {
+                Circle().strokeBorder(Theme.muted2, lineWidth: 1.8)
+            }
+        }
+        .frame(width: 24, height: 24)
+        .accessibilityHidden(true)
+    }
+
+    private func bottom(_ items: [PickerItem]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             if let error {
                 Text(error)
-                    .font(.app(.subheadline))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.pickerError)
             }
-            if !isSingle {
-                addButton(items)
+            HStack(spacing: 10) {
+                SearchField(prompt: "Search exercises", text: $query, identifier: AccessibilityID.pickerSearch)
+                if selection.total > 0 {
+                    Button {
+                        commit(selection.expanded(items))
+                    } label: {
+                        Text(isAdding ? "Adding…" : "Add \(selection.total)").font(.dm(17, .bold)).padding(.vertical, 5)
+                    }
+                    .buttonStyle(.pill())
+                    .disabled(isAdding)
+                    .accessibilityIdentifier(AccessibilityID.pickerAdd)
+                }
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 24)
         .padding(.vertical, 8)
-        .background(Theme.sheet)
-    }
-
-    private func addButton(_ items: [PickerItem]) -> some View {
-        Button {
-            commit(selection.expanded(items))
-        } label: {
-            Text(isAdding ? "Adding…" : "Add (\(selection.total))")
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(selection.total == 0 || isAdding)
-        .opacity(selection.total == 0 || isAdding ? 0.5 : 1)
-        .accessibilityIdentifier(AccessibilityID.pickerAdd)
+        .background(alignment: .bottom) { BottomFade() }
     }
 
     /// Catalog picks become library rows first. Adding twice is safe, so after a failure the button

@@ -10,8 +10,7 @@ enum AppRoute: Hashable {
     case exercise(UUID)
     case goal(UUID)
     case template(UUID)
-    /// The types of a new general workout, and the builder for one of them.
-    case newTemplate
+    /// The builder of a new general workout.
     case newTemplateType(PlanType)
     /// The builder of a new general workout, filled in from a finished one.
     case newTemplateFrom(TemplateSeed)

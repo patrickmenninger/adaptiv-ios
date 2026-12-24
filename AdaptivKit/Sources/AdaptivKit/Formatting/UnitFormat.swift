@@ -9,7 +9,27 @@ public enum DistanceUnit: String, Sendable, Codable, CaseIterable {
 }
 
 /// Pace per km or per mile.
-public typealias PaceUnit = DistanceUnit
+public enum PaceUnit: String, Codable, Hashable, Sendable {
+    case km, mi
+    /// Swims, whatever the profile says. Never sent or stored.
+    case m100 = "100 m"
+
+    /// The profile's choices.
+    public static let profileUnits: [PaceUnit] = [.km, .mi]
+
+    /// What a sport's pace is shown and typed in.
+    public func forSport(_ sport: String?) -> PaceUnit {
+        sport == Sport.swim.rawValue ? .m100 : self
+    }
+
+    public var metres: Double {
+        switch self {
+        case .km: 1000
+        case .mi: UnitFormat.metresPerMile
+        case .m100: 100
+        }
+    }
+}
 
 /// A length input unit: the profile distance unit, or metres (swim distances stay in metres).
 public enum LengthUnit: String, Sendable, Codable, CaseIterable {
@@ -117,7 +137,7 @@ public enum UnitFormat {
 
     /// Seconds per km as whole seconds per `unit`.
     private static func pace(_ secondsPerKm: Double, in unit: PaceUnit) -> Double {
-        JSNumber.round(unit == .mi ? (secondsPerKm * metresPerMile) / 1000 : secondsPerKm)
+        JSNumber.round(unit == .km ? secondsPerKm : (secondsPerKm * unit.metres) / 1000)
     }
 
     /// "4:40 /km" or "7:30 /mi".
@@ -135,6 +155,6 @@ public enum UnitFormat {
     public static func parsePace(_ text: String, _ unit: PaceUnit) -> ParsedDuration {
         let parsed = DurationText.parse(text)
         guard case .seconds(let p) = parsed else { return parsed }
-        return .seconds(JSNumber.round(unit == .mi ? (p * 1000) / metresPerMile : p, places: 1))
+        return .seconds(JSNumber.round(unit == .km ? p : (p * 1000) / unit.metres, places: 1))
     }
 }

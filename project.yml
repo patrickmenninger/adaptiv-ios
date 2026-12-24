@@ -43,6 +43,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        # So that StatusBar can make the clock white on the blue sky.
+        UIViewControllerBasedStatusBarAppearance: false
         UIRequiresFullScreen: true
         # The workout's activity on the Lock Screen and in the Dynamic Island (WorkoutCoordinator).
         NSSupportsLiveActivities: true

@@ -136,8 +136,6 @@ enum AccessibilityID {
     /// `id` is the workout's id in lower case.
     static func todayRow(_ id: String) -> String { "home.today.\(id)" }
 
-    static let exercisesArchived = "exercises.archived"
-    static let exercisesAdd = "exercises.add"
     static let exerciseEdit = "exercise.edit"
     static let exerciseArchive = "exercise.archive"
     static let exerciseError = "exercise.error"
@@ -214,6 +212,7 @@ enum AccessibilityID {
     static let builderInstructions = "builder.instructions"
     static let builderReason = "builder.reason"
     static let builderDays = "builder.days"
+    static let builderTime = "builder.time"
     static let builderSingleDay = "builder.singleDay"
     static let builderAddExercise = "builder.addExercise"
     static let builderSave = "builder.save"
@@ -258,8 +257,8 @@ enum AccessibilityID {
     /// `id` is the planned workout's id in lower case.
     static func startReplace(_ id: String) -> String { "builder.replace.\(id)" }
 
-    static let templateNew = "templates.new"
-    static let templateShowArchived = "templates.showArchived"
+    static let libraryAdd = "library.add"
+    static let librarySearch = "library.search"
     /// `id` is the general workout's id in lower case.
     static func templateRow(_ id: String) -> String { "templates.row.\(id)" }
     static let templateMenu = "template.menu"

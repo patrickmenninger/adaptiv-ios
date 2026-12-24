@@ -18,7 +18,7 @@ struct CardioStepEditorView: View {
 
     // Not private: a private property would make the memberwise initializer private.
     @Environment(SessionModel.self) var session
-    @State var cards = StepCards()
+    @State var adding: AddStepPlace?
     @State var movement: MovementTarget?
     @State var catalog = RemoteViewModel<CatalogViewData>()
     @State var isAsking = false
@@ -39,14 +39,19 @@ struct CardioStepEditorView: View {
             .font(.app(.caption))
             .foregroundStyle(Theme.muted2)
             if let units = model.log?.cardio?.units {
-                CardioStepsEditor(
-                    draft: $editing.draft, cards: $cards, units: units, showsEmptyRepeatError: true,
-                    movementName: { model.exerciseName($0) },
-                    chooseMovement: { key, label in
-                        Keyboard.hide()
-                        movement = MovementTarget(id: key, label: label)
-                    },
-                    locked: editing.locked)
+                StepList(
+                    draft: $editing.draft,
+                    context: StepContext(
+                        units: units, sport: editing.draft.sport, movementName: { model.exerciseName($0) },
+                        chooseMovement: { movement = MovementTarget(id: $0, label: $1) },
+                        addToRepeat: { adding = .inRepeat($0) }, locked: editing.locked,
+                        showsEmptyRepeatError: true))
+                Button("Add a step") {
+                    Keyboard.hide()
+                    adding = .end
+                }
+                .buttonStyle(.pill(.quiet))
+                .accessibilityIdentifier(AccessibilityID.builderAddStep)
             }
             ForEach(errors, id: \.self) { error in
                 Text(error)
@@ -58,7 +63,8 @@ struct CardioStepEditorView: View {
                 reasonForm
             }
         }
-        .sheet(item: $movement) { target in
+        .addStepPopup(draft: $editing.draft, place: $adding)
+        .fullScreenCover(item: $movement) { target in
             picker(target)
         }
     }
@@ -86,7 +92,7 @@ struct CardioStepEditorView: View {
         guard let cardio = model.log?.cardio else { return [] }
         var lines: [String] = []
         do throws(StepProblems) {
-            _ = try SessionSteps.rows(editing.draft.steps, sport: cardio.sport, units: cardio.units)
+            _ = try SessionSteps.rows(editing.draft.steps.forSaving, sport: cardio.sport, units: cardio.units)
         } catch {
             lines = error.lines
         }
@@ -140,7 +146,7 @@ struct CardioStepEditorView: View {
         applyError = nil
         guard errors.isEmpty else { return }
         let planned = Set(model.log?.cardio?.rows.map(\.id) ?? [])
-        if SessionSteps.needsReason(before: editing.before, after: editing.draft.steps, planned: planned) {
+        if SessionSteps.needsReason(before: editing.before, after: editing.draft.steps.forSaving, planned: planned) {
             isAsking = true
         } else {
             apply(reason: nil)
@@ -149,7 +155,7 @@ struct CardioStepEditorView: View {
 
     private func apply(reason: String?) {
         Keyboard.hide()
-        if let problem = model.applyStepEdit(before: editing.before, after: editing.draft.steps, reason: reason) {
+        if let problem = model.applyStepEdit(before: editing.before, after: editing.draft.steps.forSaving, reason: reason) {
             applyError = problem
             isAsking = false
         } else {
@@ -168,6 +174,6 @@ struct CardioStepEditorView: View {
                     editing.draft.update(step)
                 }
             },
-            isSingle: true, title: "Exercise for \(target.label)")
+            isSingle: true, title: "Choose exercise")
     }
 }

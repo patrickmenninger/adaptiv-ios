@@ -43,7 +43,7 @@ extension CardioDraft {
                 rowId: step.id, stepType: step.stepType, repeatCount: step.repeatCount.map(String.init) ?? "",
                 duration: step.durationS.map { DurationText.format(seconds: Double($0)) } ?? "",
                 distance: distance ?? "", notes: step.notes ?? "", exerciseId: step.exerciseId,
-                targets: Self.targets(step.targets, pace: units.pace), children: step.children.map(draft),
+                targets: Self.targets(step.targets, pace: units.pace.forSport(sport.rawValue)), children: step.children.map(draft),
                 loadedDistance: step.distanceM.flatMap { metres in
                     distance.map { LoadedValue(display: $0, stored: metres) }
                 })

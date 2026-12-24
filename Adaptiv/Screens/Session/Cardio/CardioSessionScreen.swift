@@ -377,7 +377,7 @@ struct CardioSessionScreen: View {
             before: before,
             draft: CardioDraft(
                 details: PlanDetails(title: LoggerText.title(log.info), date: .epoch),
-                sport: SessionSteps.sport(cardio.sport), steps: before),
+                sport: SessionSteps.sport(cardio.sport), steps: before.forEditing),
             intervals: intervals, currentIndex: currentIndex,
             locked: currentIndex.map {
                 SessionSteps.lockedKeys(before, intervals: intervals, currentIndex: $0)

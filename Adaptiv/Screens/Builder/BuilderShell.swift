@@ -5,7 +5,7 @@ import UIKit
 /// What every builder does around its content: loading, the fields around it, the question before
 /// unsaved changes are lost, and saving: on one or several days, as an edit, as a general workout, or
 /// by starting it.
-struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
+struct BuilderShell<Draft: BuilderDraft, Stats: View, Content: View>: View {
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
     @Environment(AppNavigator.self) private var navigator
@@ -14,57 +14,91 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
     @Environment(StartFlow.self) private var startFlow: StartFlow?
     @Environment(\.dismiss) private var dismiss
     @Bindable private var model: BuilderModel<Draft>
-    private let title: String
-    private let sport: Binding<Sport>?
+    private let type: PlanType
+    private let isEmpty: Bool
+    private let addTitle: String
+    private let addIdentifier: String
+    private let startAdding: () -> Void
     private let blocked: () -> PlanSaveModel.Failure?
     private let refused: () -> Void
+    private let stats: Stats
     private let content: Content
 
     @State private var saver = PlanSaveModel()
     /// Saved and on its way out: nothing is left to ask about.
     @State private var isSaved = false
     @State private var isAskingToReload = false
+    @State private var isTyping = false
+    @State private var titleSelection: TextSelection?
+    @FocusState private var isNaming: Bool
+
+    private static var top: String { "builder.top" }
 
     /// - Parameters:
-    ///   - sport: Only for cardio workouts.
+    ///   - isEmpty: Nothing is in it yet, so there is nothing to save.
+    ///   - add: The words of the button at the bottom.
     ///   - blocked: Why a save is not even tried, apart from the server's rules.
     ///   - refused: A save was refused, here or by the server.
     init(
-        model: BuilderModel<Draft>, title: String, sport: Binding<Sport>? = nil,
-        blocked: @escaping () -> PlanSaveModel.Failure? = { nil }, refused: @escaping () -> Void = {},
-        @ViewBuilder content: () -> Content
+        model: BuilderModel<Draft>, type: PlanType, isEmpty: Bool, add: String, addIdentifier: String,
+        startAdding: @escaping () -> Void, blocked: @escaping () -> PlanSaveModel.Failure? = { nil },
+        refused: @escaping () -> Void = {}, @ViewBuilder stats: () -> Stats, @ViewBuilder content: () -> Content
     ) {
         self.model = model
-        self.title = title
-        self.sport = sport
+        self.type = type
+        self.isEmpty = isEmpty
+        addTitle = add
+        self.addIdentifier = addIdentifier
+        self.startAdding = startAdding
         self.blocked = blocked
         self.refused = refused
+        self.stats = stats()
         self.content = content()
     }
 
     var body: some View {
-        ScrollView {
-            // A plain stack, so that every part exists for VoiceOver.
-            VStack(alignment: .leading, spacing: 16) {
-                page
+        ScrollViewReader { proxy in
+            ScrollView {
+                // A plain stack, so that every part exists for VoiceOver.
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTop {
+                        if model.phase == .ready { saveButton }
+                    }
+                    .id(Self.top)
+                    page
+                }
+                .padding(.horizontal, 22)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
-            .padding(16)
+            .scrollDismissesKeyboard(.interactively)
+            // What is wrong is said under the title.
+            .onChange(of: saver.failure != nil) { _, hasFailed in
+                if hasFailed { withAnimation { proxy.scrollTo(Self.top, anchor: .top) } }
+            }
         }
-        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if model.phase == .ready, !isTyping { addButton }
+        }
+        .watchesKeyboard($isTyping)
         .screenBackground()
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .ownTop()
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { Keyboard.hide() }
             }
         }
-        .toolbar(hidesTabBar ? .hidden : .automatic, for: .tabBar)
-        // As in the web app, the start sheet asks nothing before it is left.
-        .leaveGuard(isDirty: model.isDirty && !isSaved && !model.target.isAdhoc, isBusy: saver.isSaving)
+        // The start sheet asks nothing before it is left.
+        .leaveGuard(
+            isDirty: model.isDirty && !isSaved && !model.target.isAdhoc, isBusy: saver.isSaving,
+            title: model.isEditing || model.template != nil ? "Discard your changes?" : "Discard this workout?"
+        )
         .interactiveDismissDisabled(saver.isSaving)
         .task { await load() }
+        .task {
+            if let api = session.dependencies?.api { await model.loadLast(api: api) }
+        }
         .alert("Discard your changes to this workout?", isPresented: $isAskingToReload) {
             Button("Keep editing", role: .cancel) {}
             Button("Discard", role: .destructive) { reload() }
@@ -73,64 +107,129 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
         }
     }
 
-    private var hidesTabBar: Bool {
-        if case .unsupported = model.phase { false } else { true }
-    }
-
     @ViewBuilder private var page: some View {
         switch model.phase {
         case .loading:
-            LoadingCards(count: 4)
+            LoadingCards(count: 4).padding(.top, 20)
         case .failed(let error):
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { reload() } : nil)
+                .padding(.top, 20)
         case .unsupported(let message, let hint):
-            EmptyCard(title: message, hint: hint)
+            EmptyCard(title: message, hint: hint).padding(.top, 20)
         case .ready:
             form
         }
     }
 
     @ViewBuilder private var form: some View {
-        if case .editTemplate = model.target {
-            Text("Changes apply the next time you assign it. Days already planned keep their version.")
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
+        titleRow.padding(.top, 14)
+        if let failure = saver.failure {
+            failureCard(failure).padding(.top, 14)
         }
-        if let planning = model.planning {
-            PlanDetailsFields(
+        if let running = blockingSession {
+            runningNotice(running).padding(.top, 14)
+        }
+        stats.padding(.top, 20).padding(.bottom, 16)
+        if let planning = model.planning, !model.target.isTemplate, !model.target.isAdhoc {
+            PlanDayFields(
                 details: $model.draft.details, days: $model.days, dayError: $model.dayError,
                 allowsSeveralDays: !model.isEditing, today: planning.today, weekStart: planning.weekStart,
-                goals: model.goals, titleError: saver.failure == nil ? nil : model.problems.title,
-                instructionsError: saver.failure == nil ? nil : model.problems.instructions, sport: sport,
-                scope: scope)
+                goals: model.goals)
         }
         content
-        if model.isEditing {
-            BuilderField(label: "Reason for change (your coach sees this)") {
-                TextField("", text: $model.reason.limited(to: PlanDetails.reasonLimit))
-                    .builderInput()
-                    .accessibilityLabel("Reason for change")
-                    .accessibilityIdentifier(AccessibilityID.builderReason)
-            }
-        }
+        if model.target.isAdhoc, isEmpty { emptyButton }
+        note
+        if model.isEditing { reason }
         if case .adhoc(let replaceable) = model.target, !replaceable.isEmpty {
             todaysPlan(replaceable)
         }
-        if let failure = saver.failure {
-            failureCard(failure)
-        }
-        if let running = blockingSession {
-            runningNotice(running)
-        }
-        saveButton
-        if model.target.isAdhoc {
-            emptyButton
+    }
+
+    private var titleRow: some View {
+        HStack(spacing: 14) {
+            WorkoutStyle.icon(type.rawValue).view(36).foregroundStyle(WorkoutStyle.color(type.rawValue))
+            VStack(alignment: .leading, spacing: 1) {
+                TextField(
+                    text: $model.draft.details.title.limited(to: PlanDetails.titleLimit), selection: $titleSelection,
+                    axis: .vertical
+                ) {
+                    Text("Name your workout").foregroundStyle(Theme.muted2)
+                }
+                .font(.dm(28, .bold))
+                .foregroundStyle(Theme.foreground)
+                .lineLimit(1...3)
+                .focused($isNaming)
+                .submitLabel(.done)
+                // Return ends the typing; a name has one line.
+                .onChange(of: model.draft.details.title) { _, title in
+                    guard title.contains(where: \.isNewline) else { return }
+                    model.draft.details.title = title.filter { !$0.isNewline }
+                    isNaming = false
+                }
+                .onChange(of: isNaming) {
+                    let title = model.draft.details.title
+                    if isNaming, model.isDefaultTitle, !title.isEmpty {
+                        titleSelection = TextSelection(range: title.startIndex..<title.endIndex)
+                    }
+                }
+                .accessibilityLabel("Workout name")
+                .accessibilityIdentifier(AccessibilityID.builderTitle)
+                Text(hint).font(.dm(15, .medium)).foregroundStyle(Theme.muted)
+            }
         }
     }
 
-    private var scope: PlanDetailsFields.Scope {
-        if model.target.isAdhoc { return .titleOnly }
-        return model.target.isTemplate ? .template : .dated
+    private var hint: String {
+        switch model.target {
+        case .create, .createTemplate: "New \(type == .strength ? "lifting" : "cardio") workout"
+        case .edit: "Changes this day only"
+        case .editTemplate: "Days already planned keep their version"
+        case .adhoc: "Starts right away"
+        }
+    }
+
+    private var note: some View {
+        TextField(
+            text: $model.draft.details.instructions.limited(to: PlanDetails.instructionsLimit), axis: .vertical
+        ) {
+            Text("Notes for the whole workout").foregroundStyle(Theme.muted2)
+        }
+        .font(.dm(16))
+        .lineLimit(1...12)
+        .padding(.vertical, 14)
+        .overlay(alignment: .top) { Hairline() }
+        .accessibilityLabel("Notes for the whole workout")
+        .accessibilityIdentifier(AccessibilityID.builderInstructions)
+    }
+
+    private var reason: some View {
+        TextField(text: $model.reason.limited(to: PlanDetails.reasonLimit), axis: .vertical) {
+            Text("Reason for the change, for your coach").foregroundStyle(Theme.muted2)
+        }
+        .font(.dm(16))
+        .lineLimit(1...4)
+        .padding(.vertical, 14)
+        .overlay(alignment: .top) { Hairline() }
+        .accessibilityLabel("Reason for the change, for your coach")
+        .accessibilityIdentifier(AccessibilityID.builderReason)
+    }
+
+    private var addButton: some View {
+        Button {
+            Keyboard.hide()
+            startAdding()
+        } label: {
+            HStack(spacing: 10) {
+                Icon.plus.view(22)
+                Text(addTitle)
+            }
+        }
+        .buttonStyle(.pill(.large))
+        .shadow(color: .black.opacity(0.14), radius: 12, y: 8)
+        .accessibilityIdentifier(addIdentifier)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 8)
+        .background(alignment: .bottom) { BottomFade() }
     }
 
     /// Nothing can be started while a workout is running.
@@ -141,7 +240,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
     private func todaysPlan(_ replaceable: [StartRules.Replaceable]) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Today's plan")
-                .font(.app(.subheadline, .medium))
+                .font(.dm(18, .bold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             choice("Add as an extra workout", isOn: model.replaces == nil, id: AccessibilityID.startAsExtra) {
@@ -194,21 +293,14 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
     }
 
     private var emptyButton: some View {
-        let isOff = saver.isSaving || isSaved || blockingSession != nil
-        return Button {
-            save(isEmpty: true)
-        } label: {
-            Text("Start with nothing")
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.foreground)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(isOff)
-        .opacity(isOff ? 0.5 : 1)
-        .accessibilityIdentifier(AccessibilityID.startEmpty)
+        Button("Start with nothing") { save(isEmpty: true) }
+            .font(.dm(15, .semibold))
+            .foregroundStyle(Theme.structureText)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .buttonStyle(.plain)
+            .disabled(saver.isSaving || isSaved || blockingSession != nil)
+            .padding(.bottom, 12)
+            .accessibilityIdentifier(AccessibilityID.startEmpty)
     }
 
     private func failureCard(_ failure: PlanSaveModel.Failure) -> some View {
@@ -233,32 +325,22 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
 
     private var saveLabel: String {
         if saver.isSaving { return "Saving…" }
-        if model.target.isAdhoc { return "Start workout" }
-        if model.target.isTemplate { return "Save workout" }
-        if model.isEditing { return "Save changes" }
-        if let days = model.days, days.count > 1 { return "Create on \(days.count) days" }
-        return "Create workout"
+        if model.target.isAdhoc { return "Start" }
+        if let days = model.days, days.count > 1 { return "Save on \(days.count) days" }
+        return "Save"
     }
 
     private var saveButton: some View {
-        // As in the web app: an edit that changes nothing, or no day at all, cannot be saved.
+        // An edit that changes nothing, or a new one without a name, a content or a day, cannot be saved.
+        let isNameless = model.draft.details.title.allSatisfy(\.isWhitespace)
         let isOff =
-            saver.isSaving || isSaved || (model.isEditing && !model.isDirty) || model.days?.isEmpty == true
+            saver.isSaving || isSaved || isNameless || isEmpty
+            || ((model.isEditing || model.template != nil) && !model.isDirty) || model.days?.isEmpty == true
             || blockingSession != nil
-        return Button {
-            save(isEmpty: false)
-        } label: {
-            Text(saveLabel)
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(isOff)
-        .opacity(isOff ? 0.5 : 1)
-        .accessibilityIdentifier(AccessibilityID.builderSave)
+        return Button(saveLabel) { save(isEmpty: false) }
+            .buttonStyle(.pill())
+            .disabled(isOff)
+            .accessibilityIdentifier(AccessibilityID.builderSave)
     }
 
     // MARK: - Loading and saving
@@ -288,7 +370,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
             refuse(failure)
             return
         }
-        let draft = isEmpty ? model.draft.emptied : model.draft
+        let draft = isEmpty ? model.draft.emptied : model.draft.forSaving
         do throws(PlanProblems) {
             if model.target.isTemplate {
                 let workout = try draft.template(units: units, names: model.names)
@@ -343,7 +425,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
         } else if let id = await saver.createTemplate(workout, api: api, changes: changes) {
             isSaved = true
             changes.changed()
-            navigator.close(model.seed.map { AppRoute.newTemplateFrom($0) } ?? .newTemplate)
+            navigator.close(model.seed.map { AppRoute.newTemplateFrom($0) } ?? .newTemplateType(type))
             navigator.open(.template(id))
         }
         announceFailure()

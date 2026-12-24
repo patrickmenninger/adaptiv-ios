@@ -696,10 +696,12 @@ struct LockedMoveTests {
 
     @Test func leavingARepeat() {
         let list = draft([step(1), step(2, .repeat, [step(3), step(4)]), step(5)])
-        #expect(list.canMoveOut(u(3)))
-        #expect(!list.canMoveOut(u(3), locked: [u(1)]))
-        #expect(list.canMoveOut(u(4), locked: [u(1)]))
-        #expect(!list.canMoveOut(u(4), locked: [u(5)]))
-        #expect(!list.canMoveOut(u(3), locked: [u(3)]))
+        #expect(list.canShift(u(3), by: -1))
+        #expect(!list.canShift(u(3), by: -1, locked: [u(1)]))
+        #expect(list.canShift(u(4), by: 1, locked: [u(1)]))
+        #expect(!list.canShift(u(4), by: 1, locked: [u(5)]))
+        #expect(!list.canShift(u(3), by: -1, locked: [u(3)]))
+        #expect(!list.canShift(u(4), by: -1, locked: [u(3)]))
+        #expect(list.canShift(u(1), by: 1) && !list.canShift(u(1), by: -1))
     }
 }

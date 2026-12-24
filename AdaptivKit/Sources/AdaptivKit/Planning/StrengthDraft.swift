@@ -73,6 +73,14 @@ public struct DraftExercise: Sendable, Equatable, Identifiable {
         sets.removeAll { $0.key == key }
     }
 
+    /// Some set aims at "8 to 10" and not at one number.
+    public var hasRepRange: Bool { sets.contains { !jsTrim($0.targetRepsMax).isEmpty } }
+
+    /// Back to one number of reps.
+    public mutating func clearRepRange() {
+        for index in sets.indices { sets[index].targetRepsMax = "" }
+    }
+
     /// The rest the card shows and the session would use: typed, else the library's, else 90 s.
     public func effectiveRestS(libraryDefault: Int?) -> Int {
         if jsTrim(restS).isEmpty { return libraryDefault ?? RestTime.defaultS }

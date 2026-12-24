@@ -31,6 +31,11 @@ public struct PickerItem: Sendable, Equatable, Identifiable {
         self.primaryMuscles = primaryMuscles
     }
 
+    /// "Chest, barbell".
+    public var words: String {
+        ExerciseText.detail(muscles: primaryMuscles.map { .known($0) }, equipment: equipment)
+    }
+
     /// "barbell · Chest, Triceps", or "No details".
     public var detail: String {
         let muscles = primaryMuscles.map(MuscleSummary.label).joined(separator: ", ")

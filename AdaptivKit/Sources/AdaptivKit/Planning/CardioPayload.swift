@@ -86,7 +86,7 @@ extension CardioDraft {
     func number(_ text: String, loaded: LoadedValue?, isPace: Bool, units: Units) -> PlanNumber {
         guard isPace else { return .parse(text) }
         if let loaded, loaded.display == jsTrim(text) { return .number(loaded.stored) }
-        return PlanNumber(UnitFormat.parsePace(text, units.pace))
+        return PlanNumber(UnitFormat.parsePace(text, units.pace.forSport(sport.rawValue)))
     }
 
     /// The workout to send, or what to fix: the server's rules (`domain/plan/schema.ts`) in the words

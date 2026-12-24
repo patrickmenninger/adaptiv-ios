@@ -153,35 +153,6 @@ private func day(_: Instant) -> String { "2026-12-07" }
                 ])
     }
 
-    @Test func sectionsKeepUnknownCategories() throws {
-        func item(_ n: Int, _ category: String) -> String {
-            """
-            {"id":"00000000-0000-4000-8000-00000000000\(n)","name":"Move \(n)","category":"\(category)",
-            "equipment":null,"default_rest_s":null,"instructions":null,"archived":false,"fromCatalog":false,
-            "primary_muscles":null,"secondary_muscles":null}
-            """
-        }
-        let json = "{\"exercises\":[\(item(1, "core")),\(item(2, "grip")),\(item(3, "upper_push")),\(item(4, "core"))]}"
-        let view = try decoded(ExercisesViewData.self, from: Data(json.utf8))
-        let sections = ExerciseText.sections(view.exercises)
-        #expect(sections.map(\.title) == ["Upper push", "Core", "grip"])
-        #expect(sections[1].exercises.map(\.name) == ["Move 1", "Move 4"])
-    }
-
-    private func row(
-        kind: String, source: String = "logged", sport: String? = nil, plan: String? = nil, sets: Int = 0,
-        exercises: Int = 0, distance: Double? = nil, duration: Int? = nil
-    ) throws -> HistoryViewData.Row {
-        func text(_ value: String?) -> String { value.map { "\"\($0)\"" } ?? "null" }
-        let json = """
-            {"id":"\(s1.wire)","kind":"\(kind)","status":"completed","source":"\(source)",
-            "started_at":"2026-12-07T10:00:00Z","active_duration_s":null,"plan_title":\(text(plan)),
-            "sport":\(text(sport)),"set_count":\(sets),"exercise_count":\(exercises),"deviation_count":0,
-            "distance_m":\(distance.map { "\($0)" } ?? "null"),"duration_s":\(duration.map { "\($0)" } ?? "null")}
-            """
-        return try decoded(HistoryViewData.Row.self, from: Data(json.utf8))
-    }
-
     @Test func historyRows() throws {
         let run = try row(kind: "cardio", sport: "run", distance: 5000, duration: 1500)
         #expect(HistoryText.title(run) == "Unplanned cardio session")

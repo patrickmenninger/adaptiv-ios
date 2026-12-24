@@ -227,6 +227,11 @@ public enum CardioPlan {
         return labels[type] ?? type
     }
 
+    /// As a step's title: "Warm up".
+    public static func stepTitle(_ type: String) -> String {
+        stepTypeLabel(type).replacingOccurrences(of: "-", with: " ")
+    }
+
     /// "HR Zone 2–3", "Pace 7:30–8:00 /mi", "Power 200–220 W".
     public static func targetLine(_ target: PlanTarget, paceUnit: PaceUnit = .km) -> String {
         let parts = targetParts(target, paceUnit: paceUnit)

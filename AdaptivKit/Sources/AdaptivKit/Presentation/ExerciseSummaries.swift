@@ -1,28 +1,5 @@
 import Foundation
 
-/// A library exercise as a row of the list.
-public struct ExerciseRowSummary: Sendable, Equatable {
-    public let title: String
-    /// Equipment and primary muscles.
-    public let meta: String
-    public let isArchived: Bool
-
-    public init(_ exercise: ExerciseItem) {
-        title = exercise.name
-        let muscles = exercise.primaryMuscles.flatMap {
-            $0.isEmpty ? nil : $0.map(ExerciseText.label).joined(separator: ", ")
-        }
-        meta = [exercise.equipment, muscles ?? "Muscles not set"]
-            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-        isArchived = exercise.archived
-    }
-
-    public var accessibilityLabel: String {
-        ([title, meta.replacingOccurrences(of: " · ", with: ", ")] + (isArchived ? ["Archived"] : []))
-            .joined(separator: ", ")
-    }
-}
-
 /// One session of an exercise's history.
 public struct ExerciseHistoryRowSummary: Sendable, Equatable, Identifiable {
     public let id: UUID

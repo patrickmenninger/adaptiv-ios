@@ -10,9 +10,13 @@ public struct TemplatesViewData: Sendable, Equatable, Decodable {
         /// Display text made by the server, such as "5 exercises".
         public let summary: String
         public let archivedAt: Instant?
+        /// "18 sets" or "4 × 8 min at 235 W", made by the server; nil when it cannot tell.
+        public let detail: String?
+        /// The planned time, else the sum of the steps.
+        public let plannedDurationS: Int?
 
         private enum CodingKeys: String, CodingKey {
-            case id, kind, sport, title, summary
+            case id, kind, sport, title, summary, detail, plannedDurationS
             case archivedAt = "archived_at"
         }
     }

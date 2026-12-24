@@ -45,7 +45,7 @@ extension CardioDraft {
         let amount = [duration, distance].filter { !$0.isEmpty }.joined(separator: " • ")
         let named = movement.map(jsTrim).flatMap { $0.isEmpty ? nil : $0 }
         let target = targets(of: step, units: units).first
-            .map { CardioPlan.targetLine($0, paceUnit: units.pace) }
+            .map { CardioPlan.targetLine($0, paceUnit: units.pace.forSport(sport.rawValue)) }
         return CardioStepSummary(
             title: named ?? type, typeLabel: named == nil ? nil : type, amount: amount, target: target)
     }

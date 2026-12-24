@@ -1,5 +1,24 @@
 import Foundation
 
+/// The heaviest set of the latest session that logged an exercise.
+public struct LastSet: Sendable, Equatable, Decodable {
+    public let reps: Int
+    /// Nil: body weight.
+    public let weightKg: Double?
+    public let date: CalendarDate
+
+    private enum CodingKeys: String, CodingKey {
+        case reps, date
+        case weightKg = "weight_kg"
+    }
+
+    /// "80 kg × 6", or "12 reps" with body weight.
+    public func text(_ unit: WeightUnit) -> String {
+        guard let weightKg else { return "\(reps) \(reps == 1 ? "rep" : "reps")" }
+        return "\(UnitFormat.formatWeight(weightKg, unit)) × \(reps)"
+    }
+}
+
 /// A library exercise as the exercise screens show it (`ExerciseView` in api.md).
 public struct ExerciseItem: Sendable, Equatable, Identifiable, Decodable {
     public let id: UUID
@@ -13,9 +32,11 @@ public struct ExerciseItem: Sendable, Equatable, Identifiable, Decodable {
     /// Nil: unknown.
     public let primaryMuscles: [ServerValue<Muscle>]?
     public let secondaryMuscles: [ServerValue<Muscle>]?
+    /// Only in the list. Nil: never logged, or it could not be read.
+    public let last: LastSet?
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, category, equipment, instructions, archived, fromCatalog
+        case id, name, category, equipment, instructions, archived, fromCatalog, last
         case defaultRestS = "default_rest_s"
         case primaryMuscles = "primary_muscles"
         case secondaryMuscles = "secondary_muscles"
@@ -26,6 +47,8 @@ public struct ExerciseItem: Sendable, Equatable, Identifiable, Decodable {
 ///
 /// Not a `CacheableView` (decision A4-4).
 public struct ExercisesViewData: Sendable, Equatable, Decodable {
+    /// What weights are shown in. Nil when the profile could not be read; then there is no `last` either.
+    public let unit: WeightUnit?
     public let exercises: [ExerciseItem]
 }
 

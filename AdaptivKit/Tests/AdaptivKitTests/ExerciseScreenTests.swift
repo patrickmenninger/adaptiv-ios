@@ -165,15 +165,6 @@ import Testing
 
     // MARK: - Texts
 
-    @Test func rows() throws {
-        let squatRow = ExerciseRowSummary(try exercise("Back Squat"))
-        #expect(squatRow.meta == "barbell · Quadriceps")
-        #expect(squatRow.accessibilityLabel == "Back Squat, barbell, Quadriceps")
-        let fly = ExerciseRowSummary(try exercise("Parity Archived Fly"))
-        #expect(fly.meta == "cable · Muscles not set")
-        #expect(fly.accessibilityLabel == "Parity Archived Fly, cable, Muscles not set, Archived")
-    }
-
     @Test func historyRows() throws {
         let view = try decoded(
             ExerciseDetailViewData.self,

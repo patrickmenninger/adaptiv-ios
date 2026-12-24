@@ -244,7 +244,7 @@ public struct WorkoutDetail: Sendable, Equatable {
             chart: StructureChart.layout(
                 intervals.map(StructureChart.Step.init), plannedTotalS: plannedDurationS.map(Double.init)),
             labels: StructureChart.axisLabels(tree, unit: unit, sport: sport),
-            distanceUnit: unit, paceUnit: units.pace, overlayNote: CardioPlan.overlayNote(sport: sport))
+            distanceUnit: unit, paceUnit: units.pace.forSport(sport), overlayNote: CardioPlan.overlayNote(sport: sport))
     }
 
     /// "10 km" is the value "10" and the unit "km"; a value without a unit stays whole.

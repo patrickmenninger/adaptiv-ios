@@ -8,11 +8,12 @@ struct PageTop<Trailing: View>: View {
     var backIcon = Icon.chevronLeft
     @ViewBuilder var trailing: () -> Trailing
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.leavePage) private var leavePage
 
     var body: some View {
         HStack(spacing: 8) {
             CircleButton(icon: backIcon, label: "Back", identifier: "page.back") {
-                if let back { back() } else { dismiss() }
+                if let leavePage { leavePage.action() } else if let back { back() } else { dismiss() }
             }
             Spacer()
             trailing()
@@ -102,14 +103,8 @@ enum StatusBar {
     static func set(onSky: Bool) {
         guard isOnSky != onSky else { return }
         isOnSky = onSky
-        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-            for window in scene.windows { update(window.rootViewController) }
-        }
-    }
-
-    private static func update(_ controller: UIViewController?) {
-        controller?.setNeedsStatusBarAppearanceUpdate()
-        controller?.children.forEach(update)
+        // SwiftUI's own controllers decide the style otherwise, and they do not ask the page.
+        UIApplication.shared.setStatusBarStyle(onSky ? .lightContent : .default, animated: true)
     }
 }
 
@@ -144,20 +139,19 @@ enum NavigationBarLook {
 }
 
 /// Hiding the navigation bar turns the swipe back off; this keeps it.
+@MainActor
+enum SwipeBack {
+    /// Set while a page has something to lose.
+    static var isBlocked = false
+}
+
 extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     override open func viewDidLoad() {
         super.viewDidLoad()
         interactivePopGestureRecognizer?.delegate = self
     }
 
-    // White on the sky, else by the light or dark mode.
-    override open var childForStatusBarStyle: UIViewController? { nil }
-
-    override open var preferredStatusBarStyle: UIStatusBarStyle {
-        StatusBar.isOnSky ? .lightContent : .default
-    }
-
     public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        viewControllers.count > 1
+        viewControllers.count > 1 && !SwipeBack.isBlocked
     }
 }

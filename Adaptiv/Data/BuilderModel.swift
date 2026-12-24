@@ -81,6 +81,8 @@ final class BuilderModel<Draft: BuilderDraft> {
     var reason = ""
     /// The whole library, archived exercises included.
     private(set) var library: [PickerExercise] = []
+    /// What was lifted last, by exercise. Nil until it is there; the form works without it.
+    private(set) var last: ExercisesViewData?
     /// What an unchanged form would save.
     private var initial: Draft.Payload?
     @ObservationIgnored private var request = 0
@@ -112,8 +114,13 @@ final class BuilderModel<Draft: BuilderDraft> {
     /// Whether leaving would lose something.
     var isDirty: Bool {
         guard phase == .ready, let initial, let units else { return false }
-        return draft.payload(units: units) != initial || (days.map { $0.count != 1 } ?? false)
+        return draft.forSaving.payload(units: units) != initial || (days.map { $0.count != 1 } ?? false)
     }
+
+    /// Nobody typed a name yet.
+    var isDefaultTitle: Bool { plan == nil && template == nil && seed == nil && draft.details.title == defaultTitle }
+
+    private var defaultTitle: String { blank(CalendarDate.epoch).details.title }
 
     /// Goals to choose from; an edit keeps its goal even if that has since been finished.
     var goals: [IDName] {
@@ -135,11 +142,23 @@ final class BuilderModel<Draft: BuilderDraft> {
     var problems: PlanProblems {
         guard let units else { return PlanProblems() }
         do throws(PlanProblems) {
-            _ = try draft.workout(units: units, names: names)
+            _ = try draft.forSaving.workout(units: units, names: names)
             return PlanProblems()
         } catch {
             return error
         }
+    }
+
+    /// "Last time 80 kg × 6".
+    func lastText(_ id: UUID) -> String? {
+        guard let last, let unit = last.unit else { return nil }
+        return last.exercises.first { $0.id == id }?.last.map { "Last time \($0.text(unit))" } ?? "Not done yet"
+    }
+
+    /// A failure leaves the "last time" lines out; nothing else needs this.
+    func loadLast(api: APIClient) async {
+        guard last == nil else { return }
+        last = try? await api.read(ViewRequest<ExercisesViewData>.exercises(includeArchived: true))
     }
 
     func exercise(_ id: UUID) -> PickerExercise? {
@@ -229,7 +248,7 @@ final class BuilderModel<Draft: BuilderDraft> {
         } else {
             draft = blank(planning.today)
         }
-        initial = draft.payload(units: planning.units)
+        initial = draft.forSaving.payload(units: planning.units)
         phase = .ready
     }
 }
@@ -239,20 +258,36 @@ extension BuilderModel where Draft == StrengthDraft {
         _ target: BuilderTarget, loaded: BuilderData? = nil, seed: TemplateSeed? = nil
     ) -> BuilderModel<StrengthDraft> {
         BuilderModel<StrengthDraft>(
-            target: target, kind: .strength, blank: { StrengthDraft.new(on: $0) },
+            target: target, kind: .strength, blank: {
+                var draft = StrengthDraft.new(on: $0)
+                // One started at once needs no name of its own.
+                if !target.isAdhoc { draft.details.title = "" }
+                return draft
+            },
             stored: { StrengthDraft($0, unit: $1.weight) },
             general: { StrengthDraft(template: $0, units: $1, date: $2) }, loaded: loaded, seed: seed)
     }
 }
 
 extension BuilderModel where Draft == CardioDraft {
+    /// The bars over the steps, as typed so far.
+    var shape: WorkoutShape? {
+        units.map {
+            WorkoutShape(draft.forSaving.previewSteps(units: $0), sport: draft.sport, unit: $0.distance)
+        }
+    }
+
     /// - Parameter sport: Of a new workout; an edit takes the stored one.
     static func cardio(
         _ sport: Sport, _ target: BuilderTarget, loaded: BuilderData? = nil, seed: TemplateSeed? = nil
     ) -> BuilderModel<CardioDraft> {
         BuilderModel<CardioDraft>(
-            target: target, kind: .cardio, blank: { CardioDraft.new(sport, on: $0) },
-            stored: { CardioDraft($0, units: $1) },
-            general: { CardioDraft(template: $0, units: $1, date: $2) }, loaded: loaded, seed: seed)
+            target: target, kind: .cardio, blank: {
+                var draft = CardioDraft.new(sport, on: $0)
+                if sport == .other { draft.details.title = "Cardio" }
+                return draft
+            },
+            stored: { CardioDraft($0, units: $1).forEditing },
+            general: { CardioDraft(template: $0, units: $1, date: $2)?.forEditing }, loaded: loaded, seed: seed)
     }
 }

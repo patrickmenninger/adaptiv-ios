@@ -19,7 +19,7 @@ public struct CardioLogPlan: Sendable, Equatable, Codable {
     ) {
         self.sport = sport
         self.distanceUnit = distanceUnit
-        self.paceUnit = paceUnit
+        self.paceUnit = paceUnit.forSport(sport)
         self.rows = rows
         self.movementNames = Dictionary(
             movementNames.map { ($0.key.wire, $0.value) }, uniquingKeysWith: { first, _ in first })

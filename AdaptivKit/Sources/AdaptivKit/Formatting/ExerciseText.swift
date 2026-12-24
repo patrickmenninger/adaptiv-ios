@@ -1,14 +1,5 @@
 import Foundation
 
-/// Exercises of one category, under its label.
-public struct ExerciseSection: Sendable, Equatable, Identifiable {
-    public let category: ServerValue<ExerciseCategory>
-    public let title: String
-    public let exercises: [ExerciseItem]
-
-    public var id: String { category.rawValue }
-}
-
 /// Port of the labels of `domain/exercises/muscles.ts` and `schema.ts`, and of `formatHistorySet`.
 public enum ExerciseText {
     public static func label(_ muscle: ServerValue<Muscle>) -> String {
@@ -40,6 +31,17 @@ public enum ExerciseText {
         return muscles.isEmpty ? "None" : muscles.map(label).joined(separator: ", ")
     }
 
+    /// "Chest, barbell".
+    public static func detail(_ item: ExerciseItem) -> String {
+        detail(muscles: item.primaryMuscles, equipment: item.equipment)
+    }
+
+    static func detail(muscles: [ServerValue<Muscle>]?, equipment: String?) -> String {
+        let parts = [(muscles ?? []).map(label).joined(separator: ", "), equipment?.lowercased() ?? ""]
+            .filter { !$0.isEmpty }
+        return parts.isEmpty ? "No details" : parts.joined(separator: ", ")
+    }
+
     /// The order the categories are listed in.
     public static let categoryOrder: [ExerciseCategory] = [
         .upperPush, .upperPull, .lower, .core, .fullBody, .olympic, .conditioning, .mobility, .other,
@@ -57,20 +59,6 @@ public enum ExerciseText {
         case .conditioning: "Conditioning"
         case .mobility: "Mobility"
         case .other: "Other"
-        }
-    }
-
-    /// Non-empty sections in `categoryOrder`, then any category this build does not know, so that no
-    /// exercise is hidden. The order within a section is kept.
-    public static func sections(_ exercises: [ExerciseItem]) -> [ExerciseSection] {
-        var categories = categoryOrder.map { ServerValue<ExerciseCategory>.known($0) }
-        for exercise in exercises where !categories.contains(exercise.category) {
-            categories.append(exercise.category)
-        }
-        return categories.compactMap { category in
-            let inCategory = exercises.filter { $0.category == category }
-            guard !inCategory.isEmpty else { return nil }
-            return ExerciseSection(category: category, title: label(category), exercises: inCategory)
         }
     }
 

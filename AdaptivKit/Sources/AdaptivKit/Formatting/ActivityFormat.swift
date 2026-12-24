@@ -20,7 +20,7 @@ public enum ActivityFormat {
 
     /// Seconds per km as seconds per `unit`, unrounded (chart values).
     public static func paceInUnit(_ secondsPerKm: Double, _ unit: PaceUnit) -> Double {
-        unit == .mi ? (secondsPerKm * UnitFormat.metresPerMile) / 1000 : secondsPerKm
+        unit == .km ? secondsPerKm : (secondsPerKm * unit.metres) / 1000
     }
 
     /// "36.0 km/h" or "22.4 mi/h" (follows the distance unit).

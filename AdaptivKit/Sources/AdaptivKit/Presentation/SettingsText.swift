@@ -30,7 +30,7 @@ public enum SettingsText {
     }
 
     public static func paceUnit(_ unit: PaceUnit) -> String {
-        unit == .km ? "Per kilometre (/km)" : "Per mile (/mi)"
+        unit == .mi ? "Per mile (/mi)" : "Per kilometre (/km)"
     }
 
     /// The server's refusal: its sentences go under their fields where that can be told, else they stay

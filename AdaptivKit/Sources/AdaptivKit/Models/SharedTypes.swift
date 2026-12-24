@@ -143,6 +143,10 @@ public struct Units: Sendable, Equatable, Decodable {
     public let weight: WeightUnit
     public let distance: DistanceUnit
     public let pace: PaceUnit
+
+    public func forSport(_ sport: String?) -> Units {
+        Units(weight: weight, distance: distance, pace: pace.forSport(sport))
+    }
 }
 
 public struct IDName: Sendable, Equatable, Identifiable, Decodable {

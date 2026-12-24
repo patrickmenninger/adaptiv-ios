@@ -1,18 +1,13 @@
 import AdaptivKit
 import SwiftUI
 
-/// The web app's strength builder: a new workout on one or several days, or a planned one edited.
+/// A lifting workout: a new general one, one planned on a day, an edit, or one started at once.
 struct StrengthBuilderScreen: View {
-    private struct RestTarget: Identifiable {
-        let id: UUID
-    }
-
     @Environment(SessionModel.self) private var session
     @State private var model: BuilderModel<StrengthDraft>
     // Kept while the builder is open, so that the database is asked for once.
     @State private var catalog = RemoteViewModel<CatalogViewData>()
     @State private var isPicking = false
-    @State private var restTarget: RestTarget?
 
     init(target: BuilderTarget) {
         self.init(model: .strength(target))
@@ -24,71 +19,55 @@ struct StrengthBuilderScreen: View {
     }
 
     var body: some View {
-        BuilderShell(model: model, title: title) {
+        BuilderShell(
+            model: model, type: .strength, isEmpty: model.draft.exercises.isEmpty,
+            add: model.draft.exercises.isEmpty ? "Add exercises" : "Add exercise",
+            addIdentifier: AccessibilityID.builderAddExercise, startAdding: { isPicking = true }
+        ) {
+            stats
+        } content: {
             exercises
         }
-        .sheet(isPresented: $isPicking) {
+        .fullScreenCover(isPresented: $isPicking) {
             ExercisePickerSheet(
-                library: model.library, catalog: catalog,
+                library: model.library, catalog: catalog, last: model.last,
                 loadCatalog: { await session.loadCatalog(into: catalog) },
                 add: {
                     model.addToLibrary($0)
                     model.draft.add($0)
                 })
         }
-        .sheet(item: $restTarget) { target in
-            restSheet(target.id)
-        }
     }
 
-    private var title: String {
-        switch model.target {
-        case .edit, .editTemplate: "Edit workout"
-        case .create, .createTemplate: "New strength workout"
-        case .adhoc: "Start strength workout"
+    private var stats: some View {
+        let count = model.draft.exercises.count
+        let sets = model.draft.exercises.reduce(0) { $0 + $1.sets.count }
+        return HStack(alignment: .top) {
+            Stat(value: "\(count)", label: count == 1 ? "exercise" : "exercises")
+            Spacer()
+            Stat(value: "\(sets)", label: sets == 1 ? "set" : "sets")
+            Spacer()
+            MinutesStat(minutes: $model.draft.details.durationMinutes)
         }
+        .padding(.trailing, 10)
     }
 
-    private var unit: WeightUnit { model.units?.weight ?? .kg }
-
-    private var exercises: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Exercises")
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            if model.draft.exercises.isEmpty {
-                Text("No exercises yet. Add some below.")
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.muted)
+    @ViewBuilder private var exercises: some View {
+        if model.draft.exercises.isEmpty {
+            EmptyPart(title: "No exercises yet") {
+                Text("Add them, then set the reps and weight").font(.dm(15)).foregroundStyle(Theme.muted)
             }
-            ForEach(Array(model.draft.exercises.enumerated()), id: \.element.key) { index, exercise in
-                let key = exercise.key
-                let library = model.exercise(exercise.exerciseId)
-                ExerciseCard(
-                    exercise: binding(to: exercise), number: index + 1, count: model.draft.exercises.count,
-                    name: library?.name ?? "Unknown exercise", libraryRestS: library?.defaultRestS,
-                    unit: unit,
-                    editRest: {
-                        Keyboard.hide()
-                        restTarget = RestTarget(id: key)
-                    },
-                    move: { model.draft.moveExercise(key, by: $0) },
-                    remove: { model.draft.removeExercise(key) })
-            }
-            Button {
-                Keyboard.hide()
-                isPicking = true
-            } label: {
-                Label("Add Exercise", systemImage: "plus")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Theme.foreground)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier(AccessibilityID.builderAddExercise)
+        }
+        ForEach(Array(model.draft.exercises.enumerated()), id: \.element.key) { index, exercise in
+            let key = exercise.key
+            let library = model.exercise(exercise.exerciseId)
+            ExerciseSection(
+                exercise: binding(to: exercise), number: index + 1, count: model.draft.exercises.count,
+                name: library?.name ?? "Unknown exercise", last: model.lastText(exercise.exerciseId),
+                isBodyWeight: library?.equipment?.lowercased().contains("body") == true,
+                libraryRestS: library?.defaultRestS, unit: model.units?.weight ?? .kg,
+                move: { model.draft.moveExercise(key, by: $0) },
+                remove: { model.draft.removeExercise(key) })
         }
     }
 
@@ -102,18 +81,21 @@ struct StrengthBuilderScreen: View {
                 }
             })
     }
+}
 
-    @ViewBuilder private func restSheet(_ key: UUID) -> some View {
-        if let exercise = model.draft.exercises.first(where: { $0.key == key }) {
-            let library = model.exercise(exercise.exerciseId)
-            RestSheet(
-                title: "\(library?.name ?? "Unknown exercise"): rest",
-                seconds: exercise.effectiveRestS(libraryDefault: library?.defaultRestS)
-            ) { seconds in
-                if let index = model.draft.exercises.firstIndex(where: { $0.key == key }) {
-                    model.draft.exercises[index].restS = String(seconds)
-                }
-            }
+/// The middle of a builder with nothing in it yet.
+struct EmptyPart<Hint: View>: View {
+    let title: String
+    @ViewBuilder let hint: Hint
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(title).font(.dm(18, .semibold)).foregroundStyle(Theme.foreground)
+            hint
         }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 90)
+        .overlay(alignment: .top) { Hairline() }
     }
 }

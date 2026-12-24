@@ -86,6 +86,10 @@ public struct CalendarHeatMap: Sendable, Equatable {
             guard dates.count == 7 else { return nil }
             // A month is named over the first week that begins in it.
             let isNew = start.month != lastMonth
+            // The first month's last days have no room for a name before the next one's.
+            if isNew, columns.count < 3, columns.first?.month != nil {
+                columns[0] = Column(id: columns[0].id, month: nil, levels: columns[0].levels)
+            }
             lastMonth = start.month
             columns.append(
                 Column(

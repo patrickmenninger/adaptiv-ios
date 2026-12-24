@@ -47,7 +47,6 @@ import Testing
         #expect(activities.rows.count == 20)
         let library = try decodeFixture(ExercisesViewData.self, "exercises")
         #expect(library.exercises.contains { $0.archived })
-        #expect(ExerciseText.sections(library.exercises).flatMap(\.exercises).count == library.exercises.count)
         let exercise = try decodeFixture(ExerciseDetailViewData.self, "exercise")
         #expect(!exercise.history.isEmpty)
         #expect(exercise.records?.isEmpty == false)

@@ -14,7 +14,7 @@ struct RouteDestination: View {
         case .activities:
             ActivitiesScreen()
         case .exercises:
-            ExercisesScreen()
+            WorkoutsScreen(tab: .exercises)
         case .exercise(let id):
             ExerciseScreen(id: id)
                 .id(id)
@@ -40,11 +40,9 @@ struct RouteDestination: View {
         case .editWorkout(let id):
             EditWorkoutScreen(id: id)
         case .workouts:
-            TemplateListScreen()
+            WorkoutsScreen()
         case .template(let id):
             TemplateDetailScreen(id: id)
-        case .newTemplate:
-            NewTemplateScreen()
         case .newTemplateType(.strength):
             StrengthBuilderScreen(target: .createTemplate)
         case .newTemplateType(let type):
@@ -112,7 +110,7 @@ struct RouteDestination: View {
         case .activities: "Garmin activities"
         case .goal: "Goal"
         case .template: "General workout"
-        case .newTemplate, .newTemplateType, .newTemplateFrom: "New workout"
+        case .newTemplateType, .newTemplateFrom: "New workout"
         case .editTemplate: "Edit workout"
         case .editWorkout: "Edit workout"
         case .newWorkoutType(let type, _): "New \(type.label.lowercased()) workout"

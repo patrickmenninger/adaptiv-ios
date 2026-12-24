@@ -65,6 +65,17 @@ final class WorkoutUITests: UITestCase {
 final class LibraryUITests: UITestCase {
     func testExercises() throws {
         try show("exercises", "Bench Press", as: "30-exercises")
+        app.buttons["tab.workouts"].tap()
+        require(element(containing: "Parity Tempo Run"), "the workouts")
+        snap("32-workouts")
+        tap(app.buttons[AccessibilityID.libraryAdd], "the plus")
+        tap(app.buttons[AccessibilityID.newWorkoutType("run")], "Run")
+        tap(app.buttons[AccessibilityID.builderAddStep], "Add a step")
+        require(app.buttons[AccessibilityID.builderStep("add", "repeat")], "the kinds of step")
+        snap("33-add-step")
+        tap(app.buttons[AccessibilityID.builderStep("add", "repeat")], "Repeat")
+        require(app.staticTexts[AccessibilityID.builderStep("1", "count")], "the repeat")
+        snap("34-builder-cardio")
     }
 
     /// The shared parts of the design, beside each other.
@@ -79,7 +90,12 @@ final class LibraryUITests: UITestCase {
 
     func testBuilder() throws {
         try launch("new-template/strength")
-        require(app.textFields[AccessibilityID.builderTitle], "builder")
+        tap(app.buttons[AccessibilityID.builderAddExercise], "Add exercises")
+        tap(app.buttons[AccessibilityID.pickerRow("Bench Press")], "Bench Press")
+        tap(app.buttons[AccessibilityID.pickerRow("Pull-ups")], "Pull-ups")
+        snap("35-add-exercises")
+        tap(app.buttons[AccessibilityID.pickerAdd], "Add 2")
+        require(element(containing: "Add a set"), "the exercises")
         snap("31-builder-strength")
     }
 }

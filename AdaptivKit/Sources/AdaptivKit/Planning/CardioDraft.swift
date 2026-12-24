@@ -156,7 +156,7 @@ public struct CardioDraft: Sendable, Equatable {
                 repeatCount: row.repeatCount.map(String.init) ?? "",
                 duration: row.durationS.map { DurationText.format(seconds: Double($0)) } ?? "",
                 distance: distance ?? "", notes: row.notes ?? "", exerciseId: row.exerciseId,
-                targets: targets(row.targets, pace: units.pace), children: inner,
+                targets: targets(row.targets, pace: units.pace.forSport(sport.rawValue)), children: inner,
                 loadedDistance: row.distanceM.flatMap { metres in
                     distance.map { LoadedValue(display: $0, stored: metres) }
                 })

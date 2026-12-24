@@ -15,6 +15,12 @@ public protocol BuilderDraft: Sendable, Equatable {
     func template(units: Units, names: [UUID: String]) throws(PlanProblems) -> WorkoutDraft
     /// Without its content and planned time: "Start with nothing".
     var emptied: Self { get }
+    /// As it is sent: what was left open is filled in or dropped.
+    var forSaving: Self { get }
+}
+
+extension BuilderDraft {
+    public var forSaving: Self { self }
 }
 
 extension BuilderDraft {
