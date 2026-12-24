@@ -11,7 +11,7 @@ Read with: `CLAUDE.md` and `architecture.md` in this repo, and, for backend mile
 > - `wrangler secret put` as `supabase secrets set`.
 > - Cron Triggers as pg_cron + pg_net.
 > - `adaptiv-api-dev` as the `api` function on `adaptiv-dev`, and `adaptiv-api` as the `api` function on the production project.
-> - Cloudflare's limits as Supabase's: 2 s CPU, 150 s wall time, 500k calls a month, and 2 MB per function.
+> - Cloudflare's limits as Supabase's: 2 s CPU, 150 s wall time, 500k calls a month, and 5 MB per function (20 MB when bundled locally with the CLI; checked 2026-12-24, it was noted as 2 MB before).
 >
 > The vitest Workers pool is replaced by plain vitest plus a local smoke test against `supabase functions serve`. P-1–P-4 are unchanged. P-6 (FIT on Vercel) is reconsidered in B5.
 
@@ -61,7 +61,7 @@ Use vertical slices: one subagent task should be a coherent piece, for example "
 On top of the unit tests each task adds, the agent runs these before it marks a milestone DONE:
 
 1. **adaptiv stays green:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (includes the bundle-secret check) and `npx supabase test db`. A backend milestone that changes shared code must not break the PWA.
-2. **API checks** (from B1): `tsc --noEmit` and the test suites in `api/` (unit tests, plus local tests against local Supabase), the local function smoke test, and `npm run build` in `api/`. Record the bundle size; the free plan limit is 2 MB per function.
+2. **API checks** (from B1): `tsc --noEmit` and the test suites in `api/` (unit tests, plus local tests against local Supabase), the local function smoke test, and `npm run build` in `api/`. Record the bundle size; the build fails above 4.5 MB (Supabase's smaller limit is 5 MB).
 3. **Secret scan:** gitleaks over the milestone's diff in both repos, plus this repo's pre-commit hook and CI scan. The adaptiv build's `check:bundle-secrets` must pass.
 4. **This repo's CI** (from A1): Build, `swift test` for AdaptivKit, the UI-screenshot job, and the secret scan all green on the milestone branch.
 5. **Report honestly:** any check that could not run is listed as not run, with the reason.
@@ -105,7 +105,7 @@ Work items:
 Porting tests:
 - `GET /v1/views/home` from the local function (`supabase functions serve`) deep-equals Next `GET /api/views/home` for the seeded dev user.
 - 401 for no token, a garbage token, an expired token and a tampered token. A valid token for user B never returns user A's rows.
-- The deployed function is under 2 MB.
+- The deployed function is under 5 MB.
 - On adaptiv-dev, the user's bar (2026-12-18):
   - a cold first call under about 1 s;
   - a warm median around Cloudflare's 175–275 ms;

@@ -121,7 +121,7 @@ How recovery, goals and coach work (A5):
 
 ## 7. Backend notes (Supabase Edge Function, D-4)
 
-- **Free plan limits (Supabase docs, 2026-12-18):** 2 s CPU per request (I/O waits excluded), 150 s wall time, 256 MB memory, 500k calls a month, and 2 MB per function. B1 deployed 169 kB.
+- **Free plan limits (Supabase docs, 2026-12-18):** 2 s CPU per request (I/O waits excluded), 150 s wall time, 256 MB memory and 500k calls a month. **Function size (checked 2026-12-24):** 20 MB when bundled locally with the CLI, 5 MB when bundled on Supabase's servers; the API's build fails above 4.5 MB. B1 deployed 169 kB.
 - **Measured:**
   - **Cloudflare Workers (T-436, T-438):** each subrequest costs about 0.43 ms of the 10 ms CPU cap, and Home's 16 reads put it at 12–13 ms. That is why the API moved.
   - **Supabase, T-437 quick run:** warm median 281 ms, and the first, cold call took 7.6 s.
