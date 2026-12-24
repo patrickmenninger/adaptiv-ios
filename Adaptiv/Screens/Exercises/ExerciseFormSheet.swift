@@ -52,41 +52,34 @@ struct ExerciseFormSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if let message = errors.message {
-                        NoticeView(tone: .error, text: message)
-                            .accessibilityIdentifier(AccessibilityID.exerciseFormError)
-                    }
-                    if let status {
-                        NoticeView(tone: .info, text: status)
-                    }
-                    fields
-                        .disabled(isBusy)
-                }
-                .padding(16)
+        SheetPage(
+            title: exercise == nil ? "New exercise" : "Edit exercise",
+            closeIdentifier: AccessibilityID.exerciseFormCancel, isLocked: isBusy,
+            // Closing with changes asks first.
+            close: { leave(.close) },
+            trailing: {
+                Button(isSaving ? "Saving…" : exercise == nil ? "Add exercise" : "Save") { save() }
+                    .buttonStyle(.pill())
+                    .disabled(isBusy)
+                    .accessibilityIdentifier(AccessibilityID.exerciseFormSave)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle(exercise == nil ? "Add exercise" : "Edit exercise")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { leave(.close) }
-                        .disabled(isBusy)
-                        .accessibilityIdentifier(AccessibilityID.exerciseFormCancel)
+        ) {
+            VStack(alignment: .leading, spacing: 16) {
+                if let message = errors.message {
+                    NoticeView(tone: .error, text: message)
+                        .accessibilityIdentifier(AccessibilityID.exerciseFormError)
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(isSaving ? "Saving…" : exercise == nil ? "Add exercise" : "Save") { save() }
-                        .disabled(isBusy)
-                        .accessibilityIdentifier(AccessibilityID.exerciseFormSave)
+                if let status {
+                    NoticeView(tone: .info, text: status)
                 }
+                fields
+                    .disabled(isBusy)
             }
-            .alert("Discard changes?", isPresented: isAsking, presenting: leaving) { target in
-                Button("Discard", role: .destructive) { close(target) }
-                Button("Keep editing", role: .cancel) {}
-            }
+            .padding(.top, 16)
+        }
+        .alert("Discard changes?", isPresented: isAsking, presenting: leaving) { target in
+            Button("Discard", role: .destructive) { close(target) }
+            Button("Keep editing", role: .cancel) {}
         }
         .tint(Theme.structureText)
         .interactiveDismissDisabled(isBusy || isChanged)
@@ -108,38 +101,42 @@ struct ExerciseFormSheet: View {
     @ViewBuilder private var fields: some View {
         field("Name", .name) {
             TextField("Name", text: $form.name)
-                .modifier(InputBox())
+                .builderInput()
                 .accessibilityIdentifier(AccessibilityID.exerciseFormName)
         }
         if errors.archivedExerciseId != nil {
             archivedChoices
         }
-        field("Category", .category) {
-            Picker("Category", selection: $form.category) {
-                ForEach(form.categoryOptions, id: \.self) { category in
-                    Text(ExerciseText.label(category)).tag(category)
+        VStack(alignment: .leading, spacing: 4) {
+            FormLine(label: "Category") {
+                Menu {
+                    Picker("Category", selection: $form.category) {
+                        ForEach(form.categoryOptions, id: \.self) { category in
+                            Text(ExerciseText.label(category)).tag(category)
+                        }
+                    }
+                } label: {
+                    BlueChoice(text: ExerciseText.label(form.category), size: 16)
                 }
             }
-            .pickerStyle(.menu)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            fieldError(.category)
         }
         field("Equipment (optional)", .equipment) {
             TextField("Equipment", text: $form.equipment)
-                .modifier(InputBox())
+                .builderInput()
                 .accessibilityIdentifier(AccessibilityID.exerciseFormEquipment)
         }
         field("Default rest, seconds (optional)", .defaultRest) {
             TextField("Seconds", text: $form.rest)
                 .keyboardType(.numberPad)
-                .modifier(InputBox())
+                .builderInput()
                 .accessibilityLabel("Default rest, seconds")
                 .accessibilityIdentifier(AccessibilityID.exerciseFormRest)
         }
         field("Instructions (optional)", .instructions) {
             TextField("Instructions", text: $form.instructions, axis: .vertical)
                 .lineLimit(2...8)
-                .modifier(InputBox())
+                .builderInput()
                 .accessibilityIdentifier(AccessibilityID.exerciseFormInstructions)
         }
         muscles("Primary muscles", .primaryMuscles, $form.primaryMuscles)
@@ -149,9 +146,9 @@ struct ExerciseFormSheet: View {
     private func field<Input: View>(
         _ label: String, _ field: ExerciseFormField, @ViewBuilder _ input: () -> Input
     ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.app(.footnote, .medium))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
                 .accessibilityHidden(true)
             input()
@@ -162,7 +159,7 @@ struct ExerciseFormSheet: View {
     @ViewBuilder private func fieldError(_ field: ExerciseFormField) -> some View {
         if let message = errors.fields[field] {
             Text(message)
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.danger)
         }
     }
@@ -177,10 +174,10 @@ struct ExerciseFormSheet: View {
 
     @ViewBuilder private var archivedButtons: some View {
         Button(isRestoring ? "Restoring…" : "Restore") { restore() }
-            .buttonStyle(QuietButtonStyle())
+            .buttonStyle(.pill(.quiet))
             .accessibilityIdentifier(AccessibilityID.exerciseFormRestore)
         Button("Show archived") { leave(.archived) }
-            .buttonStyle(QuietButtonStyle())
+            .buttonStyle(.pill(.quiet))
             .accessibilityIdentifier(AccessibilityID.exerciseFormShowArchived)
     }
 
@@ -191,14 +188,11 @@ struct ExerciseFormSheet: View {
     private func muscles(
         _ title: String, _ field: ExerciseFormField, _ selected: Binding<Set<ServerValue<Muscle>>>
     ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.app(.footnote, .medium))
-                .foregroundStyle(Theme.muted)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 6) {
+            SectionTitle(title: title).padding(.top, 8)
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: muscleWidth), spacing: 8, alignment: .leading)],
-                alignment: .leading, spacing: 8
+                alignment: .leading, spacing: 4
             ) {
                 ForEach(ExerciseForm.muscleOptions(selected.wrappedValue), id: \.self) { muscle in
                     muscleButton(muscle, title: title, selected: selected)
@@ -219,19 +213,15 @@ struct ExerciseFormSheet: View {
                 selected.wrappedValue.insert(muscle)
             }
         } label: {
-            HStack(spacing: 6) {
-                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
-                    .accessibilityHidden(true)
+            HStack(spacing: 10) {
+                PickMark(isOn: isChosen)
                 Text(ExerciseText.label(muscle))
+                    .font(.dm(16, isChosen ? .semibold : .regular))
+                    .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.app(.subheadline, isChosen ? .bold : .regular))
             .multilineTextAlignment(.leading)
-            .foregroundStyle(isChosen ? Theme.accentText : Theme.foreground)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
             .frame(minHeight: 44)
-            .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -306,17 +296,5 @@ struct ExerciseFormSheet: View {
         let fieldMessages = ExerciseFormField.allCases.compactMap { errors.fields[$0] }
         let text = ([errors.message].compactMap { $0 } + fieldMessages).joined(separator: " ")
         AccessibilityNotification.Announcement(text).post()
-    }
-}
-
-/// A text input's box.
-private struct InputBox: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .foregroundStyle(Theme.foreground)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(minHeight: 44)
-            .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }

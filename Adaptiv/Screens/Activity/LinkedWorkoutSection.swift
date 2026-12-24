@@ -17,21 +17,16 @@ struct LinkedWorkoutSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionHeading(title: "Linked workout") { EmptyView() }
+            SectionTitle(title: "Linked workout")
             if let message {
                 NoticeView(tone: .error, text: message)
                     .accessibilityIdentifier(AccessibilityID.linkError)
             }
-            VStack(alignment: .leading, spacing: 8) {
-                if let linked = state.linked {
-                    linkedRows(linked)
-                } else {
-                    unlinkedRows
-                }
+            if let linked = state.linked {
+                linkedRows(linked)
+            } else {
+                unlinkedRows
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
         }
         // A choice that is no longer offered after a reload is forgotten.
         .onChange(of: state.options) {
@@ -42,10 +37,7 @@ struct LinkedWorkoutSection: View {
     // MARK: - Linked
 
     @ViewBuilder private func linkedRows(_ linked: ActivityLinkState.Linked) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { chips(linked) }
-            VStack(alignment: .leading, spacing: 4) { chips(linked) }
-        }
+        status(linked)
         workout(linked)
         if linked.isLinkedAutomatically {
             note("Linked automatically")
@@ -62,36 +54,38 @@ struct LinkedWorkoutSection: View {
         }
     }
 
-    @ViewBuilder private func chips(_ linked: ActivityLinkState.Linked) -> some View {
-        ChipView(linked.chip, color: Theme.structureText)
-        if let score = linked.score {
-            note(score)
-        }
+    private func status(_ linked: ActivityLinkState.Linked) -> some View {
+        Text([linked.chip, linked.score].compactMap { $0 }.joined(separator: ", "))
+            .font(.dm(15, .semibold))
+            .foregroundStyle(Theme.structureText)
     }
 
     @ViewBuilder private func workout(_ linked: ActivityLinkState.Linked) -> some View {
         if let title = linked.title, let destination = linked.destination {
-            VStack(alignment: .leading, spacing: 0) {
-                Button {
-                    switch destination {
-                    case .session(let id): navigator.open(.session(id))
-                    case .plan(let id): navigator.open(.workout(id))
+            Button {
+                switch destination {
+                case .session(let id): navigator.open(.session(id))
+                case .plan(let id): navigator.open(.workout(id))
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.dm(17, .semibold)).foregroundStyle(Theme.foreground)
+                        if let date = linked.date {
+                            Text(date).font(.dm(14)).foregroundStyle(Theme.muted)
+                        }
                     }
-                } label: {
-                    Text(title)
-                        .font(.app(.body, .semibold))
-                        .foregroundStyle(Theme.structureText)
-                        .multilineTextAlignment(.leading)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                    .multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Icon.chevronRight.view(16).foregroundStyle(Theme.structureText)
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens the workout")
-                .accessibilityIdentifier(AccessibilityID.linkWorkout)
-                if let date = linked.date {
-                    note(date)
-                }
+                .frame(minHeight: 56)
+                .overlay(alignment: .bottom) { Hairline() }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the workout")
+            .accessibilityIdentifier(AccessibilityID.linkWorkout)
         }
     }
 
@@ -104,20 +98,20 @@ struct LinkedWorkoutSection: View {
 
     @ViewBuilder private var confirmAndReject: some View {
         Button(running == .confirm ? "Confirming…" : "Confirm") { perform(.confirm) }
-            .buttonStyle(AccentButtonStyle())
+            .buttonStyle(.pill())
             .disabled(isBusy)
             .accessibilityIdentifier(AccessibilityID.linkConfirm)
         Button(running == .reject ? "Rejecting…" : "Reject") { perform(.reject) }
-            .buttonStyle(QuietButtonStyle())
+            .buttonStyle(.pill(.quiet))
             .disabled(isBusy)
             .accessibilityIdentifier(AccessibilityID.linkReject)
     }
 
     @ViewBuilder private func changeAndUnlink(_ linked: ActivityLinkState.Linked) -> some View {
-        LinkDisclosure(title: "Change", identifier: AccessibilityID.linkChange) {
+        DisclosureLine(title: "Change", identifier: AccessibilityID.linkChange) {
             picker
         }
-        LinkDisclosure(title: "Unlink", identifier: AccessibilityID.linkUnlink) {
+        DisclosureLine(title: "Unlink", identifier: AccessibilityID.linkUnlink) {
             explained(
                 linked.unlinkExplanation, action: .unlink, label: "Yes, unlink", pendingLabel: "Unlinking…",
                 identifier: AccessibilityID.linkUnlinkConfirm)
@@ -128,19 +122,19 @@ struct LinkedWorkoutSection: View {
 
     @ViewBuilder private var unlinkedRows: some View {
         Text(state.notLinkedTitle)
-            .font(.app(.subheadline, .semibold))
+            .font(.dm(16, .medium))
             .foregroundStyle(Theme.foreground)
         picker
         reviewRows
         if state.showsUndoDismiss {
-            LinkDisclosure(title: "Undo “not a workout”", identifier: AccessibilityID.linkUndo) {
+            DisclosureLine(title: "Undo “not a workout”", identifier: AccessibilityID.linkUndo) {
                 explained(
                     ActivityLinkState.undoExplanation, action: .undoDismiss, label: "Undo",
                     pendingLabel: "Undoing…", identifier: AccessibilityID.linkUndoConfirm)
             }
         }
         if state.showsRemoveRejection {
-            LinkDisclosure(title: "Remove rejection", identifier: AccessibilityID.linkRemoveRejection) {
+            DisclosureLine(title: "Remove rejection", identifier: AccessibilityID.linkRemoveRejection) {
                 explained(
                     ActivityLinkState.removeRejectionExplanation, action: .removeRejection,
                     label: "Remove rejection", pendingLabel: "Removing…",
@@ -157,17 +151,24 @@ struct LinkedWorkoutSection: View {
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Workouts on this day")
-                    .font(.app(.subheadline, .semibold))
-                    .foregroundStyle(Theme.foreground)
+                    .font(.dm(14))
+                    .foregroundStyle(Theme.muted)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(state.options) { option in
-                    optionRow(option)
+                    PickRow(
+                        title: option.label, isOn: picked == option.target,
+                        identifier: AccessibilityID.linkOption(optionId(option.target))
+                    ) {
+                        picked = option.target
+                    }
+                    .disabled(isBusy)
                 }
                 Button(isLinking ? "Linking…" : "Link selected workout") {
                     if let picked { perform(.link(picked)) }
                 }
-                .buttonStyle(AccentButtonStyle())
+                .buttonStyle(.pill())
                 .disabled(isBusy || picked == nil)
+                .padding(.top, 8)
                 .accessibilityIdentifier(AccessibilityID.linkSubmit)
             }
         }
@@ -175,30 +176,6 @@ struct LinkedWorkoutSection: View {
 
     private var isLinking: Bool {
         if case .link? = running { true } else { false }
-    }
-
-    private func optionRow(_ option: ActivityLinkState.Option) -> some View {
-        let isChosen = picked == option.target
-        return Button {
-            picked = option.target
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
-                Text(option.label)
-                    .fontWeight(isChosen ? .heavy : .regular)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .font(.app(.subheadline))
-            .multilineTextAlignment(.leading)
-            .foregroundStyle(isChosen ? Theme.accentText : Theme.foreground)
-            .padding(.vertical, 4)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(isBusy)
-        .accessibilityAddTraits(isChosen ? .isSelected : [])
-        .accessibilityIdentifier(AccessibilityID.linkOption(optionId(option.target)))
     }
 
     private func optionId(_ target: ActivityLinkTarget) -> String {
@@ -243,7 +220,7 @@ struct LinkedWorkoutSection: View {
         VStack(alignment: .leading, spacing: 8) {
             note(explanation)
             Button(running == action ? pendingLabel : label) { perform(action) }
-                .buttonStyle(QuietButtonStyle())
+                .buttonStyle(.pill(.quiet))
                 .disabled(isBusy)
                 .accessibilityIdentifier(identifier)
         }
@@ -251,43 +228,8 @@ struct LinkedWorkoutSection: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.app(.subheadline))
+            .font(.dm(15))
             .foregroundStyle(Theme.muted)
             .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-/// A line that shows more when tapped, as the web app's `details`.
-private struct LinkDisclosure<Content: View>: View {
-    let title: String
-    let identifier: String
-    @ViewBuilder let content: () -> Content
-
-    @State private var isOpen = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button {
-                isOpen.toggle()
-            } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: isOpen ? "chevron.down" : "chevron.right")
-                        .font(.app(.caption, .bold))
-                        .accessibilityHidden(true)
-                    Text(title)
-                        .font(.app(.subheadline, .semibold))
-                        .multilineTextAlignment(.leading)
-                }
-                .foregroundStyle(Theme.foreground)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityValue(isOpen ? "Expanded" : "Collapsed")
-            .accessibilityIdentifier(identifier)
-            if isOpen {
-                content()
-            }
-        }
     }
 }

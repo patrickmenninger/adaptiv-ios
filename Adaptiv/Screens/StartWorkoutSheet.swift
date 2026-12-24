@@ -15,45 +15,6 @@ final class StartFlow {
     var sessionId: UUID?
 }
 
-/// "Start workout", which is off while a workout is running, with the way to that one.
-struct StartWorkoutButton: View {
-    let running: UUID?
-    let start: () -> Void
-    let open: (UUID) -> Void
-
-    var body: some View {
-        VStack(spacing: 4) {
-            Button(action: start) {
-                Label("Start workout", systemImage: "play.fill")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Theme.foreground)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .disabled(running != nil)
-            .opacity(running != nil ? 0.5 : 1)
-            .accessibilityLabel(
-                running == nil ? "Start workout" : "Start workout (finish or discard your current workout first)"
-            )
-            .accessibilityIdentifier(AccessibilityID.startWorkout)
-            if let running {
-                Text(StartRules.blockedMessage)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.muted)
-                    .multilineTextAlignment(.center)
-                Button("Go to the running workout") { open(running) }
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier(AccessibilityID.startRunning)
-            }
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
 /// The web app's start sheet: a type, then its builder, which starts the workout at once.
 struct StartWorkoutSheet: View {
     let replaceable: [StartRules.Replaceable]

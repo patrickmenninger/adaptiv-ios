@@ -1,59 +1,6 @@
 import AdaptivKit
 import SwiftUI
 
-/// The frame of the menu's popups: a title, Cancel, and no way out while a write is running.
-private struct WorkoutSheet<Content: View>: View {
-    let title: String
-    let isBusy: Bool
-    let error: String?
-    @ViewBuilder let content: Content
-    @Environment(\.dismiss) var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    content
-                    if let error {
-                        Text(error)
-                            .font(.app(.subheadline))
-                            .foregroundStyle(Theme.danger)
-                            .accessibilityIdentifier(AccessibilityID.sheetError)
-                    }
-                }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .disabled(isBusy)
-                        .accessibilityIdentifier(AccessibilityID.sheetCancel)
-                }
-            }
-        }
-        .tint(Theme.structureText)
-        .interactiveDismissDisabled(isBusy)
-    }
-}
-
-private struct SubmitLabel: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .fontWeight(.semibold)
-            .multilineTextAlignment(.center)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-            .contentShape(Capsule())
-    }
-}
-
 private struct ReasonField: View {
     let label: String
     let limit: Int
@@ -61,20 +8,32 @@ private struct ReasonField: View {
     let identifier: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.app(.subheadline, .medium))
-                .foregroundStyle(Theme.foreground)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
             TextField("", text: $text)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 44)
-                .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .builderInput()
                 .accessibilityLabel(label)
                 .accessibilityIdentifier(identifier)
                 .onChange(of: text) { _, value in
                     let limited = WorkoutWrites.limited(value, to: limit)
                     if limited != value { text = limited }
                 }
+        }
+    }
+}
+
+/// Why a write of the menu did not go through.
+private struct SheetFailure: View {
+    let error: String?
+
+    var body: some View {
+        if let error {
+            Text(error)
+                .font(.dm(15))
+                .foregroundStyle(Theme.danger)
+                .accessibilityIdentifier(AccessibilityID.sheetError)
         }
     }
 }
@@ -104,37 +63,38 @@ struct RescheduleSheet: View {
     }
 
     var body: some View {
-        WorkoutSheet(title: "Reschedule workout", isBusy: isBusy, error: error) {
-            Text("New date")
-                .font(.app(.subheadline, .medium))
-                .foregroundStyle(Theme.foreground)
-            DatePicker("New date", selection: $day, displayedComponents: .date)
-                .datePickerStyle(.graphical)
-                .labelsHidden()
-                .pickerCalendar()
-                .accessibilityIdentifier(AccessibilityID.rescheduleDate)
-            ReasonField(
-                label: "Reason for change (your coach sees this)", limit: WorkoutWrites.rescheduleReasonLimit,
-                text: $reason, identifier: AccessibilityID.rescheduleReason)
-            Button {
-                let parts = Self.calendar.dateComponents([.year, .month, .day], from: day)
-                if let year = parts.year, let month = parts.month, let dayOfMonth = parts.day,
-                    let date = CalendarDate(year: year, month: month, day: dayOfMonth)
-                {
-                    submit(date, WorkoutWrites.rescheduleReason(reason))
+        SheetPage(title: "Reschedule workout", closeIdentifier: AccessibilityID.sheetCancel, isLocked: isBusy) {
+            VStack(alignment: .leading, spacing: 12) {
+                DatePicker("New date", selection: $day, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+                    .pickerCalendar()
+                    .accessibilityIdentifier(AccessibilityID.rescheduleDate)
+                ReasonField(
+                    label: "Reason for change (your coach sees this)", limit: WorkoutWrites.rescheduleReasonLimit,
+                    text: $reason, identifier: AccessibilityID.rescheduleReason)
+                SheetFailure(error: error)
+                Button(isBusy ? "Rescheduling…" : "Reschedule") {
+                    let parts = Self.calendar.dateComponents([.year, .month, .day], from: day)
+                    if let year = parts.year, let month = parts.month, let dayOfMonth = parts.day,
+                        let date = CalendarDate(year: year, month: month, day: dayOfMonth)
+                    {
+                        submit(date, WorkoutWrites.rescheduleReason(reason))
+                    }
                 }
-            } label: {
-                SubmitLabel(text: isBusy ? "Rescheduling…" : "Reschedule")
+                .buttonStyle(.pill(.large))
+                .disabled(isBusy)
+                .accessibilityIdentifier(AccessibilityID.rescheduleSubmit)
             }
-            .buttonStyle(.plain)
-            .disabled(isBusy)
-            .accessibilityIdentifier(AccessibilityID.rescheduleSubmit)
+            .padding(.top, 14)
         }
+        .tint(Theme.structureText)
+        .interactiveDismissDisabled(isBusy)
     }
 }
 
-/// The reason is required.
-struct SkipSheet: View {
+/// The card of the popup that skips a workout. The reason is required.
+struct SkipCard: View {
     let isBusy: Bool
     let error: String?
     let submit: (String) -> Void
@@ -142,40 +102,43 @@ struct SkipSheet: View {
     @State var reason = ""
 
     var body: some View {
-        WorkoutSheet(title: "Skip workout", isBusy: isBusy, error: error) {
+        VStack(alignment: .leading, spacing: 12) {
             ReasonField(
                 label: "Reason", limit: WorkoutWrites.skipReasonLimit, text: $reason,
                 identifier: AccessibilityID.skipReason)
-            Button {
+            SheetFailure(error: error)
+            Button(isBusy ? "Skipping…" : "Skip workout") {
                 if let reason = WorkoutWrites.skipReason(reason) { submit(reason) }
-            } label: {
-                SubmitLabel(text: isBusy ? "Skipping…" : "Skip workout")
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pill(.large))
             .disabled(isBusy || WorkoutWrites.skipReason(reason) == nil)
-            .opacity(WorkoutWrites.skipReason(reason) == nil ? 0.5 : 1)
             .accessibilityIdentifier(AccessibilityID.skipSubmit)
         }
     }
 }
 
-/// Says what is lost before deleting.
-struct DeleteSheet: View {
+/// The card of the popup that deletes a workout: says what is lost first.
+struct DeleteCard: View {
     let paragraphs: [String]
     let isBusy: Bool
     let error: String?
     let confirm: () -> Void
 
     var body: some View {
-        WorkoutSheet(title: "Delete this workout?", isBusy: isBusy, error: error) {
+        VStack(alignment: .leading, spacing: 12) {
             ForEach(paragraphs, id: \.self) { paragraph in
                 Text(paragraph)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.foreground)
             }
+            SheetFailure(error: error)
             Button(role: .destructive, action: confirm) {
-                SubmitLabel(text: isBusy ? "Deleting…" : "Delete workout")
+                Text(isBusy ? "Deleting…" : "Delete workout")
+                    .font(.dm(17, .semibold))
                     .foregroundStyle(Theme.danger)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Theme.soft, in: Capsule())
+                    .contentShape(Capsule())
             }
             .buttonStyle(.plain)
             .disabled(isBusy)

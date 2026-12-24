@@ -30,24 +30,14 @@ struct ReviewSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 8) {
-                    content
-                }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        SheetPage(
+            title: title, closeLabel: "Close", closeIdentifier: AccessibilityID.reviewClose,
+            isLocked: writer.running != nil
+        ) {
+            VStack(alignment: .leading, spacing: 8) {
+                content
             }
-            .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
-                        .disabled(writer.running != nil)
-                        .accessibilityIdentifier(AccessibilityID.reviewClose)
-                }
-            }
+            .padding(.top, 8)
         }
         .tint(Theme.structureText)
         .interactiveDismissDisabled(writer.running != nil)
@@ -77,14 +67,11 @@ struct ReviewSheet: View {
             EmptyCard(title: "Nothing left to review")
         } else {
             Text(item == nil ? "To review" : "From Garmin · to review")
-                .font(.app(.footnote, .semibold))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
             if let item {
                 if items.count > 1 {
-                    Button("‹ All activities") { pickedId = nil }
-                        .font(.app(.footnote, .bold))
-                        .foregroundStyle(Theme.muted)
-                        .frame(minHeight: 44)
+                    SettingsLink(title: "‹ All activities") { pickedId = nil }
                         .disabled(writer.running != nil)
                         .accessibilityIdentifier(AccessibilityID.reviewBack)
                 }
@@ -173,18 +160,18 @@ private struct ReviewDetail: View {
     private var facts: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(when)
-                .font(.app(.footnote, .semibold).monospacedDigit())
+                .font(.dm(14).monospacedDigit())
                 .foregroundStyle(Theme.muted)
             Text(summary.line.isEmpty ? "No distance or time reported" : summary.line)
-                .font(.app(.headline, .heavy).monospacedDigit())
+                .font(.dm(22, .light).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             if let suggestion = item.suggestion {
                 Text("Garmin suggested \(suggestion.title), but it has not been confirmed.")
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
             }
             Text("No workout is linked to this activity yet.")
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
         }
     }

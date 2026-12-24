@@ -15,27 +15,23 @@ struct RecoveryScreen: View {
     @State private var model = RecoveryModel()
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                content
-            }
-            .padding(16)
+        PlainPage(title: RecoveryPage.title, subtitle: page?.subtitle ?? RecoveryPage.noNight) {
+            content
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle(RecoveryPage.title)
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
     }
 
+    private var page: RecoveryPage? { model.state.content.map { RecoveryPage($0.value) } }
+
     @ViewBuilder private var content: some View {
         let shown = model.state.content
-        let page = shown.map { RecoveryPage($0.value) }
-        header(subtitle: page?.subtitle ?? RecoveryPage.noNight)
+        ranges
         if let shown, let page {
             if let error = model.state.error {
-                savedNotice(error)
+                SettingsStaleNotice(
+                    text: "Showing saved data. \(error.message)", retry: error.isRetryable ? { retry() } : nil)
             }
             answer(page, days: shown.value.range)
         } else if let error = model.state.error {
@@ -45,20 +41,13 @@ struct RecoveryScreen: View {
         }
     }
 
-    private func header(subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Picker("Range", selection: Binding(get: { model.state.range }, set: { model.select($0) })) {
-                ForEach(RecoveryRange.allCases, id: \.self) { range in
-                    Text(RecoveryText.rangeLabel(range))
-                        .accessibilityLabel("\(range.rawValue) days")
-                        .tag(range)
-                }
-            }
-            .pickerStyle(.segmented)
-            Text(subtitle)
-                .font(.app(.footnote, .semibold))
-                .foregroundStyle(Theme.muted)
-        }
+    private var ranges: some View {
+        FilterPills(
+            options: RecoveryRange.allCases.map { (value: $0, title: RecoveryText.rangeLabel($0)) },
+            selection: Binding(get: { model.state.range }, set: { model.select($0) })
+        )
+        .padding(.top, 8)
+        .padding(.bottom, 4)
     }
 
     @ViewBuilder private func answer(_ page: RecoveryPage, days: Int) -> some View {
@@ -66,32 +55,18 @@ struct RecoveryScreen: View {
         let isPrevious = days != model.state.range.rawValue
         if isPrevious {
             Text("Still showing \(days) days while \(model.state.range.rawValue) days load.")
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
         }
         if page.isEmpty {
             EmptyCard(title: RecoveryPage.emptyTitle, hint: RecoveryPage.emptyHint)
             Button("Go to Integrations") { navigator.open(.integrations) }
-                .buttonStyle(AccentButtonStyle())
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.pill(.large))
         } else {
             RecoveryContent(page: page, load: model.trainingLoad(days: days))
                 .opacity(isPrevious ? 0.5 : 1)
                 // A new range starts without a picked day.
                 .id(days)
-        }
-    }
-
-    private func savedNotice(_ error: UserFacingError) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            NoticeView(tone: .warning, text: "Showing saved data. \(error.message)")
-            if error.isRetryable {
-                Button("Try again", action: retry)
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier(AccessibilityID.errorRetry)
-            }
         }
     }
 

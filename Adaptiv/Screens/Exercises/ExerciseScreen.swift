@@ -22,17 +22,21 @@ struct ExerciseScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTop {
+                    if let exercise = model.page.state.value?.exercise { menu(exercise) }
+                }
                 content
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         // A new page starts at the top.
         .id(model.cursor)
         .refreshable { await refresh() }
         .screenBackground()
-        .navigationTitle("Exercise")
-        .navigationBarTitleDisplayMode(.inline)
+        .ownTop()
         .sheet(item: $editing) { exercise in
             ExerciseFormSheet(exercise: exercise, writer: writer, send: { await send($0) }, saved: {})
         }
@@ -51,108 +55,84 @@ struct ExerciseScreen: View {
                 NoticeView(tone: .warning, text: "\(error.title). \(error.message)")
             }
             header(view.exercise)
+            if let message {
+                NoticeView(tone: .error, text: message)
+                    .padding(.top, 14)
+                    .accessibilityIdentifier(AccessibilityID.exerciseError)
+            }
             about(view.exercise)
-            manage(view.exercise)
             records(view)
             history(view)
         } else if let error = state.error {
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
             if model.cursor != nil { newestButton }
         } else {
-            LoadingCards()
+            LoadingCards().padding(.top, 14)
         }
     }
 
     // MARK: - The exercise
 
     private func header(_ exercise: ExerciseItem) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let facts = [
+            ExerciseText.label(exercise.category), exercise.equipment, exercise.archived ? "Archived" : nil,
+        ].compactMap { $0 }
+        return VStack(alignment: .leading, spacing: 2) {
             Text(exercise.name)
-                .font(.app(.title2, .heavy))
+                .font(.dm(28, .bold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { chips(exercise) }
-                VStack(alignment: .leading, spacing: 6) { chips(exercise) }
-            }
+            Text(facts.joined(separator: ", "))
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private func chips(_ exercise: ExerciseItem) -> some View {
-        ChipView(ExerciseText.label(exercise.category), color: Theme.structureText)
-        if let equipment = exercise.equipment {
-            ChipView(equipment, foreground: Theme.muted, background: Theme.cell)
-        }
-        if exercise.archived {
-            ChipView("Archived", color: Theme.warn)
-        }
+        .padding(.top, 14)
     }
 
     private func about(_ exercise: ExerciseItem) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeading(title: "About") { EmptyView() }
-            VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(exercise.instructions ?? "No description")
-                    .font(.app(.subheadline))
+                    .font(.dm(16))
                     .foregroundStyle(exercise.instructions == nil ? Theme.muted : Theme.foreground)
                 if exercise.fromCatalog {
                     Text("From exercise database")
-                        .font(.app(.footnote))
+                        .font(.dm(14))
                         .foregroundStyle(Theme.muted)
                 }
-                RowDivider()
-                fact("Primary muscles", ExerciseText.muscleList(exercise.primaryMuscles))
-                fact("Secondary muscles", ExerciseText.muscleList(exercise.secondaryMuscles))
-                if let rest = exercise.defaultRestS {
-                    fact("Default rest", "\(rest)s")
-                }
             }
-            .padding(16)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
-        }
-    }
-
-    private func fact(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label)
-                .font(.app(.footnote))
-                .foregroundStyle(Theme.muted)
-            Text(value)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.foreground)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func manage(_ exercise: ExerciseItem) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { manageButtons(exercise) }
-                VStack(alignment: .leading, spacing: 8) { manageButtons(exercise) }
-            }
-            .disabled(writer.running != nil)
-            if let message {
-                NoticeView(tone: .error, text: message)
-                    .accessibilityIdentifier(AccessibilityID.exerciseError)
+            .overlay(alignment: .bottom) { Hairline() }
+            FactRow(label: "Primary muscles", value: ExerciseText.muscleList(exercise.primaryMuscles))
+            FactRow(label: "Secondary muscles", value: ExerciseText.muscleList(exercise.secondaryMuscles))
+            if let rest = exercise.defaultRestS {
+                FactRow(label: "Default rest", value: "\(rest)s")
             }
         }
     }
 
-    @ViewBuilder private func manageButtons(_ exercise: ExerciseItem) -> some View {
+    private func menu(_ exercise: ExerciseItem) -> some View {
         let verb = exercise.archived ? "Restore" : "Archive"
-        Button("Edit") {
-            message = nil
-            editing = exercise
-        }
-        .buttonStyle(QuietButtonStyle())
-        .accessibilityLabel("Edit \(exercise.name)")
-        .accessibilityIdentifier(AccessibilityID.exerciseEdit)
-        Button(verb) { setArchived(exercise) }
-            .buttonStyle(QuietButtonStyle())
+        return Menu {
+            Button("Edit", systemImage: "pencil") {
+                message = nil
+                editing = exercise
+            }
+            .accessibilityLabel("Edit \(exercise.name)")
+            .accessibilityIdentifier(AccessibilityID.exerciseEdit)
+            Button(verb, systemImage: exercise.archived ? "arrow.uturn.backward" : "archivebox") {
+                setArchived(exercise)
+            }
             .accessibilityLabel("\(verb) \(exercise.name)")
             .accessibilityIdentifier(AccessibilityID.exerciseArchive)
+        } label: {
+            CircleIcon(icon: .more)
+        }
+        .disabled(writer.running != nil)
+        .accessibilityLabel("Exercise actions")
+        .accessibilityIdentifier("exercise.menu")
     }
 
     // MARK: - Records and history
@@ -160,24 +140,21 @@ struct ExerciseScreen: View {
     @ViewBuilder private func records(_ view: ExerciseDetailViewData) -> some View {
         switch ExerciseRecords(view) {
         case .unreadable:
-            NoticeView(tone: .warning, text: ExerciseRecords.unreadableText)
+            NoticeView(tone: .warning, text: ExerciseRecords.unreadableText).padding(.top, 24)
         case .lines(let lines):
             if !lines.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    SectionHeading(title: "Records") {
-                        Text("From your logged sets")
-                            .font(.app(.caption, .bold))
-                            .foregroundStyle(Theme.muted2)
-                    }
+                    SectionTitle(title: "Records", detail: "From your logged sets")
                     RecordLineList(lines: lines, group: "exercise")
                 }
+                .padding(.top, 24)
             }
         }
     }
 
     private func history(_ view: ExerciseDetailViewData) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "History") { EmptyView() }
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(title: "History").padding(.bottom, 4)
             switch ListPageContent(rowCount: view.history.count, isOlderPage: model.cursor != nil) {
             case .empty:
                 EmptyCard(title: "You haven't logged this exercise yet.")
@@ -191,10 +168,12 @@ struct ExerciseScreen: View {
                 }
                 if model.cursor != nil { newestButton }
                 Text("Dates shown in \(view.timezone).")
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
+                    .padding(.top, 14)
             }
         }
+        .padding(.top, 24)
     }
 
     private func rows(_ view: ExerciseDetailViewData) -> some View {
@@ -203,7 +182,6 @@ struct ExerciseScreen: View {
         }
         return VStack(spacing: 0) {
             ForEach(summaries) { summary in
-                if summary.id != summaries.first?.id { RowDivider() }
                 NavigationLink(value: AppRoute.session(summary.id)) {
                     ExerciseHistoryRow(summary: summary)
                 }
@@ -212,7 +190,6 @@ struct ExerciseScreen: View {
                 .accessibilityIdentifier(AccessibilityID.exerciseSession(summary.id.uuidString.lowercased()))
             }
         }
-        .card()
     }
 
     private var newestButton: some View {
@@ -220,14 +197,12 @@ struct ExerciseScreen: View {
     }
 
     private func pageButton(_ label: String, identifier: String, action: @escaping () -> Void) -> some View {
-        Button {
+        Button(label) {
             message = nil
             action()
-        } label: {
-            Text(label)
-                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(QuietButtonStyle())
+        .buttonStyle(.pill(.largeQuiet))
+        .padding(.top, 14)
         .accessibilityIdentifier(identifier)
     }
 
@@ -281,54 +256,32 @@ private struct ExerciseHistoryRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    title
-                    Spacer(minLength: 0)
-                    incomplete
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    title
-                    incomplete
-                }
-            }
+            Text(summary.title)
+                .font(.dm(17, .semibold))
+                .foregroundStyle(Theme.foreground)
             if let when = summary.when {
-                Text(when)
-                    .font(.app(.footnote))
-                    .foregroundStyle(Theme.muted)
+                Text(when).font(.dm(14)).foregroundStyle(Theme.muted)
+            }
+            if summary.isIncomplete {
+                Text("Incomplete").font(.dm(14, .semibold)).foregroundStyle(Theme.warn)
             }
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(Array(summary.sets.enumerated()), id: \.offset) { _, set in
                     Text(set)
                 }
             }
-            .font(.app(.subheadline).monospacedDigit())
+            .font(.dm(16).monospacedDigit())
             .foregroundStyle(Theme.foreground)
+            .padding(.top, 2)
             ForEach(Array(summary.notes.enumerated()), id: \.offset) { _, note in
-                Text(note)
-                    .font(.app(.footnote))
-                    .foregroundStyle(Theme.muted)
+                Text(note).font(.dm(14)).foregroundStyle(Theme.muted)
             }
-            Text(summary.topSet)
-                .font(.app(.footnote))
-                .foregroundStyle(Theme.muted)
+            Text(summary.topSet).font(.dm(14)).foregroundStyle(Theme.muted)
         }
         .multilineTextAlignment(.leading)
-        .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .overlay(alignment: .bottom) { Hairline() }
         .contentShape(Rectangle())
-    }
-
-    private var title: some View {
-        Text(summary.title)
-            .font(.app(.subheadline, .medium))
-            .foregroundStyle(Theme.foreground)
-    }
-
-    @ViewBuilder private var incomplete: some View {
-        if summary.isIncomplete {
-            ChipView("Incomplete", color: Theme.warn)
-        }
     }
 }

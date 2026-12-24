@@ -26,18 +26,18 @@ struct PlanRequestScreen: View {
     /// Sent and on its way out: nothing is left to ask about.
     @State private var isSent = false
     @State private var attempt = 0
+    @State private var isTyping = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                page
-            }
-            .padding(16)
+        PlainPage(title: PlanRequestForm.title) {
+            page.padding(.top, 8)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .screenBackground()
-        .navigationTitle(PlanRequestForm.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if case .ready = phase, let form, !isTyping {
+                BottomBar { buttons(form) }
+            }
+        }
+        .watchesKeyboard($isTyping)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -68,56 +68,52 @@ struct PlanRequestScreen: View {
 
     @ViewBuilder private func blocked(_ text: String, proposalID: UUID?) -> some View {
         NoticeView(tone: .info, text: text)
+            .padding(.vertical, 8)
         if let proposalID {
             Button(PlanRequestCard.reviewLabel) {
                 navigator.open(.planReview(goalID: goalID, proposalID: proposalID))
             }
-            .buttonStyle(AccentButtonStyle())
+            .buttonStyle(.pill(.large))
             .accessibilityIdentifier(AccessibilityID.planReview)
         }
-        Button("Back to the goal") { navigator.close(.planRequest(goalID)) }
-            .buttonStyle(QuietButtonStyle())
+        SettingsLink(title: "Back to the goal") { navigator.close(.planRequest(goalID)) }
     }
 
     // MARK: - The form
 
     @ViewBuilder private func questions(_ form: Binding<PlanRequestForm>) -> some View {
         let value = form.wrappedValue
-        Text(PlanRequestForm.subtitle)
-            .font(.app(.subheadline))
-            .foregroundStyle(Theme.muted)
-        progress(value)
-        VStack(alignment: .leading, spacing: 20) {
-            Text(value.stepTitle(step))
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            ForEach(value.questions(step: step)) { question in
-                field(question, form: form)
+        VStack(alignment: .leading, spacing: 16) {
+            Text(PlanRequestForm.subtitle)
+                .font(.dm(15))
+                .foregroundStyle(Theme.muted)
+            progress(value)
+            VStack(alignment: .leading, spacing: 20) {
+                SectionTitle(title: value.stepTitle(step))
+                ForEach(value.questions(step: step)) { question in
+                    field(question, form: form)
+                }
+            }
+            .disabled(writer.running != nil || isSent)
+            if let failure {
+                NoticeView(
+                    tone: .error,
+                    text: ([failure.message] + failure.details.map { "• \($0)" }).joined(separator: "\n")
+                )
+                .accessibilityIdentifier(AccessibilityID.planError)
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
-        .disabled(writer.running != nil || isSent)
-        if let failure {
-            NoticeView(
-                tone: .error, text: ([failure.message] + failure.details.map { "• \($0)" }).joined(separator: "\n")
-            )
-            .accessibilityIdentifier(AccessibilityID.planError)
-        }
-        buttons(value)
     }
 
     private func progress(_ form: PlanRequestForm) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Step \(step + 1) of \(form.stepCount)")
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
             HStack(spacing: 6) {
                 ForEach(0..<form.stepCount, id: \.self) { index in
                     Capsule()
-                        .fill(index <= step ? Theme.structure : Theme.cell)
+                        .fill(index <= step ? Theme.structureText : Theme.soft)
                         .frame(height: 4)
                 }
             }
@@ -129,7 +125,7 @@ struct PlanRequestScreen: View {
         PlanQuestionField(question: question, form: form, error: problems[question.id])
         if question.id == "event_date", let note = form.wrappedValue.eventDateNote {
             Text(note)
-                .font(.app(.subheadline))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -139,34 +135,22 @@ struct PlanRequestScreen: View {
         return HStack(spacing: 8) {
             if step > 0 {
                 Button("Back") { step -= 1 }
-                    .buttonStyle(QuietButtonStyle())
+                    .buttonStyle(.pill(.largeQuiet))
                     .disabled(isBusy)
                     .accessibilityIdentifier(AccessibilityID.planBack)
             }
             if step < form.stepCount - 1 {
-                primaryButton("Next", id: AccessibilityID.planNext, isOff: isBusy) { next() }
+                Button("Next") { next() }
+                    .buttonStyle(.pill(.large))
+                    .disabled(isBusy)
+                    .accessibilityIdentifier(AccessibilityID.planNext)
             } else {
-                primaryButton(
-                    writer.running != nil ? PlanRequestForm.sendingLabel : PlanRequestForm.sendLabel,
-                    id: AccessibilityID.planSend, isOff: isBusy
-                ) { send() }
+                Button(writer.running != nil ? PlanRequestForm.sendingLabel : PlanRequestForm.sendLabel) { send() }
+                    .buttonStyle(.pill(.large))
+                    .disabled(isBusy)
+                    .accessibilityIdentifier(AccessibilityID.planSend)
             }
         }
-    }
-
-    private func primaryButton(_ label: String, id: String, isOff: Bool, act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            Text(label)
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(isOff)
-        .opacity(isOff ? 0.5 : 1)
-        .accessibilityIdentifier(id)
     }
 
     // MARK: - Loading and sending

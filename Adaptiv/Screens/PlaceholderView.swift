@@ -7,11 +7,8 @@ struct PlaceholderView: View {
     var hint = "Until then, use the web app."
 
     var body: some View {
-        ScrollView {
+        PlainPage(title: title) {
             EmptyCard(title: message, hint: hint)
-                .padding(16)
         }
-        .screenBackground()
-        .navigationTitle(title)
     }
 }

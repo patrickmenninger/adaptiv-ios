@@ -18,10 +18,7 @@ struct CoachHeading: View {
     }
 
     var body: some View {
-        Text(title)
-            .font(.app(.headline))
-            .foregroundStyle(Theme.foreground)
-            .accessibilityAddTraits(.isHeader)
+        SectionTitle(title: title)
     }
 }
 
@@ -33,7 +30,7 @@ struct CoachLink: View {
     var body: some View {
         NavigationLink(value: route) {
             Text(title)
-                .font(.app(.subheadline, .medium))
+                .font(.dm(15, .semibold))
                 .foregroundStyle(Theme.structureText)
                 .multilineTextAlignment(.leading)
                 .frame(minHeight: 44)
@@ -54,27 +51,15 @@ struct CoachStatusCard: View {
             CoachHeading(CoachPage.pausedTitle)
             if let text = status.text {
                 Text(text)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             }
             if let link = status.link {
-                Button {
-                    navigator.open(route(link.target))
-                } label: {
-                    Text(link.title)
-                        .font(.app(.subheadline, .medium))
-                        .foregroundStyle(Theme.structureText)
-                        .multilineTextAlignment(.leading)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(AccessibilityID.coachStatusLink)
+                SettingsLink(title: link.title) { navigator.open(route(link.target)) }
+                    .accessibilityIdentifier(AccessibilityID.coachStatusLink)
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     private func route(_ target: CoachPage.Status.Target) -> AppRoute {
@@ -86,7 +71,7 @@ struct CoachStatusCard: View {
     }
 }
 
-/// "Minor" or "Major", in words.
+/// A proposal's kind, and "Minor" or "Major" in words.
 private struct CoachClassification: View {
     let title: String
     let label: String
@@ -100,9 +85,12 @@ private struct CoachClassification: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         layout {
             Text(title)
-                .font(.app(.subheadline, .semibold))
+                .font(.dm(17, .semibold))
                 .foregroundStyle(Theme.foreground)
-            ChipView(label, color: isMinor ? Theme.info : Theme.warn)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(label)
+                .font(.dm(14, .semibold))
+                .foregroundStyle(isMinor ? Theme.info : Theme.warn)
         }
     }
 }
@@ -111,26 +99,26 @@ struct CoachPendingCard: View {
     let row: CoachPage.Pending
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             CoachClassification(title: row.title, label: row.classification, isMinor: row.isMinor)
             Text(row.subject)
-                .font(.app(.subheadline))
+                .font(.dm(16))
                 .foregroundStyle(Theme.foreground)
             if let blocked = row.blocked {
                 Text(blocked)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.warn)
             }
             Text(row.rationale)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(3)
             CoachLink(title: row.linkTitle, route: AppRoute(row.target))
                 .accessibilityIdentifier(AccessibilityID.coachProposal(row.id.uuidString.lowercased()))
         }
-        .padding(16)
+        .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+        .overlay(alignment: .bottom) { Hairline() }
     }
 }
 
@@ -138,16 +126,16 @@ struct CoachDecidedCard: View {
     let row: CoachPage.Decided
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             CoachClassification(title: row.title, label: row.classification, isMinor: row.isMinor)
             status
-                .font(.app(.subheadline))
+                .font(.dm(14))
             Text(row.subject)
-                .font(.app(.subheadline))
+                .font(.dm(16))
                 .foregroundStyle(Theme.foreground)
             if let note = row.note {
                 Text(note)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             }
             CoachLink(title: CoachPage.detailsLink, route: AppRoute(row.target))
@@ -156,9 +144,9 @@ struct CoachDecidedCard: View {
                 CoachLink(title: workout.title, route: .workout(workout.id))
             }
         }
-        .padding(16)
+        .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+        .overlay(alignment: .bottom) { Hairline() }
     }
 
     private var status: Text {

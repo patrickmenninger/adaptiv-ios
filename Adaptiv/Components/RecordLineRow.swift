@@ -1,7 +1,7 @@
 import AdaptivKit
 import SwiftUI
 
-/// Record lines split by rules. A line that leads somewhere opens its workout or activity.
+/// Record lines, each closed by a rule. A line that leads somewhere opens its workout or activity.
 struct RecordLineList: View {
     let lines: [RecordLine]
     /// Tells lists apart in the UI tests; the lines' own ids repeat from one exercise to the next.
@@ -10,8 +10,8 @@ struct RecordLineList: View {
     var body: some View {
         VStack(spacing: 0) {
             ForEach(lines) { line in
-                if line.id != lines.first?.id { RowDivider() }
                 row(line)
+                    .overlay(alignment: .bottom) { Hairline() }
                     .accessibilityIdentifier(AccessibilityID.recordLine(group, line.id))
             }
         }
@@ -51,28 +51,28 @@ struct RecordLineRow: View {
         layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(line.title)
-                    .font(.app(.subheadline, .bold))
+                    .font(.dm(16, .medium))
                 if let meta = line.meta {
                     Text(meta)
-                        .font(.app(.footnote))
+                        .font(.dm(14))
                         .foregroundStyle(Theme.muted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: isLarge ? .leading : .trailing, spacing: 2) {
                 Text(line.value)
-                    .font(.app(.body, .heavy).monospacedDigit())
+                    .font(.dm(22, .light).monospacedDigit())
                 if let note = line.note {
                     Text(note)
-                        .font(.app(.footnote).monospacedDigit())
+                        .font(.dm(14).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
             }
         }
         .multilineTextAlignment(.leading)
         .foregroundStyle(Theme.foreground)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
         .contentShape(Rectangle())
     }
 }

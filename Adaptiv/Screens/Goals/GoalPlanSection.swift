@@ -19,7 +19,7 @@ struct GoalPlanSection: View {
     @State private var showsOverview = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 24) {
             if let plan = view.plan {
                 planCard(PlanCardPage(plan, today: view.today, timezone: view.timezone))
             }
@@ -27,9 +27,15 @@ struct GoalPlanSection: View {
                 requestCard(card)
             }
         }
-        .sheet(item: $cancelling) { plan in
-            PlanCancelSheet(warning: plan.warning) { reason in
-                await cancel(plan.id, reason: reason)
+        .padding(.top, view.plan == nil && PlanRequestCard(view) == nil ? 0 : 24)
+        .popup(
+            isPresented: Binding(get: { cancelling != nil }, set: { if !$0 { cancelling = nil } }),
+            title: "Cancel this plan?"
+        ) {
+            if let plan = cancelling {
+                PlanCancelCard(warning: plan.warning) { reason in
+                    await cancel(plan.id, reason: reason)
+                }
             }
         }
     }
@@ -38,36 +44,25 @@ struct GoalPlanSection: View {
 
     private func planCard(_ plan: PlanCardPage) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(PlanCardPage.title)
-                .font(.app(.headline))
+            SectionTitle(title: PlanCardPage.title)
+            Text(plan.summary)
+                .font(.dm(16))
                 .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 12) {
-                Text(plan.summary)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.foreground)
-                Text(plan.meta)
-                    .font(.app(.footnote))
-                    .foregroundStyle(Theme.muted)
-                if let overview = plan.overview {
-                    overviewToggle
-                    if showsOverview {
-                        PlanOverviewView(overview: overview)
-                    }
+            Text(plan.meta)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
+            if let overview = plan.overview {
+                overviewToggle
+                if showsOverview {
+                    PlanOverviewView(overview: overview)
                 }
-                Button {
-                    cancelling = Cancelling(
-                        id: plan.id, warning: PlanText.cancelWarning(upcoming: plan.upcomingCoachWorkouts))
-                } label: {
-                    Text("Cancel plan").foregroundStyle(Theme.danger)
-                }
-                .buttonStyle(QuietButtonStyle())
-                .disabled(writer.running != nil)
-                .accessibilityIdentifier(AccessibilityID.planCancel)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
+            SettingsLink(title: "Cancel plan", color: Theme.danger) {
+                cancelling = Cancelling(
+                    id: plan.id, warning: PlanText.cancelWarning(upcoming: plan.upcomingCoachWorkouts))
+            }
+            .disabled(writer.running != nil)
+            .accessibilityIdentifier(AccessibilityID.planCancel)
         }
     }
 
@@ -77,13 +72,14 @@ struct GoalPlanSection: View {
         } label: {
             HStack {
                 Text(PlanCardPage.overviewLabel)
-                    .font(.app(.subheadline, .medium))
+                    .font(.dm(16, .medium))
+                    .foregroundStyle(Theme.foreground)
                 Spacer()
-                Image(systemName: showsOverview ? "chevron.down" : "chevron.forward")
-                    .accessibilityHidden(true)
+                (showsOverview ? Icon.chevronUp : Icon.chevronDown).view(16)
+                    .foregroundStyle(Theme.structureText)
             }
-            .foregroundStyle(Theme.structureText)
-            .frame(minHeight: 44)
+            .frame(minHeight: 48)
+            .overlay(alignment: .bottom) { Hairline() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -95,20 +91,14 @@ struct GoalPlanSection: View {
 
     private func requestCard(_ card: PlanRequestCard) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(PlanRequestCard.title)
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+            SectionTitle(title: PlanRequestCard.title)
             ForEach(Array(card.lines.enumerated()), id: \.offset) { line in
                 Text(line.element.text)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(color(line.element.tone))
             }
             requestButtons(card)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     @ViewBuilder private func requestButtons(_ card: PlanRequestCard) -> some View {
@@ -116,23 +106,21 @@ struct GoalPlanSection: View {
             Button(PlanRequestCard.reviewLabel) {
                 navigator.open(.planReview(goalID: view.goal.id, proposalID: proposal))
             }
-            .buttonStyle(AccentButtonStyle())
+            .buttonStyle(.pill(.large))
             .accessibilityIdentifier(AccessibilityID.planReview)
         }
         if let label = card.startLabel {
             Button(label) { navigator.open(.planRequest(view.goal.id)) }
-                .buttonStyle(AccentButtonStyle())
+                .buttonStyle(.pill(.large))
                 .accessibilityIdentifier(AccessibilityID.planStart)
         }
         if card.offersRetry, let id = card.requestID {
-            Button(isRetrying ? "Retrying…" : PlanRequestCard.retryLabel) { perform(.retry(id)) }
-                .buttonStyle(QuietButtonStyle())
+            SettingsLink(title: isRetrying ? "Retrying…" : PlanRequestCard.retryLabel) { perform(.retry(id)) }
                 .disabled(writer.running != nil)
                 .accessibilityIdentifier(AccessibilityID.planRetry)
         }
         if card.offersCancel, let id = card.requestID {
-            Button(PlanRequestCard.cancelLabel) { perform(.cancelRequest(id)) }
-                .buttonStyle(QuietButtonStyle())
+            SettingsLink(title: PlanRequestCard.cancelLabel, color: Theme.danger) { perform(.cancelRequest(id)) }
                 .disabled(writer.running != nil)
                 .accessibilityIdentifier(AccessibilityID.planCancelRequest)
         }
@@ -173,14 +161,19 @@ struct GoalPlanSection: View {
         }
     }
 
-    /// - Returns: what to show in the sheet, or nil when it may close.
+    /// - Returns: what to show in the popup, or nil when it may close.
     private func cancel(_ planID: UUID, reason: String) async -> String? {
         switch await write(.cancelPlan(planID, PlanCancelReason.body(reason))) {
         case .done(let notice):
             navigator.goalNotice = notice
             return nil
         case .failed(let failure):
-            return ([failure.message] + failure.details).joined(separator: "\n")
+            let text = ([failure.message] + failure.details).joined(separator: "\n")
+            // A popup closed while this ran cannot say it, so the page does.
+            if cancelling == nil {
+                navigator.goalNotice = GoalPageNotice(goalID: view.goal.id, isError: true, text: text)
+            }
+            return text
         case .ignored:
             return PlanWrite.cancelPlan(planID).unsure
         }

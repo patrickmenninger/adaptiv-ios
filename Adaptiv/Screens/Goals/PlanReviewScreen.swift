@@ -22,6 +22,7 @@ struct PlanReviewScreen: View {
     @State private var failure: Problem?
     /// Sent and on its way out.
     @State private var isSent = false
+    @State private var isTyping = false
 
     private enum Action {
         case accept, changes, reject
@@ -42,18 +43,13 @@ struct PlanReviewScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        PlainPage(title: PlanReviewPage.title) {
             // Not a lazy stack: the page froze in one while it was scrolled.
-            VStack(alignment: .leading, spacing: 16) {
-                content
-            }
-            .padding(16)
+            content.padding(.top, 4)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { acceptBar }
+        .watchesKeyboard($isTyping)
         .refreshable { await refresh() }
-        .scrollDismissesKeyboard(.interactively)
-        .screenBackground()
-        .navigationTitle(PlanReviewPage.title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -93,40 +89,44 @@ struct PlanReviewScreen: View {
     }
 
     @ViewBuilder private func plan(_ page: PlanReviewPage, view: PlanReviewViewData) -> some View {
-        Text(page.subtitle)
-            .font(.app(.subheadline))
-            .foregroundStyle(Theme.muted)
-        if let notice = page.notice {
-            NoticeView(tone: .info, text: notice)
-                .accessibilityIdentifier(AccessibilityID.planReviewNotice)
-        }
-        if let stale = page.staleText {
-            NoticeView(tone: .error, text: stale)
-                .accessibilityIdentifier(AccessibilityID.planReviewStale)
-        }
-        // A plan that closed while something was being sent still says what happened.
-        if !page.offersDecisions, let failure {
-            errorNotice(failure.message)
-        }
-        PlanReviewIntro(page: page)
-        if page.offersDecisions {
-            decisions(page, view: view)
-        } else {
-            PlanReviewMilestones(page: page, bounds: nil, choices: $choices)
-            weeks(page)
-            if let note = page.decisionNote {
-                Text("Your note: \(note)")
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.foreground)
+        VStack(alignment: .leading, spacing: 24) {
+            Text(page.subtitle)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
+            if let notice = page.notice {
+                NoticeView(tone: .info, text: notice)
+                    .accessibilityIdentifier(AccessibilityID.planReviewNotice)
+            }
+            if let stale = page.staleText {
+                NoticeView(tone: .error, text: stale)
+                    .accessibilityIdentifier(AccessibilityID.planReviewStale)
+            }
+            // A plan that closed while something was being sent still says what happened.
+            if !page.offersDecisions, let failure {
+                errorNotice(failure.message)
+            }
+            PlanReviewIntro(page: page)
+            if page.offersDecisions {
+                decisions(page, view: view)
+            } else {
+                PlanReviewMilestones(page: page, bounds: nil, choices: $choices)
+                weeks(page)
+                if let note = page.decisionNote {
+                    Text("Your note: \(note)")
+                        .font(.dm(15))
+                        .foregroundStyle(Theme.foreground)
+                }
             }
         }
     }
 
-    @ViewBuilder private func weeks(_ page: PlanReviewPage) -> some View {
-        PlanReviewHeading(text: "Workouts (\(page.workoutCount))")
-        PlanWeekList(
-            weeks: page.weeks,
-            expanded: Binding(get: { openWeeks ?? [] }, set: { openWeeks = $0 }))
+    private func weeks(_ page: PlanReviewPage) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PlanReviewHeading(text: "Workouts (\(page.workoutCount))")
+            PlanWeekList(
+                weeks: page.weeks,
+                expanded: Binding(get: { openWeeks ?? [] }, set: { openWeeks = $0 }))
+        }
     }
 
     @ViewBuilder private func decisions(_ page: PlanReviewPage, view: PlanReviewViewData) -> some View {
@@ -140,36 +140,36 @@ struct PlanReviewScreen: View {
                 .disabled(isBusy)
         }
         weeks(page)
-        if let failure, failure.action == .accept {
-            errorNotice(failure.message)
-        }
-        primaryButton(
-            isSending(.accept) ? "Applying…" : "Accept plan", id: AccessibilityID.planReviewAccept,
-            isOff: isBusy || !page.canAccept
-        ) { accept() }
-        if let stale = page.staleText {
-            Text(stale)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.danger)
-        }
         PlanReviewHeading(text: "Not quite right?")
-        changesCard(preferred: page.staleText != nil)
-        rejectCard
+        changesSection(preferred: page.staleText != nil)
+        rejectSection
     }
 
-    private func changesCard(preferred: Bool) -> some View {
+    /// Accepting is what this page is for.
+    @ViewBuilder private var acceptBar: some View {
+        if let page, page.blockedText == nil, page.offersDecisions, !isTyping {
+            BottomBar {
+                if let failure, failure.action == .accept {
+                    errorNotice(failure.message)
+                }
+                Button(isSending(.accept) ? "Applying…" : "Accept plan") { accept() }
+                    .buttonStyle(.pill(.large))
+                    .disabled(isBusy || !page.canAccept)
+                    .accessibilityIdentifier(AccessibilityID.planReviewAccept)
+            }
+        }
+    }
+
+    private func changesSection(preferred: Bool) -> some View {
         let label = isSending(.changes) ? "Sending…" : "Request changes"
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Request changes")
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+            PlanReviewHeading(text: "Request changes")
             Text(PlanReviewPage.changesHint)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.muted)
             BuilderField(label: "What should change?") {
                 TextField("", text: $feedback.limited(to: PlanReviewText.limit), axis: .vertical)
-                    .lineLimit(3...10)
+                    .lineLimit(2...10)
                     .builderInput()
                     .disabled(isBusy)
                     .accessibilityLabel("What should change?")
@@ -178,29 +178,19 @@ struct PlanReviewScreen: View {
             if let failure, failure.action == .changes {
                 errorNotice(failure.message)
             }
-            if preferred {
-                primaryButton(label, id: AccessibilityID.planRequestChanges, isOff: isBusy) { requestChanges() }
-            } else {
-                Button(label) { requestChanges() }
-                    .buttonStyle(QuietButtonStyle())
-                    .disabled(isBusy)
-                    .accessibilityIdentifier(AccessibilityID.planRequestChanges)
-            }
+            Button(label) { requestChanges() }
+                .buttonStyle(.pill(preferred ? .large : .largeQuiet))
+                .disabled(isBusy)
+                .accessibilityIdentifier(AccessibilityID.planRequestChanges)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
-    private var rejectCard: some View {
+    private var rejectSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Reject plan")
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+            PlanReviewHeading(text: "Reject plan")
             BuilderField(label: "Note (optional)") {
                 TextField("", text: $note.limited(to: PlanReviewText.limit), axis: .vertical)
-                    .lineLimit(2...8)
+                    .lineLimit(1...8)
                     .builderInput()
                     .disabled(isBusy)
                     .accessibilityLabel("Note")
@@ -209,34 +199,15 @@ struct PlanReviewScreen: View {
             if let failure, failure.action == .reject {
                 errorNotice(failure.message)
             }
-            Button(isSending(.reject) ? "Rejecting…" : "Reject plan") { reject() }
-                .buttonStyle(QuietButtonStyle())
+            SettingsLink(title: isSending(.reject) ? "Rejecting…" : "Reject plan", color: Theme.danger) { reject() }
                 .disabled(isBusy)
                 .accessibilityIdentifier(AccessibilityID.planReject)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     private func errorNotice(_ text: String) -> some View {
         NoticeView(tone: .error, text: text)
             .accessibilityIdentifier(AccessibilityID.planReviewError)
-    }
-
-    private func primaryButton(_ label: String, id: String, isOff: Bool, act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            Text(label)
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(isOff)
-        .opacity(isOff ? 0.5 : 1)
-        .accessibilityIdentifier(id)
     }
 
     // MARK: - Loading

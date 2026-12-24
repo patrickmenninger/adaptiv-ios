@@ -11,7 +11,7 @@ struct PlanQuestionField: View {
         BuilderField(label: question.title, error: error) {
             if let help = question.help {
                 Text(help)
-                    .font(.app(.subheadline))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
             }
             input
@@ -22,19 +22,16 @@ struct PlanQuestionField: View {
         switch question.kind {
         case .single(let options):
             ForEach(options) { option in
-                row(option, symbol: form.isPicked(option.value, question.id) ? "largecircle.fill.circle" : "circle") {
+                row(option) {
                     form.set(option.value, for: question.id)
                 }
             }
             if !question.required {
-                Button("No preference") { form.set("", for: question.id) }
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
+                SettingsLink(title: "No preference") { form.set("", for: question.id) }
             }
         case .multi(let options):
             ForEach(options) { option in
-                row(option, symbol: form.isPicked(option.value, question.id) ? "checkmark.square.fill" : "square") {
+                row(option) {
                     form.toggle(option.value, for: question.id)
                 }
             }
@@ -60,27 +57,10 @@ struct PlanQuestionField: View {
         Binding(get: { form.text(question.id) }, set: { form.set($0, for: question.id) })
     }
 
-    private func row(_ option: PlanQuestion.Option, symbol: String, pick: @escaping () -> Void) -> some View {
-        let isPicked = form.isPicked(option.value, question.id)
-        return Button(action: pick) {
-            HStack(spacing: 12) {
-                Image(systemName: symbol)
-                    .foregroundStyle(isPicked ? Theme.structureText : Theme.muted)
-                    .accessibilityHidden(true)
-                Text(option.label)
-                    .foregroundStyle(Theme.foreground)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(minHeight: 44)
-            .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isPicked ? .isSelected : [])
-        .accessibilityIdentifier(AccessibilityID.planOption(question.id, option.value))
+    private func row(_ option: PlanQuestion.Option, pick: @escaping () -> Void) -> some View {
+        PickRow(
+            title: option.label, isOn: form.isPicked(option.value, question.id),
+            identifier: AccessibilityID.planOption(question.id, option.value), action: pick)
     }
 
     /// Empty until a day is chosen.
@@ -101,7 +81,7 @@ struct PlanQuestionField: View {
             .accessibilityIdentifier(AccessibilityID.planField(question.id))
         } else {
             Button("Choose a date") { form.set(form.minEventDate.description, for: question.id) }
-                .buttonStyle(QuietButtonStyle())
+                .buttonStyle(.pill(.quiet))
                 .accessibilityIdentifier(AccessibilityID.planField(question.id))
         }
     }

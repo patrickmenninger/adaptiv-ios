@@ -10,70 +10,68 @@ struct GoalMilestonesSection: View {
     let delete: (GoalPage.Milestone) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Milestones")
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(title: "Milestones").padding(.bottom, 4)
             if page.milestones.isEmpty {
                 Text(GoalPage.noMilestones)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .card()
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(page.milestones) { milestone in
-                        row(milestone)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .card()
+                    .padding(.vertical, 8)
+            }
+            ForEach(page.milestones) { milestone in
+                row(milestone)
             }
             if !page.isArchived {
-                Button("Add a milestone", action: add)
-                    .buttonStyle(QuietButtonStyle())
+                SettingsLink(title: "Add a milestone", action: add)
                     .disabled(isBusy)
                     .accessibilityIdentifier(AccessibilityID.milestoneAdd)
             }
         }
+        .padding(.top, 24)
     }
 
     private func row(_ milestone: GoalPage.Milestone) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(milestone.name)
-                    .font(.app(.subheadline, .medium))
+                    .font(.dm(16, .semibold))
                     .foregroundStyle(Theme.foreground)
                 Text(milestone.detail)
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
                 if let notes = milestone.notes {
                     Text(notes)
-                        .font(.app(.subheadline))
+                        .font(.dm(15))
                         .foregroundStyle(Theme.muted)
                 }
             }
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             if !page.isArchived {
-                HStack(spacing: 8) {
-                    if milestone.canEdit {
-                        Button("Edit") { edit(milestone.id) }
-                            .accessibilityLabel("Edit \(milestone.name)")
-                            .accessibilityIdentifier(
-                                AccessibilityID.milestoneEdit(milestone.id.uuidString.lowercased()))
-                    }
-                    Button("Delete") { delete(milestone) }
-                        .accessibilityLabel("Delete \(milestone.name)")
-                        .accessibilityIdentifier(
-                            AccessibilityID.milestoneDelete(milestone.id.uuidString.lowercased()))
-                }
-                .buttonStyle(QuietButtonStyle())
-                .disabled(isBusy)
+                menu(milestone)
             }
         }
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    private func menu(_ milestone: GoalPage.Milestone) -> some View {
+        Menu {
+            if milestone.canEdit {
+                Button("Edit", systemImage: "pencil") { edit(milestone.id) }
+                    .accessibilityLabel("Edit \(milestone.name)")
+                    .accessibilityIdentifier(AccessibilityID.milestoneEdit(milestone.id.uuidString.lowercased()))
+            }
+            Button("Delete", systemImage: "trash", role: .destructive) { delete(milestone) }
+                .accessibilityLabel("Delete \(milestone.name)")
+                .accessibilityIdentifier(AccessibilityID.milestoneDelete(milestone.id.uuidString.lowercased()))
+        } label: {
+            Icon.more.view(22)
+                .foregroundStyle(Theme.muted)
+                .frame(width: 44, height: 56)
+                .contentShape(Rectangle())
+        }
+        .disabled(isBusy)
+        .accessibilityLabel("Actions for \(milestone.name)")
     }
 }

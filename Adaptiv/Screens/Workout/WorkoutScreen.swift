@@ -40,9 +40,17 @@ struct WorkoutScreen: View {
         .ownTop()
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
-        .sheet(item: $sheet) { popup in
-            WorkoutPopup(popup: popup, model: model, writer: writer) { perform($0) }
-        }
+        .sheet(isPresented: shows(.reschedule)) { menuContent(.reschedule) }
+        .popup(isPresented: shows(.skip), title: "Skip workout") { menuContent(.skip) }
+        .popup(isPresented: shows(.delete), title: "Delete this workout?") { menuContent(.delete) }
+    }
+
+    private func shows(_ kind: PopupKind) -> Binding<Bool> {
+        Binding(get: { sheet == kind }, set: { if !$0, sheet == kind { sheet = nil } })
+    }
+
+    private func menuContent(_ kind: PopupKind) -> some View {
+        WorkoutPopup(popup: kind, model: model, writer: writer) { perform($0) }
     }
 
     @ViewBuilder private func page(_ detail: WorkoutDetail?) -> some View {
@@ -151,10 +159,7 @@ struct WorkoutScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             NoticeView(tone: .warning, text: "Could not refresh. Showing what was loaded before. \(error.message)")
             if error.isRetryable {
-                Button("Try again") { retry() }
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
+                SettingsLink(title: "Try again") { retry() }
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
             }
         }
@@ -261,11 +266,11 @@ private struct WorkoutPopup: View {
                 perform(.reschedule(date: date, reason: reason, expectedRevision: detail.revision))
             }
         case .skip:
-            SkipSheet(isBusy: isBusy, error: error) { reason in
+            SkipCard(isBusy: isBusy, error: error) { reason in
                 perform(.skip(reason: reason))
             }
         case .delete:
-            DeleteSheet(paragraphs: detail.deleteWarning, isBusy: isBusy, error: error) {
+            DeleteCard(paragraphs: detail.deleteWarning, isBusy: isBusy, error: error) {
                 perform(.delete(expectedRevision: detail.revision))
             }
         }

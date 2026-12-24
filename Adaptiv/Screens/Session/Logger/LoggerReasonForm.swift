@@ -13,7 +13,7 @@ struct LoggerReasonForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(question)
-                .font(.app(.subheadline, .medium))
+                .font(.dm(15, .semibold))
                 .foregroundStyle(Theme.foreground)
             TextField("", text: $edits.reason.limited(to: DeviationRules.maxReason))
                 .builderInput()
@@ -21,23 +21,14 @@ struct LoggerReasonForm: View {
                 .accessibilityIdentifier(AccessibilityID.loggerFormReason)
             if let error = edits.formError {
                 Text(error)
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.loggerFormError)
             }
             HStack(spacing: 8) {
-                Button {
-                    edits.submitForm()
-                } label: {
-                    Text(confirmLabel)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Theme.onPrimary)
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .background(Theme.primary, in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(AccessibilityID.loggerFormConfirm)
+                Button(confirmLabel) { edits.submitForm() }
+                    .buttonStyle(.pill())
+                    .accessibilityIdentifier(AccessibilityID.loggerFormConfirm)
                 LoggerQuietButton(text: "Cancel", action: { edits.cancelForm() })
                     .accessibilityIdentifier(AccessibilityID.loggerFormCancel)
             }
@@ -48,21 +39,20 @@ struct LoggerReasonForm: View {
     }
 }
 
-/// An outlined button of the logger's cards.
+/// A blue word of the logger's forms and lists, or a red one.
 struct LoggerQuietButton: View {
     let text: String
-    var color: Color = Theme.foreground
+    var color: Color = Theme.structureText
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(text)
-                .font(.app(.subheadline, .semibold))
+                .font(.dm(15, .semibold))
                 .foregroundStyle(color)
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 8)
                 .frame(minWidth: 44, minHeight: 44)
-                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                .contentShape(Capsule())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

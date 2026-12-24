@@ -21,31 +21,20 @@ struct CopyWorkoutSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(text)
-                        .font(.app(.subheadline))
-                        .foregroundStyle(Theme.foreground)
-                    if let failure = writer.failure {
-                        NoticeView(tone: .error, text: failure)
-                            .accessibilityIdentifier(AccessibilityID.sheetError)
-                    }
-                    button
+        SheetPage(
+            title: FinishedActions.copyTitle, closeIdentifier: AccessibilityID.sheetCancel, isLocked: writer.isCopying
+        ) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(text)
+                    .font(.dm(16))
+                    .foregroundStyle(Theme.foreground)
+                if let failure = writer.failure {
+                    NoticeView(tone: .error, text: failure)
+                        .accessibilityIdentifier(AccessibilityID.sheetError)
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                button
             }
-            .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle(FinishedActions.copyTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .disabled(writer.isCopying)
-                        .accessibilityIdentifier(AccessibilityID.sheetCancel)
-                }
-            }
+            .padding(.top, 14)
         }
         .tint(Theme.structureText)
         .presentationDetents([.medium, .large])
@@ -53,21 +42,10 @@ struct CopyWorkoutSheet: View {
     }
 
     private var button: some View {
-        let isOff = writer.isCopying || writer.isUnsure
-        return Button {
-            copy()
-        } label: {
-            Text(writer.isCopying ? "Copying…" : "Copy workout")
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(isOff)
-        .opacity(isOff ? 0.5 : 1)
-        .accessibilityIdentifier(AccessibilityID.copyConfirm)
+        Button(writer.isCopying ? "Copying…" : "Copy workout") { copy() }
+            .buttonStyle(.pill(.large))
+            .disabled(writer.isCopying || writer.isUnsure)
+            .accessibilityIdentifier(AccessibilityID.copyConfirm)
     }
 
     private func copy() {

@@ -14,12 +14,9 @@ struct ActivitiesScreen: View {
             note: { _ in nil },
             afterLoad: { _, _, _ in }
         ) {
-            Text("Completed activities imported from Garmin.")
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
+            EmptyView()
         } rows: { page in
             ForEach(page.rows) { row in
-                if row.id != page.rows.first?.id { RowDivider() }
                 ActivityRow(
                     id: row.id,
                     summary: ActivityRowSummary(row, timeZone: page.timezone, unit: page.distanceUnit))
@@ -34,12 +31,10 @@ private struct ActivityRow: View {
 
     var body: some View {
         NavigationLink(value: AppRoute.activity(id)) {
-            ListRow(
-                icon: WorkoutStyle.icon(summary.type), color: WorkoutStyle.color(summary.type),
-                title: summary.title
-            ) {
-                Text(summary.subtitle)
-                if let stats = summary.stats { Text(stats) }
+            LibraryRow(title: summary.title, detail: [summary.subtitle, summary.stats].compactMap { $0 }.joined(separator: "\n")) {
+                WorkoutStyle.icon(summary.type).view(28).foregroundStyle(WorkoutStyle.color(summary.type))
+            } trailing: {
+                Icon.chevronRight.view(14).foregroundStyle(Theme.muted)
             }
         }
         .buttonStyle(.plain)

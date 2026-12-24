@@ -13,7 +13,7 @@ struct MusclesSection: View {
             SectionTitle(title: title, detail: "sets")
             if summary.isEmpty {
                 Text("No sets yet, so no muscles to show.")
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             } else {
                 HStack(spacing: 16) {
@@ -36,7 +36,7 @@ struct MusclesSection: View {
         if linksToExercises {
             NavigationLink(value: AppRoute.exercises) {
                 Text("\(text) — \(Text("edit in Exercises").underline())")
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -45,7 +45,7 @@ struct MusclesSection: View {
             .buttonStyle(.plain)
         } else {
             Text(text)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -93,7 +93,7 @@ private struct BodyFigureView: View {
             .frame(maxWidth: 150)
             .accessibilityHidden(true)
             Text(label)
-                .font(.app(.caption2))
+                .font(.dm(12))
                 .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity)

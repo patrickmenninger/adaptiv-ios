@@ -22,29 +22,21 @@ struct EditTimeSheet: View {
     }
 
     var body: some View {
+        // For the keyboard's "Done".
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(summary)
-                        .font(.app(.subheadline))
-                        .foregroundStyle(Theme.muted)
+            SheetPage(
+                title: "Edit time", subtitle: summary, closeIdentifier: AccessibilityID.sheetCancel,
+                isLocked: writer.isSaving
+            ) {
+                VStack(alignment: .leading, spacing: 14) {
                     if let form {
                         fields(form)
                     }
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 16)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle("Edit time")
-            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.hidden, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .disabled(writer.isSaving)
-                        .accessibilityIdentifier(AccessibilityID.sheetCancel)
-                }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button("Done") { Keyboard.hide() }
@@ -98,20 +90,10 @@ struct EditTimeSheet: View {
             NoticeView(tone: .error, text: failure)
                 .accessibilityIdentifier(AccessibilityID.sheetError)
         }
-        Button {
-            save()
-        } label: {
-            Text(writer.isSaving ? "Saving…" : "Save times")
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(writer.isSaving)
-        .opacity(writer.isSaving ? 0.5 : 1)
-        .accessibilityIdentifier(AccessibilityID.editTimeSave)
+        Button(writer.isSaving ? "Saving…" : "Save times") { save() }
+            .buttonStyle(.pill(.large))
+            .disabled(writer.isSaving)
+            .accessibilityIdentifier(AccessibilityID.editTimeSave)
     }
 
     private func save() {

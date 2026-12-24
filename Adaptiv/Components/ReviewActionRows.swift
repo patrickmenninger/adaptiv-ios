@@ -81,32 +81,14 @@ struct ReviewActionRows: View {
     }
 
     private func replaceOption(_ option: ReviewOption) -> some View {
-        let isChosen = chosenId == option.id
-        return Button {
+        PickRow(
+            title: option.title, detail: TimeFormat.formatTime12(option.time), isOn: chosenId == option.id,
+            identifier: AccessibilityID.reviewOption(option.id.uuidString.lowercased())
+        ) {
             chosenId = option.id
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
-                Text(option.title)
-                    .fontWeight(isChosen ? .heavy : .semibold)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let time = TimeFormat.formatTime12(option.time) {
-                    Text(time)
-                        .font(.app(.caption, .semibold).monospacedDigit())
-                        .foregroundStyle(Theme.muted2)
-                }
-            }
-            .font(.app(.subheadline))
-            .multilineTextAlignment(.leading)
-            .foregroundStyle(isChosen ? Theme.accentText : Theme.foreground)
-            .padding(.leading, 12)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
         .disabled(isBusy)
-        .accessibilityAddTraits(isChosen ? .isSelected : [])
-        .accessibilityIdentifier(AccessibilityID.reviewOption(option.id.uuidString.lowercased()))
+        .padding(.leading, 12)
     }
 
     private func confirm(_ picked: ReviewOption) -> some View {
@@ -114,15 +96,17 @@ struct ReviewActionRows: View {
             Text(
                 "\(picked.title) will be marked skipped, replaced by \(added). Unlinking the \(added) workout brings it back."
             )
-            .font(.app(.footnote))
+            .font(.dm(14))
             .foregroundStyle(Theme.muted)
+            .padding(.top, 8)
             Button {
                 choose(.replace(planId: picked.id))
             } label: {
                 Text(running == .replace(planId: picked.id) ? "Replacing…" : "Replace \(picked.title)")
             }
-            .font(.app(.subheadline, .bold))
-            .foregroundStyle(Theme.accentText)
+            .font(.dm(15, .semibold))
+            .foregroundStyle(Theme.structureText)
+            .buttonStyle(.plain)
             .frame(minHeight: 44)
             .disabled(isBusy)
             .accessibilityIdentifier(AccessibilityID.reviewConfirmReplace)
@@ -143,7 +127,7 @@ struct ReviewActionRows: View {
     @ViewBuilder private func error(for choice: ReviewChoice) -> some View {
         if let failure, failure.choice == choice {
             Text(failure.message)
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.danger)
                 .padding(.bottom, 8)
                 .accessibilityIdentifier(AccessibilityID.reviewError)
@@ -174,24 +158,20 @@ struct SheetRow: View {
         Button(action: action) {
             layout {
                 title
-                    .font(.app(.subheadline, .bold))
+                    .font(.dm(16, .semibold))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let hint {
                     Text(hint)
-                        .font(.app(.caption, .semibold).monospacedDigit())
-                        .foregroundStyle(Theme.muted2)
+                        .font(.dm(14).monospacedDigit())
+                        .foregroundStyle(Theme.muted)
                 }
             }
             .multilineTextAlignment(.leading)
             .padding(.vertical, 12)
             .frame(minHeight: 48)
             .contentShape(Rectangle())
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(Theme.line)
-                    .frame(height: 1)
-            }
+            .overlay(alignment: .bottom) { Hairline() }
         }
         .buttonStyle(.plain)
         .opacity(isEnabled ? 1 : 0.5)

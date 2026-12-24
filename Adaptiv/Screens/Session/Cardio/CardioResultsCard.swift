@@ -11,25 +11,23 @@ struct CardioResultsCard: View {
     let save: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             toggle
             if isOpen {
                 Text(CardioText.resultsHint)
-                    .font(.app(.subheadline))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
                 fields
                 saveButton
                 if let status = model.resultsStatus {
                     Text(status.text)
-                        .font(.app(.subheadline))
+                        .font(.dm(15))
                         .foregroundStyle(status == .saved ? Theme.structureText : Theme.danger)
                         .accessibilityIdentifier(AccessibilityID.cardioResultsStatus)
                 }
             }
         }
-        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     private var toggle: some View {
@@ -39,15 +37,14 @@ struct CardioResultsCard: View {
         } label: {
             HStack {
                 Text(title)
-                    .font(.app(.headline))
+                    .font(.dm(18, .bold))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                    .font(.app(.footnote, .bold))
-                    .foregroundStyle(Theme.muted)
-                    .accessibilityHidden(true)
+                (isOpen ? Icon.chevronUp : Icon.chevronDown).view(16)
+                    .foregroundStyle(Theme.structureText)
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: 48)
+            .overlay(alignment: .bottom) { Hairline() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -102,21 +99,13 @@ struct CardioResultsCard: View {
     private var saveButton: some View {
         let isOff = model.isSavingResults || !model.canSaveResults
         return VStack(alignment: .leading, spacing: 4) {
-            Button(action: save) {
-                Text(model.isSavingResults ? "Saving…" : "Save results")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Theme.onPrimary)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Theme.primary, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .disabled(isOff)
-            .opacity(isOff ? 0.5 : 1)
-            .accessibilityIdentifier(AccessibilityID.cardioSaveResults)
+            Button(model.isSavingResults ? "Saving…" : "Save results", action: save)
+                .buttonStyle(.pill(.large))
+                .disabled(isOff)
+                .accessibilityIdentifier(AccessibilityID.cardioSaveResults)
             if !model.canSaveResults {
                 Text("Results can be saved once the workout has loaded.")
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
             }
         }

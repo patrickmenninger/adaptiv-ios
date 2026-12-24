@@ -7,16 +7,17 @@ struct RecoveryContent: View {
     let load: RemoteViewModel<RecoveryGarminViewData>?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 20) {
             if let sleep = page.sleep {
                 RecoverySleepSection(sleep: sleep)
             } else {
                 note(RecoveryPage.noSleep)
             }
-            RowDivider()
+            Hairline()
             RecoveryHRVSection(hrv: page.hrv)
-            RowDivider()
+            Hairline()
             RecoveryTiles(tiles: page.tiles)
+            Hairline()
             readiness
             note(RecoveryPage.patterns)
             RecoveryTodaySection(rows: page.today)
@@ -24,88 +25,77 @@ struct RecoveryContent: View {
             unavailable
             note(RecoveryPage.closing)
         }
+        .padding(.top, 12)
     }
 
     private var readiness: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
-                Text("Training readiness")
-                    .foregroundStyle(Theme.muted)
+                Text("Training readiness").foregroundStyle(Theme.muted)
                 Spacer()
-                Text("Not provided by Garmin")
-                    .fontWeight(.heavy)
-                    .foregroundStyle(Theme.foreground)
+                Text("Not provided by Garmin").fontWeight(.semibold).foregroundStyle(Theme.foreground)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("Training readiness")
-                    .foregroundStyle(Theme.muted)
-                Text("Not provided by Garmin")
-                    .fontWeight(.heavy)
-                    .foregroundStyle(Theme.foreground)
+                Text("Training readiness").foregroundStyle(Theme.muted)
+                Text("Not provided by Garmin").fontWeight(.semibold).foregroundStyle(Theme.foreground)
             }
         }
-        .font(.app(.footnote))
-        .padding(14)
+        .font(.dm(15))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
         .accessibilityElement(children: .combine)
     }
 
     private var trends: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            SectionHeading(title: "Trends") { EmptyView() }
+        VStack(alignment: .leading, spacing: 6) {
+            SectionTitle(title: "Trends")
             note(page.trendsNote)
             note(RecoveryPage.comparisonNote)
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 28) {
                 RecoveryLoadSection(model: load)
                 ForEach(page.trends) { trend in
                     RecoveryTrendChart(trend: trend)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
-            .padding(.top, 8)
+            .padding(.top, 14)
         }
     }
 
     private var unavailable: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeading(title: RecoveryPage.unavailableTitle) { EmptyView() }
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(RecoveryPage.unavailable, id: \.self) { name in
-                    Text("• \(name)")
-                        .font(.app(.subheadline))
-                        .foregroundStyle(Theme.muted)
-                }
+        VStack(alignment: .leading, spacing: 4) {
+            SectionTitle(title: RecoveryPage.unavailableTitle)
+            ForEach(RecoveryPage.unavailable, id: \.self) { name in
+                Text(name)
+                    .font(.dm(15))
+                    .foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, minHeight: 40, alignment: .leading)
+                    .overlay(alignment: .bottom) { Hairline() }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
         }
     }
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.app(.footnote))
+            .font(.dm(14))
             .foregroundStyle(Theme.muted)
     }
 }
 
-/// A small capitals label with a colour dot.
+/// A metric's name beside a dot of its colour.
 private struct MetricLabel: View {
     let text: String
     let color: Color
+    var size: CGFloat = 18
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Circle()
                 .fill(color)
-                .frame(width: 6, height: 6)
+                .frame(width: 8, height: 8)
                 .accessibilityHidden(true)
-            Text(text.uppercased())
-                .font(.app(.caption, .bold))
-                .foregroundStyle(Theme.muted2)
+            Text(text)
+                .font(.dm(size, .bold))
+                .foregroundStyle(Theme.foreground)
+                .accessibilityAddTraits(.isHeader)
         }
     }
 }
@@ -151,7 +141,7 @@ struct RecoverySleepSection: View {
 
     private var score: some View {
         Text(sleep.scoreText)
-            .font(.app(.caption, .bold))
+            .font(.dm(14))
             .foregroundStyle(Theme.muted)
             .accessibilityLabel(sleep.scoreSpoken)
     }
@@ -159,11 +149,11 @@ struct RecoverySleepSection: View {
     private var duration: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(sleep.duration)
-                .font(.app(.largeTitle, .heavy).monospacedDigit())
+                .font(.dm(38, .light).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             if let change = sleep.change {
                 Text(change.note)
-                    .font(.app(.caption, .semibold))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
                     .accessibilityLabel(change.spoken)
             }
@@ -217,7 +207,7 @@ struct RecoverySleepSection: View {
 
     private func small(_ text: String) -> some View {
         Text(text)
-            .font(.app(.caption, .medium).monospacedDigit())
+            .font(.dm(14).monospacedDigit())
             .foregroundStyle(Theme.muted)
     }
 }
@@ -231,12 +221,12 @@ struct RecoveryHRVSection: View {
             value
             if let stale = hrv.staleText {
                 Text(stale)
-                    .font(.app(.caption))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
             }
             if hrv.bars.isEmpty {
                 Text(RecoveryHRVBlock.emptyText)
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
             } else {
                 RecoveryHRVChart(hrv: hrv)
@@ -261,7 +251,7 @@ struct RecoveryHRVSection: View {
     @ViewBuilder private var baseline: some View {
         if let text = hrv.baselineText {
             Text(text)
-                .font(.app(.caption, .bold))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -269,11 +259,11 @@ struct RecoveryHRVSection: View {
     private var value: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(hrv.value)
-                .font(.app(.title, .heavy).monospacedDigit())
+                .font(.dm(38, .light).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             if let unit = hrv.unit {
                 Text(unit)
-                    .font(.app(.subheadline, .bold))
+                    .font(.dm(16))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -293,12 +283,12 @@ struct RecoveryTiles: View {
         layout {
             ForEach(tiles) { tile in
                 VStack(alignment: .leading, spacing: 2) {
-                    MetricLabel(text: tile.label, color: color(tile.kind))
                     Text(tile.value ?? "—")
-                        .font(.app(.title2, .heavy).monospacedDigit())
+                        .font(.dm(28, .light).monospacedDigit())
                         .foregroundStyle(Theme.foreground)
+                    MetricLabel(text: tile.label, color: color(tile.kind), size: 14)
                     Text(tile.detail)
-                        .font(.app(.caption2, .semibold))
+                        .font(.dm(13))
                         .foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -322,22 +312,17 @@ struct RecoveryTodaySection: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionHeading(title: "Recovery today") { EmptyView() }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(RecoveryPage.todayNote)
-                    .font(.app(.caption))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.bottom, 4)
-                ForEach(rows) { row in
-                    if row.id != rows.first?.id { RowDivider() }
-                    line(row)
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(title: "Recovery today")
+            Text(RecoveryPage.todayNote)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
+                .padding(.top, 4)
+                .padding(.bottom, 4)
+            ForEach(rows) { row in
+                line(row)
+                    .overlay(alignment: .bottom) { Hairline() }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
         }
     }
 
@@ -349,25 +334,26 @@ struct RecoveryTodaySection: View {
             : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return layout {
             Text(row.label)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: isLarge ? .leading : .trailing, spacing: 2) {
                 Text(row.value ?? "—")
+                    .font(.dm(16, .semibold))
                     .foregroundStyle(Theme.foreground)
                 if let change = row.change {
                     Text(change.note)
-                        .font(.app(.caption))
+                        .font(.dm(13))
                         .foregroundStyle(Theme.muted)
                 }
                 if let date = row.date {
                     Text(date)
-                        .font(.app(.caption))
+                        .font(.dm(13))
                         .foregroundStyle(Theme.muted)
                 }
             }
         }
-        .font(.app(.subheadline))
-        .padding(.vertical, 10)
+        .font(.dm(16))
+        .padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.accessibilityLabel)
     }

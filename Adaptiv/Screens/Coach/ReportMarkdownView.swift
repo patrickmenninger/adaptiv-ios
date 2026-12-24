@@ -25,7 +25,7 @@ struct ReportMarkdownView: View {
             list(ordered: ordered, start: start, items: items)
         case .code(let text):
             Text(text)
-                .font(.app(.caption).monospaced())
+                .font(.dm(13).monospaced())
                 .foregroundStyle(Theme.foreground)
         case .rule:
             Rectangle()
@@ -38,7 +38,7 @@ struct ReportMarkdownView: View {
 
     private func heading(_ level: Int, _ children: [MarkdownInline]) -> some View {
         let font: Font =
-            level == 1 ? .headline : level == 2 ? .subheadline.weight(.semibold) : .subheadline.weight(.medium)
+            level == 1 ? .dm(18, .bold) : level == 2 ? .dm(16, .bold) : .dm(15, .semibold)
         return Text(styled(children))
             .font(font)
             .foregroundStyle(level == 3 ? Theme.muted : Theme.foreground)
@@ -48,7 +48,7 @@ struct ReportMarkdownView: View {
 
     private func paragraph(_ children: [MarkdownInline]) -> some View {
         Text(styled(children))
-            .font(.app(.subheadline))
+            .font(.dm(15))
             .foregroundStyle(Theme.foreground)
     }
 
@@ -57,7 +57,7 @@ struct ReportMarkdownView: View {
             ForEach(Array(items.enumerated()), id: \.offset) { item in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(verbatim: ordered ? "\(start + item.offset)." : "•")
-                        .font(.app(.subheadline).monospacedDigit())
+                        .font(.dm(15).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                     paragraph(item.element)
                 }

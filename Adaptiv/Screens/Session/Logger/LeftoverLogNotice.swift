@@ -31,7 +31,7 @@ struct LeftoverLogNotice: View {
                 NoticeView(tone: .warning, text: message)
                     .accessibilityIdentifier(AccessibilityID.leftoverNotice)
                 Button("Delete it from this phone") { isAsking = true }
-                    .font(.app(.subheadline, .medium))
+                    .font(.dm(15, .semibold))
                     .foregroundStyle(Theme.danger)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.leftoverRemove)

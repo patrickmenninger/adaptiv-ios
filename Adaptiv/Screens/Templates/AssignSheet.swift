@@ -12,26 +12,23 @@ struct AssignSheet: View {
     @State var model = AssignModel()
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if let conflicts = model.conflicts {
-                        conflictStep(conflicts)
-                    } else {
-                        dayStep
-                    }
+        SheetPage(title: "Assign to days", closeIdentifier: AccessibilityID.sheetCancel, isLocked: model.isSaving) {
+            VStack(alignment: .leading, spacing: 14) {
+                if let conflicts = model.conflicts {
+                    conflictStep(conflicts)
+                } else {
+                    dayStep
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle("Assign to days")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .disabled(model.isSaving)
-                        .accessibilityIdentifier(AccessibilityID.sheetCancel)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 14)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar {
+                if model.conflicts == nil {
+                    submit(model.isBusy ? (model.isSaving ? "Assigning…" : "Checking…") : "Assign") { check() }
+                } else {
+                    submit(model.isBusy ? "Assigning…" : "Assign") { assign() }
                 }
             }
         }
@@ -48,35 +45,39 @@ struct AssignSheet: View {
             selected: model.days, planned: planned, toggle: { model.toggle($0) })
         if !planned.isEmpty {
             Text("A dot marks days where this workout is already planned.")
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
         }
         Text(DaySelection.countLabel(model.days.count))
-            .font(.app(.subheadline, .medium))
+            .font(.dm(15, .semibold))
             .foregroundStyle(Theme.foreground)
         if let error = model.dayError {
             Text(error)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.danger)
         }
         time
         goal
         failureText
-        submit(model.isBusy ? (model.isSaving ? "Assigning…" : "Checking…") : "Assign") { check() }
     }
 
     private var time: some View {
-        BuilderField(label: "Time (optional)") {
+        VStack(alignment: .leading, spacing: 0) {
             Toggle(
                 "Set a time",
                 isOn: Binding(get: { !model.time.isEmpty }, set: { model.time = $0 ? "12:00" : "" })
             )
+            .font(.dm(16, .medium))
             .tint(Theme.structure)
-            .frame(minHeight: 44)
+            .frame(minHeight: 52)
+            .overlay(alignment: .top) { Hairline() }
             if !model.time.isEmpty {
-                DatePicker("Time", selection: clock, displayedComponents: .hourAndMinute)
-                    .environment(\.calendar, PickerValues.calendar)
-                    .environment(\.timeZone, .gmt)
+                FormLine(label: "Time") {
+                    DatePicker("Time", selection: clock, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                        .environment(\.calendar, PickerValues.calendar)
+                        .environment(\.timeZone, .gmt)
+                }
             }
         }
     }
@@ -86,41 +87,37 @@ struct AssignSheet: View {
     }
 
     private var goal: some View {
-        BuilderField(label: "Goal (optional)") {
-            Picker("Goal", selection: $model.goalId) {
-                Text("None").tag(UUID?.none)
-                ForEach(view.goals) { goal in
-                    Text(goal.name).tag(UUID?.some(goal.id))
+        FormLine(label: "Goal") {
+            Menu {
+                Picker("Goal", selection: $model.goalId) {
+                    Text("None").tag(UUID?.none)
+                    ForEach(view.goals) { goal in
+                        Text(goal.name).tag(UUID?.some(goal.id))
+                    }
                 }
+            } label: {
+                BlueChoice(text: view.goals.first { $0.id == model.goalId }?.name ?? "None", size: 16)
             }
-            .pickerStyle(.menu)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
     }
 
     // MARK: - Conflicts
 
     @ViewBuilder private func conflictStep(_ conflicts: [AssignConflictsViewData.Day]) -> some View {
-        Text("These days already have a workout")
-            .font(.app(.headline))
-            .foregroundStyle(Theme.foreground)
-            .accessibilityAddTraits(.isHeader)
+        SectionTitle(title: "These days already have a workout")
         ForEach(conflicts, id: \.date) { day in
             conflictDay(day)
         }
         failureText
-        Button("Back") { model.back() }
-            .font(.app(.subheadline, .medium))
-            .frame(maxWidth: .infinity, minHeight: 44)
+        SettingsLink(title: "Back") { model.back() }
             .disabled(model.isBusy)
             .accessibilityIdentifier(AccessibilityID.assignBack)
-        submit(model.isBusy ? "Assigning…" : "Assign") { assign() }
     }
 
     private func conflictDay(_ day: AssignConflictsViewData.Day) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(DaySelection.fullDate(day.date))
-                .font(.app(.subheadline, .semibold))
+                .font(.dm(16, .bold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             tick(
@@ -142,24 +139,8 @@ struct AssignSheet: View {
     }
 
     private func tick(_ text: String, isOn: Bool, id: String, toggle: @escaping () -> Void) -> some View {
-        Button(action: toggle) {
-            HStack(spacing: 10) {
-                Image(systemName: isOn ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(isOn ? Theme.structureText : Theme.muted)
-                    .accessibilityHidden(true)
-                Text(text)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.foreground)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(model.isBusy)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-        .accessibilityIdentifier(id)
+        PickRow(title: text, isOn: isOn, identifier: id, action: toggle)
+            .disabled(model.isBusy)
     }
 
     // MARK: - Submitting
@@ -172,14 +153,10 @@ struct AssignSheet: View {
     }
 
     private func submit(_ label: String, action: @escaping () -> Void) -> some View {
-        let isOff = model.isBusy || model.days.isEmpty
-        return Button(action: action) {
-            Text(label)
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(AccentButtonStyle())
-        .disabled(isOff)
-        .accessibilityIdentifier(AccessibilityID.assignSubmit)
+        Button(label, action: action)
+            .buttonStyle(.pill(.large))
+            .disabled(model.isBusy || model.days.isEmpty)
+            .accessibilityIdentifier(AccessibilityID.assignSubmit)
     }
 
     private func check() {
