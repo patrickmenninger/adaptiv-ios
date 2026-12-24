@@ -76,6 +76,12 @@ struct UsageTests {
         }
     }
 
+    @Test func decodesTheFixture() throws {
+        let view = try JSONDecoder().decode(UsageViewData.self, from: try fixture("usage"))
+        #expect(view.items.count == 8)
+        #expect(view.items.allSatisfy { $0.source.value != nil })
+    }
+
     @Test func thePagePutsTheUnusedFirst() throws {
         let view = try JSONDecoder().decode(UsageViewData.self, from: Data("""
             {"since":"2026-12-24","items":[

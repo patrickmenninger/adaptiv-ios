@@ -161,6 +161,7 @@ struct RouteDestination: View {
         case .widgets: "Widgets"
         case .integrations: "Integrations"
         case .export: "Export data"
+        case .usage: "Usage"
         case .settings: "Settings"
         case .weight: "Weight"
         }

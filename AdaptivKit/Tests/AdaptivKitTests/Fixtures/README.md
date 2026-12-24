@@ -82,3 +82,5 @@ digits become times. All of it is made up apart from the states loaded from `wor
 seed, and `buildWeekSummary` for made-up weeks (nothing planned, "+N untimed", part-finished, real time, quarter
 hours), each with the texts of `lib/widget/render.tsx` and the arcs of `lib/widget/rings.ts`. It was made on
 2026-12-23 by a Node 24 script that bundles those files with rolldown; make it again when that code changes.
+
+`usage.json` is written by hand after `GET /v1/usage` in `docs/api.md`.
