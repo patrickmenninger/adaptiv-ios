@@ -14,7 +14,7 @@ The migration runs milestone by milestone from [docs/migration-plan.md](docs/mig
 | B4 | adaptiv | Write API, part 2: goals, coaching, settings, integrations | DONE (2026-12-22; merged into `development`; signed-in calls and latency on adaptiv-dev not run; two older tests fail under load or on speed, see adaptiv TASKS.md) |
 | B5 | adaptiv | Jobs in the Edge Function: Garmin sync, weekly review, MCP, export, log (on dev) | DONE (2026-12-22), except Garmin sync testing, deferred by the user to the end of the migration (adaptiv T-462); needed before the B6 cutover |
 | B6 | adaptiv | Production cutover of jobs and integrations | NOT STARTED (waits for B7; production database paused) |
-| B7 | both | Usage log of API calls and app features, error reports; before B6 | NOT STARTED |
+| B7 | both | Usage log of API calls and app features, error reports; before B6 | IN REVIEW (2026-12-24; app part on `main`, API part on adaptiv `feature/B7-usage-log`; open: migration and deploy to adaptiv-dev) |
 | A1 | adaptiv-ios | App foundation: AdaptivKit, sign-in, shell, CI screenshots | DONE (2026-12-22; merged into `main`, released as 0.1.4 for dev; run ahead of B5 and B6, user decision; adaptiv database tests not run) |
 | A2 | adaptiv-ios | Today, calendar and planning | DONE (2026-12-23; merged into `main`, released as 0.1.5 for dev; run ahead of B6, user decision) |
 | A3 | adaptiv-ios | Logging and Live Activities | IN REVIEW (2026-12-24; merged into `main`, released as 0.1.8 for dev; device checks wait for the user; run ahead of B6, user decision) |
@@ -505,3 +505,18 @@ Decisions (user, 2026-12-23):
   - Coach token: create, copy, paste on the iPhone, revoke; the clipboard is empty after 2 minutes and the token does not reach another device.
   - Integrations: the status matches the PWA. Sync now on dev reads real Garmin data, so only on purpose.
   - Export: Save to Files gives a complete CSV; cancel one share action and pick another; lock the phone while sharing.
+
+## Milestone B7 — Usage log (user, 2026-12-24)
+
+The user asked for the order A3, A6, B7, A8, then B6, to be worked through without stops except for input. The old UI tests are gone and CI is short (CLAUDE.md §4).
+
+### T-160 CI and UI tests — DONE (2026-12-24)
+- One Linux job (Swift and script tests) and one Mac job (build, then the UI tests of the changed screens, light mode). XcodeGen is downloaded directly, pinned by checksum.
+- The 29 old test classes are replaced by one small class per area. Tests start signed in on their screen.
+
+### T-161 Counting, reports and the Usage page — IN REVIEW
+- **API** (adaptiv `feature/B7-usage-log`): `usage_daily`, counting by route pattern after the answer, coach tools, `GET` and `POST /v1/usage`. Scheduled jobs are not counted: `sync_runs` and `coach_runs` already hold them.
+- **App:** `UsageCounter` keeps counts in a file and sends each batch until it is answered; opened screens, tabs and the Lock Screen buttons are counted. Failed decodes, refused writes, crashes and hangs go to `POST /v1/log`, without ids or text.
+- **Changed from the plan:** no report script; the Usage page in the app shows and shares the list.
+- **Checks:** 17 database tests, the API's own tests for usage, log, MCP and docs, 7 new Swift tests; CI green on `f05ec6b` with all 17 UI tests.
+- **Open:** the migration `20261224100000` and the deploy to adaptiv-dev need the user's go-ahead. Until then the app keeps its counts.
