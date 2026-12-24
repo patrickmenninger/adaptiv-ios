@@ -311,9 +311,9 @@ struct WeekBars: View {
                                 .foregroundStyle(group.isCurrent ? Theme.foreground : Theme.muted)
                                 .lineLimit(1)
                                 .fixedSize()
-                                // The last name may run to the left, so that it stays on the page.
-                                .frame(width: 0, alignment: group.id == groups.last?.id && groups.count > 1 ? .trailing : .leading)
-                                .frame(maxWidth: .infinity, alignment: group.id == groups.last?.id && groups.count > 1 ? .trailing : .leading)
+                                .frame(width: 0, alignment: .leading)
+                                // A short phase has no room for its name beside the next one's.
+                                .opacity(fits(group, width: width, gap: gap) ? 1 : 0)
                         }
                     }
                     .fixedSize(horizontal: true, vertical: false)
@@ -323,6 +323,10 @@ struct WeekBars: View {
         .frame(height: height + (showsLabels ? 30 : 0))
         .accessibilityElement()
         .accessibilityLabel("Planned and done time for \(count) weeks")
+    }
+
+    private func fits(_ group: GoalBuildPage.Group, width: CGFloat, gap: CGFloat) -> Bool {
+        group.isCurrent || CGFloat(group.label.count) * 7 <= CGFloat(group.weeks.count) * (width + gap) + 6
     }
 
     @ViewBuilder private func bar(_ week: GoalBuildPage.Week) -> some View {
