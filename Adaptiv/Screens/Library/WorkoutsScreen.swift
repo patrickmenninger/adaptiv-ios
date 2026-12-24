@@ -108,7 +108,7 @@ struct WorkoutsScreen: View {
             .accessibilityIdentifier(AccessibilityID.libraryAdd)
         }
         .padding(.horizontal, 24)
-        .padding(.top, 8)
+        .padding(.vertical, 8)
         .background(alignment: .bottom) { BottomFade() }
     }
 

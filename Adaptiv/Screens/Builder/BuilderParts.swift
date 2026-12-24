@@ -21,7 +21,7 @@ struct AmountField: View {
 
     var body: some View {
         TextField(text: $text) {
-            Text(prompt).font(.dm(prompt.first?.isLetter == true ? 17 : size, .light)).foregroundStyle(Theme.muted2)
+            Text(prompt).font(.dm(prompt.first?.isLetter == true ? 17 : size, .light)).foregroundStyle(Theme.placeholder)
         }
         .font(.dm(size, .light))
         .foregroundStyle(Theme.foreground)

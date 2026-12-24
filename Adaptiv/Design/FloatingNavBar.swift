@@ -30,7 +30,10 @@ struct FloatingNavBar: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 8)
-        .background(alignment: .bottom) { BottomFade() }
+        // The search bar of the Workouts tab stands right above and brings its own.
+        .background(alignment: .bottom) {
+            if navigator.tab != .workouts || !navigator.workoutsPath.isEmpty { BottomFade() }
+        }
         // A bar stays a bar at the largest text sizes.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .contain)

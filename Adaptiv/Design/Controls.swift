@@ -113,7 +113,7 @@ struct UnderlineTabs<Value: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .accessibilityIdentifier("tab.\(tab.title.lowercased())")
+                .accessibilityIdentifier("view.\(tab.title.lowercased())")
             }
             if !fills { Spacer(minLength: 0) }
         }

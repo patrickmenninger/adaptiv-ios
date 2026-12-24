@@ -59,7 +59,7 @@ private struct StepNote: View {
 
     var body: some View {
         TextField(text: $text.limited(to: DraftStep.notesLimit), axis: .vertical) {
-            Text("Note for this step").foregroundStyle(Theme.muted2)
+            Text("Note for this step").foregroundStyle(Theme.placeholder)
         }
         .font(.dm(16))
         .lineLimit(1...6)
@@ -410,12 +410,12 @@ private struct TargetSection: View {
                     if metric == .hrZone { big("Zone ") }
                     field(\.low, prompt: "min", label: "lowest", field: "low")
                     big(!target.low.isEmpty && target.high.isEmpty ? " " : "–")
-                        .foregroundStyle(target.low.isEmpty || target.high.isEmpty ? Theme.muted2 : Theme.foreground)
+                        .foregroundStyle(target.low.isEmpty || target.high.isEmpty ? Theme.placeholder : Theme.foreground)
                     field(\.high, prompt: target.low.isEmpty ? "max" : "to", label: "highest", field: "high")
                 }
                 .lineLimit(1)
             } else {
-                big("None").foregroundStyle(Theme.muted2).frame(minHeight: 34)
+                big("None").foregroundStyle(Theme.placeholder).frame(minHeight: 34)
             }
             Menu {
                 ForEach(metrics, id: \.self) { value in

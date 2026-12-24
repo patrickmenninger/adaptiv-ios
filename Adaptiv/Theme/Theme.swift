@@ -13,6 +13,8 @@ enum Theme {
     static let foreground = color(.text)
     static let muted = color(.muted)
     static let muted2 = color(.muted2)
+    /// What stands in an empty field.
+    static let placeholder = color(.muted).opacity(0.6)
     static let line = color(.line)
     static let faint = color(.faint)
     static let cell = color(.cell)

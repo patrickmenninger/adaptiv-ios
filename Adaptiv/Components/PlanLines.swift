@@ -12,7 +12,8 @@ struct SetGrid: View {
 
     var body: some View {
         let isWide = cells.contains { ($0.reps?.count ?? 0) > 3 }
-        let count = typeSize.isAccessibilitySize ? 1 : isWide ? 3 : 4
+        // Four stay on one line, a little smaller if they must.
+        let count = typeSize.isAccessibilitySize ? 1 : isWide && cells.count < 4 ? 3 : 4
         LazyVGrid(
             columns: Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .topLeading), count: count),
             alignment: .leading, spacing: 10
@@ -164,6 +165,37 @@ struct ValueRow: View {
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The big numbers on top of a page, spread over its width.
+struct FigureRow: View {
+    let values: [LabelledValue]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(values: [LabelledValue]) {
+        self.values = values
+    }
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) { ForEach(values, id: \.label, content: figure) }
+        } else {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(values, id: \.label) { value in
+                    figure(value)
+                    if value.label != values.last?.label { Spacer(minLength: 0) }
+                }
+            }
+        }
+    }
+
+    private func figure(_ value: LabelledValue) -> some View {
+        // Four numbers have to fit beside each other.
+        Stat(value: value.value, unit: value.unit, label: value.label, size: values.count > 3 ? 24 : 28)
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 }
 
