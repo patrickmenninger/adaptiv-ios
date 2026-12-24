@@ -131,6 +131,8 @@ How the redesign works (A8):
 - **Design parts:** `Adaptiv/Design/` holds the colours' use, page tops, tabs, pills, popups and the floating bar; screens are put together from them. Text is DM Sans in fixed steps that grow with Dynamic Type (`Font.dm`), icons are the app's own.
 - **Navigation:** four tabs under a bar that the app draws. Pages with a button at the bottom, forms and the live workout hide it. A form says that leaving would lose something through `leaveGuard`, which the back button and the swipe both obey.
 - **One value or a range:** a cardio target typed as one value is sent as low and high (`forSaving`), and shown as one again (`forEditing`). Swims are typed and shown per 100 m; stored values stay seconds per km.
+- **Reading a graph:** every graph is read by holding or dragging a finger on it, through `ChartScrub.swift` (`chartScrub` for Swift Charts, `holdToRead` for graphs the app draws). What it says comes from AdaptivKit, and it goes away with the finger. UIKit recognizers do it, because a SwiftUI drag would stop the page from scrolling.
+- **Home's card** follows the finger with its rows, so a row opens through `HomeDrag.tap`, which ignores the end of a drag. New buttons on the card have to use it too.
 - **Moving a step:** "Move up" and "Move down" also take a step into and out of a repeat (`shift`).
 - **Insights and "last time"** come from the API. An older API leaves them out, and so does the app.
 - **Widgets:** `WidgetSnapshot.extras` adds the goal, the training time per day and the morning (next workouts, sleep score, HRV) to the file in the App Group. They hold dates and amounts, so the widget works out the day itself and never shows yesterday's morning as today's. Still no single Garmin activity.

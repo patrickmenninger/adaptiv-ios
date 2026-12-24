@@ -547,8 +547,16 @@ The live workout is a card with its own top row. Insights compare with the last 
 ### T-175 A8.5 Settings, widgets, remaining screens — IN REVIEW
 Settings as a menu of pages where every change saves by itself. New widgets: days to go, consistency, weeks in a row, and for the Lock Screen the next workout, the sleep score and HRV. The screens without a mockup (history, activity, recovery details, goals, coach, exercise, sign-in, sheets) use the same parts.
 
+### T-176 A8.6 First feedback from the phone (user, 2026-12-24) — IN REVIEW
+- Every graph shows what is under a held finger, and follows it while it moves: the four recovery graphs, the Recovery page, weight, the Garmin charts, the goal's weeks, Consistency, the insights of a finished workout, planned and actual, and the bars of a planned workout. Letting go brings the graph back. A quick tap no longer pins a value.
+- Dragging the card from a workout, or from anything else on it, no longer opens it.
+- The week and the goal keep to the bottom of the card. An arrow above the goal's name nudges upwards when Home appears.
+- New app icon from the user ("peak"), light, dark and tinted, also on the sign-in page and in the SideStore source.
+- API: `paceLine` also has the pace at each point (`538b793`). An older API leaves it out, and planned and actual then reads the step only.
+
 **On the device, together with the open lists of A3 and A6:**
 - Home: swipe down for recovery, up for the goal, and back; both also after opening another tab.
+- Graphs: hold, drag to both sides and up and down, let go. The page still scrolls when a drag starts up or down on a graph.
 - A lifting workout from Start to Finish: small and big again, rest bar, leave the app and come back, notes, Finish, the record screen if there is one.
 - A run with steps: Start, Next, back, the alert at the end of a step, change the steps, Finish.
 - Create a lifting and a cardio workout with a repeat, plan both, change one.

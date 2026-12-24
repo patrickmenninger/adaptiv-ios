@@ -11,7 +11,7 @@ BUILD_NUMBER="${1:-1}"
 GROUP="group.io.github.patrickmenninger.adaptiv"
 APP_ENT="Adaptiv/Adaptiv.entitlements"
 EXT_ENT="AdaptivWidgets/AdaptivWidgets.entitlements"
-ICON="Adaptiv/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+ICONS="Adaptiv/Assets.xcassets/AppIcon.appiconset"
 
 # SideStore only offers an update when CFBundleShortVersionString increases (it ignores the build number),
 # so the patch component is the build number: <major>.<minor> from project.yml + "." + build.
@@ -28,13 +28,12 @@ for f in "$APP_ENT" "$EXT_ENT"; do
   grep -q "$GROUP" "$f" || { echo "ERROR: $f lacks $GROUP" >&2; exit 1; }
 done
 
-# Single-size iOS icons must be 1024x1024 and without alpha. Upscale if smaller, then drop alpha via a JPEG round trip.
-width=$(sips -g pixelWidth "$ICON" | awk '/pixelWidth/ {print $2}')
-if [ "$width" -lt 1024 ]; then sips -z 1024 1024 "$ICON" >/dev/null; fi
+# iOS icons must be 1024x1024 and without alpha.
 mkdir -p build
-sips -s format jpeg "$ICON" --out build/icon-flat.jpg >/dev/null
-sips -s format png build/icon-flat.jpg --out "$ICON" >/dev/null
-rm -f build/icon-flat.jpg
+for icon in "$ICONS"/*.png; do
+  facts=$(sips -g pixelWidth -g pixelHeight -g hasAlpha "$icon" | awk '/pixel|hasAlpha/ {print $2}' | xargs)
+  [ "$facts" = "1024 1024 no" ] || { echo "ERROR: $icon must be 1024x1024 without alpha ($facts)" >&2; exit 1; }
+done
 
 xcodegen generate
 

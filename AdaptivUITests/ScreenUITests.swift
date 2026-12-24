@@ -75,7 +75,7 @@ final class WorkoutUITests: UITestCase {
     func testFinishedCardio() throws {
         let id = try recordedId("session-cardio", "session")
         try show("session/\(id)", "Notes", as: "23-finished-cardio")
-        read("Workout structure", to: 0.4, " min")
+        read("Workout structure", to: 0.4, " of 6, 800 m")
         snap("28-finished-cardio-held")
         app.buttons["view.insights"].tap()
         snap("26-insights-cardio")
@@ -98,6 +98,8 @@ final class LibraryUITests: UITestCase {
         tap(app.buttons[AccessibilityID.builderStep("add", "repeat")], "Repeat")
         require(app.staticTexts[AccessibilityID.builderStep("1", "count")], "the repeat")
         snap("34-builder-cardio")
+        read("Shape of the workout", to: 0.4, " of 3")
+        snap("37-builder-cardio-held")
     }
 
     func testExercise() throws {
