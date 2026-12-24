@@ -56,7 +56,7 @@ struct FinishedWorkoutTab: View {
         if values.isEmpty {
             Text("Nothing was recorded").font(.dm(15)).foregroundStyle(Theme.muted).padding(.vertical, 18)
         } else {
-            ValueRow(values: values, size: 26).padding(.vertical, 18)
+            FigureRow(values: values).padding(.vertical, 18)
         }
     }
 

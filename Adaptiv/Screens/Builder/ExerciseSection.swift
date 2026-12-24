@@ -36,7 +36,7 @@ struct ExerciseSection: View {
             if isRestOpen { restLine }
             if showsNote {
                 TextField(text: $exercise.instructions.limited(to: 1000), axis: .vertical) {
-                    Text("Note for this exercise").foregroundStyle(Theme.muted2)
+                    Text("Note for this exercise").foregroundStyle(Theme.placeholder)
                 }
                 .font(.dm(16))
                 .lineLimit(1...6)
@@ -186,7 +186,7 @@ struct ExerciseSection: View {
         _ text: Binding<String>, _ label: String, _ place: Int, _ field: String, _ keyboard: UIKeyboardType,
         prompt: String = "–", isMarked: Bool = true
     ) -> some View {
-        TextField(text: text) { Text(prompt).foregroundStyle(Theme.muted2) }
+        TextField(text: text) { Text(prompt).foregroundStyle(Theme.placeholder) }
             .keyboardType(keyboard)
             .multilineTextAlignment(.center)
             .font(.dm(18, .medium))

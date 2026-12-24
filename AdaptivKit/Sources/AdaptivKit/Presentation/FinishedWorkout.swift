@@ -686,9 +686,26 @@ public struct FinishedCardio: Sendable, Equatable {
             planDuration: planned.flatMap { $0.duration == CardioPlan.missing ? nil : $0.duration },
             distanceUnit: view.units.distance)
         summary = done.stats
-        figures = done.stats.filter { $0.value != SessionText.missing }.map {
-            LabelledValue(value: $0.value, unit: $0.unit.isEmpty ? nil : $0.unit, label: $0.label.lowercased())
+        var figures: [LabelledValue] = []
+        if let time = view.actuals.time {
+            figures.append(
+                LabelledValue(
+                    value: time.value < 3600 ? DurationText.format(seconds: JSNumber.round(time.value)) : HomeText.hoursMinutes(time.value),
+                    label: "time"))
         }
+        if let distance = view.actuals.distance {
+            figures.append(
+                StepItem.split(
+                    UnitFormat.formatSportDistance(distance.value, sport: sport, view.units.distance), label: "distance"))
+        }
+        if let pace = view.actuals.pace {
+            figures.append(
+                LabelledValue(value: DurationText.format(seconds: JSNumber.round(pace.seconds)), unit: "/\(pace.per)", label: "pace"))
+        }
+        if let hr = view.actuals.hr {
+            figures.append(LabelledValue(value: JSNumber.string(JSNumber.round(hr.value)), unit: "bpm", label: "heart rate"))
+        }
+        self.figures = figures
         graphs = CardioInsights(view, now: Date())
         paceUnit = view.units.pace.forSport(sport)
         summaryCaption = done.caption

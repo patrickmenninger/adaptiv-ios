@@ -11,7 +11,7 @@ struct GarminDetailsView<AfterMetrics: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            if !content.top.isEmpty { ValueRow(values: content.top, size: 26).padding(.top, 18) }
+            if !content.top.isEmpty { FigureRow(values: content.top).padding(.top, 18) }
             route
             afterMetrics()
             charts

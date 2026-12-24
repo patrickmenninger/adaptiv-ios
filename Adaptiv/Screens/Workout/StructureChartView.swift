@@ -37,7 +37,7 @@ struct StructureChartView: View {
                     path.move(to: CGPoint(x: first.x, y: first.y))
                     for point in line.dropFirst() { path.addLine(to: CGPoint(x: point.x, y: point.y)) }
                     context.stroke(
-                        path, with: .color(Theme.foreground), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
+                        path, with: .color(Theme.structureText), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
                 }
             }
             .aspectRatio(layout.width / layout.height, contentMode: .fit)
@@ -62,7 +62,8 @@ struct StructureChartView: View {
         case .current: return .color(Theme.accent)
         case .done: return .color(color.opacity(isWork ? 0.9 : 0.35))
         case .todo: return .color(color.opacity(isWork ? 0.22 : 0.12))
-        case nil: return .color(color.opacity(isWork ? 1 : 0.35))
+        // Pale under a line, which is what matters then.
+        case nil: return .color(color.opacity(!line.isEmpty ? (isWork ? 0.35 : 0.2) : isWork ? 1 : 0.35))
         }
     }
 

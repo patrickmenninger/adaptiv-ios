@@ -153,7 +153,7 @@ struct BuilderShell<Draft: BuilderDraft, Stats: View, Content: View>: View {
                     text: $model.draft.details.title.limited(to: PlanDetails.titleLimit), selection: $titleSelection,
                     axis: .vertical
                 ) {
-                    Text("Name your workout").foregroundStyle(Theme.muted2)
+                    Text("Name your workout").foregroundStyle(Theme.placeholder)
                 }
                 .font(.dm(28, .bold))
                 .foregroundStyle(Theme.foreground)
@@ -192,7 +192,7 @@ struct BuilderShell<Draft: BuilderDraft, Stats: View, Content: View>: View {
         TextField(
             text: $model.draft.details.instructions.limited(to: PlanDetails.instructionsLimit), axis: .vertical
         ) {
-            Text("Notes for the whole workout").foregroundStyle(Theme.muted2)
+            Text("Notes for the whole workout").foregroundStyle(Theme.placeholder)
         }
         .font(.dm(16))
         .lineLimit(1...12)
@@ -204,7 +204,7 @@ struct BuilderShell<Draft: BuilderDraft, Stats: View, Content: View>: View {
 
     private var reason: some View {
         TextField(text: $model.reason.limited(to: PlanDetails.reasonLimit), axis: .vertical) {
-            Text("Reason for the change, for your coach").foregroundStyle(Theme.muted2)
+            Text("Reason for the change, for your coach").foregroundStyle(Theme.placeholder)
         }
         .font(.dm(16))
         .lineLimit(1...4)

@@ -34,7 +34,7 @@ final class HomeUITests: UITestCase {
 final class CalendarUITests: UITestCase {
     func testWeek() throws {
         try show("calendar", "Tuesday", as: "14-calendar-week")
-        app.buttons["tab.month"].tap()
+        app.buttons["view.month"].tap()
         require(app.staticTexts["Consistency"], "the month")
         snap("15-calendar-month")
     }
@@ -65,7 +65,7 @@ final class WorkoutUITests: UITestCase {
 final class LibraryUITests: UITestCase {
     func testExercises() throws {
         try show("exercises", "Bench Press", as: "30-exercises")
-        app.buttons["tab.workouts"].tap()
+        app.buttons["view.workouts"].tap()
         require(element(containing: "Parity Tempo Run"), "the workouts")
         snap("32-workouts")
         tap(app.buttons[AccessibilityID.libraryAdd], "the plus")
