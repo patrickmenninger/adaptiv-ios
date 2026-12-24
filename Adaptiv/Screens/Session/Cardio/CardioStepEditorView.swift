@@ -63,7 +63,7 @@ struct CardioStepEditorView: View {
             }
             ForEach(errors, id: \.self) { error in
                 Text(error)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.cardioEditError)
             }
@@ -111,7 +111,7 @@ struct CardioStepEditorView: View {
     private var reasonForm: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Why change the plan?")
-                .font(.app(.subheadline, .medium))
+                .font(.dm(15, .semibold))
                 .foregroundStyle(Theme.foreground)
             TextField("", text: $reason.limited(to: DeviationRules.maxReason))
                 .builderInput()
@@ -120,7 +120,7 @@ struct CardioStepEditorView: View {
                 .onChange(of: reason) { reasonError = nil }
             if let reasonError {
                 Text(reasonError)
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.danger)
             }
             HStack(spacing: 8) {
@@ -131,7 +131,7 @@ struct CardioStepEditorView: View {
                         reasonError = error.message
                     }
                 }
-                .buttonStyle(AccentButtonStyle())
+                .buttonStyle(.pill())
                 .accessibilityIdentifier(AccessibilityID.cardioEditConfirm)
                 LoggerQuietButton(text: "Cancel") {
                     isAsking = false
@@ -139,8 +139,6 @@ struct CardioStepEditorView: View {
                 }
             }
         }
-        .padding(12)
-        .card()
     }
 
     private func done() {

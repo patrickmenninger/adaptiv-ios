@@ -152,7 +152,7 @@ struct StrengthLoggerScreen: View {
             NoticeView(tone: .warning, text: LoggerText.unreadable(reason))
             if model.live.value != nil {
                 Button("Start a new log") { model.startNewLog() }
-                    .buttonStyle(AccentButtonStyle())
+                    .buttonStyle(.pill())
                     .accessibilityIdentifier(AccessibilityID.loggerStartNewLog)
             } else if let error = model.live.error {
                 ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
@@ -242,7 +242,7 @@ struct StrengthLoggerScreen: View {
                 NoticeView(tone: .warning, text: "\(LoggerText.offline) \(error.message)")
                     .accessibilityIdentifier(AccessibilityID.loggerOffline)
                 Button("Try again") { retry() }
-                    .font(.app(.subheadline, .medium))
+                    .font(.dm(15, .semibold))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -254,7 +254,7 @@ struct StrengthLoggerScreen: View {
         }
         if model.performanceFailed || (model.live.value == nil && model.live.error != nil) {
             Text("Previous performance could not be loaded.")
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
         }
     }

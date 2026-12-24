@@ -76,16 +76,13 @@ struct SessionScreen: View {
     }
 
     private var runningScreen: some View {
-        ScrollView {
+        PlainPage(title: running == nil ? "Workout" : "Workout in progress") {
             VStack(alignment: .leading, spacing: 12) {
                 page
             }
-            .padding(16)
+            .padding(.top, 14)
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle(running == nil ? "Workout" : "Workout in progress")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var running: ActiveSessionViewData.Session? {
@@ -111,37 +108,29 @@ struct SessionScreen: View {
 
     private func inProgress(_ running: ActiveSessionViewData.Session) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            VStack(spacing: 8) {
-                WorkoutStyle.icon(running.workoutType).view()
-                    .font(.app(.largeTitle))
-                    .foregroundStyle(WorkoutStyle.color(running.workoutType))
-                    .accessibilityHidden(true)
-                Text(running.displayTitle)
-                    .font(.app(.title2, .heavy))
-                    .foregroundStyle(Theme.foreground)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 8) {
+                PageTitle(
+                    icon: WorkoutStyle.icon(running.workoutType), color: WorkoutStyle.color(running.workoutType),
+                    title: running.displayTitle, subtitle: nil)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(running.dockTime(now: context.date))
-                        .font(.app(.title, .bold).monospacedDigit())
-                        .foregroundStyle(WorkoutStyle.color(running.workoutType))
+                        .font(.dm(38, .light).monospacedDigit())
+                        .foregroundStyle(Theme.foreground)
                 }
                 Text("This version of the app cannot record this workout. Log it in the web app.")
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             }
-            .multilineTextAlignment(.center)
-            .padding(20)
-            .frame(maxWidth: .infinity)
-            .card()
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Button(role: .destructive) {
                 isConfirming = true
             } label: {
                 Text(writer.isRunning ? "Discarding…" : "Discard workout")
-                    .fontWeight(.semibold)
+                    .font(.dm(17, .semibold))
                     .foregroundStyle(Theme.danger)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background(Theme.soft, in: Capsule())
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)

@@ -14,20 +14,17 @@ struct SwimCounterView: View {
     @State var added = 0
 
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("LENGTHS")
-                    .font(.app(.subheadline, .semibold))
-                    .foregroundStyle(WorkoutStyle.color("swim"))
+                SectionTitle(title: "Lengths")
                 pools
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             add
             figures
             actions
             if let saved {
                 Text("Saved result: \(distance(saved))")
-                    .font(.app(.caption))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -39,17 +36,19 @@ struct SwimCounterView: View {
     }
 
     private var pools: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 0) {
             ForEach(SwimCounter.Pool.allCases) { pool in
                 let isOn = pool == counter.pool
                 Button {
                     change { $0.pool = pool }
                 } label: {
                     Text(pool.label)
-                        .font(.app(.footnote, isOn ? .bold : .regular))
-                        .foregroundStyle(isOn ? Color.white : Theme.foreground)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background(isOn ? Theme.structure : Theme.cell, in: Capsule())
+                        .font(.dm(15, isOn ? .bold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(isOn ? Theme.onPrimary : Theme.foreground)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(isOn ? Theme.primary : .clear, in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -58,6 +57,7 @@ struct SwimCounterView: View {
                 .accessibilityIdentifier(AccessibilityID.cardioPool(pool.rawValue))
             }
         }
+        .background(Theme.soft, in: Capsule())
     }
 
     private var add: some View {
@@ -67,14 +67,14 @@ struct SwimCounterView: View {
         } label: {
             VStack(spacing: 4) {
                 Text("\(counter.lengths)")
-                    .font(.system(.largeTitle, design: .monospaced, weight: .semibold))
+                    .font(.dm(56, .light).monospacedDigit())
                     .foregroundStyle(Theme.foreground)
                 Text("tap +1 length")
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             }
             .frame(width: 190, height: 190)
-            .background(Theme.cell, in: Circle())
+            .background(Theme.soft, in: Circle())
             .overlay(Circle().strokeBorder(WorkoutStyle.color("swim").opacity(0.4), lineWidth: 4))
             .contentShape(Circle())
         }
@@ -98,13 +98,13 @@ struct SwimCounterView: View {
     }
 
     private func figure(_ label: String, _ value: String, _ id: String?) -> some View {
-        VStack(spacing: 2) {
-            Text(label)
-                .font(.app(.caption))
-                .foregroundStyle(Theme.muted)
+        VStack(spacing: 3) {
             Text(value)
-                .font(.app(.headline).monospacedDigit())
+                .font(.dm(24, .light).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
+            Text(label)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -118,37 +118,16 @@ struct SwimCounterView: View {
             ? AnyLayout(VStackLayout(spacing: 8))
             : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            Button {
+            Button("−1 length") {
                 change { $0.lengths = max(0, $0.lengths - 1) }
-            } label: {
-                Text("−1 length")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Theme.foreground)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                    .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.pill(.largeQuiet))
             .disabled(counter.lengths == 0)
-            .opacity(counter.lengths == 0 ? 0.4 : 1)
             .accessibilityIdentifier(AccessibilityID.cardioRemoveLength)
-            Button {
-                use(counter.metres)
-            } label: {
-                Text("Use as result distance")
-                    .fontWeight(.semibold)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(Theme.onPrimary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Theme.primary, in: Capsule())
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .disabled(counter.metres == 0)
-            .opacity(counter.metres == 0 ? 0.4 : 1)
-            .accessibilityIdentifier(AccessibilityID.cardioUseDistance)
+            Button("Use as result distance") { use(counter.metres) }
+                .buttonStyle(.pill(.large))
+                .disabled(counter.metres == 0)
+                .accessibilityIdentifier(AccessibilityID.cardioUseDistance)
         }
     }
 }

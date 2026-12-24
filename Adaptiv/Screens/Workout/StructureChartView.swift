@@ -49,7 +49,7 @@ struct StructureChartView: View {
             let caption = StructureChart.caption(layout)
             if showsCaption && !caption.isEmpty {
                 Text(caption)
-                    .font(.app(.caption2))
+                    .font(.dm(12))
                     .foregroundStyle(Theme.muted2)
             }
         }
@@ -93,7 +93,7 @@ struct StructureChartView: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(.app(.caption2, .bold))
+            .font(.dm(12, .bold))
             .foregroundStyle(Theme.muted2)
     }
 }

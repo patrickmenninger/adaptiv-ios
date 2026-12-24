@@ -1,79 +1,71 @@
 import AdaptivKit
 import SwiftUI
 
-/// The large goal card, in the colours of Home's: type, role, name, dates, days and milestones.
+/// The top of a goal's page: its name, what it is, the days to go, its dates and the milestones passed.
 struct GoalHeroCard: View {
     let page: GoalPage
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(caption.uppercased())
-                    .font(.app(.caption2, .heavy))
-                    .tracking(1)
-                    .opacity(0.85)
-                Text(page.name)
-                    .font(.app(.title, .heavy))
-                    .accessibilityAddTraits(.isHeader)
-            }
-            dates
+        VStack(alignment: .leading, spacing: 0) {
+            Text(page.name)
+                .font(.dm(28, .bold))
+                .foregroundStyle(Theme.foreground)
+                .accessibilityAddTraits(.isHeader)
+            Text(caption)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
+                .padding(.top, 2)
+            figures.padding(.top, 18)
             if page.milestonesTotal > 0 {
-                progress
+                progress.padding(.top, 16)
             }
         }
-        .foregroundStyle(.white)
         .multilineTextAlignment(.leading)
-        .padding(16)
+        .padding(.top, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.structure, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private var caption: String {
-        [page.typeLabel, page.roleLabel, page.statusLabel].compactMap { $0 }.joined(separator: " · ")
+        // A goal named after its type says it once.
+        [page.typeLabel == page.name ? nil : page.typeLabel, page.roleLabel, page.statusLabel]
+            .compactMap { $0 }.joined(separator: ", ")
     }
 
-    private var dates: some View {
+    private var figures: some View {
         let layout =
             typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(alignment: .bottom, spacing: 16))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
         return layout {
+            if let days = page.days {
+                Stat(value: days, label: page.daysUnit, size: 38)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let start = page.startDate {
                 date("Start date", start)
             }
             date("Target date", page.targetDate)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if let days = page.days {
-                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                    Text(days)
-                        .font(.app(.largeTitle, .heavy).monospacedDigit())
-                    Text(page.daysUnit)
-                        .font(.app(.caption, .bold))
-                }
-                .accessibilityElement(children: .combine)
-            }
         }
     }
 
     private func date(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(label)
-                .font(.app(.caption))
-                .opacity(0.85)
-            Text(value)
-                .font(.app(.subheadline, .semibold))
+        VStack(alignment: .leading, spacing: 3) {
+            Text(value).font(.dm(17, .semibold)).foregroundStyle(Theme.foreground)
+            Text(label).font(.dm(14)).foregroundStyle(Theme.muted)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
     private var progress: some View {
         HStack(spacing: 12) {
             ProgressView(value: Double(page.milestonesPast), total: Double(page.milestonesTotal))
-                .tint(.white)
+                .tint(Theme.structureText)
                 .accessibilityLabel("Milestones passed")
             Text(page.passedText ?? "")
-                .font(.app(.caption, .bold))
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
         }
     }
 }

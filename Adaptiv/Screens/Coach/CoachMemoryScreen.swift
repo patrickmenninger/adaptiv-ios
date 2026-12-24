@@ -10,27 +10,19 @@ struct CoachMemoryScreen: View {
     @State private var showsRetired = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                content
-            }
-            .padding(16)
+        PlainPage(title: CoachMemoryPage.title, subtitle: CoachMemoryPage.subtitle) {
+            content.padding(.top, 18)
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle(CoachMemoryPage.title)
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
     }
 
     @ViewBuilder private var content: some View {
-        Text(CoachMemoryPage.subtitle)
-            .font(.app(.footnote, .semibold))
-            .foregroundStyle(Theme.muted)
         if deleter.showsDeleted {
             NoticeView(tone: .info, text: CoachMemoryPage.deletedText)
                 .accessibilityIdentifier(AccessibilityID.coachMemoryNotice)
+                .padding(.bottom, 14)
         }
         if let view = model.value {
             if let error = model.state.error {
@@ -44,41 +36,43 @@ struct CoachMemoryScreen: View {
         }
     }
 
-    @ViewBuilder private func notes(_ page: CoachMemoryPage) -> some View {
-        if page.groups.isEmpty {
-            EmptyCard(title: CoachMemoryPage.emptyTitle, hint: CoachMemoryPage.emptyHint)
-        }
-        ForEach(page.groups) { group in
-            VStack(alignment: .leading, spacing: 10) {
-                CoachHeading(group.title)
-                ForEach(group.notes) { note in
-                    card(note)
+    private func notes(_ page: CoachMemoryPage) -> some View {
+        VStack(alignment: .leading, spacing: 24) {
+            if page.groups.isEmpty {
+                EmptyCard(title: CoachMemoryPage.emptyTitle, hint: CoachMemoryPage.emptyHint)
+            }
+            ForEach(page.groups) { group in
+                VStack(alignment: .leading, spacing: 0) {
+                    CoachHeading(group.title)
+                    ForEach(group.notes) { note in
+                        card(note)
+                    }
                 }
             }
+            if !page.retired.isEmpty {
+                retired(page)
+            }
+            Text(CoachMemoryPage.footnote)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
         }
-        if !page.retired.isEmpty {
-            retired(page)
-        }
-        Text(CoachMemoryPage.footnote)
-            .font(.app(.footnote))
-            .foregroundStyle(Theme.muted)
     }
 
     private func retired(_ page: CoachMemoryPage) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             Button {
                 showsRetired.toggle()
             } label: {
                 HStack {
                     Text(page.retiredTitle)
-                        .font(.app(.subheadline, .medium))
-                        .foregroundStyle(Theme.structureText)
+                        .font(.dm(16, .medium))
+                        .foregroundStyle(Theme.foreground)
                     Spacer()
-                    Image(systemName: showsRetired ? "chevron.down" : "chevron.forward")
-                        .foregroundStyle(Theme.muted)
-                        .accessibilityHidden(true)
+                    (showsRetired ? Icon.chevronUp : Icon.chevronDown).view(16)
+                        .foregroundStyle(Theme.structureText)
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 48)
+                .overlay(alignment: .bottom) { Hairline() }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -142,53 +136,53 @@ private struct CoachMemoryCard: View {
     private var id: String { note.id.uuidString.lowercased() }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(note.title)
-                .font(.app(.subheadline, .semibold))
+                .font(.dm(16, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(note.body)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.foreground)
             Text(note.meta)
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
             if let reason = note.retiredReason {
                 Text(reason)
-                    .font(.app(.footnote))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
             }
             if isConfirming {
                 confirmation
             } else {
-                Button(CoachMemoryPage.deleteLabel) { isConfirming = true }
-                    .buttonStyle(QuietButtonStyle())
+                SettingsLink(title: CoachMemoryPage.deleteLabel, color: Theme.danger) { isConfirming = true }
                     .disabled(isBusy)
                     .accessibilityLabel(CoachMemoryPage.deleteAccessibilityLabel(note.title))
                     .accessibilityIdentifier(AccessibilityID.coachMemoryDelete(id))
             }
             if let failure {
                 Text(failure)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.coachMemoryError)
             }
         }
-        .padding(16)
+        .padding(.top, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+        .overlay(alignment: .bottom) { Hairline() }
     }
 
     private var confirmation: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(CoachMemoryPage.confirmText)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.muted)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { confirmationButtons }
                 VStack(alignment: .leading, spacing: 8) { confirmationButtons }
             }
         }
+        .padding(.vertical, 8)
     }
 
     @ViewBuilder private var confirmationButtons: some View {
@@ -196,11 +190,11 @@ private struct CoachMemoryCard: View {
             Text(isDeleting ? CoachMemoryPage.deletingLabel : CoachMemoryPage.confirmLabel)
                 .foregroundStyle(Theme.danger)
         }
-        .buttonStyle(QuietButtonStyle())
+        .buttonStyle(.pill(.quiet))
         .disabled(isBusy)
         .accessibilityIdentifier(AccessibilityID.coachMemoryConfirm(id))
         Button(CoachMemoryPage.keepLabel) { isConfirming = false }
-            .buttonStyle(QuietButtonStyle())
+            .buttonStyle(.pill(.quiet))
             .disabled(isBusy)
             .accessibilityIdentifier(AccessibilityID.coachMemoryKeep(id))
     }

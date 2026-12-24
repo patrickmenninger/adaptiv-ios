@@ -17,13 +17,9 @@ struct HistoryScreen: View {
                 await garmin.load(sessionIDs: page.rows.map(\.id), userId: userId, api: api)
             }
         ) {
-            Text("Every finished workout, newest first.")
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
             activitiesLink
         } rows: { page in
             ForEach(page.rows) { row in
-                if row.id != page.rows.first?.id { RowDivider() }
                 HistoryRow(
                     id: row.id,
                     summary: HistoryRowSummary(
@@ -40,27 +36,18 @@ struct HistoryScreen: View {
 
     private var activitiesLink: some View {
         NavigationLink(value: AppRoute.activities) {
-            HStack(spacing: 12) {
-                Image(systemName: "point.topleft.down.to.point.bottomright.curvepath")
-                    .foregroundStyle(Theme.structureText)
-                    .accessibilityHidden(true)
+            HStack(spacing: 8) {
                 Text("Garmin activities")
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.foreground)
-                    .multilineTextAlignment(.leading)
+                    .font(.dm(16, .semibold))
+                    .foregroundStyle(Theme.structureText)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.forward")
-                    .font(.app(.footnote, .semibold))
-                    .foregroundStyle(Theme.muted)
-                    .accessibilityHidden(true)
+                Icon.chevronRight.view(16).foregroundStyle(Theme.structureText)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
             .frame(minHeight: 48)
+            .overlay(alignment: .bottom) { Hairline() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .card()
         .accessibilityIdentifier(AccessibilityID.historyActivities)
     }
 }
@@ -71,12 +58,10 @@ private struct HistoryRow: View {
 
     var body: some View {
         NavigationLink(value: AppRoute.session(id)) {
-            ListRow(icon: WorkoutStyle.icon(summary.type), color: color, title: summary.title) {
-                if let when = summary.when { Text(when) }
-                Text(summary.detail)
-                if let garmin = summary.garmin { Text(garmin) }
-                chips
-                    .padding(.top, 4)
+            LibraryRow(title: summary.title, detail: detail) {
+                WorkoutStyle.icon(summary.type).view(28).foregroundStyle(WorkoutStyle.color(summary.type))
+            } trailing: {
+                Icon.chevronRight.view(14).foregroundStyle(Theme.muted)
             }
         }
         .buttonStyle(.plain)
@@ -84,23 +69,14 @@ private struct HistoryRow: View {
         .accessibilityIdentifier(AccessibilityID.historyRow(id.uuidString.lowercased()))
     }
 
-    private var color: Color { WorkoutStyle.color(summary.type) }
-
-    private var chips: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) { chipList }
-            VStack(alignment: .leading, spacing: 6) { chipList }
-        }
-    }
-
-    private var chipList: some View {
-        ForEach(summary.chips, id: \.self) { chip in
-            switch chip.tone {
-            case .type: ChipView(chip.text, color: color)
-            case .neutral: ChipView(chip.text, foreground: Theme.muted, background: Theme.cell)
-            case .success: ChipView(chip.text, color: Theme.structureText)
-            case .warning: ChipView(chip.text, color: Theme.warn)
-            }
-        }
+    /// The type shows in the icon and a finished workout needs no word: only what is unusual is said.
+    private var detail: String {
+        let words = summary.chips
+            .filter { $0.tone != .type && $0.tone != .success }
+            // The line with Garmin's numbers already names it.
+            .filter { summary.garmin == nil || $0.text != "Garmin" }
+            .map(\.text)
+        return [summary.when, summary.detail, summary.garmin, words.isEmpty ? nil : words.joined(separator: " · ")]
+            .compactMap { $0 }.joined(separator: "\n")
     }
 }

@@ -18,15 +18,17 @@ struct ActivityScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTop()
                 content
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .refreshable { await refresh() }
         .screenBackground()
-        .navigationTitle("Garmin activity")
-        .navigationBarTitleDisplayMode(.inline)
+        .ownTop()
         .task(id: loadKey) {
             // A write of this screen has already read the activity.
             if !writer.takeLoaded(revision: loadKey?.revision) { await load() }
@@ -52,45 +54,24 @@ struct ActivityScreen: View {
         } else if let error = state.error {
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
         } else {
-            LoadingCards()
+            LoadingCards().padding(.top, 14)
         }
     }
 
     private func header(_ detail: ActivityDetail) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(detail.title)
-                .font(.app(.title2, .heavy))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            Text(detail.subtitle)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { badges(detail) }
-                VStack(alignment: .leading, spacing: 8) { badges(detail) }
-            }
-        }
+        PageTitle(
+            icon: WorkoutStyle.icon(detail.type), color: WorkoutStyle.color(detail.type), title: detail.title,
+            subtitle: "\(detail.subtitle)\n\(detail.sport), source: Garmin")
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private func badges(_ detail: ActivityDetail) -> some View {
-        WorkoutStyle.icon(detail.type).view()
-            .font(.app(.title2))
-            .foregroundStyle(WorkoutStyle.color(detail.type))
-            .accessibilityHidden(true)
-        ChipView(detail.sport, color: WorkoutStyle.color(detail.type))
-        ChipView("Source: Garmin", foreground: Theme.muted, background: Theme.cell)
+        .padding(.top, 14)
     }
 
     private func newRecords(_ detail: ActivityDetail) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            SectionHeading(title: detail.newRecordsTitle) {
-                Text("calculated by adaptiv")
-                    .font(.app(.caption, .bold))
-                    .foregroundStyle(Theme.muted2)
-            }
+            SectionTitle(title: detail.newRecordsTitle, detail: "calculated by adaptiv")
             RecordLineList(lines: detail.newRecords, group: "new")
         }
+        .padding(.top, 24)
     }
 
     private func perform(_ action: ActivityLinkAction, on view: ActivityViewData) {

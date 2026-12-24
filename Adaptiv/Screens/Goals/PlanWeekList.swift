@@ -1,8 +1,8 @@
 import AdaptivKit
 import SwiftUI
 
-/// Proposed workouts by week. Its parts are rows of the stack around it. A closed week builds only
-/// its header, which keeps a long plan light without a lazy stack.
+/// Proposed workouts by week. Its parts are rows of the stack around it, which has no spacing. A closed
+/// week builds only its header, which keeps a long plan light without a lazy stack.
 struct PlanWeekList: View {
     let weeks: [PlanWeek]
     /// The weeks that are open, by their first day.
@@ -32,22 +32,20 @@ private struct PlanWeekHeader: View {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(week.title)
-                        .font(.app(.subheadline, .medium))
+                        .font(.dm(16, .semibold))
                         .foregroundStyle(Theme.foreground)
                     Text(week.countText)
-                        .font(.app(.footnote))
+                        .font(.dm(14))
                         .foregroundStyle(Theme.muted)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: isOpen ? "chevron.down" : "chevron.forward")
-                    .font(.app(.footnote, .semibold))
+                (isOpen ? Icon.chevronUp : Icon.chevronDown).view(16)
                     .foregroundStyle(Theme.structureText)
-                    .accessibilityHidden(true)
             }
-            .padding(16)
-            .frame(minHeight: 44)
-            .card()
+            .padding(.vertical, 10)
+            .frame(minHeight: 56)
+            .overlay(alignment: .bottom) { Hairline() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -65,27 +63,31 @@ private struct PlanWorkoutView: View {
             heading
             if let instructions = workout.instructions {
                 Text(instructions)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             }
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 4)
+        .padding(.top, 18)
+        .padding(.bottom, 6)
     }
 
     private var heading: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(workout.title)
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            Text(workout.date)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
-            Text(workout.meta)
-                .font(.app(.footnote))
-                .foregroundStyle(Theme.muted)
+        HStack(spacing: 14) {
+            WorkoutStyle.icon(workout.type).view(30).foregroundStyle(WorkoutStyle.color(workout.type))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(workout.title)
+                    .font(.dm(18, .bold))
+                    .foregroundStyle(Theme.foreground)
+                    .accessibilityAddTraits(.isHeader)
+                Text(workout.date)
+                    .font(.dm(14))
+                    .foregroundStyle(Theme.muted)
+                Text(workout.meta)
+                    .font(.dm(14))
+                    .foregroundStyle(Theme.muted)
+            }
         }
     }
 
@@ -94,16 +96,11 @@ private struct PlanWorkoutView: View {
         case .strength(let exercises):
             if exercises.isEmpty {
                 Text("No exercises planned.")
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .card()
             } else {
-                ForEach(exercises) { exercise in
-                    // A proposed exercise has no page to open.
-                    ExercisePlanCard(exercise: exercise) { _ in }
-                }
+                // A proposed exercise has no page to open.
+                VStack(spacing: 0) { ExerciseLines(exercises: exercises) }
             }
         case .cardio(let rows):
             PlanIntervalList(rows: rows, type: workout.type)
@@ -120,32 +117,18 @@ private struct PlanIntervalList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Label {
-                Text("Plan")
-            } icon: {
-                WorkoutStyle.icon(type).view(22)
-            }
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .padding(.bottom, 8)
-                .accessibilityAddTraits(.isHeader)
             if rows.isEmpty {
                 Text("No steps planned.")
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(rows) { item in
                 row(item)
-                    .padding(.vertical, 8)
-                    .overlay(alignment: .top) {
-                        Rectangle().fill(Theme.line).frame(height: 1)
-                    }
+                    .padding(.vertical, 10)
+                    .overlay(alignment: .top) { Hairline() }
                     .accessibilityElement(children: .combine)
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     private func row(_ item: PlanIntervalRow) -> some View {
@@ -161,7 +144,7 @@ private struct PlanIntervalList: View {
             layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text([item.name, item.movement, item.round].compactMap { $0 }.joined(separator: " · "))
-                        .font(.app(.subheadline, .medium))
+                        .font(.dm(16, .semibold))
                         .foregroundStyle(Theme.foreground)
                     if let targets = item.targets {
                         note(targets)
@@ -173,7 +156,7 @@ private struct PlanIntervalList: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !item.amount.isEmpty {
                     Text(item.amount)
-                        .font(.app(.subheadline).monospacedDigit())
+                        .font(.dm(15).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -182,7 +165,7 @@ private struct PlanIntervalList: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.app(.caption))
+            .font(.dm(14))
             .foregroundStyle(Theme.muted)
     }
 }

@@ -33,40 +33,32 @@ struct MilestoneFormSheet: View {
     private var isChanged: Bool { form != initial }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if let failure {
-                        NoticeView(tone: .error, text: failure)
-                            .accessibilityIdentifier(AccessibilityID.milestoneError)
-                    }
-                    fields
-                        .disabled(isSaving)
-                }
-                .padding(16)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .background(Theme.sheet.ignoresSafeArea())
-            .navigationTitle(isNew ? "Add milestone" : "Edit milestone")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        if isChanged { isAsking = true } else { dismiss() }
-                    }
+        SheetPage(
+            title: isNew ? "Add milestone" : "Edit milestone", closeIdentifier: AccessibilityID.milestoneCancel,
+            isLocked: isSaving,
+            close: {
+                if isChanged { isAsking = true } else { dismiss() }
+            },
+            trailing: {
+                Button(isSaving ? "Saving…" : isNew ? "Add milestone" : "Save") { save() }
+                    .buttonStyle(.pill())
                     .disabled(isSaving)
-                    .accessibilityIdentifier(AccessibilityID.milestoneCancel)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(isSaving ? "Saving…" : isNew ? "Add milestone" : "Save") { save() }
-                        .disabled(isSaving)
-                        .accessibilityIdentifier(AccessibilityID.milestoneSave)
-                }
+                    .accessibilityIdentifier(AccessibilityID.milestoneSave)
             }
-            .alert("Discard changes?", isPresented: $isAsking) {
-                Button("Discard", role: .destructive) { dismiss() }
-                Button("Keep editing", role: .cancel) {}
+        ) {
+            VStack(alignment: .leading, spacing: 16) {
+                if let failure {
+                    NoticeView(tone: .error, text: failure)
+                        .accessibilityIdentifier(AccessibilityID.milestoneError)
+                }
+                fields
+                    .disabled(isSaving)
             }
+            .padding(.top, 16)
+        }
+        .alert("Discard changes?", isPresented: $isAsking) {
+            Button("Discard", role: .destructive) { dismiss() }
+            Button("Keep editing", role: .cancel) {}
         }
         .tint(Theme.structureText)
         .interactiveDismissDisabled(isSaving || isChanged)
@@ -82,18 +74,19 @@ struct MilestoneFormSheet: View {
                 .accessibilityLabel("Name")
                 .accessibilityIdentifier(AccessibilityID.milestoneName)
         }
-        BuilderField(label: "Date", error: problems[.date]) {
+        FormLine(label: "Date") {
             DatePicker("Date", selection: date, displayedComponents: .date)
                 .labelsHidden()
                 .pickerCalendar()
         }
+        if let message = problems[.date] {
+            Text(message).font(.dm(14)).foregroundStyle(Theme.danger)
+        }
         BuilderField(label: "Kind") {
-            Picker("Kind", selection: $form.kind) {
-                ForEach(MilestoneForm.kinds, id: \.self) { kind in
-                    Text(GoalText.capitalized(kind.rawValue)).tag(kind)
-                }
-            }
-            .pickerStyle(.segmented)
+            ChoiceBar(
+                options: MilestoneForm.kinds.map { (value: $0, title: GoalText.capitalized($0.rawValue)) },
+                selection: Binding(get: { form.kind }, set: { if let value = $0 { form.kind = value } }),
+                name: "Kind")
         }
         BuilderField(label: "Notes (optional)", error: problems[.notes]) {
             TextField("", text: $form.notes.limited(to: GoalForm.notesLimit), axis: .vertical)

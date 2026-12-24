@@ -16,24 +16,15 @@ struct CoachReportScreen: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                content
-            }
-            .padding(16)
+        PlainPage(title: CoachReportPage.title, subtitle: CoachReportPage.subtitle) {
+            content.padding(.top, 18)
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle(CoachReportPage.title)
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
     }
 
     @ViewBuilder private var content: some View {
-        Text(CoachReportPage.subtitle)
-            .font(.app(.footnote, .semibold))
-            .foregroundStyle(Theme.muted)
         if let page = model.value {
             if let error = model.state.error {
                 NoticeView(tone: .warning, text: "Could not refresh. Showing what was loaded before. \(error.message)")
@@ -47,7 +38,7 @@ struct CoachReportScreen: View {
     }
 
     private func report(_ page: CoachReportPage) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 28) {
             CoachReportSummary(title: CoachReportPage.heading, covers: page.covers, summary: page.summary)
             if !page.blocks.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {

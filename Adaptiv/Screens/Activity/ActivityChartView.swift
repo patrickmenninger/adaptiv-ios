@@ -10,17 +10,17 @@ struct ActivityChartView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(chart.title)
-                .font(.app(.subheadline, .medium))
+                .font(.dm(16, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             if let note = chart.note {
                 Text(note)
-                    .font(.app(.caption))
+                    .font(.dm(13))
                     .foregroundStyle(Theme.muted)
             }
             // Always there, so that the plot does not move when a moment is picked.
             Text(selected.flatMap { chart.tip(at: $0) } ?? " ")
-                .font(.app(.footnote, .semibold).monospacedDigit())
+                .font(.dm(14, .semibold).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             plot
                 .frame(height: 140)
@@ -70,13 +70,13 @@ struct ActivityChartView: View {
             area
                 .overlay(alignment: .topLeading) {
                     Text(top)
-                        .font(.app(.caption2))
+                        .font(.dm(12))
                         .foregroundStyle(Theme.muted)
                 }
                 .overlay(alignment: .bottomLeading) {
                     if let bottom {
                         Text(bottom)
-                            .font(.app(.caption2))
+                            .font(.dm(12))
                             .foregroundStyle(Theme.muted)
                     }
                 }

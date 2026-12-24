@@ -31,13 +31,13 @@ struct SignInView: View {
         VStack(spacing: 0) {
             LogoMark()
             Text("Sign in to \(Text("adaptiv").foregroundStyle(Theme.structureText))")
-                .font(.app(.title, .bold))
+                .font(.dm(28, .bold))
                 .foregroundStyle(Theme.foreground)
                 .multilineTextAlignment(.center)
                 .padding(.top, 20)
                 .accessibilityAddTraits(.isHeader)
             Text("Plan. Train. Progress.")
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.muted)
                 .padding(.top, 4)
             if session.sessionEnded {
@@ -45,9 +45,7 @@ struct SignInView: View {
                     .padding(.top, 16)
             }
             fields
-                .padding(20)
-                .card()
-                .padding(.top, 24)
+                .padding(.top, 32)
         }
     }
 
@@ -76,37 +74,27 @@ struct SignInView: View {
             }
             if let errorMessage {
                 Text(errorMessage)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.signInError)
             }
-            Button {
-                submit()
-            } label: {
-                Text(isSubmitting ? "Signing in…" : "Sign in")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(AccentButtonStyle())
-            .disabled(isSubmitting)
-            .accessibilityIdentifier(AccessibilityID.signInButton)
+            Button(isSubmitting ? "Signing in…" : "Sign in") { submit() }
+                .buttonStyle(.pill(.large))
+                .disabled(isSubmitting)
+                .padding(.top, 8)
+                .accessibilityIdentifier(AccessibilityID.signInButton)
         }
     }
 
     private func field<Input: View>(_ label: String, @ViewBuilder input: () -> Input) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.app(.footnote, .medium))
-                .foregroundStyle(Theme.foreground)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
                 .accessibilityHidden(true)
             input()
-                .foregroundStyle(Theme.foreground)
                 .tint(Theme.structureText)
-                .padding(.horizontal, 12)
-                .frame(minHeight: 44)
-                .background(Theme.cell, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .strokeBorder(Theme.line, lineWidth: 1))
+                .builderInput()
         }
     }
 

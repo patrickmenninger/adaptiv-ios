@@ -69,7 +69,7 @@ struct RouteMapView: View {
                 source
             }
         }
-        .font(.app(.caption))
+        .font(.dm(13))
         .foregroundStyle(Theme.muted)
     }
 

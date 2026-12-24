@@ -21,6 +21,7 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
     let afterLoad: @MainActor (Page, String, APIClient) async -> Void
     /// Above the list, in every state.
     @ViewBuilder let header: () -> Header
+    /// Each row draws its own hairline.
     @ViewBuilder let rows: (Page) -> Rows
 
     // Not private, or the memberwise initializer would be.
@@ -28,19 +29,16 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
     @Environment(DataChanges.self) var changes
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+        PlainPage(title: title) {
+            VStack(alignment: .leading, spacing: 0) {
                 header()
                 content
             }
-            .padding(16)
+            .padding(.top, 8)
         }
         // A new page starts at the top.
         .id(model.cursor)
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: pageKey) { await load() }
         .onReturnToForeground { Task { await load() } }
     }
@@ -71,11 +69,8 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
             VStack(spacing: 0) {
                 rows(page)
             }
-            .card()
             if let note = note(page) {
-                Text(note)
-                    .font(.app(.footnote))
-                    .foregroundStyle(Theme.muted)
+                remark(note)
             }
             if let next = nextCursor(page) {
                 pageButton(texts.older, identifier: AccessibilityID.pageOlder) { model.show(next) }
@@ -83,11 +78,16 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
             if model.cursor != nil { newestButton }
             let footerText = footer(page)
             if !footerText.isEmpty {
-                Text(footerText)
-                    .font(.app(.footnote))
-                    .foregroundStyle(Theme.muted)
+                remark(footerText)
             }
         }
+    }
+
+    private func remark(_ text: String) -> some View {
+        Text(text)
+            .font(.dm(14))
+            .foregroundStyle(Theme.muted)
+            .padding(.top, 14)
     }
 
     private var newestButton: some View {
@@ -95,18 +95,10 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
     }
 
     private func pageButton(_ label: String, identifier: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.app(.subheadline, .medium))
-                .foregroundStyle(Theme.foreground)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(identifier)
+        Button(label, action: action)
+            .buttonStyle(.pill(.largeQuiet))
+            .padding(.top, 14)
+            .accessibilityIdentifier(identifier)
     }
 
     private var pageKey: PageKey? {
@@ -128,14 +120,5 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
 
     private func retry() {
         Task { await load() }
-    }
-}
-
-/// The line between two rows of a list card.
-struct RowDivider: View {
-    var body: some View {
-        Rectangle()
-            .fill(Theme.line)
-            .frame(height: 1)
     }
 }

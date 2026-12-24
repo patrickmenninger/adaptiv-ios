@@ -34,15 +34,19 @@ struct GoalDetailScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTop {
+                    if let view = model.value { menu(GoalPage(view)) }
+                }
                 page
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .refreshable { await refresh() }
         .screenBackground()
-        .navigationTitle("Goal")
-        .navigationBarTitleDisplayMode(.inline)
+        .ownTop()
         .task(id: loadKey) { await load() }
         // Both: a page that is covered may see the change only once it is back.
         .onChange(of: navigator.goalNotice) { takeNotice() }
@@ -69,7 +73,12 @@ struct GoalDetailScreen: View {
             }
             GoalHeroCard(page: page)
             targets(page)
-            actions(page)
+            if page.isArchived {
+                Text(GoalPage.archivedText)
+                    .font(.dm(15))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.top, 14)
+            }
             if let notice {
                 noticeCard(notice, view: view)
             }
@@ -82,18 +91,16 @@ struct GoalDetailScreen: View {
         } else if let error = model.state.error {
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
         } else {
-            LoadingCards(count: 4)
+            LoadingCards(count: 4).padding(.top, 14)
         }
     }
 
     @ViewBuilder private func noticeCard(_ notice: GoalPageNotice, view: GoalViewData) -> some View {
         NoticeView(tone: notice.isError ? .error : .info, text: notice.text)
+            .padding(.top, 14)
             .accessibilityIdentifier(AccessibilityID.goalNotice)
         if notice.offersNewPlan, view.goalOpen, view.plan == nil {
-            Button("Plan a new one") { navigator.open(.planRequest(id)) }
-                .font(.app(.subheadline, .medium))
-                .foregroundStyle(Theme.structureText)
-                .frame(minHeight: 44)
+            SettingsLink(title: "Plan a new one") { navigator.open(.planRequest(id)) }
                 .accessibilityIdentifier(AccessibilityID.planNew)
         }
     }
@@ -107,66 +114,57 @@ struct GoalDetailScreen: View {
 
     @ViewBuilder private func targets(_ page: GoalPage) -> some View {
         if !page.targetLines.isEmpty || page.notes != nil {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(title: "Targets").padding(.bottom, 4)
                 ForEach(Array(page.targetLines.enumerated()), id: \.offset) { line in
                     Text(line.element)
-                        .font(.app(.subheadline))
+                        .font(.dm(16))
                         .foregroundStyle(Theme.foreground)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .overlay(alignment: .bottom) { Hairline() }
                 }
                 if let notes = page.notes {
                     Text(notes)
-                        .font(.app(.subheadline))
+                        .font(.dm(15))
                         .foregroundStyle(Theme.muted)
+                        .padding(.top, 10)
                 }
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
+            .padding(.top, 24)
         }
     }
 
-    @ViewBuilder private func actions(_ page: GoalPage) -> some View {
-        if page.isArchived {
-            Text(GoalPage.archivedText)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { statusButtons(page) }
-                VStack(alignment: .leading, spacing: 8) { statusButtons(page) }
-            }
-            if page.canMakePrimary {
-                Button("Make primary") {
-                    if page.primaryWarning == nil {
-                        perform(.makePrimary)
-                    } else {
-                        question = .makePrimary
+    @ViewBuilder private func menu(_ page: GoalPage) -> some View {
+        if !page.isArchived {
+            Menu {
+                if page.canEdit {
+                    Button("Edit goal", systemImage: "pencil") { navigator.open(.editGoal(id)) }
+                        .accessibilityIdentifier(AccessibilityID.goalEdit)
+                }
+                if page.canMakePrimary {
+                    Button("Make primary", systemImage: "star") {
+                        if page.primaryWarning == nil {
+                            perform(.makePrimary)
+                        } else {
+                            question = .makePrimary
+                        }
                     }
+                    .accessibilityIdentifier(AccessibilityID.goalMakePrimary)
                 }
-                .buttonStyle(QuietButtonStyle())
-                .disabled(writer.running != nil)
-                .accessibilityIdentifier(AccessibilityID.goalMakePrimary)
+                ForEach(page.actions) { action in
+                    Button(action.label) { perform(.status(action.status)) }
+                        .accessibilityIdentifier(AccessibilityID.goalStatus(action.status.rawValue))
+                }
+                if page.canArchive {
+                    Button("Archive", systemImage: "archivebox") { question = .archive }
+                        .accessibilityIdentifier(AccessibilityID.goalStatus("archived"))
+                }
+            } label: {
+                CircleIcon(icon: .more)
             }
-            if page.canEdit {
-                Button("Edit goal") { navigator.open(.editGoal(id)) }
-                    .buttonStyle(QuietButtonStyle())
-                    .accessibilityIdentifier(AccessibilityID.goalEdit)
-            }
-        }
-    }
-
-    @ViewBuilder private func statusButtons(_ page: GoalPage) -> some View {
-        ForEach(page.actions) { action in
-            Button(action.label) { perform(.status(action.status)) }
-                .buttonStyle(QuietButtonStyle())
-                .disabled(writer.running != nil)
-                .accessibilityIdentifier(AccessibilityID.goalStatus(action.status.rawValue))
-        }
-        if page.canArchive {
-            Button("Archive") { question = .archive }
-                .buttonStyle(QuietButtonStyle())
-                .disabled(writer.running != nil)
-                .accessibilityIdentifier(AccessibilityID.goalStatus("archived"))
+            .disabled(writer.running != nil)
+            .accessibilityLabel("Goal actions")
+            .accessibilityIdentifier("goal.menu")
         }
     }
 

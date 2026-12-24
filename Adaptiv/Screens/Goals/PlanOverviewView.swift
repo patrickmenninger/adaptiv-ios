@@ -23,8 +23,8 @@ struct PlanOverviewView: View {
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.app(.footnote, .medium))
-                .foregroundStyle(Theme.muted)
+                .font(.dm(16, .bold))
+                .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             content()
         }
@@ -32,26 +32,26 @@ struct PlanOverviewView: View {
 
     private func paragraph(_ text: String) -> some View {
         Text(text)
-            .font(.app(.subheadline))
+            .font(.dm(15))
             .foregroundStyle(Theme.foreground)
     }
 
     private func card(_ stage: PlanOverview.Stage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(PlanText.stageTitle(stage))
-                .font(.app(.subheadline, .medium))
+                .font(.dm(15, .semibold))
                 .foregroundStyle(Theme.foreground)
             paragraph(stage.objective)
             Text("Weekly volume: \(stage.weeklyVolume)")
-                .font(.app(.subheadline))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
             ForEach(Array(stage.keySessions.enumerated()), id: \.offset) { session in
                 paragraph("• \(session.element)")
             }
         }
-        .padding(12)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(alignment: .top) { Hairline() }
     }
 
     @ViewBuilder private func bullets(_ title: String, _ items: [String]) -> some View {

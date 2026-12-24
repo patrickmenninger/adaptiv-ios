@@ -264,7 +264,7 @@ struct BuilderShell<Draft: BuilderDraft, Stats: View, Content: View>: View {
                     .foregroundStyle(isOn ? Theme.structureText : Theme.muted)
                     .accessibilityHidden(true)
                 Text(text)
-                    .font(.app(.subheadline))
+                    .font(.dm(16))
                     .foregroundStyle(Theme.foreground)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -286,7 +286,7 @@ struct BuilderShell<Draft: BuilderDraft, Stats: View, Content: View>: View {
 
     private func runningLink(_ id: UUID) -> some View {
         Button("Go to the running workout") { startFlow?.sessionId = id }
-            .font(.app(.subheadline, .medium))
+            .font(.dm(15, .semibold))
             .foregroundStyle(Theme.structureText)
             .frame(minHeight: 44)
             .accessibilityIdentifier(AccessibilityID.startRunning)
@@ -312,7 +312,7 @@ struct BuilderShell<Draft: BuilderDraft, Stats: View, Content: View>: View {
             .accessibilityIdentifier(AccessibilityID.builderError)
             if failure.canReload {
                 Button("Reload the latest version") { isAskingToReload = true }
-                    .font(.app(.subheadline, .medium))
+                    .font(.dm(15, .semibold))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.builderReload)

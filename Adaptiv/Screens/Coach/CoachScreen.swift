@@ -16,16 +16,23 @@ struct CoachScreen: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTop()
+                Text(CoachPage.title)
+                    .font(.dm(28, .bold))
+                    .foregroundStyle(Theme.foreground)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 14)
                 content
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .scrollPosition($position)
         .refreshable { await refresh() }
         .screenBackground()
-        .navigationTitle(CoachPage.title)
-        .navigationBarTitleDisplayMode(.inline)
+        .ownTop()
         .task(id: loadKey) { await load() }
         // Both: a page that is covered may see the change only once it is back.
         .onChange(of: navigator.coachNotice) { takeNotice() }
@@ -34,37 +41,35 @@ struct CoachScreen: View {
 
     @ViewBuilder private var content: some View {
         Text(CoachPage.subtitle)
-            .font(.app(.footnote, .semibold))
+            .font(.dm(14))
             .foregroundStyle(Theme.muted)
+            .padding(.top, 2)
         if let done {
-            doneCard(done)
+            doneCard(done).padding(.top, 14)
         }
         if let shown = model.state.content {
             if let error = model.state.error {
-                savedNotice(error)
+                SettingsStaleNotice(
+                    text: "Showing saved data. \(error.message)", retry: error.isRetryable ? { retry() } : nil)
             }
             CoachPageContent(page: CoachPage(shown.value))
+                .padding(.top, 24)
         } else if let error = model.state.error {
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
         } else {
-            LoadingCards()
+            LoadingCards().padding(.top, 14)
         }
     }
 
     private func doneCard(_ done: CoachDoneNotice) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(done.text)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.foreground)
+            NoticeView(tone: .info, text: done.text)
                 .accessibilityIdentifier(AccessibilityID.coachDone)
             if let workout = done.workoutID {
                 CoachLink(title: ProposalPage.viewWorkoutLink, route: .workout(workout))
                     .accessibilityIdentifier(AccessibilityID.coachDoneWorkout)
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     private func takeNotice() {
@@ -74,19 +79,6 @@ struct CoachScreen: View {
         done = left.notice
         position.scrollTo(edge: .top)
         AccessibilityNotification.Announcement(left.notice.text).post()
-    }
-
-    private func savedNotice(_ error: UserFacingError) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            NoticeView(tone: .warning, text: "Showing saved data. \(error.message)")
-            if error.isRetryable {
-                Button("Try again", action: retry)
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier(AccessibilityID.errorRetry)
-            }
-        }
     }
 
     private var loadKey: LoadKey? {
@@ -113,7 +105,7 @@ private struct CoachPageContent: View {
     let page: CoachPage
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: 28) {
             if let status = page.status {
                 CoachStatusCard(status: status)
             }
@@ -128,15 +120,10 @@ private struct CoachPageContent: View {
     }
 
     private var pending: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             CoachHeading(CoachPage.pendingTitle)
             if page.pending.isEmpty {
-                Text(CoachPage.noPendingText)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.muted)
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .card()
+                empty(CoachPage.noPendingText)
             }
             ForEach(page.pending) { row in
                 CoachPendingCard(row: row)
@@ -146,7 +133,7 @@ private struct CoachPageContent: View {
 
     @ViewBuilder private var latest: some View {
         if let latest = page.latest {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 28) {
                 CoachReportSummary(
                     title: CoachPage.latestTitle, covers: latest.covers, summary: latest.summary,
                     reportID: latest.reportID)
@@ -154,19 +141,14 @@ private struct CoachPageContent: View {
             }
             .textSelection(.enabled)
         } else {
-            Text(CoachPage.noLatestText)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
+            empty(CoachPage.noLatestText)
         }
     }
 
     private var earlier: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             CoachHeading(CoachPage.earlierTitle)
-            VStack(spacing: 0) {
-                CoachReviewRows(rows: page.earlier)
-            }
-            .card()
+            CoachReviewRows(rows: page.earlier)
             if let cursor = page.olderCursor {
                 CoachLink(title: CoachPage.olderLink, route: .coachReports(before: cursor))
                     .accessibilityIdentifier(AccessibilityID.coachOlderReviews)
@@ -175,12 +157,10 @@ private struct CoachPageContent: View {
     }
 
     private var history: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             CoachHeading(CoachPage.historyTitle)
             if page.decided.isEmpty {
-                Text(CoachPage.noHistoryText)
-                    .font(.app(.subheadline))
-                    .foregroundStyle(Theme.muted)
+                empty(CoachPage.noHistoryText)
             }
             ForEach(page.decided) { row in
                 CoachDecidedCard(row: row)
@@ -193,8 +173,15 @@ private struct CoachPageContent: View {
             CoachLink(title: CoachPage.memoryLink, route: .coachMemory)
                 .accessibilityIdentifier(AccessibilityID.coachMemoryLink)
             Text(CoachPage.footnote)
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
         }
+    }
+
+    private func empty(_ text: String) -> some View {
+        Text(text)
+            .font(.dm(15))
+            .foregroundStyle(Theme.muted)
+            .padding(.top, 6)
     }
 }

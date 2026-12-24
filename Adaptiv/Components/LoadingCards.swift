@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Loading placeholder: pulsing card shapes, still when Reduce Motion is on.
+/// Loading placeholder: pulsing lines of a list, still when Reduce Motion is on.
 struct LoadingCards: View {
     private let count: Int
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -12,9 +12,9 @@ struct LoadingCards: View {
     var body: some View {
         Group {
             if reduceMotion {
-                cards
+                rows
             } else {
-                cards.phaseAnimator([1.0, 0.5]) { content, opacity in
+                rows.phaseAnimator([1.0, 0.5]) { content, opacity in
                     content.opacity(opacity)
                 } animation: { _ in
                     .easeInOut(duration: 1)
@@ -25,12 +25,16 @@ struct LoadingCards: View {
         .accessibilityLabel("Loading")
     }
 
-    private var cards: some View {
-        VStack(spacing: 12) {
+    private var rows: some View {
+        VStack(spacing: 0) {
             ForEach(0..<count, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Theme.soft)
-                    .frame(height: 80)
+                VStack(alignment: .leading, spacing: 10) {
+                    Capsule().fill(Theme.soft).frame(width: 170, height: 14)
+                    Capsule().fill(Theme.soft).frame(width: 110, height: 11)
+                }
+                .padding(.vertical, 18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .bottom) { Hairline() }
             }
         }
     }

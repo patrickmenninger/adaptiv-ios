@@ -24,22 +24,21 @@ struct CardioChangesCard: View {
     }
 
     private var form: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Button {
                 Keyboard.hide()
                 isOpen.toggle()
             } label: {
                 HStack {
                     Text("Add a note about a change")
-                        .font(.app(.subheadline, .medium))
+                        .font(.dm(16, .medium))
                         .foregroundStyle(Theme.foreground)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                        .font(.app(.footnote, .bold))
-                        .foregroundStyle(Theme.muted)
-                        .accessibilityHidden(true)
+                    (isOpen ? Icon.chevronUp : Icon.chevronDown).view(16)
+                        .foregroundStyle(Theme.structureText)
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 48)
+                .overlay(alignment: .bottom) { Hairline() }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -52,17 +51,21 @@ struct CardioChangesCard: View {
     }
 
     @ViewBuilder private var fields: some View {
-        BuilderField(label: "What changed") {
-            Picker("What changed", selection: $kind) {
-                ForEach(DeviationKind.noteKinds, id: \.self) { kind in
-                    Text(SessionText.deviationLabel(.known(kind))).tag(kind)
+        FormLine(label: "What changed") {
+            Menu {
+                Picker("What changed", selection: $kind) {
+                    ForEach(DeviationKind.noteKinds, id: \.self) { kind in
+                        Text(SessionText.deviationLabel(.known(kind))).tag(kind)
+                    }
                 }
+            } label: {
+                BlueChoice(text: SessionText.deviationLabel(.known(kind)), size: 16)
             }
             .accessibilityIdentifier(AccessibilityID.loggerNoteKind)
         }
         BuilderField(label: "What happened") {
             TextField("", text: $note.limited(to: DeviationRules.maxReason), axis: .vertical)
-                .lineLimit(3...8)
+                .lineLimit(2...8)
                 .builderInput()
                 .accessibilityLabel("What happened")
                 .accessibilityIdentifier(AccessibilityID.loggerNoteText)
@@ -70,22 +73,13 @@ struct CardioChangesCard: View {
         }
         if let error {
             Text(error)
-                .font(.app(.footnote))
+                .font(.dm(14))
                 .foregroundStyle(Theme.danger)
                 .accessibilityIdentifier(AccessibilityID.loggerNoteError)
         }
-        Button {
-            save()
-        } label: {
-            Text("Save note")
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.foreground)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(AccessibilityID.loggerNoteSave)
+        Button("Save note") { save() }
+            .buttonStyle(.pill(.largeQuiet))
+            .accessibilityIdentifier(AccessibilityID.loggerNoteSave)
     }
 
     private func save() {

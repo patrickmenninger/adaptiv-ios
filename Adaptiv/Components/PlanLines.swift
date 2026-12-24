@@ -54,38 +54,44 @@ struct ExerciseLines: View {
 
     var body: some View {
         ForEach(exercises) { exercise in
-            Button {
-                if let id = exercise.exerciseId { open?(id) }
-            } label: {
-                VStack(alignment: .leading, spacing: 7) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(exercise.name).font(.dm(18, .bold)).foregroundStyle(Theme.foreground)
-                        Spacer(minLength: 8)
-                        if let last = exercise.exerciseId.flatMap({ last[$0] }) {
-                            Text("Last time \(last)").font(.dm(14)).foregroundStyle(Theme.muted)
-                        }
-                    }
-                    if exercise.cells.isEmpty {
-                        Text("No sets planned").font(.dm(14)).foregroundStyle(Theme.muted)
-                    } else {
-                        SetGrid(cells: exercise.cells)
-                    }
-                    let extra = [exercise.rest, exercise.instructions].compactMap { $0 }
-                    if !extra.isEmpty {
-                        Text(extra.joined(separator: ". ")).font(.dm(14)).foregroundStyle(Theme.muted)
-                    }
+            // Where there is no page to open, plain lines: a disabled button would grey them.
+            Group {
+                if let open, let id = exercise.exerciseId {
+                    Button { open(id) } label: { line(exercise) }
+                        .buttonStyle(.plain)
+                } else {
+                    line(exercise)
                 }
-                .multilineTextAlignment(.leading)
-                .padding(.vertical, 13)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .top) { Hairline() }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .disabled(open == nil || exercise.exerciseId == nil)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.workoutExercise(exercise.id.uuidString.lowercased()))
         }
+    }
+
+    private func line(_ exercise: WorkoutDetail.Exercise) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(exercise.name).font(.dm(18, .bold)).foregroundStyle(Theme.foreground)
+                Spacer(minLength: 8)
+                if let last = exercise.exerciseId.flatMap({ last[$0] }) {
+                    Text("Last time \(last)").font(.dm(14)).foregroundStyle(Theme.muted)
+                }
+            }
+            if exercise.cells.isEmpty {
+                Text("No sets planned").font(.dm(14)).foregroundStyle(Theme.muted)
+            } else {
+                SetGrid(cells: exercise.cells)
+            }
+            let extra = [exercise.rest, exercise.instructions].compactMap { $0 }
+            if !extra.isEmpty {
+                Text(extra.joined(separator: ". ")).font(.dm(14)).foregroundStyle(Theme.muted)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.vertical, 13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { Hairline() }
+        .contentShape(Rectangle())
     }
 }
 

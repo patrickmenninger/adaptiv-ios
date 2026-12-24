@@ -86,6 +86,11 @@ final class LibraryUITests: UITestCase {
         snap("34-builder-cardio")
     }
 
+    func testExercise() throws {
+        let id = try recordedId("exercise", "exercise")
+        try show("exercise/\(id)", "Primary muscles", as: "36-exercise")
+    }
+
     /// The shared parts of the design, beside each other.
     func testDesignParts() throws {
         try launch(design: true)
@@ -119,11 +124,28 @@ final class GoalsUITests: UITestCase {
         let id = try recordedId("goal-with-plan", "goal")
         try show("goal/\(id)", "Milestones", as: "50-goal")
     }
+
+    func testGoalForm() throws {
+        try show("new-goal", "Priority", as: "51-goal-form")
+    }
+
+    func testPlanReview() throws {
+        let id = try recordedId("goal-with-review", "goal")
+        try launch("goal/\(id)")
+        tap(app.buttons[AccessibilityID.planReview], "Review plan")
+        require(app.buttons[AccessibilityID.planReviewAccept], "Accept plan")
+        snap("52-plan-review")
+    }
 }
 
 final class CoachUITests: UITestCase {
     func testCoach() throws {
         try show("coach", "review", as: "60-coach")
+    }
+
+    func testProposal() throws {
+        let id = try recordedId("proposal-revise", "proposal")
+        try show("proposal/\(id)", "Approve", as: "61-proposal")
     }
 }
 

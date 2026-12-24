@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tinted message card for warnings and blocked actions.
+/// A remark, a warning or why something was refused: words with a line of its colour at their left.
 struct NoticeView: View {
     enum Tone {
         case error, warning, info
@@ -11,17 +11,14 @@ struct NoticeView: View {
 
     var body: some View {
         Text(text)
-            .font(.app(.subheadline))
+            .font(.dm(15))
             .foregroundStyle(foreground)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .padding(.leading, 15)
+            .padding(.vertical, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(background, in: shape)
-            .overlay(shape.strokeBorder(border, lineWidth: 1))
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .overlay(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 1.5).fill(mark).frame(width: 3)
+            }
     }
 
     private var foreground: Color {
@@ -32,19 +29,11 @@ struct NoticeView: View {
         }
     }
 
-    private var background: Color {
+    private var mark: Color {
         switch tone {
-        case .error: Theme.danger.opacity(0.1)
-        case .warning: Theme.warn.opacity(0.1)
-        case .info: Theme.cell
-        }
-    }
-
-    private var border: Color {
-        switch tone {
-        case .error: Theme.danger.opacity(0.25)
-        case .warning: Theme.warn.opacity(0.25)
-        case .info: Theme.line
+        case .error: Theme.danger
+        case .warning: Theme.warn
+        case .info: Theme.structureText
         }
     }
 }

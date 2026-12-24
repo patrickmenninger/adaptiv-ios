@@ -7,24 +7,23 @@ struct ErrorView: View {
     var retry: (() -> Void)?
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             Text(title)
-                .font(.app(.title3, .bold))
+                .font(.dm(20, .bold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(message)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.muted)
             if let retry {
                 Button("Try again", action: retry)
-                    .buttonStyle(AccentButtonStyle())
-                    .padding(.top, 8)
+                    .buttonStyle(.pill())
+                    .padding(.top, 10)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
             }
         }
         .multilineTextAlignment(.center)
-        .padding(20)
+        .padding(.vertical, 40)
         .frame(maxWidth: .infinity)
-        .card()
     }
 }

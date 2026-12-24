@@ -7,20 +7,17 @@ struct LoggerChangesList: View {
     let delete: (LogChange) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Changes from the plan")
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(title: "Changes from the plan").padding(.bottom, 4)
             ForEach(Array(changes.enumerated()), id: \.element.id) { index, change in
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(change.headline)
-                            .font(.app(.subheadline, .medium))
+                            .font(.dm(16, .medium))
                             .foregroundStyle(Theme.foreground)
                         if let reason = change.reason {
                             Text(reason)
-                                .font(.app(.footnote))
+                                .font(.dm(14))
                                 .foregroundStyle(Theme.muted)
                         }
                     }

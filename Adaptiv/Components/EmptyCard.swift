@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Nothing to show: a few calm words in the middle.
 struct EmptyCard: View {
     let title: String
     var hint: String?
@@ -7,19 +8,17 @@ struct EmptyCard: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(title)
-                .fontWeight(.medium)
+                .font(.dm(17, .semibold))
                 .foregroundStyle(Theme.foreground)
             if let hint {
                 Text(hint)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             }
         }
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 32)
+        .padding(.vertical, 40)
         .frame(maxWidth: .infinity)
-        .card()
         .accessibilityElement(children: .combine)
     }
 }

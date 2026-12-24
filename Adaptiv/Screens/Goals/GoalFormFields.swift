@@ -31,33 +31,46 @@ struct GoalFormFields: View {
     }
 
     private var type: some View {
-        BuilderField(label: "Type", error: problems.first(.goalType)) {
-            Picker("Type", selection: $form.type) {
-                ForEach(GoalForm.types, id: \.self) { type in
-                    Text(HomeText.goalTypeLabel(type.rawValue)).tag(type)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Type").font(.dm(16, .medium)).foregroundStyle(Theme.foreground)
+                Spacer(minLength: 12)
+                Menu {
+                    Picker("Type", selection: $form.type) {
+                        ForEach(GoalForm.types, id: \.self) { type in
+                            Text(HomeText.goalTypeLabel(type.rawValue)).tag(type)
+                        }
+                    }
+                } label: {
+                    BlueChoice(text: HomeText.goalTypeLabel(form.type.rawValue), size: 16)
                 }
+                .accessibilityIdentifier(AccessibilityID.goalFormType)
             }
-            .pickerStyle(.menu)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .accessibilityIdentifier(AccessibilityID.goalFormType)
+            .frame(minHeight: 44)
+            problem(.goalType)
         }
     }
 
     private var priority: some View {
         BuilderField(label: "Priority", error: problems.first(.priority)) {
-            Picker("Priority", selection: $form.priority) {
-                if context.offersPrimary {
-                    Text("Primary").tag(GoalPriority.primary)
-                }
-                Text("Secondary").tag(GoalPriority.secondary)
-            }
-            .pickerStyle(.segmented)
+            ChoiceBar(
+                options: (context.offersPrimary ? [(value: GoalPriority.primary, title: "Primary")] : [])
+                    + [(value: GoalPriority.secondary, title: "Secondary")],
+                selection: Binding(get: { form.priority }, set: { if let value = $0 { form.priority = value } }),
+                name: "Priority"
+            )
             .accessibilityIdentifier(AccessibilityID.goalFormPriority)
             if let hint {
                 Text(hint)
-                    .font(.app(.subheadline))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.muted)
             }
+        }
+    }
+
+    @ViewBuilder private func problem(_ field: GoalFormField) -> some View {
+        if let message = problems.first(field) {
+            Text(message).font(.dm(14)).foregroundStyle(Theme.danger)
         }
     }
 
@@ -71,35 +84,38 @@ struct GoalFormFields: View {
     private func day(
         _ label: String, toggle: String, date: Binding<CalendarDate?>, field: GoalFormField
     ) -> some View {
-        BuilderField(label: label, error: problems.first(field)) {
+        VStack(alignment: .leading, spacing: 4) {
             Toggle(
                 toggle,
                 isOn: Binding(
                     get: { date.wrappedValue != nil },
                     set: { date.wrappedValue = $0 ? context.today : nil })
             )
+            .font(.dm(16, .medium))
+            .foregroundStyle(Theme.foreground)
             .tint(Theme.structure)
-            .frame(minHeight: 44)
+            .frame(minHeight: 52)
             if let chosen = date.wrappedValue {
-                DatePicker(
-                    label,
-                    selection: Binding(
-                        get: { PickerValues.date(chosen) },
-                        set: { if let day = PickerValues.calendarDate($0) { date.wrappedValue = day } }),
-                    displayedComponents: .date
-                )
-                .labelsHidden()
-                .pickerCalendar()
+                FormLine(label: label.replacingOccurrences(of: " (optional)", with: "")) {
+                    DatePicker(
+                        label,
+                        selection: Binding(
+                            get: { PickerValues.date(chosen) },
+                            set: { if let day = PickerValues.calendarDate($0) { date.wrappedValue = day } }),
+                        displayedComponents: .date
+                    )
+                    .labelsHidden()
+                    .pickerCalendar()
+                }
             }
+            problem(field)
         }
+        .overlay(alignment: .top) { Hairline() }
     }
 
     private var targets: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Targets (optional)")
-                .font(.app(.subheadline, .semibold))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+            SectionTitle(title: "Targets (optional)")
             if form.type == .fiveToTenK {
                 distancePicker
             }
@@ -115,18 +131,15 @@ struct GoalFormFields: View {
                 }
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
+        .padding(.top, 8)
     }
 
     private var distancePicker: some View {
         BuilderField(label: "Distance", error: problems.first(.distance)) {
-            Picker("Distance", selection: $form.distance) {
-                Text("5K").tag(RaceDistance.fiveK)
-                Text("10K").tag(RaceDistance.tenK)
-            }
-            .pickerStyle(.segmented)
+            ChoiceBar(
+                options: [(value: RaceDistance.fiveK, title: "5K"), (value: RaceDistance.tenK, title: "10K")],
+                selection: Binding(get: { form.distance }, set: { if let value = $0 { form.distance = value } }),
+                name: "Distance")
         }
     }
 
@@ -156,7 +169,7 @@ struct GoalFormFields: View {
         let number = index + 1
         return VStack(alignment: .leading, spacing: 4) {
             Text("Lift \(number)")
-                .font(.app(.subheadline, .medium))
+                .font(.dm(16, .semibold))
                 .foregroundStyle(Theme.foreground)
             TextField("Exercise", text: $form.lifts[index].name.limited(to: GoalForm.nameLimit))
                 .builderInput()
@@ -173,7 +186,7 @@ struct GoalFormFields: View {
             }
             ForEach(Array(problems[.lift(index)].enumerated()), id: \.offset) { message in
                 Text(message.element)
-                    .font(.app(.subheadline))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.danger)
             }
         }

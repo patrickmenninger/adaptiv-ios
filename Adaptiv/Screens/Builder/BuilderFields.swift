@@ -10,12 +10,12 @@ struct BuilderField<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.app(.subheadline, .medium))
-                .foregroundStyle(Theme.foreground)
+                .font(.dm(14))
+                .foregroundStyle(Theme.muted)
             content
             if let error {
                 Text(error)
-                    .font(.app(.subheadline))
+                    .font(.dm(14))
                     .foregroundStyle(Theme.danger)
             }
         }
@@ -24,12 +24,13 @@ struct BuilderField<Content: View>: View {
 }
 
 extension View {
-    /// The filled box of a builder's text field.
+    /// A text field of a form: its text, closed by a hairline.
     func builderInput() -> some View {
-        padding(.horizontal, 12)
+        font(.dm(17))
+            .foregroundStyle(Theme.foreground)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(alignment: .bottom) { Hairline() }
     }
 }
 

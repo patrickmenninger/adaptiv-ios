@@ -13,7 +13,13 @@ struct LoggerPresentations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $edits.sheet) { view($0) }
+            .sheet(item: sheets) { view($0) }
+            .popup(
+                isPresented: isResting, title: restTitle,
+                subtitle: "Applies to the next sets of this exercise. Stays on this device."
+            ) {
+                restCard
+            }
             .alert(questionText, isPresented: isAsking, presenting: edits.question) { question in
                 switch question {
                 case .removeExercise(let block):
@@ -28,6 +34,37 @@ struct LoggerPresentations: ViewModifier {
             } message: {
                 Text(edits.problem ?? "")
             }
+    }
+
+    /// The sheets: rest is a popup of its own.
+    private var sheets: Binding<LoggerEdits.Sheet?> {
+        Binding(
+            get: { () -> LoggerEdits.Sheet? in
+                if case .rest? = edits.sheet { return nil }
+                return edits.sheet
+            },
+            set: { edits.sheet = $0 })
+    }
+
+    private var resting: UUID? {
+        if case .rest(let blockId)? = edits.sheet { blockId } else { nil }
+    }
+
+    private var isResting: Binding<Bool> {
+        Binding(get: { resting != nil }, set: { if !$0, resting != nil { edits.sheet = nil } })
+    }
+
+    private var restTitle: String {
+        guard let log = model.log, let resting else { return "" }
+        return "Rest · \(log.blockName(resting))"
+    }
+
+    @ViewBuilder private var restCard: some View {
+        if let log = model.log, let resting, let block = log.block(resting) {
+            RestCard(seconds: log.restSeconds(block)) { seconds in
+                _ = model.edit { $0.setRest(resting, seconds: seconds) }
+            }
+        }
     }
 
     private var isAsking: Binding<Bool> {
@@ -70,17 +107,9 @@ struct LoggerPresentations: ViewModifier {
             if let log = model.log {
                 LoggerNoteSheet(edits: edits, log: log)
             }
-        case .rest(let blockId):
-            restSheet(blockId)
-        }
-    }
-
-    @ViewBuilder private func restSheet(_ blockId: UUID) -> some View {
-        if let log = model.log, let block = log.block(blockId) {
-            RestSheet(
-                title: "Rest · \(log.blockName(blockId))", seconds: log.restSeconds(block),
-                note: "Applies to the next sets of this exercise. Stays on this device.",
-                change: { seconds in _ = model.edit { $0.setRest(blockId, seconds: seconds) } })
+        // Shown as a popup.
+        case .rest:
+            EmptyView()
         }
     }
 

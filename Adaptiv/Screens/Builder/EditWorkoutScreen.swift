@@ -28,21 +28,15 @@ struct EditWorkoutScreen: View {
     }
 
     private var waiting: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let failure {
-                    ErrorView(
-                        title: failure.title, message: failure.message,
-                        retry: failure.isRetryable ? { attempt += 1 } : nil)
-                } else {
-                    LoadingCards(count: 4)
-                }
+        PlainPage(title: "Edit workout") {
+            if let failure {
+                ErrorView(
+                    title: failure.title, message: failure.message,
+                    retry: failure.isRetryable ? { attempt += 1 } : nil)
+            } else {
+                LoadingCards(count: 4).padding(.top, 14)
             }
-            .padding(16)
         }
-        .screenBackground()
-        .navigationTitle("Edit workout")
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: attempt) { await load() }
     }
 

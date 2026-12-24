@@ -13,44 +13,41 @@ struct CoachReportSummary: View {
         VStack(alignment: .leading, spacing: 8) {
             CoachHeading(title)
             Text(covers)
-                .font(.app(.caption))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
             Text(summary)
-                .font(.app(.subheadline))
+                .font(.dm(16))
                 .foregroundStyle(Theme.foreground)
             if let reportID {
                 CoachLink(title: CoachPage.fullReportLink, route: .coachReport(reportID))
                     .accessibilityIdentifier(AccessibilityID.coachFullReport)
             }
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 }
 
-/// Reviews, newest first; each opens its page. For use inside a card.
+/// Reviews, newest first, each closed by a hairline; each opens its page.
 struct CoachReviewRows: View {
     let rows: [CoachReviewRow]
 
     var body: some View {
         ForEach(rows) { row in
-            if row.id != rows.first?.id { RowDivider() }
             NavigationLink(value: AppRoute.coachReport(row.id)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.covers)
-                        .font(.app(.subheadline, .medium))
+                        .font(.dm(16, .semibold))
                         .foregroundStyle(Theme.foreground)
                     if let summary = row.summary {
                         Text(summary)
-                            .font(.app(.subheadline))
+                            .font(.dm(15))
                             .foregroundStyle(Theme.muted)
                     }
                 }
                 .multilineTextAlignment(.leading)
-                .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .overlay(alignment: .bottom) { Hairline() }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -67,7 +64,7 @@ struct CoachRecommendationsView: View {
             CoachHeading(CoachRecommendations.title)
             if recommendations.isEmpty {
                 Text(CoachRecommendations.noneText)
-                    .font(.app(.subheadline))
+                    .font(.dm(15))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(recommendations.other) { card in
@@ -75,9 +72,10 @@ struct CoachRecommendationsView: View {
             }
             if !recommendations.eating.isEmpty {
                 Text(CoachRecommendations.eatingTitle)
-                    .font(.app(.subheadline, .semibold))
+                    .font(.dm(16, .bold))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 6)
                 ForEach(recommendations.eating) { card in
                     CoachRecommendationCard(card: card)
                 }
@@ -86,6 +84,7 @@ struct CoachRecommendationsView: View {
     }
 }
 
+/// One recommendation: a line of its severity's colour at the left.
 private struct CoachRecommendationCard: View {
     let card: CoachRecommendations.Card
 
@@ -98,35 +97,31 @@ private struct CoachRecommendationCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
                 badge
                 if let date = card.date {
                     Text(date)
-                        .font(.app(.caption))
+                        .font(.dm(13))
                         .foregroundStyle(Theme.muted)
                 }
             }
             Text(card.title)
-                .font(.app(.subheadline, .medium))
+                .font(.dm(16, .semibold))
                 .foregroundStyle(Theme.foreground)
             Text(card.body)
-                .font(.app(.subheadline))
+                .font(.dm(15))
                 .foregroundStyle(Theme.muted)
             if let link = card.link {
                 CoachLink(title: link.title, route: route(link))
             }
         }
-        .padding(12)
-        .padding(.leading, 4)
+        .padding(.leading, 15)
+        .padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.soft)
         .overlay(alignment: .leading) {
-            Rectangle()
-                .fill(color)
-                .frame(width: 4)
+            RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: 3)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var badge: some View {
@@ -135,11 +130,8 @@ private struct CoachRecommendationCard: View {
                 .accessibilityHidden(true)
             Text(card.label)
         }
-        .font(.app(.caption, .semibold))
+        .font(.dm(13, .semibold))
         .foregroundStyle(color)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 2)
-        .background(color.opacity(0.15), in: Capsule())
     }
 
     private func route(_ link: CoachRecommendations.Link) -> AppRoute {

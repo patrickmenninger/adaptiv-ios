@@ -19,6 +19,7 @@ struct ProposalScreen: View {
     @State private var failure: Problem?
     /// Sent and on its way out.
     @State private var isSent = false
+    @State private var isTyping = false
 
     /// What went wrong, shown where the button is.
     private struct Problem {
@@ -32,19 +33,15 @@ struct ProposalScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        PlainPage(title: page?.title ?? ProposalPageText.title) {
             // Not a lazy stack: the page froze in one while it was scrolled.
-            VStack(alignment: .leading, spacing: 16) {
-                content
-            }
-            .padding(16)
-            .disabled(isBusy)
+            content
+                .padding(.top, 14)
+                .disabled(isBusy)
         }
+        .safeAreaInset(edge: .bottom, spacing: 0) { approveBar }
+        .watchesKeyboard($isTyping)
         .refreshable { await refresh() }
-        .scrollDismissesKeyboard(.interactively)
-        .screenBackground()
-        .navigationTitle(page?.title ?? ProposalPageText.title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -95,68 +92,69 @@ struct ProposalScreen: View {
     }
 
     @ViewBuilder private func proposal(_ page: ProposalPage) -> some View {
-        ProposalIntro(page: page)
-        if let changes = page.changes {
-            PlanReviewHeading(text: page.changesTitle)
-            ProposalChanges(
-                changes: changes, expanded: Binding(get: { openWeeks ?? [] }, set: { openWeeks = $0 }))
-        }
-        if let decision = page.decision {
-            decisions(decision)
-        }
-        if let outcome = page.outcome {
-            // A proposal that closed while something was being sent still says what happened.
-            if let failure {
-                errorNotice(failure.message)
+        VStack(alignment: .leading, spacing: 24) {
+            ProposalIntro(page: page)
+            if let changes = page.changes {
+                VStack(alignment: .leading, spacing: 0) {
+                    PlanReviewHeading(text: page.changesTitle)
+                    ProposalChanges(
+                        changes: changes, expanded: Binding(get: { openWeeks ?? [] }, set: { openWeeks = $0 }))
+                }
             }
-            ProposalOutcome(outcome: outcome)
+            if let decision = page.decision {
+                decisions(decision)
+            }
+            if let outcome = page.outcome {
+                // A proposal that closed while something was being sent still says what happened.
+                if let failure {
+                    errorNotice(failure.message)
+                }
+                ProposalOutcome(outcome: outcome)
+            }
         }
     }
 
     @ViewBuilder private func decisions(_ decision: ProposalPage.Decision) -> some View {
-        PlanReviewHeading(text: ProposalPage.decisionTitle)
-        Text(ProposalPage.decisionHint)
-            .font(.app(.subheadline))
-            .foregroundStyle(Theme.muted)
-        if let reason = decision.blockedReason {
-            Text(reason)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityIdentifier(AccessibilityID.proposalBlocked)
+        VStack(alignment: .leading, spacing: 6) {
+            PlanReviewHeading(text: ProposalPage.decisionTitle)
+            Text(ProposalPage.decisionHint)
+                .font(.dm(15))
+                .foregroundStyle(Theme.muted)
+            if let reason = decision.blockedReason {
+                Text(reason)
+                    .font(.dm(15))
+                    .foregroundStyle(Theme.foreground)
+                    .accessibilityIdentifier(AccessibilityID.proposalBlocked)
+            }
         }
-        if let failure, failure.write == .approve {
-            errorNotice(failure.message)
-        }
-        approveButton(isOff: isBusy || !decision.canApprove)
         if decision.canReject {
-            rejectCard
+            rejectSection
         }
     }
 
-    private func approveButton(isOff: Bool) -> some View {
-        Button(action: approve) {
-            Text(writer.running == .approve ? ProposalPage.approvingLabel : ProposalPage.approveLabel)
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
+    /// Approving is what this page is for.
+    @ViewBuilder private var approveBar: some View {
+        if model.value != nil, let decision = page?.decision, !isTyping {
+            BottomBar {
+                if let failure, failure.write == .approve {
+                    errorNotice(failure.message)
+                }
+                Button(writer.running == .approve ? ProposalPage.approvingLabel : ProposalPage.approveLabel) {
+                    approve()
+                }
+                .buttonStyle(.pill(.large))
+                .disabled(isBusy || !decision.canApprove)
+                .accessibilityIdentifier(AccessibilityID.proposalApprove)
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(isOff)
-        .opacity(isOff ? 0.5 : 1)
-        .accessibilityIdentifier(AccessibilityID.proposalApprove)
     }
 
-    private var rejectCard: some View {
+    private var rejectSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(ProposalPage.rejectTitle)
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+            PlanReviewHeading(text: ProposalPage.rejectTitle)
             BuilderField(label: ProposalPage.noteLabel) {
                 TextField("", text: $note.limited(to: ProposalNote.limit), axis: .vertical)
-                    .lineLimit(2...8)
+                    .lineLimit(1...8)
                     .builderInput()
                     .accessibilityLabel("Note")
                     .accessibilityIdentifier(AccessibilityID.proposalNote)
@@ -164,13 +162,12 @@ struct ProposalScreen: View {
             if let failure, failure.write == .reject {
                 errorNotice(failure.message)
             }
-            Button(writer.running == .reject ? ProposalPage.rejectingLabel : ProposalPage.rejectLabel) { reject() }
-                .buttonStyle(QuietButtonStyle())
-                .accessibilityIdentifier(AccessibilityID.proposalReject)
+            SettingsLink(
+                title: writer.running == .reject ? ProposalPage.rejectingLabel : ProposalPage.rejectLabel,
+                color: Theme.danger
+            ) { reject() }
+            .accessibilityIdentifier(AccessibilityID.proposalReject)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     private func errorNotice(_ text: String) -> some View {

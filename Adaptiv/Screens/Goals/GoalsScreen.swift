@@ -10,44 +10,29 @@ struct GoalsScreen: View {
     @State private var showsClosed = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                content
+        PlainPage(title: "Goals", subtitle: GoalListPage.subtitle) {
+            CircleButton(icon: .plus, label: "New goal", identifier: AccessibilityID.goalNew) {
+                navigator.open(.newGoal)
             }
-            .padding(16)
+        } content: {
+            content
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle("Goals")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    navigator.open(.newGoal)
-                } label: {
-                    Image(systemName: "plus")
-                        .accessibilityLabel("New goal")
-                }
-                .accessibilityIdentifier(AccessibilityID.goalNew)
-            }
-        }
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
     }
 
     @ViewBuilder private var content: some View {
-        Text(GoalListPage.subtitle)
-            .font(.app(.footnote, .semibold))
-            .foregroundStyle(Theme.muted)
         if let shown = model.state.content {
             if let error = model.state.error {
-                savedNotice(error)
+                SettingsStaleNotice(
+                    text: "Showing saved data. \(error.message)", retry: error.isRetryable ? { retry() } : nil)
             }
             list(GoalListPage(shown.value))
         } else if let error = model.state.error {
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
         } else {
-            LoadingCards()
+            LoadingCards().padding(.top, 14)
         }
     }
 
@@ -55,19 +40,16 @@ struct GoalsScreen: View {
         if page.isEmpty {
             EmptyCard(title: GoalListPage.emptyTitle, hint: GoalListPage.emptyHint)
             Button("Create a goal") { navigator.open(.newGoal) }
-                .buttonStyle(AccentButtonStyle())
-                .frame(maxWidth: .infinity)
+                .buttonStyle(.pill(.large))
         }
         ForEach(page.sections) { section in
-            VStack(alignment: .leading, spacing: 10) {
-                Text(section.title)
-                    .font(.app(.headline))
-                    .foregroundStyle(Theme.foreground)
-                    .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(title: section.title)
                 ForEach(section.rows) { row in
-                    GoalCard(row: row)
+                    GoalRow(row: row)
                 }
             }
+            .padding(.top, 24)
         }
         if !page.closed.isEmpty {
             closed(page)
@@ -75,20 +57,20 @@ struct GoalsScreen: View {
     }
 
     private func closed(_ page: GoalListPage) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             Button {
                 showsClosed.toggle()
             } label: {
                 HStack {
                     Text(page.closedTitle)
-                        .font(.app(.headline))
+                        .font(.dm(18, .bold))
                         .foregroundStyle(Theme.foreground)
                     Spacer()
-                    Image(systemName: showsClosed ? "chevron.down" : "chevron.forward")
-                        .foregroundStyle(Theme.muted)
-                        .accessibilityHidden(true)
+                    (showsClosed ? Icon.chevronUp : Icon.chevronDown).view(16)
+                        .foregroundStyle(Theme.structureText)
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 48)
+                .overlay(alignment: .bottom) { Hairline() }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -96,23 +78,11 @@ struct GoalsScreen: View {
             .accessibilityIdentifier(AccessibilityID.goalsClosed)
             if showsClosed {
                 ForEach(page.closed) { row in
-                    GoalCard(row: row)
+                    GoalRow(row: row)
                 }
             }
         }
-    }
-
-    private func savedNotice(_ error: UserFacingError) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            NoticeView(tone: .warning, text: "Showing saved data. \(error.message)")
-            if error.isRetryable {
-                Button("Try again", action: retry)
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier(AccessibilityID.errorRetry)
-            }
-        }
+        .padding(.top, 24)
     }
 
     private var loadKey: LoadKey? {
@@ -136,58 +106,47 @@ struct GoalsScreen: View {
 }
 
 /// One goal in the list.
-private struct GoalCard: View {
+private struct GoalRow: View {
     let row: GoalListPage.Row
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         NavigationLink(value: AppRoute.goal(row.id)) {
-            VStack(alignment: .leading, spacing: 8) {
-                heading
-                Text(row.meta)
-                    .font(.app(.footnote))
-                    .foregroundStyle(Theme.muted)
-                HStack(spacing: 6) {
-                    ChipView(row.statusLabel, color: GoalStyle.statusColor(row.status))
-                    ChipView(row.roleLabel, color: row.role == .secondary ? Theme.muted : Theme.structureText)
+            let layout =
+                typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(row.name)
+                        .font(.dm(17, .semibold))
+                        .foregroundStyle(Theme.foreground)
+                    Text([row.typeLabel, row.meta].joined(separator: "\n"))
+                        .font(.dm(14))
+                        .foregroundStyle(Theme.muted)
+                    Text("\(row.statusLabel), \(row.roleLabel.lowercased())")
+                        .font(.dm(14, .medium))
+                        .foregroundStyle(GoalStyle.statusColor(row.status))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let days = row.days {
+                    VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
+                        Text(days)
+                            .font(.dm(28, .light).monospacedDigit())
+                            .foregroundStyle(Theme.foreground)
+                        Text(row.daysUnit)
+                            .font(.dm(13))
+                            .foregroundStyle(Theme.muted)
+                    }
                 }
             }
             .multilineTextAlignment(.leading)
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card()
+            .padding(.vertical, 12)
+            .overlay(alignment: .bottom) { Hairline() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(AccessibilityID.goalRow(row.id.uuidString.lowercased()))
-    }
-
-    private var heading: some View {
-        let layout =
-            typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        return layout {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.typeLabel)
-                    .font(.app(.footnote))
-                    .foregroundStyle(Theme.muted)
-                Text(row.name)
-                    .font(.app(.headline))
-                    .foregroundStyle(Theme.foreground)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let days = row.days {
-                VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                    Text(days)
-                        .font(.app(.title, .bold).monospacedDigit())
-                        .foregroundStyle(Theme.structureText)
-                    Text(row.daysUnit)
-                        .font(.app(.caption2))
-                        .foregroundStyle(Theme.muted)
-                }
-            }
-        }
     }
 }
 

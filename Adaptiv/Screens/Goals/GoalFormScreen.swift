@@ -37,16 +37,11 @@ struct GoalFormScreen: View {
     @State private var attempt = 0
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                page
-            }
-            .padding(16)
+        PlainPage(title: goalID == nil ? "New goal" : "Edit goal") {
+            if case .ready(let loaded) = phase { saveButton(loaded) }
+        } content: {
+            page.padding(.top, 14)
         }
-        .scrollDismissesKeyboard(.interactively)
-        .screenBackground()
-        .navigationTitle(goalID == nil ? "New goal" : "Edit goal")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -77,12 +72,11 @@ struct GoalFormScreen: View {
         case .unsupported:
             EmptyCard(title: "This goal cannot be edited here.")
         case .ready(let loaded):
+            if let failure = saver.failure {
+                failureCard(failure).padding(.bottom, 14)
+            }
             GoalFormFields(form: $form, context: loaded.context, problems: problems)
                 .disabled(saver.isSaving)
-            if let failure = saver.failure {
-                failureCard(failure)
-            }
-            saveButton(loaded)
         }
     }
 
@@ -93,30 +87,18 @@ struct GoalFormScreen: View {
             )
             .accessibilityIdentifier(AccessibilityID.goalFormError)
             if failure.canReload {
-                Button("Reload the latest version") { isAskingToReload = true }
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
+                SettingsLink(title: "Reload the latest version") { isAskingToReload = true }
                     .accessibilityIdentifier(AccessibilityID.goalFormReload)
             }
         }
     }
 
     private func saveButton(_ loaded: Loaded) -> some View {
-        let isOff = saver.isSaving || isSaved
-        return Button {
+        Button(saver.isSaving ? "Saving…" : goalID == nil ? "Create goal" : "Save changes") {
             save(loaded)
-        } label: {
-            Text(saver.isSaving ? "Saving…" : goalID == nil ? "Create goal" : "Save changes")
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
-        .disabled(isOff)
-        .opacity(isOff ? 0.5 : 1)
+        .buttonStyle(.pill())
+        .disabled(saver.isSaving || isSaved)
         .accessibilityIdentifier(AccessibilityID.goalFormSave)
     }
 
