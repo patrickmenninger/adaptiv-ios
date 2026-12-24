@@ -77,19 +77,30 @@ struct BottomFade: View {
 private struct MinimisedWorkout: View {
     let session: ActiveSessionViewData.Session
     @Environment(AppNavigator.self) private var navigator
+    @Environment(SessionModel.self) private var model
+    /// Only of a workout logged on this phone.
+    @State private var log: SessionLog?
+
+    init(session: ActiveSessionViewData.Session) {
+        self.session = session
+    }
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            let time = session.dockTime(now: context.date)
+            let time = log.map { SessionClock.clock($0.elapsedSeconds(now: context.date)) }
+                ?? session.dockTime(now: context.date)
+            let now = log?.nowLine(at: context.date)
             Button {
                 navigator.open(.session(session.id))
             } label: {
                 HStack(spacing: 12) {
                     WorkoutStyle.icon(session.workoutType).view(26)
-                    Text(session.displayTitle)
-                        .font(.dm(16, .bold))
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(session.displayTitle).font(.dm(16, .bold))
+                        if let now { Text(now).font(.dm(13)).monospacedDigit().opacity(0.85) }
+                    }
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     Text(time).font(.dm(20)).monospacedDigit()
                     Icon.chevronUp.view(18)
                 }
@@ -101,9 +112,27 @@ private struct MinimisedWorkout: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Workout in progress: \(session.displayTitle), \(time)")
+            .accessibilityLabel(
+                ["Workout in progress: \(session.displayTitle)", time, now].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier(AccessibilityID.activeWorkoutBar)
         }
+        .task(id: session.id) { await follow() }
+    }
+
+    private func follow() async {
+        guard let logs = model.dependencies?.logs, logs.holdsStrengthLog(session.id) || logs.holdsCardioLog(session.id)
+        else {
+            log = nil
+            return
+        }
+        let changes = logs.changes(of: session.id)
+        read(logs)
+        for await _ in changes { read(logs) }
+    }
+
+    private func read(_ logs: SessionLogStore) {
+        // What is wrong with a log is said on the workout's own page.
+        if case .log(let current)? = try? logs.read(session.id) { log = current } else { log = nil }
     }
 }

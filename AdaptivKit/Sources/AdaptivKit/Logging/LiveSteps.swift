@@ -211,4 +211,17 @@ extension SessionLog {
         let inStep = tracker.map { max(0, Int(now.timeIntervalSince($0.since.date))) } ?? 0
         return max(0, current - inStep) + coming.compactMap { $0 }.reduce(0, +)
     }
+
+    /// What is going on, for the small bar: "Rest 1:12", or "Active 2, 6:24 left". Nil when nothing is timed.
+    public func nowLine(at now: Date) -> String? {
+        if isPaused { return "Paused" }
+        if let timer = restTimer, timer.endsAt > now {
+            return "Rest \(Rest.clock(Rest.secondsLeft(timer, now: now)))"
+        }
+        let intervals = intervals
+        guard let tracker, intervals.indices.contains(currentStepIndex) else { return nil }
+        let step = intervals[currentStepIndex]
+        let clock = StepClock(durationS: step.durationS, since: tracker.since.date, now: now)
+        return "\(LiveSteps.shortName(step)), \(clock.row)"
+    }
 }
