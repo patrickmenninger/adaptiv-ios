@@ -1,7 +1,7 @@
 import AdaptivKit
 import SwiftUI
 
-/// The exercises: one exercise or superset open, the others a line each.
+/// The exercises: one exercise or superset open on the blue panel, the others a line each.
 struct LoggerExerciseList: View {
     let model: StrengthLoggerModel
     let edits: LoggerEdits
@@ -10,8 +10,7 @@ struct LoggerExerciseList: View {
 
     var body: some View {
         ForEach(state.units) { unit in
-            group(unit)
-                .id(unit.key)
+            group(unit).id(unit.key)
         }
     }
 
@@ -26,21 +25,21 @@ struct LoggerExerciseList: View {
             members(unit, open: open)
         } else {
             VStack(alignment: .leading, spacing: 6) {
-                Text(state.supersetTitle(unit, isOpen: open))
-                    .font(.app(.caption, .heavy))
-                    .foregroundStyle(Theme.structureText)
-                    .accessibilityAddTraits(.isHeader)
-                if open, let rest = log.restAfterRound(unit) {
-                    Text(rest)
-                        .font(.app(.caption, .bold))
-                        .foregroundStyle(Theme.muted)
-                        .accessibilityIdentifier(AccessibilityID.loggerRestAfterRound)
+                HStack {
+                    Text(state.supersetTitle(unit, isOpen: open))
+                        .font(.dm(15, .semibold))
+                        .foregroundStyle(Theme.structureText)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    if open, let rest = log.restAfterRound(unit) {
+                        Text(rest)
+                            .font(.dm(14))
+                            .foregroundStyle(Theme.muted)
+                            .accessibilityIdentifier(AccessibilityID.loggerRestAfterRound)
+                    }
                 }
+                .padding(.top, 12)
                 members(unit, open: open)
-            }
-            .padding(.leading, 10)
-            .overlay(alignment: .leading) {
-                Theme.structureText.frame(width: 3)
             }
         }
     }
@@ -49,7 +48,9 @@ struct LoggerExerciseList: View {
         ForEach(unit.blocks) { block in
             if open {
                 LoggerExerciseCard(
-                    model: model, edits: edits, log: log, state: state, block: block, number: place(block))
+                    model: model, edits: edits, log: log, state: state, block: block, number: place(block)
+                )
+                .padding(.vertical, 6)
             } else {
                 closed(block, in: unit)
             }
@@ -61,64 +62,35 @@ struct LoggerExerciseList: View {
         let progress = LoggerFocus.progress(block, removed: state.removed)
         let removal = log.removal(of: block)
         let isDone = removal == nil && progress.total > 0 && progress.done == progress.total
-        let sub = removal.map { log.replacementName($0) == nil ? "Removed" : "Replaced" } ?? summary(block)
-        let count = "\(progress.done)/\(progress.total)"
+        let detail = removal.map { log.replacementName($0) == nil ? "Removed" : "Replaced" }
+            ?? summary(block, done: progress.done, of: progress.total)
         return Button {
             model.choice = LoggerFocus.OpenChoice(forActive: state.activeKey, key: unit.key)
         } label: {
-            HStack(spacing: 12) {
-                InitialsBadge(name: name)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(name)
-                        .font(.app(.subheadline, .heavy))
-                        .foregroundStyle(Theme.foreground)
-                    Text(sub)
-                        .font(.app(.caption))
-                        .foregroundStyle(Theme.muted)
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if isDone {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.app(.title3))
-                        .foregroundStyle(Theme.structureText)
-                } else {
-                    Text(count)
-                        .font(.app(.caption, .bold).monospacedDigit())
-                        .foregroundStyle(Theme.muted)
-                }
+            HStack(spacing: 8) {
+                Text(name)
+                    .font(.dm(17, isDone || removal != nil ? .regular : .semibold))
+                    .foregroundStyle(isDone || removal != nil ? Theme.muted : Theme.foreground)
+                    .strikethrough(removal != nil)
+                Spacer(minLength: 8)
+                Text(detail).font(.dm(14)).foregroundStyle(Theme.muted).lineLimit(1)
+                if isDone { Icon.check.view(18).foregroundStyle(Theme.muted) }
             }
-            .padding(12)
-            .frame(minHeight: 56)
-            .card()
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): \(sub), \(count) sets. Open")
+        .accessibilityLabel("\(name): \(detail)\(isDone ? ", done" : ""). Open")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier(AccessibilityID.loggerClosed(place(block)))
     }
 
-    private func summary(_ block: LogBlock) -> String {
-        LoggerFocus.collapsedSubText(
-            block: block, plan: model.planBlocks.first { $0.plannedExerciseId == block.plannedExerciseId },
-            performance: model.performance[block.exerciseId], unit: log.unit, removed: state.removed)
-    }
-}
-
-/// The exercise's initials in a tinted square.
-struct InitialsBadge: View {
-    let name: String
-
-    var body: some View {
-        Text(SessionText.exerciseInitials(name))
-            .font(.app(.caption, .heavy))
-            .foregroundStyle(Theme.cLift)
-            .frame(width: 36, height: 36)
-            .background(Theme.cLift.opacity(0.16), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-            // A badge of fixed size; the name beside it grows with the text.
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .accessibilityHidden(true)
+    private func summary(_ block: LogBlock, done: Int, of total: Int) -> String {
+        if done > 0 { return done == total ? "\(done) \(done == 1 ? "set" : "sets")" : "\(done) of \(total) sets" }
+        let plan = model.planBlocks.first { $0.plannedExerciseId == block.plannedExerciseId }
+        return LoggerFocus.planLine(plan, removedSets: state.removed.sets, unit: log.unit)
+            ?? "\(total) \(total == 1 ? "set" : "sets")"
     }
 }

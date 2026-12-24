@@ -35,22 +35,22 @@ struct TemplateDetailScreen: View {
     var body: some View {
         let detail = model.state.value.map { TemplateDetail($0) }
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTop {
+                    if let detail, !detail.isArchived { menu }
+                }
                 page(detail)
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .refreshable { await refresh() }
-        .screenBackground()
-        .navigationTitle("Workout")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if let detail, !detail.isArchived {
-                    menu
-                }
-            }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let detail { bottom(detail) }
         }
+        .screenBackground()
+        .ownTop()
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
         .sheet(item: $assign) { request in
@@ -82,10 +82,10 @@ struct TemplateDetailScreen: View {
                 Label("Archive", systemImage: "archivebox")
             }
         } label: {
-            Image(systemName: "ellipsis.circle")
-                .accessibilityLabel("Workout actions")
+            CircleIcon(icon: .more)
         }
         .disabled(actions.running != nil)
+        .accessibilityLabel("Workout actions")
         .accessibilityIdentifier(AccessibilityID.templateMenu)
     }
 
@@ -94,17 +94,13 @@ struct TemplateDetailScreen: View {
             if let error = model.state.error {
                 NoticeView(tone: .warning, text: "Could not refresh. Showing what was loaded before. \(error.message)")
             }
-            header(detail)
-            if detail.isArchived {
-                restoreButton
-            } else {
-                startAndAssign
-            }
-            if let failure = actions.failure {
-                NoticeView(tone: .error, text: failure)
-                    .accessibilityIdentifier(AccessibilityID.templateError)
-            }
-            TemplatePlanView(detail: detail)
+            PageTitle(
+                icon: WorkoutStyle.icon(detail.type), color: WorkoutStyle.color(detail.type), title: detail.title,
+                subtitle: detail.isArchived ? "Archived" : detail.subtitle)
+            .padding(.top, 14)
+            PlanBody(
+                plan: detail.workoutPlan, type: detail.type, instructions: detail.instructions,
+                openExercise: { navigator.open(.exercise($0)) })
             TemplateHistoryView(
                 detail: detail, isOlderPage: model.before != nil, page: { show(before: $0) })
         } else if let error = model.state.error {
@@ -114,106 +110,66 @@ struct TemplateDetailScreen: View {
         }
     }
 
-    private func header(_ detail: TemplateDetail) -> some View {
-        VStack(spacing: 6) {
-            WorkoutStyle.icon(detail.type).view()
-                .font(.app(.title))
-                .foregroundStyle(WorkoutStyle.color(detail.type))
-                .accessibilityHidden(true)
-            Text(detail.title)
-                .font(.app(.title2, .heavy))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            Text(detail.subtitle)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
-            if detail.isArchived {
-                Text("Archived")
-                    .font(.app(.caption, .semibold))
-                    .foregroundStyle(Theme.warn)
-            }
-        }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-    }
-
-    private var restoreButton: some View {
-        Button {
-            restore()
-        } label: {
-            Text(actions.running == .restore ? "Restoring…" : "Restore workout")
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(AccentButtonStyle())
-        .disabled(actions.running != nil)
-        .accessibilityIdentifier(AccessibilityID.templateRestore)
-    }
-
     /// The answer about the running workout is newer than the page's, once there is one.
     private var isBlocked: Bool {
         if let current = activeSession.value { return current.session != nil }
         return model.state.value?.hasActiveSession == true
     }
 
-    @ViewBuilder private var startAndAssign: some View {
-        VStack(spacing: 10) {
-            Button {
-                start()
-            } label: {
-                Text(actions.running == .start ? "Starting…" : "Start now")
-                    .frame(maxWidth: .infinity)
+    /// Start now or plan it on days; an archived one can only be restored.
+    private func bottom(_ detail: TemplateDetail) -> some View {
+        BottomBar {
+            if let failure = actions.failure {
+                Text(failure)
+                    .font(.dm(15))
+                    .foregroundStyle(Theme.danger)
+                    .multilineTextAlignment(.center)
+                    .accessibilityIdentifier(AccessibilityID.templateError)
             }
-            .buttonStyle(AccentButtonStyle())
-            .disabled(actions.running != nil || isBlocked)
-            .accessibilityIdentifier(AccessibilityID.templateStart)
-            if isBlocked {
-                blockedNotice
-            }
-            Button {
-                if let view = model.state.value { assign = AssignRequest(view: view) }
-            } label: {
-                Text("Assign to days")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Theme.foreground)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                    .contentShape(Capsule())
-            }
-            .buttonStyle(.plain)
-            .disabled(actions.running != nil)
-            .accessibilityIdentifier(AccessibilityID.templateAssign)
-            if let added {
-                addedNotice(added)
-            }
-        }
-    }
-
-    private var blockedNotice: some View {
-        VStack(spacing: 4) {
-            Text(StartRules.blockedMessage)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
-                .multilineTextAlignment(.center)
-            if let running = activeSession.value?.session?.id {
-                Button("Go to the running workout") { navigator.open(.session(running)) }
-                    .font(.app(.subheadline, .medium))
-                    .foregroundStyle(Theme.structureText)
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier(AccessibilityID.startRunning)
+            if let added { addedNotice(added) }
+            if detail.isArchived {
+                Button(actions.running == .restore ? "Restoring…" : "Restore workout") { restore() }
+                    .buttonStyle(.pill(.large))
+                    .disabled(actions.running != nil)
+                    .accessibilityIdentifier(AccessibilityID.templateRestore)
+            } else {
+                HStack(spacing: 10) {
+                    Button("Plan") {
+                        if let view = model.state.value { assign = AssignRequest(view: view) }
+                    }
+                    .buttonStyle(.pill(.largeQuiet))
+                    .frame(maxWidth: 120)
+                    .disabled(actions.running != nil)
+                    .accessibilityLabel("Plan on days")
+                    .accessibilityIdentifier(AccessibilityID.templateAssign)
+                    if isBlocked, let running = activeSession.value?.session?.id {
+                        StartButton(title: "Resume", identifier: AccessibilityID.startRunning) {
+                            navigator.open(.session(running))
+                        }
+                    } else {
+                        StartButton(
+                            title: actions.running == .start ? "Starting…" : "Start workout",
+                            identifier: AccessibilityID.templateStart
+                        ) { start() }
+                        .disabled(actions.running != nil || isBlocked)
+                    }
+                }
             }
         }
     }
 
     private func addedNotice(_ added: Added) -> some View {
-        VStack(spacing: 4) {
+        HStack(spacing: 8) {
             Text(added.message)
-                .font(.app(.subheadline, .medium))
-                .foregroundStyle(Theme.good)
+                .font(.dm(15, .medium))
+                .foregroundStyle(Theme.foreground)
                 .accessibilityIdentifier(AccessibilityID.templateAdded)
-            Button("View calendar") { navigator.openCalendar(.month, date: added.date) }
-                .font(.app(.subheadline, .medium))
+            Spacer(minLength: 0)
+            Button("Calendar") { navigator.openCalendar(.month, date: added.date) }
+                .font(.dm(15, .semibold))
                 .foregroundStyle(Theme.structureText)
                 .frame(minHeight: 44)
+                .buttonStyle(.plain)
                 .accessibilityIdentifier(AccessibilityID.templateViewCalendar)
         }
     }

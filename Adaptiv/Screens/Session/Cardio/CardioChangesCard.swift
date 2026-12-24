@@ -49,8 +49,6 @@ struct CardioChangesCard: View {
                 fields
             }
         }
-        .padding(12)
-        .card()
     }
 
     @ViewBuilder private var fields: some View {

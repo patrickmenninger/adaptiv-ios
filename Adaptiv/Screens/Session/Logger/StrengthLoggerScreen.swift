@@ -23,6 +23,7 @@ struct StrengthLoggerScreen: View {
     @State private var model: StrengthLoggerModel
     @State private var edits: LoggerEdits
     @State private var step: LoggerFinishPanel.Step?
+    @State private var tab = LiveTab.workout
 
     init(id: UUID, logs: SessionLogStore, discard: Discard, ended: @escaping () -> Void) {
         let model = StrengthLoggerModel(sessionId: id, logs: logs)
@@ -32,34 +33,39 @@ struct StrengthLoggerScreen: View {
         self.ended = ended
     }
 
-    private static let finishAnchor = "logger.finishPanel"
-
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                // A plain stack, so that every part exists for VoiceOver.
-                VStack(alignment: .leading, spacing: 12) {
-                    content(proxy)
+        let log = model.unreadable == nil && !model.storageFailed ? model.log : nil
+        LiveCard(
+            type: "strength", title: LoggerText.title(log?.info), date: log.flatMap(LoggerText.date),
+            isPaused: log?.isPaused == true,
+            togglePause: log == nil ? nil : { model.edit { $0.togglePause(now: Date()) } },
+            finish: {
+                Keyboard.hide()
+                step = .confirm
+            }, isBusy: model.isSending || discard.isRunning, tab: $tab, refresh: refresh
+        ) {
+            if let log { options(log) }
+        } stats: {
+            if let log { stats(log) }
+        } page: { proxy in
+            content(proxy)
+                // What opens here must not stay behind the bar at the bottom.
+                .onChange(of: edits.form) { _, form in
+                    if form != nil { show(LoggerReasonForm.anchor, at: .center, proxy) }
                 }
-                .padding(16)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .refreshable { await refresh() }
-            // Above the tab bar; the content scrolls clear of it.
-            .safeAreaInset(edge: .bottom, spacing: 0) { restBar }
-            .toolbar { toolbar(proxy) }
-            // What opens here must not stay behind the tab bar.
-            .onChange(of: edits.form) { _, form in
-                if form != nil { show(LoggerReasonForm.anchor, at: .center, proxy) }
-            }
-            .onChange(of: edits.isReordering) { _, isReordering in
-                if isReordering { show(LoggerReorderCard.anchor, at: .top, proxy) }
-            }
+                .onChange(of: edits.isReordering) { _, isReordering in
+                    if isReordering { show(LoggerReorderCard.anchor, at: .top, proxy) }
+                }
+        } bottom: {
+            restBar
+        }
+        .finishPopup(step: $step) {
+            LoggerFinishPanel(
+                step: $step, failure: model.failure, isSending: model.isSending, isDiscarding: discard.isRunning,
+                finish: { finish(.completed, reason: nil) }, endEarly: { finish(.incomplete, reason: $0) },
+                discard: discard.ask)
         }
         .modifier(LoggerPresentations(model: model, edits: edits))
-        .screenBackground()
-        .navigationTitle("Workout in progress")
-        .navigationBarTitleDisplayMode(.inline)
         .task(id: loadKey) { await load() }
         .task { await model.followLog() }
         // An open logger of a running workout has its activity and its alert.
@@ -105,6 +111,21 @@ struct StrengthLoggerScreen: View {
             set: { if !$0 { model.alreadyFinished = nil } })
     }
 
+    private func stats(_ log: SessionLog) -> some View {
+        let totals = log.stats
+        let volume = StepItem.split(LoggerText.volume(totals, unit: log.unit), label: "volume")
+        return HStack(alignment: .top) {
+            ElapsedStat(log: log)
+            Spacer()
+            Stat(value: "\(totals.done)", unit: "/ \(totals.total)", label: "exercises done")
+                .accessibilityIdentifier(AccessibilityID.loggerExercises)
+            Spacer()
+            Stat(value: volume.value, unit: volume.unit, label: "volume")
+                .accessibilityIdentifier(AccessibilityID.loggerVolume)
+        }
+        .padding(.trailing, 10)
+    }
+
     @ViewBuilder private func content(_ proxy: ScrollViewProxy) -> some View {
         if let failure = discard.failure {
             NoticeView(tone: .error, text: failure)
@@ -143,62 +164,48 @@ struct StrengthLoggerScreen: View {
 
     @ViewBuilder private func logger(_ log: SessionLog, proxy: ScrollViewProxy) -> some View {
         let state = LoggerState(log, choice: model.choice)
-        Group {
-            LoggerHeader(log: log, togglePause: { model.edit { $0.togglePause(now: Date()) } })
-                // Exercises added or swapped in need their earlier sets. On one view, so that it runs once.
-                .onChange(of: log.blocks.map(\.exerciseId)) { loadPerformance() }
+        VStack(alignment: .leading, spacing: 0) {
             notices(log)
-            if log.blocks.isEmpty {
-                EmptyCard(title: "No exercises yet", hint: "Add one below.")
-            }
-            if edits.isReordering {
-                LoggerReorderCard(
-                    log: log, state: state, move: { edits.problem = model.move($0, by: $1) },
-                    done: { edits.isReordering = false })
-            } else {
-                LoggerExerciseList(model: model, edits: edits, log: log, state: state)
-            }
-            addExercise
-            LoggerNotesCard(log: log, edit: { change in _ = model.edit { change(&$0.notes) } })
-            if !log.changes.isEmpty {
-                LoggerChangesList(changes: log.changes) { edits.delete($0) }
+            switch tab {
+            case .workout: exercises(log, state)
+            case .notes: LoggerNotesCard(log: log, edit: { change in _ = model.edit { change(&$0.notes) } })
             }
         }
+        .padding(.top, 8)
+        // Exercises added or swapped in need their earlier sets. On one view, so that it runs once.
+        .onChange(of: log.blocks.map(\.exerciseId)) { loadPerformance() }
         .disabled(model.isSending || discard.isRunning)
         .onChange(of: state.activeKey) { _, key in
             // The exercise or superset that is now open.
             if let key { withAnimation { proxy.scrollTo(key, anchor: .top) } }
         }
-        LoggerFinishPanel(
-            step: $step, failure: model.failure, isSending: model.isSending, isDiscarding: discard.isRunning,
-            finish: { finish(.completed, reason: nil) },
-            endEarly: { finish(.incomplete, reason: $0) },
-            discard: discard.ask
-        )
-        .id(Self.finishAnchor)
-        // What opens or is said here must not stay behind the tab bar.
-        .onChange(of: step) { _, step in
-            if step != nil { showFinishPanel(proxy) }
-        }
-        .onChange(of: model.failure) { _, failure in
-            if failure != nil { showFinishPanel(proxy) }
-        }
     }
 
-    private var addExercise: some View {
-        Button {
+    @ViewBuilder private func exercises(_ log: SessionLog, _ state: LoggerState) -> some View {
+        if log.blocks.isEmpty {
+            EmptyPart(title: "No exercises yet") {
+                Text("Add the first one below").font(.dm(15)).foregroundStyle(Theme.muted)
+            }
+        }
+        if edits.isReordering {
+            LoggerReorderCard(
+                log: log, state: state, move: { edits.problem = model.move($0, by: $1) },
+                done: { edits.isReordering = false })
+        } else {
+            LoggerExerciseList(model: model, edits: edits, log: log, state: state)
+        }
+        Button("Add an exercise") {
             Keyboard.hide()
             edits.sheet = .add
-        } label: {
-            Label("Add Exercise", systemImage: "plus")
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.foreground)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                .contentShape(Capsule())
         }
+        .font(.dm(15, .semibold))
+        .foregroundStyle(Theme.structureText)
+        .frame(minHeight: 48)
         .buttonStyle(.plain)
         .accessibilityIdentifier(AccessibilityID.loggerAddExercise)
+        if !log.changes.isEmpty {
+            LoggerChangesList(changes: log.changes) { edits.delete($0) }
+        }
     }
 
     /// The actions of the workout menu that change the exercises.
@@ -252,39 +259,14 @@ struct StrengthLoggerScreen: View {
         }
     }
 
-    @ToolbarContentBuilder private func toolbar(_ proxy: ScrollViewProxy) -> some ToolbarContent {
-        ToolbarItemGroup(placement: .keyboard) {
-            Spacer()
-            Button("Done") { Keyboard.hide() }
+    @ViewBuilder private func options(_ log: SessionLog) -> some View {
+        changeActions(log)
+        Divider()
+        Button("End early") {
+            Keyboard.hide()
+            step = .endEarly
         }
-        if let log = model.log {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    changeActions(log)
-                    Divider()
-                    Button(log.isPaused ? "Resume workout" : "Pause workout") {
-                        model.edit { $0.togglePause(now: Date()) }
-                    }
-                    Button("End early (incomplete)") {
-                        Keyboard.hide()
-                        step = .endEarly
-                        // Also when the form is open already, further down.
-                        showFinishPanel(proxy)
-                    }
-                    Button("Discard workout", role: .destructive, action: discard.ask)
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .frame(minWidth: 44, minHeight: 44)
-                        .accessibilityLabel("Workout options")
-                }
-                .disabled(model.isSending || discard.isRunning)
-                .accessibilityIdentifier(AccessibilityID.loggerOptions)
-            }
-        }
-    }
-
-    private func showFinishPanel(_ proxy: ScrollViewProxy) {
-        show(Self.finishAnchor, at: .bottom, proxy)
+        Button("Discard workout", role: .destructive, action: discard.ask)
     }
 
     /// A moment later, when what was just opened has its place.
@@ -325,6 +307,7 @@ struct StrengthLoggerScreen: View {
         Keyboard.hide()
         Task {
             if await model.finish(outcome, reason: reason, api: dependencies.api, changes: changes) {
+                step = nil
                 ended()
             } else if let failure = model.failure {
                 AccessibilityNotification.Announcement(failure).post()

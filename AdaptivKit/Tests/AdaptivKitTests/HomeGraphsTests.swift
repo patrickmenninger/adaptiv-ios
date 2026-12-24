@@ -74,7 +74,10 @@ struct GoalBuildPageTests {
     }
 
     @Test func aServerWithoutBuildStillShowsTheGoal() throws {
-        let page = GoalBuildPage(try decodeFixture(GoalViewData.self, "goal-with-plan"))
+        var view = try #require(JSONSerialization.jsonObject(with: fixture("goal-with-plan")) as? [String: Any])
+        view["build"] = nil
+        view["thisWeek"] = nil
+        let page = GoalBuildPage(try decoded(GoalViewData.self, from: JSONSerialization.data(withJSONObject: view)))
         #expect(!page.name.isEmpty)
         #expect(page.groups.isEmpty)
         #expect(page.stops.allSatisfy { !$0.remaining.isEmpty })

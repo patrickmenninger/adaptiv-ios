@@ -154,6 +154,11 @@ public struct PlanWeek: Sendable, Equatable, Identifiable {
                 StrengthPlan.setSummary(
                     reps: $0.targetReps, repsMax: $0.targetRepsMax, weightKg: $0.targetWeightKg, rpe: $0.targetRpe,
                     unit: unit)
+            },
+            cells: exercise.sets.map {
+                SetCell(
+                    reps: $0.targetReps, repsMax: $0.targetRepsMax, weightKg: $0.targetWeightKg, rpe: $0.targetRpe,
+                    unit: unit, isBodyWeight: known?.isBodyWeight == true)
             })
     }
 

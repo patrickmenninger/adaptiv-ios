@@ -53,11 +53,13 @@ struct TemplateSeed: Hashable {
 }
 
 extension AppRoute {
-    /// Forms and decisions: no tab may drop a half-filled one.
+    /// Forms and decisions, where no tab may drop a half-filled one, and pages with a button at the bottom.
     var hidesNavBar: Bool {
         switch self {
         case .newWorkoutType, .newTemplateType, .newTemplateFrom, .editTemplate, .editWorkout, .newGoal, .editGoal,
-            .planRequest, .planReview, .coachProposal:
+            .planRequest, .planReview, .coachProposal,
+            // Their own button stands there.
+            .workout, .template:
             true
         default: false
         }
@@ -86,6 +88,8 @@ struct LeftCoachNotice: Equatable {
 @MainActor
 @Observable
 final class AppNavigator {
+    /// The workout in progress covers the bar.
+    var hidesBar = false
     var tab = AppTab.home {
         didSet { if tab != oldValue { countTab() } }
     }

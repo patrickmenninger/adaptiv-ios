@@ -203,3 +203,15 @@ extension CardioDraft {
         steps.contains { $0.isRepeat && $0.children.isEmpty }
     }
 }
+
+extension Array where Element == DraftStep {
+    /// The exercise of one step, also within a repeat.
+    public func choosing(_ exerciseId: UUID, for key: UUID) -> [DraftStep] {
+        map { step in
+            var step = step
+            if step.key == key { step.exerciseId = exerciseId }
+            step.children = step.children.choosing(exerciseId, for: key)
+            return step
+        }
+    }
+}

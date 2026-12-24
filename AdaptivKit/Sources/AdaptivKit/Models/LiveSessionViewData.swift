@@ -143,9 +143,11 @@ public struct LiveCardioView: Sendable, Equatable, Decodable {
     public let movementNames: [UUID: String]
     /// Only for "other" workouts, else empty.
     public let library: [PickerExercise]
+    /// By step id, what the same workout's last session did. Nil: could not be read.
+    public let lastSteps: [String: StepAverages]?
 
     private enum CodingKeys: String, CodingKey {
-        case timezone, units, deviations, session, events, plan, steps, results, movementNames, library
+        case timezone, units, deviations, session, events, plan, steps, results, movementNames, library, lastSteps
     }
 
     public init(from decoder: any Decoder) throws {
@@ -160,6 +162,7 @@ public struct LiveCardioView: Sendable, Equatable, Decodable {
         results = try values.decodeIfPresent(CardioResults.self, forKey: .results)
         movementNames = try values.decodeByID(String.self, forKey: .movementNames)
         library = try values.decode([PickerExercise].self, forKey: .library)
+        lastSteps = try values.decodeIfPresent([String: StepAverages].self, forKey: .lastSteps)
     }
 }
 

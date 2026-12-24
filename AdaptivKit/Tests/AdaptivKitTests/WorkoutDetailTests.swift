@@ -231,4 +231,26 @@ struct DeleteWarningTests {
                     "Your coach planned this workout.",
                 ])
     }
+
+    @Test func thePlanAsThePageShowsIt() throws {
+        let lift = WorkoutDetail(try decoded(WorkoutViewData.self, from: fixture("workout-strength")))
+        guard case .strength(let strength) = lift.plan else { return #expect(Bool(false)) }
+        let first = try #require(strength.exercises.first)
+        #expect(first.cells.first == SetCell(reps: "6–8", weight: "77.5 kg", effort: "RPE 8"))
+        #expect(first.exerciseId.flatMap { lift.last[$0] } == "80 kg × 6")
+        #expect(lift.when == "Tuesday 22 December, 6:30 AM" && lift.stateLine == nil)
+        #expect(strength.plannedTime == "1h 15m")
+
+        let run = WorkoutDetail(try decoded(WorkoutViewData.self, from: fixture("workout-cardio")))
+        guard case .cardio(let cardio) = run.plan else { return #expect(Bool(false)) }
+        #expect(cardio.items.map(\.title) == ["Warm up", "Repeat", "Cool down"])
+        let effort = try #require(cardio.items[1].children.first)
+        #expect(cardio.items[1].rounds == 6)
+        #expect(effort.amounts == [LabelledValue(value: "800", unit: "m", label: "distance")])
+        #expect(effort.last == "Last time 4:21 /km")
+        #expect(cardio.items[1].children.last?.amounts == [LabelledValue(value: "1:30", label: "time")])
+        #expect(StepItem.target(PlanTarget(metric: .hrZone, low: 2, high: 2), paceUnit: .km).value == "Zone 2")
+        #expect(StepItem.target(PlanTarget(metric: .paceSPerKm, low: 1000, high: 1050), paceUnit: .m100)
+            == LabelledValue(value: "1:40–1:45", label: "pace per 100 m"))
+    }
 }

@@ -57,6 +57,28 @@ public struct StepClock: Sendable, Equatable {
 }
 
 public enum LiveSteps {
+    /// "Active 2", or the exercise: a step within a repeat is told apart by its round.
+    public static func shortName(_ step: Interval) -> String {
+        let name = step.movement ?? CardioPlan.stepTitle(step.stepType)
+        return rep(step).map { "\(name) \($0.round)" } ?? name
+    }
+
+    /// "10 min", "45 sec", "800 m"; "" with neither.
+    public static func shortLength(_ step: Interval, unit: DistanceUnit, sport: String?) -> String {
+        if let seconds = step.durationS { return WorkoutShape.length(Double(seconds)) }
+        return step.distanceM.map { UnitFormat.formatSportDistance($0, sport: sport, unit) } ?? ""
+    }
+
+    /// "10 min, 4:50–5:00".
+    public static func shortDetail(
+        _ step: Interval, unit: DistanceUnit, paceUnit: PaceUnit, sport: String?
+    ) -> String {
+        ([shortLength(step, unit: unit, sport: sport)] + step.targets.prefix(1).map {
+            let target = StepItem.target($0, paceUnit: paceUnit)
+            return $0.metric == .powerW ? "\(target.value) W" : [target.value, target.unit].compactMap { $0 }.joined(separator: " ")
+        }).filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     /// "Cool-down 5:00", "Run 800 m": how the list names the last step it does not show.
     public static func lastLabel(_ step: Interval, sport: String?, unit: DistanceUnit) -> String {
         let title = title(step, sport: sport, unit: unit)
@@ -175,5 +197,18 @@ public enum LiveSteps {
         let targets = step.targets.map { compactTarget($0, paceUnit: paceUnit) }
         let parts = isWork(step) ? targets : [amount(step, unit: unit, sport: sport)] + targets
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+extension SessionLog {
+    /// What is left of the steps; nil when some have no time of their own.
+    public func stepSecondsLeft(now: Date) -> Int? {
+        let intervals = intervals
+        let index = currentStepIndex
+        guard intervals.indices.contains(index), let current = intervals[index].durationS else { return nil }
+        let coming = intervals.dropFirst(index + 1).map(\.durationS)
+        guard !coming.contains(nil) else { return nil }
+        let inStep = tracker.map { max(0, Int(now.timeIntervalSince($0.since.date))) } ?? 0
+        return max(0, current - inStep) + coming.compactMap { $0 }.reduce(0, +)
     }
 }

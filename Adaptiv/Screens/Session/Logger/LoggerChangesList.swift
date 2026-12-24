@@ -33,11 +33,10 @@ struct LoggerChangesList: View {
                             .accessibilityIdentifier(AccessibilityID.loggerChangeDelete(index + 1))
                     }
                 }
-                .padding(8)
-                .background(Theme.cell, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.vertical, 8)
+                .overlay(alignment: .bottom) { Hairline() }
             }
         }
-        .padding(12)
-        .card()
+        .padding(.top, 20)
     }
 }

@@ -10,6 +10,11 @@ public enum PreviousSets {
         }.joined(separator: ", ")
     }
 
+    /// "70 × 8", or "9 reps" with body weight.
+    public static func short(_ set: PlainSet, unit: WeightUnit) -> String {
+        set.weightKg.map { "\(JSNumber.string(UnitFormat.fromKg($0, unit))) × \(set.reps)" } ?? "\(set.reps) reps"
+    }
+
     /// The logger's two-line cell: ("205 lb", "20 reps"); without a weight "BW".
     public static func cell(_ set: PlainSet, unit: WeightUnit) -> (weight: String, reps: String) {
         (

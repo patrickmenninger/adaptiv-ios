@@ -115,6 +115,31 @@ public enum LoggerFocus {
         return parts.compactMap { $0 }.joined(separator: " · ")
     }
 
+    /// The effort every set aims for, when it is the same.
+    public static func sharedRpe(_ plan: LivePlanBlock?, removedSets: Set<UUID>) -> Double? {
+        shared(plan, removedSets, \.rpe)
+    }
+
+    /// "4 × 8, 45 kg, RPE 8": only what every set shares. Nil without a plan.
+    public static func planLine(_ plan: LivePlanBlock?, removedSets: Set<UUID>, unit: WeightUnit) -> String? {
+        let count = plan?.sets.filter { !removedSets.contains($0.plannedSetId) }.count ?? 0
+        guard count > 0 else { return nil }
+        let parts = [
+            shared(plan, removedSets, \.reps).map { "\(count) × \($0)" } ?? plural(count, "set"),
+            shared(plan, removedSets, \.weightKg).map { UnitFormat.formatWeight($0, unit) },
+            sharedRpe(plan, removedSets: removedSets).map { "RPE \(JSNumber.string($0))" },
+        ]
+        return parts.compactMap { $0 }.joined(separator: ", ")
+    }
+
+    private static func shared<Value: Equatable>(
+        _ plan: LivePlanBlock?, _ removedSets: Set<UUID>, _ value: (LivePlanBlock.PlanSet) -> Value?
+    ) -> Value? {
+        let sets = plan?.sets.filter { !removedSets.contains($0.plannedSetId) } ?? []
+        guard let first = sets.first.flatMap(value), sets.allSatisfy({ value($0) == first }) else { return nil }
+        return first
+    }
+
     private static func topText(weightKg: Double?, reps: String, repCount: Double, unit: WeightUnit, verb: String) -> String {
         guard let weightKg else { return "\(verb) \(reps) \(repCount == 1 ? "rep" : "reps")" }
         return "\(verb) \(UnitFormat.formatWeight(weightKg, unit)) × \(reps)"

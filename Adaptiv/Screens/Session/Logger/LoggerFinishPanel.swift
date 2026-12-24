@@ -1,8 +1,7 @@
 import AdaptivKit
 import SwiftUI
 
-/// The bottom of the logger: "Finish Workout" and, once tapped, the web app's question with End early and
-/// Discard.
+/// The question after "Finish", in the middle of the screen: finish, end early with a reason, or discard.
 struct LoggerFinishPanel: View {
     enum Step {
         case confirm, endEarly
@@ -21,105 +20,91 @@ struct LoggerFinishPanel: View {
     // Not private: a private property would make the memberwise initializer private.
     @State var reason = ""
     @State var reasonError: String?
-
-    private var isBusy: Bool { isSending || isDiscarding }
+    @Environment(\.closePopup) var closePopup
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Above the buttons, so that it is seen where the tap was.
+        VStack(alignment: .leading, spacing: 10) {
             if let failure {
-                NoticeView(tone: .error, text: failure)
-                    .accessibilityIdentifier(AccessibilityID.sessionError)
+                NoticeView(tone: .error, text: failure).accessibilityIdentifier(AccessibilityID.sessionError)
             }
-            switch step {
-            case .confirm: confirmation
-            case .endEarly: reasonForm
-            case nil:
-                primary(isSending ? "Finishing…" : "Finish Workout", AccessibilityID.loggerFinish) {
-                    Keyboard.hide()
-                    step = .confirm
+            if step == .endEarly { reasonForm } else { confirmation }
+        }
+        .disabled(isSending || isDiscarding)
+    }
+
+    @ViewBuilder private var confirmation: some View {
+        Text(prompt).font(.dm(15)).foregroundStyle(Theme.muted)
+        Button(isSending ? "Finishing…" : "Finish workout", action: finish)
+            .buttonStyle(.pill(.large))
+            .accessibilityIdentifier(AccessibilityID.loggerConfirmFinish)
+        VStack(spacing: 0) {
+            words("Keep going", AccessibilityID.loggerKeepGoing) { closePopup() }
+            words("End early", AccessibilityID.loggerEndEarly) { step = .endEarly }
+            words(
+                isDiscarding ? "Discarding…" : "Discard workout", AccessibilityID.sessionDiscard, color: Theme.danger
+            ) {
+                closePopup()
+                // The next question opens once this one is gone.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(450))
+                    discard()
                 }
             }
         }
     }
 
-    private var confirmation: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(prompt)
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.foreground)
-            primary(isSending ? "Finishing…" : "Confirm finish", AccessibilityID.loggerConfirmFinish, action: finish)
-            secondary("Keep going", AccessibilityID.loggerKeepGoing) { step = nil }
-            secondary("End early (incomplete)", AccessibilityID.loggerEndEarly) { step = .endEarly }
-            secondary(
-                isDiscarding ? "Discarding…" : "Discard workout", AccessibilityID.sessionDiscard,
-                color: Theme.danger, action: discard)
+    @ViewBuilder private var reasonForm: some View {
+        TextField(text: $reason.limited(to: DeviationRules.maxReason), axis: .vertical) {
+            Text("Why are you ending early?").foregroundStyle(Theme.muted)
         }
+        .font(.dm(16))
+        .lineLimit(1...4)
         .padding(14)
-        .card()
-    }
-
-    private var reasonForm: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Why are you ending early?")
-                .font(.app(.subheadline, .medium))
-                .foregroundStyle(Theme.foreground)
-            TextField("", text: $reason.limited(to: DeviationRules.maxReason))
-                .builderInput()
-                .accessibilityLabel("Why are you ending early?")
-                .accessibilityIdentifier(AccessibilityID.loggerReason)
-                .onChange(of: reason) { reasonError = nil }
-            if let reasonError {
-                Text(reasonError)
-                    .font(.app(.footnote))
-                    .foregroundStyle(Theme.danger)
-            }
-            primary(isSending ? "Finishing…" : "End as incomplete", AccessibilityID.loggerEndConfirm) {
-                do throws(DeviationRules.ReasonProblem) {
-                    let text = try DeviationRules.requiredReason(reason)
-                    reasonError = nil
-                    endEarly(text)
-                } catch {
-                    reasonError = error.message
-                }
-            }
-            secondary("Cancel", AccessibilityID.loggerKeepGoing) {
+        .background(Theme.soft, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityLabel("Why are you ending early?")
+        .accessibilityIdentifier(AccessibilityID.loggerReason)
+        .onChange(of: reason) { reasonError = nil }
+        if let reasonError {
+            Text(reasonError).font(.dm(14)).foregroundStyle(Theme.danger)
+        }
+        Button(isSending ? "Finishing…" : "End workout") {
+            do throws(DeviationRules.ReasonProblem) {
+                let text = try DeviationRules.requiredReason(reason)
                 reasonError = nil
-                step = nil
+                endEarly(text)
+            } catch {
+                reasonError = error.message
             }
         }
-        .padding(14)
-        .card()
-    }
-
-    private func primary(_ text: String, _ id: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(text)
-                .fontWeight(.semibold)
-                .foregroundStyle(Theme.onPrimary)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Theme.primary, in: Capsule())
-                .contentShape(Capsule())
+        .buttonStyle(.pill(.large))
+        .accessibilityIdentifier(AccessibilityID.loggerEndConfirm)
+        words("Back", AccessibilityID.loggerKeepGoing) {
+            reasonError = nil
+            step = .confirm
         }
-        .buttonStyle(.plain)
-        .disabled(isBusy)
-        .opacity(isBusy ? 0.5 : 1)
-        .accessibilityIdentifier(id)
     }
 
-    private func secondary(
+    private func words(
         _ text: String, _ id: String, color: Color = Theme.foreground, action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             Text(text)
-                .fontWeight(.semibold)
+                .font(.dm(16, .semibold))
                 .foregroundStyle(color)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                .contentShape(Capsule())
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(isBusy)
         .accessibilityIdentifier(id)
+    }
+}
+
+extension View {
+    /// The question after "Finish", open while `step` is set.
+    func finishPopup(step: Binding<LoggerFinishPanel.Step?>, panel: @escaping () -> LoggerFinishPanel) -> some View {
+        popup(
+            isPresented: Binding(get: { step.wrappedValue != nil }, set: { if !$0 { step.wrappedValue = nil } }),
+            title: step.wrappedValue == .endEarly ? "End early?" : "Finish workout?"
+        ) { panel() }
     }
 }

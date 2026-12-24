@@ -13,12 +13,15 @@ public struct WorkoutDetail: Sendable, Equatable {
         public let instructions: String?
         public let rest: String?
         public let sets: [String]
+        public let cells: [SetCell]
     }
 
     public struct Strength: Sendable, Equatable {
         public let stats: PlannedStrengthStats
         public let exercises: [Exercise]
         public let muscles: MuscleSummary
+        /// "45m".
+        public let plannedTime: String?
     }
 
     public struct Stat: Sendable, Equatable {
@@ -37,6 +40,12 @@ public struct WorkoutDetail: Sendable, Equatable {
         public let distanceUnit: DistanceUnit
         public let paceUnit: PaceUnit
         public let overlayNote: String
+        public let shape: WorkoutShape
+        public let items: [StepItem]
+        /// "56m": the typed time, else the sum of the steps.
+        public let plannedTime: String?
+        /// "56 min" or "about 35 min", under the end of the shape; "" when it is not known.
+        public let end: String
     }
 
     public enum Plan: Sendable, Equatable {
@@ -80,6 +89,12 @@ public struct WorkoutDetail: Sendable, Equatable {
     public let statusLabel: String
     /// Strength: "Strength • 24 Oct 2026 6:30 AM". Cardio: "Thu 10 Dec · 6:30 AM".
     public let subtitle: String
+    /// "Wednesday 23 December, 6:10 AM".
+    public let when: String
+    /// How it stands, when it is not simply planned: "Skipped".
+    public let stateLine: String?
+    /// By exercise: "80 kg × 6".
+    public let last: [UUID: String]
     public let instructions: String?
     public let plan: Plan
     /// "Revision 2 · Originally scheduled 24 Oct 2026".
@@ -127,6 +142,14 @@ public struct WorkoutDetail: Sendable, Equatable {
             let day = DateText.formatCalendarDate(workout.scheduledDate.description, style: .weekday)
             subtitle = [day, time, isUnplanned ? "Unplanned" : nil].compactMap { $0 }.joined(separator: " · ")
         }
+        when = [HomeText.fullDate(workout.scheduledDate), time].compactMap { $0 }.joined(separator: ", ")
+        let state = [
+            workout.status.value == .planned ? nil : statusLabel, isUnplanned ? "Not in the plan" : nil,
+        ].compactMap { $0 }
+        stateLine = state.isEmpty ? nil : state.joined(separator: ", ")
+        last = Dictionary(
+            (view.last ?? [:]).compactMap { id, set in UUID(uuidString: id).map { ($0, set.text(view.units.weight)) } },
+            uniquingKeysWith: { first, _ in first })
         instructions = workout.instructions.flatMap { $0.isEmpty ? nil : $0 }
         plan = isStrength ? .strength(Self.strength(view)) : .cardio(Self.cardio(view))
 
@@ -181,11 +204,15 @@ public struct WorkoutDetail: Sendable, Equatable {
     }
 
     private static func strength(_ view: WorkoutViewData) -> Strength {
-        strength(view.workout.plannedExercises, library: view.exercises, unit: view.units.weight)
+        strength(
+            view.workout.plannedExercises, plannedDurationS: view.workout.plannedDurationS, library: view.exercises,
+            unit: view.units.weight)
     }
 
     /// Also a general workout's exercises (`TemplateDetail`).
-    static func strength(_ rows: [PlannedExercise], library known: [PlanExercise], unit: WeightUnit) -> Strength {
+    static func strength(
+        _ rows: [PlannedExercise], plannedDurationS: Int? = nil, library known: [PlanExercise], unit: WeightUnit
+    ) -> Strength {
         let library = Dictionary(known.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let planned = rows.sorted { $0.position < $1.position }
         let exercises = planned.map { exercise in
@@ -199,7 +226,10 @@ public struct WorkoutDetail: Sendable, Equatable {
                 instructions: exercise.instructions.flatMap { $0.isEmpty ? nil : $0 },
                 rest: exercise.restS.map(StrengthPlan.rest),
                 sets: exercise.plannedSets.sorted { $0.position < $1.position }
-                    .map { StrengthPlan.setSummary($0, unit: unit) })
+                    .map { StrengthPlan.setSummary($0, unit: unit) },
+                cells: exercise.plannedSets.sorted { $0.position < $1.position }.map {
+                    SetCell($0, unit: unit, isBodyWeight: known?.isBodyWeight == true)
+                })
         }
         let muscles = MuscleSummary(
             planned.map { exercise in
@@ -211,18 +241,21 @@ public struct WorkoutDetail: Sendable, Equatable {
                     sets: exercise.plannedSets.count)
             })
         return Strength(
-            stats: StrengthPlan.stats(planned, unit: unit), exercises: exercises, muscles: muscles)
+            stats: StrengthPlan.stats(planned, unit: unit), exercises: exercises, muscles: muscles,
+            plannedTime: plannedDurationS.map { HomeText.hoursMinutes(Double($0)) })
     }
 
     private static func cardio(_ view: WorkoutViewData) -> Cardio {
         cardio(
             view.workout.plannedCardioSteps, sport: view.workout.sport?.rawValue,
-            plannedDurationS: view.workout.plannedDurationS, library: view.exercises, units: view.units)
+            plannedDurationS: view.workout.plannedDurationS, library: view.exercises, units: view.units,
+            last: view.lastSteps ?? [:])
     }
 
     /// Also a general workout's steps (`TemplateDetail`).
     static func cardio(
-        _ steps: [CardioStep], sport: String?, plannedDurationS: Int?, library: [PlanExercise], units: Units
+        _ steps: [CardioStep], sport: String?, plannedDurationS: Int?, library: [PlanExercise], units: Units,
+        last: [String: StepAverages] = [:]
     ) -> Cardio {
         let unit = UnitFormat.displayDistanceUnit(sport: sport, units.distance)
         let names = names(library)
@@ -233,6 +266,9 @@ public struct WorkoutDetail: Sendable, Equatable {
         // A typed planned time is an estimate unless the steps add up to it.
         let isEstimated =
             plannedDurationS != nil && CardioPlan.computedDuration(tree) != plannedDurationS
+        let shape = WorkoutShape(
+            intervals.map(StructureChart.Step.init), sport: sport.flatMap(Sport.init(rawValue:)) ?? .other, unit: unit)
+        let seconds = plannedDurationS.map(Double.init) ?? shape.seconds
         var stats: [Stat] = []
         if totals.distance != CardioPlan.missing { stats.append(split("Distance", totals.distance)) }
         if totals.duration != CardioPlan.missing {
@@ -244,7 +280,12 @@ public struct WorkoutDetail: Sendable, Equatable {
             chart: StructureChart.layout(
                 intervals.map(StructureChart.Step.init), plannedTotalS: plannedDurationS.map(Double.init)),
             labels: StructureChart.axisLabels(tree, unit: unit, sport: sport),
-            distanceUnit: unit, paceUnit: units.pace.forSport(sport), overlayNote: CardioPlan.overlayNote(sport: sport))
+            distanceUnit: unit, paceUnit: units.pace.forSport(sport), overlayNote: CardioPlan.overlayNote(sport: sport),
+            shape: shape,
+            items: CardioPlan.items(
+                tree, sport: sport, distanceUnit: unit, paceUnit: units.pace.forSport(sport), last: last),
+            plannedTime: seconds.map(HomeText.hoursMinutes),
+            end: seconds.map { "\(shape.isAbout ? "about " : "")\(WorkoutShape.minutes(Int($0)))" } ?? "")
     }
 
     /// "10 km" is the value "10" and the unit "km"; a value without a unit stays whole.

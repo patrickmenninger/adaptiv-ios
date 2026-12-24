@@ -31,8 +31,6 @@ struct SwimCounterView: View {
                     .foregroundStyle(Theme.muted)
             }
         }
-        .padding(16)
-        .card()
         .sensoryFeedback(.impact, trigger: added)
     }
 

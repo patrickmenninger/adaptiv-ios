@@ -66,6 +66,10 @@ public struct WorkoutViewData: Sendable, Equatable, Decodable {
     public let canStart: Bool
     /// Skipped because another workout replaced it.
     public let replaced: Bool
+    /// By exercise id. Nil: could not be read.
+    public let last: [String: LastSet]?
+    /// By step id. Nil: could not be read.
+    public let lastSteps: [String: StepAverages]?
 }
 
 /// A planned workout as stored.

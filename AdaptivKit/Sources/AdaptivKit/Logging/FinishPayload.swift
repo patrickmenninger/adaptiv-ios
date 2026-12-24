@@ -321,7 +321,7 @@ public enum FinishCheck {
 
         let notes = log.notes
         if outside(notes.feeling, 1...5) { add([.key("notes"), .key("feeling")]) }
-        if outside(notes.fatigue, 1...5) { add([.key("notes"), .key("fatigue")]) }
+        if outside(notes.fatigue, 0...5) { add([.key("notes"), .key("fatigue")]) }
         if let rpe = notes.perceivedEffortRpe, !SetLogger.isValidRPE(rpe) {
             add([.key("notes"), .key("perceived_effort_rpe")])
         }

@@ -27,17 +27,25 @@ struct CardioStepEditorView: View {
     @State var applyError: String?
 
     var body: some View {
+        ScrollView {
+            page.padding(.horizontal, 22).padding(.top, 8).padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .screenBackground()
+    }
+
+    private var page: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
             Text(subtitle)
-                .font(.app(.caption, .semibold))
+                .font(.dm(14))
                 .foregroundStyle(Theme.muted)
             Text(
                 (editing.locked.isEmpty ? "" : "Steps you've finished can't be changed. ")
                     + "The plan itself stays as it was; your changes are recorded with this workout."
             )
-            .font(.app(.caption))
-            .foregroundStyle(Theme.muted2)
+            .font(.dm(14))
+            .foregroundStyle(Theme.muted)
             if let units = model.log?.cardio?.units {
                 StepList(
                     draft: $editing.draft,
@@ -70,19 +78,13 @@ struct CardioStepEditorView: View {
     }
 
     private var header: some View {
-        HStack {
-            Button("Cancel", action: close)
-                .foregroundStyle(Theme.muted)
-                .frame(minHeight: 44)
-                .accessibilityIdentifier(AccessibilityID.cardioEditCancel)
-            Spacer()
-            Text("Edit")
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
+        HStack(spacing: 14) {
+            CircleButton(icon: .close, label: "Cancel", identifier: AccessibilityID.cardioEditCancel, action: close)
+            Text("Change the steps").font(.dm(22, .bold)).foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
+            Spacer(minLength: 0)
             Button("Save") { done() }
-                .buttonStyle(AccentButtonStyle())
+                .buttonStyle(.pill())
                 .disabled(!errors.isEmpty || isAsking)
                 .accessibilityIdentifier(AccessibilityID.cardioEditSave)
         }

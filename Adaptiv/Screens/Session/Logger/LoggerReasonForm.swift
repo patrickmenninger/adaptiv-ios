@@ -43,8 +43,7 @@ struct LoggerReasonForm: View {
             }
         }
         .padding(12)
-        .background(Theme.cell.opacity(0.5), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.line, lineWidth: 1))
+        .background(Theme.bg, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .id(Self.anchor)
     }
 }

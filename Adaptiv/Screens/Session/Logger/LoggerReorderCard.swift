@@ -25,8 +25,6 @@ struct LoggerReorderCard: View {
                 row(block, place: index + 1)
             }
         }
-        .padding(12)
-        .card()
         .id(Self.anchor)
     }
 

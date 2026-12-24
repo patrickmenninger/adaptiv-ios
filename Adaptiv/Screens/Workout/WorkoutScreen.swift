@@ -12,6 +12,7 @@ struct WorkoutScreen: View {
     @State private var model: WorkoutModel
     @State private var writer = WorkoutWriteModel()
     @State private var sheet: PopupKind?
+    @State private var showsHistory = false
 
     init(id: UUID) {
         self.id = id
@@ -21,31 +22,22 @@ struct WorkoutScreen: View {
     var body: some View {
         let detail = model.state.value.map(WorkoutDetail.init)
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
+                PageTop {
+                    if let detail { menu(detail) }
+                }
                 page(detail)
             }
-            .padding(16)
+            .padding(.horizontal, 22)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .refreshable { await refresh() }
-        // Above the bar of the workout in progress, and the content ends above both.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if let detail, detail.isCardio, detail.canStart {
-                WorkoutStartBar(
-                    isBusy: writer.running != nil, isStarting: writer.running == .start, error: startError,
-                    edit: { navigator.open(.editWorkout(id)) },
-                    start: { perform(.start) })
-            }
+            if let detail { bottom(detail) }
         }
         .screenBackground()
-        .navigationTitle("Workout")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                if let detail, !detail.actions.isEmpty {
-                    menu(detail)
-                }
-            }
-        }
+        .ownTop()
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
         .sheet(item: $sheet) { popup in
@@ -63,9 +55,7 @@ struct WorkoutScreen: View {
                 NoticeView(tone: .error, text: failure.message)
                     .accessibilityIdentifier(AccessibilityID.workoutError)
             }
-            WorkoutContent(
-                detail: detail, isBusy: writer.running != nil, isStarting: writer.running == .start,
-                start: { perform(.start) })
+            WorkoutContent(detail: detail)
         } else if let error = model.state.error {
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
         } else {
@@ -74,11 +64,33 @@ struct WorkoutScreen: View {
     }
 
     private func showsOnPage(_ command: WorkoutCommand, detail: WorkoutDetail) -> Bool {
-        !(command == .start && detail.isCardio && detail.canStart)
+        !(command == .start && detail.canStart)
     }
 
-    private var startError: String? {
-        writer.failure.flatMap { $0.command == .start ? $0.message : nil }
+    /// Start, or back to the workout that runs.
+    @ViewBuilder private func bottom(_ detail: WorkoutDetail) -> some View {
+        if let running = detail.activeSessionId {
+            BottomBar {
+                StartButton(title: "Resume", identifier: AccessibilityID.workoutResume) {
+                    navigator.open(.session(running))
+                }
+            }
+        } else if detail.canStart {
+            BottomBar {
+                if let failure = writer.failure, failure.command == .start {
+                    Text(failure.message)
+                        .font(.dm(15))
+                        .foregroundStyle(Theme.danger)
+                        .multilineTextAlignment(.center)
+                        .accessibilityIdentifier(AccessibilityID.workoutError)
+                }
+                StartButton(
+                    title: writer.running == .start ? "Starting…" : "Start workout",
+                    identifier: AccessibilityID.workoutStart
+                ) { perform(.start) }
+                .disabled(writer.running != nil)
+            }
+        }
     }
 
     private func menu(_ detail: WorkoutDetail) -> some View {
@@ -91,12 +103,17 @@ struct WorkoutScreen: View {
                 }
                 .accessibilityIdentifier(AccessibilityID.workoutAction(action.rawValue))
             }
+            Button("Plan history", systemImage: "clock") { showsHistory = true }
+                .accessibilityIdentifier(AccessibilityID.workoutHistory)
         } label: {
-            Image(systemName: "ellipsis.circle")
-                .accessibilityLabel("Workout actions")
+            CircleIcon(icon: .more)
         }
         .disabled(writer.running != nil)
+        .accessibilityLabel("Workout actions")
         .accessibilityIdentifier(AccessibilityID.workoutMenu)
+        .popup(isPresented: $showsHistory, title: "Plan history", subtitle: "Times shown in \(detail.timezone)") {
+            PlanHistory(lines: [detail.revisionLine] + detail.history)
+        }
     }
 
     private static func title(_ action: WorkoutViewData.MenuAction) -> String {
@@ -199,6 +216,19 @@ struct WorkoutScreen: View {
                 navigator.open(.session(sessionId))
             }
         }
+    }
+}
+
+private struct PlanHistory: View {
+    let lines: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(lines, id: \.self) { line in
+                Text(line).font(.dm(15)).foregroundStyle(Theme.foreground)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

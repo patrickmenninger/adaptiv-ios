@@ -10,7 +10,7 @@ struct TemplateHistoryView: View {
     @Environment(AppNavigator.self) var navigator
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 0) {
             upcoming
             sessions
         }
@@ -27,7 +27,7 @@ struct TemplateHistoryView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let status = item.status {
                         Text(status)
-                            .font(.app(.caption))
+                            .font(.dm(14))
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -45,14 +45,14 @@ struct TemplateHistoryView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(session.date)
                             Text(session.summary)
-                                .font(.app(.caption))
+                                .font(.dm(14))
                                 .foregroundStyle(Theme.muted)
                         }
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Text(session.status)
-                            .font(.app(.caption, .semibold))
-                            .foregroundStyle(Theme.structureText)
+                            .font(.dm(14))
+                            .foregroundStyle(Theme.muted)
                     }
                 }
                 note("Times shown in \(detail.timezone).")
@@ -67,22 +67,15 @@ struct TemplateHistoryView: View {
     }
 
     private func card<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.app(.headline))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(title: title).padding(.top, 24).padding(.bottom, 4)
             content()
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
     }
 
     private func note(_ text: String) -> some View {
-        Text(text)
-            .font(.app(.subheadline))
-            .foregroundStyle(Theme.muted)
+        Text(text).font(.dm(14)).foregroundStyle(Theme.muted).padding(.vertical, 8)
     }
 
     private func row<Content: View>(open route: AppRoute, @ViewBuilder _ content: () -> Content) -> some View {
@@ -91,10 +84,12 @@ struct TemplateHistoryView: View {
         } label: {
             HStack(spacing: 8) {
                 content()
+                Icon.chevronRight.view(18).foregroundStyle(Theme.structureText)
             }
-            .font(.app(.subheadline))
+            .font(.dm(16, .medium))
             .foregroundStyle(Theme.foreground)
-            .frame(minHeight: 44)
+            .frame(minHeight: 50)
+            .overlay(alignment: .bottom) { Hairline() }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -102,9 +97,10 @@ struct TemplateHistoryView: View {
 
     private func pageButton(_ text: String, id: String, action: @escaping () -> Void) -> some View {
         Button(text, action: action)
-            .font(.app(.subheadline, .medium))
+            .font(.dm(15, .semibold))
             .foregroundStyle(Theme.structureText)
             .frame(maxWidth: .infinity, minHeight: 44)
+            .buttonStyle(.plain)
             .accessibilityIdentifier(id)
     }
 }

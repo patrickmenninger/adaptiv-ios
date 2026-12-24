@@ -33,6 +33,11 @@ public enum HomeText {
         "\(DateText.weekdays[date.weekday]) \(date.day) \(DateText.britishMonths[date.month - 1])".uppercased()
     }
 
+    /// "Wednesday 23 December".
+    public static func fullDate(_ date: CalendarDate) -> String {
+        "\(CalendarText.longWeekdays[date.weekday]) \(date.day) \(CalendarText.longMonths[date.month - 1])"
+    }
+
     /// "Wednesday 23 Dec".
     public static func longHeaderDate(_ date: CalendarDate) -> String {
         let names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]

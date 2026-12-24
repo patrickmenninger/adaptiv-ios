@@ -1,6 +1,5 @@
 import AdaptivKit
 import SwiftUI
-import UIKit
 
 /// The four tabs under the floating bar: Home, Calendar, Workouts, Settings.
 struct MainTabView: View {
@@ -43,12 +42,7 @@ struct MainTabView: View {
                 Usage.count(.home)
                 await sendUsage()
             }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-                isTyping = true
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                isTyping = false
-            }
+            .watchesKeyboard($isTyping)
             #if DEBUG
             .task { UITestMode.start(navigator) }
             #endif
@@ -88,12 +82,12 @@ struct MainTabView: View {
                 .roomForNavBar(isTyping ? 0 : barHeight)
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
-                        .roomForNavBar(route.hidesNavBar || isTyping ? 0 : barHeight)
+                        .roomForNavBar(route.hidesNavBar || isTyping || navigator.hidesBar ? 0 : barHeight)
                 }
         }
         .toolbar(.hidden, for: .tabBar)
         .overlay(alignment: .bottom) {
-            if path.wrappedValue.last?.hidesNavBar != true, !isTyping {
+            if path.wrappedValue.last?.hidesNavBar != true, !isTyping, !navigator.hidesBar {
                 FloatingNavBar()
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
             }

@@ -94,15 +94,15 @@ private func home(_ change: (inout [String: Any]) -> Void = { _ in }) throws -> 
         let lift = today.rows[0]
         #expect(lift.type == "strength")
         #expect(lift.time == Time12(time: "6:30", period: "AM"))
-        #expect(lift.detail == "Bench Press · Barbell Row · Pull-ups · Dumbbell Shoulder Press · +2")
+        #expect(lift.detail == "18 sets")
         #expect(lift.planned == "75 min")
         #expect(lift.status == "Planned")
         #expect(lift.strip == nil)
         let run = today.rows[1]
         #expect(run.type == "run")
-        #expect(run.detail == "Run")
+        #expect(run.detail == "7 km")
         #expect(run.strip == [TodayRowSummary.StripPart(seconds: 3300, opacity: 1)])
-        #expect(run.accessibilityLabel == "6:00 PM, Easy Run, Zone 2, Run, 55 min, Planned")
+        #expect(run.accessibilityLabel == "6:00 PM, Easy Run, Zone 2, 7 km, 55 min, Planned")
     }
 
     @Test func runningRow() throws {
@@ -121,12 +121,12 @@ private func home(_ change: (inout [String: Any]) -> Void = { _ in }) throws -> 
         #expect(today.countText == "1 planned · 1 unplanned · 1 underway")
         let row = today.rows[0]
         #expect(row.isLive)
-        #expect(row.detail == "Strength · 75 min · 6 exercises")
+        #expect(row.detail == "18 sets")
         #expect(row.progress?.text == "2 of 6 done")
         #expect(
             row.accessibilityLabel
                 == "No time set, Upper Body Strength, in progress, started 6:30 AM, "
-                + "Strength · 75 min · 6 exercises, Unplanned, 2 of 6 done")
+                + "18 sets, Unplanned, 2 of 6 done")
     }
 
     @Test func week() throws {

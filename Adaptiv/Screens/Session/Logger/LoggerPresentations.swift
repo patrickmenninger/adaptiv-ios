@@ -13,9 +13,7 @@ struct LoggerPresentations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $edits.sheet) { sheet in
-                view(sheet)
-            }
+            .sheet(item: $edits.sheet) { view($0) }
             .alert(questionText, isPresented: isAsking, presenting: edits.question) { question in
                 switch question {
                 case .removeExercise(let block):

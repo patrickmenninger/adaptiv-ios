@@ -39,6 +39,9 @@ public struct PickerExercise: Sendable, Equatable, Identifiable, Decodable {
 
 /// An exercise a plan or session names, archived ones included.
 public struct PlanExercise: Sendable, Equatable, Identifiable, Decodable {
+    /// Done without a weight, so a set without one is not missing anything.
+    public var isBodyWeight: Bool { equipment?.lowercased().contains("body") == true }
+
     public let id: UUID
     public let name: String
     public let category: ServerValue<ExerciseCategory>

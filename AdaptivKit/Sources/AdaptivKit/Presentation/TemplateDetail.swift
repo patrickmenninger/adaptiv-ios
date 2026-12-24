@@ -28,6 +28,14 @@ public struct TemplateDetail: Sendable, Equatable {
         public let status: String
     }
 
+    /// As the planned workout's page shows it.
+    public var workoutPlan: WorkoutDetail.Plan {
+        switch plan {
+        case .strength(let strength): .strength(strength)
+        case .cardio(let cardio, _): .cardio(cardio)
+        }
+    }
+
     public let title: String
     public let type: String
     public let sport: String?
@@ -55,7 +63,8 @@ public struct TemplateDetail: Sendable, Equatable {
         case .strength(let exercises):
             plan = .strength(
                 WorkoutDetail.strength(
-                    Self.rows(exercises), library: view.exercises, unit: view.units.weight))
+                    Self.rows(exercises), plannedDurationS: workout.plannedDurationS, library: view.exercises,
+                    unit: view.units.weight))
         case .cardio(_, let steps):
             let rows = Self.rows(steps)
             let sport = template.sport?.rawValue

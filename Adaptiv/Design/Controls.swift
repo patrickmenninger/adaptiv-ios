@@ -4,6 +4,8 @@ import SwiftUI
 struct PillButtonStyle: ButtonStyle {
     enum Kind {
         case small, large, white, quiet
+        /// Beside a large one.
+        case largeQuiet
     }
 
     var kind = Kind.small
@@ -11,7 +13,7 @@ struct PillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.dm(kind == .large ? 17 : 15, .semibold))
+            .font(.dm(kind == .large || kind == .largeQuiet ? 17 : 15, .semibold))
             .foregroundStyle(foreground)
             .padding(.horizontal, 19)
             .frame(maxWidth: kind == .small || kind == .quiet ? nil : .infinity)
@@ -24,7 +26,7 @@ struct PillButtonStyle: ButtonStyle {
     private var height: CGFloat {
         switch kind {
         case .small, .quiet: 44
-        case .large: 62
+        case .large, .largeQuiet: 62
         case .white: 50
         }
     }
@@ -34,7 +36,7 @@ struct PillButtonStyle: ButtonStyle {
         return switch kind {
         case .small, .large: Theme.onPrimary
         case .white: Color(red: 26 / 255, green: 95 / 255, blue: 184 / 255)
-        case .quiet: Theme.foreground
+        case .quiet, .largeQuiet: Theme.foreground
         }
     }
 
@@ -43,7 +45,7 @@ struct PillButtonStyle: ButtonStyle {
         return switch kind {
         case .small, .large: Theme.primary
         case .white: .white
-        case .quiet: Theme.soft
+        case .quiet, .largeQuiet: Theme.soft
         }
     }
 }
@@ -160,6 +162,8 @@ struct FilterPills<Value: Hashable>: View {
 struct ChoiceBar<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     @Binding var selection: Value?
+    /// What is chosen here, for VoiceOver.
+    var name = ""
 
     var body: some View {
         HStack(spacing: 0) {
@@ -178,6 +182,7 @@ struct ChoiceBar<Value: Hashable>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(name.isEmpty ? option.title : "\(name), \(option.title)")
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }

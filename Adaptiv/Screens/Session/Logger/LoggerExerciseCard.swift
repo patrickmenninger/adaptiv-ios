@@ -1,8 +1,7 @@
 import AdaptivKit
 import SwiftUI
 
-/// The open exercise: its note, its sets and "Add Set", or the line of a removed one. The web app's
-/// `block-card.tsx`.
+/// The open exercise on its blue panel: what to aim for, its sets and its note, or the line of a removed one.
 struct LoggerExerciseCard: View {
     let model: StrengthLoggerModel
     let edits: LoggerEdits
@@ -16,6 +15,7 @@ struct LoggerExerciseCard: View {
     @State var removing: UUID?
     /// The sets of a removed exercise are hidden until asked for.
     @State var showsRemoved = false
+    @State var isNoted = false
 
     private var name: String { state.name(of: block) }
 
@@ -26,25 +26,27 @@ struct LoggerExerciseCard: View {
     private var removal: LogDeviation? { log.removal(of: block) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             if let removal {
                 removedHeader(removal)
                 if showsRemoved { sets }
             } else {
                 header
                 if let replaced = log.replacedName(by: block.id) {
-                    Text("Replaces \(replaced)")
-                        .font(.app(.footnote))
-                        .foregroundStyle(Theme.muted)
+                    Text("In place of \(replaced)")
+                        .font(.dm(14))
+                        .foregroundStyle(LoggerSetRow.quiet)
                         .accessibilityIdentifier(AccessibilityID.loggerReplaces(number))
                 }
                 form
                 sets
-                addButton
+                footer
             }
         }
-        .padding(12)
-        .card()
+        .foregroundStyle(.white)
+        .padding(16)
+        .background { BluePanel() }
+        .padding(.horizontal, -12)
         .alert("Remove this logged set?", isPresented: isRemoving) {
             Button("Remove", role: .destructive) {
                 if let key = removing { remove(key) }
@@ -53,50 +55,44 @@ struct LoggerExerciseCard: View {
         }
     }
 
+    // MARK: - Header
+
     private var header: some View {
-        HStack(spacing: 10) {
-            InitialsBadge(name: name)
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
                 Text(name)
-                    .font(.app(.headline))
-                    .foregroundStyle(Theme.foreground)
+                    .font(.dm(22, .bold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(AccessibilityID.loggerName(number))
-                if let scheme = LoggerFocus.schemeText(plan, removedSets: state.removed.sets) {
-                    Text(scheme)
-                        .font(.app(.caption, .semibold))
-                        .foregroundStyle(Theme.muted)
+                let progress = LoggerFocus.progress(block, removed: state.removed)
+                if progress.total > 0 {
+                    Text(progress.done < progress.total ? "Set \(progress.done + 1) of \(progress.total)" : "All sets done")
+                        .font(.dm(15))
+                        .foregroundStyle(LoggerSetRow.quiet)
                 }
-                // At accessibility sizes there is no room beside the name.
-                if typeSize.isAccessibilitySize { restPill }
+                menu
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if !typeSize.isAccessibilitySize { restPill }
-            menu
+            // What every set aims for, and the rest, which a tap changes.
+            HStack(spacing: 4) {
+                if let rpe = LoggerFocus.sharedRpe(plan, removedSets: state.removed.sets) {
+                    Text("Aim for RPE \(LoggerText.number(rpe)).").font(.dm(15)).foregroundStyle(LoggerSetRow.quiet)
+                }
+                restButton
+            }
         }
     }
 
-    /// The rest the next sets of this exercise start; a tap changes it.
-    private var restPill: some View {
+    private var restButton: some View {
         let text = Rest.text(log.restSeconds(block))
         return Button {
             Keyboard.hide()
             edits.sheet = .rest(block.id)
         } label: {
-            HStack(spacing: 4) {
-                Image(systemName: "clock")
-                Text(text).monospacedDigit()
-            }
-            .font(.app(.caption, .bold))
-            .foregroundStyle(Theme.muted)
-            .padding(.horizontal, 8)
-            .frame(minHeight: 30)
-            .background(Theme.cell, in: Capsule())
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            Text("Rest \(text.lowercased())").font(.dm(15, .semibold)).frame(minHeight: 36).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(name): Rest: \(text), change rest")
+        .accessibilityLabel("\(name), rest \(text), change")
         .accessibilityIdentifier(AccessibilityID.loggerRest(number))
     }
 
@@ -104,26 +100,16 @@ struct LoggerExerciseCard: View {
         let status = LoggerText.removedStatus(
             replacement: log.replacementName(recorded), reason: recorded.reason,
             loggedSets: block.rows.filter(\.isLogged).count)
-        return VStack(alignment: .leading, spacing: 8) {
+        return HStack(spacing: 8) {
             Button {
                 showsRemoved.toggle()
             } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: showsRemoved ? "chevron.down" : "chevron.right")
-                        .foregroundStyle(Theme.muted)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(name)
-                            .font(.app(.subheadline, .semibold))
-                            .strikethrough()
-                            .foregroundStyle(Theme.muted)
-                        Text(status)
-                            .font(.app(.footnote))
-                            .foregroundStyle(Theme.foreground)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name).font(.dm(18, .semibold)).strikethrough()
+                    Text(status).font(.dm(14)).foregroundStyle(LoggerSetRow.quiet)
                 }
-                .frame(minHeight: 44)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -132,84 +118,66 @@ struct LoggerExerciseCard: View {
             .accessibilityHint(showsRemoved ? "Hides the sets" : "Shows the sets")
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier(AccessibilityID.loggerRemoved(number))
-            HStack {
-                LoggerQuietButton(text: "Undo") {
-                    if let change = log.changes.first(where: { $0.id == recorded.id }) { edits.delete(change) }
-                }
-                .accessibilityLabel("Undo: \(name)")
-                .accessibilityIdentifier(AccessibilityID.loggerUndo(number))
-                Spacer()
-                // Only "Remove from superset" is left for a removed exercise.
-                if block.supersetId != nil { menu }
+            words("Undo") {
+                if let change = log.changes.first(where: { $0.id == recorded.id }) { edits.delete(change) }
             }
+            .accessibilityLabel("Undo: \(name)")
+            .accessibilityIdentifier(AccessibilityID.loggerUndo(number))
+            // Only "Remove from superset" is left for a removed exercise.
+            if block.supersetId != nil { menu }
         }
     }
 
-    /// The planned sets that are not removed; an extra set has its own button.
+    /// The planned sets that are not removed, and the extra ones.
     private var removableSets: [(row: LogRow, place: Int)] {
         block.rows.enumerated()
-            .filter { $0.element.plannedSetId != nil && log.removal(ofSet: $0.element.plannedSetId) == nil }
+            .filter { log.removal(ofSet: $0.element.plannedSetId) == nil }
             .map { (row: $0.element, place: $0.offset + 1) }
     }
 
     private var menu: some View {
         Menu {
             if block.supersetId != nil {
-                Button("Remove from superset") {
-                    edits.problem = model.removeFromSuperset(block.id)
-                }
+                Button("Remove from superset") { edits.problem = model.removeFromSuperset(block.id) }
             }
             if removal == nil {
                 Button("Replace exercise") {
                     Keyboard.hide()
                     edits.sheet = .replace(block.id)
                 }
-                // Here and not on each row, which would make every set a line taller.
                 if !removableSets.isEmpty {
                     Menu("Remove set") {
                         ForEach(removableSets, id: \.row.key) { set in
-                            Button("Set \(set.place)") {
-                                edits.open(.removeSet(block: block.id, row: set.row.key))
-                            }
+                            Button("Set \(set.place)") { removeSet(set.row) }
                         }
                     }
                 }
                 Button("Remove exercise", role: .destructive) { edits.askRemove(block) }
             }
         } label: {
-            Image(systemName: "ellipsis")
-                .foregroundStyle(Theme.foreground)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-                .accessibilityLabel("\(name): options")
+            Icon.more.view(22).frame(width: 44, height: 40).contentShape(Rectangle())
         }
+        .padding(.trailing, -10)
+        .accessibilityLabel("\(name), options")
         .accessibilityIdentifier(AccessibilityID.loggerMenu(number))
     }
 
     @ViewBuilder private var form: some View {
         switch edits.form {
         case .replace(block.id, let exercise)?:
-            Text("Replace with \(exercise.name)")
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
-            LoggerReasonForm(edits: edits, question: "Why replace this exercise?", confirmLabel: "Confirm replace")
+            Text("Replace with \(exercise.name)").font(.dm(15)).foregroundStyle(LoggerSetRow.quiet)
+            LoggerReasonForm(edits: edits, question: "Why replace this exercise?", confirmLabel: "Replace")
         case .removeExercise(block.id)?:
-            LoggerReasonForm(edits: edits, question: "Why remove this exercise?", confirmLabel: "Confirm remove")
+            LoggerReasonForm(edits: edits, question: "Why remove this exercise?", confirmLabel: "Remove")
         default:
             EmptyView()
         }
     }
 
+    // MARK: - Sets
+
     @ViewBuilder private var sets: some View {
-        TextField("Notes for this exercise", text: note, axis: .vertical)
-            .font(.app(.footnote))
-            .lineLimit(1...6)
-            .builderInput()
-            .accessibilityLabel("\(name): notes")
-            .accessibilityIdentifier(AccessibilityID.loggerNotes(number))
-        if !typeSize.isAccessibilitySize {
-            columnNames
-        }
+        if !typeSize.isAccessibilitySize { columnNames }
         ForEach(Array(block.rows.enumerated()), id: \.element.key) { index, row in
             rowView(row, place: index + 1)
         }
@@ -217,15 +185,16 @@ struct LoggerExerciseCard: View {
 
     private var columnNames: some View {
         HStack(spacing: LoggerSetRow.spacing) {
-            Text("Set").frame(width: LoggerSetRow.numberWidth)
-            Text("Prev").frame(width: LoggerSetRow.previousWidth)
+            Text("Set").fixedSize().frame(width: LoggerSetRow.numberWidth, alignment: .leading)
+            Text("Previous").frame(width: LoggerSetRow.previousWidth, alignment: .leading)
             Text(log.unit.rawValue).frame(maxWidth: .infinity)
             Text("Reps").frame(maxWidth: .infinity)
             Text("RPE").frame(maxWidth: .infinity)
-            Color.clear.frame(width: 44, height: 1)
+            Color.clear.frame(width: LoggerSetRow.checkWidth, height: 1)
         }
-        .font(.app(.caption2, .bold))
-        .foregroundStyle(Theme.muted)
+        .font(.dm(13, .medium))
+        .foregroundStyle(LoggerSetRow.quiet)
+        .padding(.top, 4)
         .accessibilityHidden(true)
     }
 
@@ -234,10 +203,7 @@ struct LoggerExerciseCard: View {
         if !row.isLogged, row.plannedSetId != nil, let change = setRemoval ?? removal {
             removedSet(change, place: place, canUndo: setRemoval != nil)
         } else if edits.form == .removeSet(block: block.id, row: row.key) {
-            Text("Set \(place) — removing")
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
-            LoggerReasonForm(edits: edits, question: "Why remove this set?", confirmLabel: "Confirm remove")
+            LoggerReasonForm(edits: edits, question: "Why remove set \(place)?", confirmLabel: "Remove")
         } else {
             let previous = model.performance[block.exerciseId]?.sessions.first?.sets
             let target = plan?.sets.first { $0.plannedSetId == row.plannedSetId }
@@ -253,36 +219,47 @@ struct LoggerExerciseCard: View {
 
     private func removedSet(_ change: LogDeviation, place: Int, canUndo: Bool) -> some View {
         HStack(spacing: 8) {
-            Text("Set \(place) removed\(change.reason.map { " — \($0)" } ?? "")")
-                .font(.app(.subheadline))
-                .foregroundStyle(Theme.muted)
+            Text("\(place)").font(.dm(16)).frame(width: LoggerSetRow.numberWidth, alignment: .leading)
+            Text("Removed\(change.reason.map { ", \($0)" } ?? "")")
+                .font(.dm(15))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier(AccessibilityID.loggerSet(number, place, "removed"))
             if canUndo {
-                LoggerQuietButton(text: "Undo") {
-                    edits.problem = model.removeChange(change.id)
-                }
-                .accessibilityLabel("Undo: \(name) set \(place)")
-                .accessibilityIdentifier(AccessibilityID.loggerSet(number, place, "undo"))
+                words("Undo") { edits.problem = model.removeChange(change.id) }
+                    .accessibilityLabel("Undo: \(name), set \(place)")
+                    .accessibilityIdentifier(AccessibilityID.loggerSet(number, place, "undo"))
             }
         }
+        .foregroundStyle(LoggerSetRow.quiet)
         .frame(minHeight: 44)
     }
 
-    private var addButton: some View {
-        Button {
-            model.edit { $0.addExtraRow(block.id) }
-        } label: {
-            Label("Add Set", systemImage: "plus")
-                .font(.app(.subheadline, .semibold))
-                .foregroundStyle(Theme.foreground)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
-                .contentShape(Capsule())
+    @ViewBuilder private var footer: some View {
+        if isNoted || !block.notes.isEmpty {
+            TextField(text: note, axis: .vertical) { Text("Note for this exercise").foregroundStyle(.white.opacity(0.55)) }
+                .font(.dm(15))
+                .lineLimit(1...6)
+                .tint(.white)
+                .frame(minHeight: 40)
+                .accessibilityLabel("\(name), note")
+                .accessibilityIdentifier(AccessibilityID.loggerNotes(number))
+        }
+        HStack {
+            words("Add a set") { model.edit { $0.addExtraRow(block.id) } }
+                .accessibilityLabel("Add a set to \(name)")
+                .accessibilityIdentifier(AccessibilityID.loggerAddSet(number))
+            Spacer()
+            if !isNoted, block.notes.isEmpty {
+                words("Add a note") { isNoted = true }.opacity(0.85)
+            }
+        }
+    }
+
+    private func words(_ text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(text).font(.dm(15, .semibold)).frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Add set to \(name)")
-        .accessibilityIdentifier(AccessibilityID.loggerAddSet(number))
     }
 
     private var note: Binding<String> {
@@ -308,13 +285,14 @@ struct LoggerExerciseCard: View {
         Binding(get: { removing != nil }, set: { if !$0 { removing = nil } })
     }
 
+    /// A planned set needs a reason; an extra one does not.
+    private func removeSet(_ row: LogRow) {
+        if row.plannedSetId == nil { ask(row) } else { edits.open(.removeSet(block: block.id, row: row.key)) }
+    }
+
     /// A logged set is asked about first; an open one has nothing to lose.
     private func ask(_ row: LogRow) {
-        if row.isLogged {
-            removing = row.key
-        } else {
-            remove(row.key)
-        }
+        if row.isLogged { removing = row.key } else { remove(row.key) }
     }
 
     private func remove(_ key: UUID) {

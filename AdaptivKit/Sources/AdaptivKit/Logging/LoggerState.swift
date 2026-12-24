@@ -100,6 +100,15 @@ public enum LoggerText {
         info?.title ?? "Unplanned workout"
     }
 
+    /// "Wednesday 23 December, 6:10 AM"; nil for a timezone this device does not know.
+    public static func date(_ log: SessionLog) -> String? {
+        guard let info = log.info, let zone = info.timezone,
+            let day = DateText.today(in: zone, now: info.startedAt.date),
+            let time = TimeFormat.formatInstantTime12(info.startedAt.date, timeZone: zone)
+        else { return nil }
+        return "\(HomeText.fullDate(day)), \(time)"
+    }
+
     /// "1 / 3": exercises done of those not removed.
     public static func exercises(_ stats: SessionStats) -> String {
         "\(stats.done) / \(stats.total)"

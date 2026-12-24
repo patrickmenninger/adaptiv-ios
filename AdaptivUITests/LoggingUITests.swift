@@ -43,7 +43,7 @@ final class LoggingUITests: UITestCase {
         try launch("session/\(id)", routes: [
                 running(id, kind: "cardio"), UITestRoute("GET /v1/views/sessions/*", body: live),
             ])
-        tap(app.buttons[AccessibilityID.cardioNext], "Start step")
+        tap(app.buttons[AccessibilityID.cardioNext], "Start")
         snap("101-logging-cardio")
         finish(session: id)
     }
