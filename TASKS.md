@@ -543,8 +543,16 @@ Week with the open day, month rings, half a year as a heat map. Workouts and Exe
 ### T-174 A8.4 Planned, live and finished workouts, records — IN REVIEW
 The live workout is a card with its own top row. Insights compare with the last times. One rep maxes and cardio records get a screen each after Finish, late ones on the next open (`RecordWatch`).
 
-### T-175 A8.5 Settings, widgets, remaining screens — IN PROGRESS
-Settings as a menu of pages where every change saves by itself. New widgets: days to go, consistency, weeks in a row, and for the Lock Screen the next workout, the sleep score and HRV.
+### T-175 A8.5 Settings, widgets, remaining screens — IN REVIEW
+Settings as a menu of pages where every change saves by itself. New widgets: days to go, consistency, weeks in a row, and for the Lock Screen the next workout, the sleep score and HRV. The screens without a mockup (history, activity, recovery details, goals, coach, exercise, sign-in, sheets) use the same parts.
+
+**On the device, together with the open lists of A3 and A6:**
+- Home: swipe down for recovery, up for the goal, and back; both also after opening another tab.
+- A lifting workout from Start to Finish: small and big again, rest bar, leave the app and come back, notes, Finish, the record screen if there is one.
+- A run with steps: Start, Next, back, the alert at the end of a step, change the steps, Finish.
+- Create a lifting and a cardio workout with a repeat, plan both, change one.
+- Widgets: add each one to the Home Screen and the Lock Screen; days to go change at midnight.
+- Dark mode and large text on Home, a live workout and the builder.
 
 **Different from the mockups, for the user to judge:**
 - Steps have no name of their own ("Tempo"): the plan has no field for it, so they are called Active, Recovery and so on.
