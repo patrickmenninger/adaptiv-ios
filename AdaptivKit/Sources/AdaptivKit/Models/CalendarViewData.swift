@@ -26,10 +26,12 @@ public struct CalendarViewData: Sendable, Equatable, Decodable {
     public let nights: [CalendarDate: CalendarNight]
     /// Finished workouts, under both the planned workout's id and the session's id.
     public let done: [UUID: CalendarDone]
+    /// The heat map's half year; month view only, and nil from a server that does not send it yet.
+    public let training: CalendarTraining?
 
     private enum CodingKeys: String, CodingKey {
         case view, date, today, timezone, weekStart, from, to, entries, activeSessionId, distanceUnit
-        case insights, nights, done
+        case insights, nights, done, training
     }
 
     public init(from decoder: any Decoder) throws {
@@ -44,6 +46,7 @@ public struct CalendarViewData: Sendable, Equatable, Decodable {
         entries = try values.decode([CalendarEntry].self, forKey: .entries)
         activeSessionId = try values.decodeIfPresent(UUID.self, forKey: .activeSessionId)
         distanceUnit = try values.decode(DistanceUnit.self, forKey: .distanceUnit)
+        training = try values.decodeIfPresent(CalendarTraining.self, forKey: .training)
         insights = try values.decodeIfPresent(CalendarInsights.self, forKey: .insights)
 
         var nights: [CalendarDate: CalendarNight] = [:]
@@ -90,6 +93,8 @@ public enum CalendarEntry: Sendable, Equatable, Decodable {
         public let adhoc: Bool
         public let replaced: Bool
         public let sessionId: UUID?
+        /// "18 sets" or "4 × 8 min at 235 W", written by the server.
+        public var detail: String?
     }
 
     public struct SessionEntry: Sendable, Equatable, Identifiable, Decodable {

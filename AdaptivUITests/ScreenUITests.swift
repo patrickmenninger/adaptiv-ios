@@ -33,7 +33,10 @@ final class HomeUITests: UITestCase {
 
 final class CalendarUITests: UITestCase {
     func testWeek() throws {
-        try show("calendar", "Week", as: "10-calendar-week")
+        try show("calendar", "Rest", as: "14-calendar-week")
+        app.buttons["tab.month"].tap()
+        require(app.staticTexts["Consistency"], "the month")
+        snap("15-calendar-month")
     }
 }
 

@@ -59,4 +59,11 @@ public enum CalendarText {
     public static func shortWeekday(_ date: CalendarDate) -> String {
         DateText.weekdays[date.weekday].uppercased()
     }
+
+    public static func weekday(_ date: CalendarDate) -> String { longWeekdays[date.weekday] }
+
+    /// "Wednesday 23".
+    public static func popupTitle(_ date: CalendarDate) -> String {
+        "\(longWeekdays[date.weekday]) \(date.day)"
+    }
 }

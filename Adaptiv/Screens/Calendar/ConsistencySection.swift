@@ -1,134 +1,76 @@
 import AdaptivKit
 import SwiftUI
 
-/// The last 12 weeks, a square per day, with the share of planned sessions done and the streak.
+/// The last half year, a square per day, darker with more training.
 struct ConsistencySection: View {
-    let summary: CalendarConsistencySummary
-
-    @Environment(\.dynamicTypeSize) var typeSize
-    @ScaledMetric(relativeTo: .caption) var size: CGFloat = 11
+    let map: CalendarHeatMap
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Consistency") {
-                Text("Last 12 weeks")
-                    .font(.app(.caption, .bold))
-                    .foregroundStyle(Theme.muted2)
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(title: "Consistency", detail: "Last 6 months", size: 20)
+            HStack(alignment: .firstTextBaseline, spacing: 26) {
+                figure(map.daysPerWeek, "days a week")
+                figure(map.weeksInARow, map.rowLabel)
             }
-            content
-        }
-    }
-
-    @ViewBuilder private var content: some View {
-        switch summary {
-        case .loading:
-            placeholder
-        case .unavailable:
-            Text("Consistency could not be loaded right now.")
-                .font(.app(.footnote))
-                .foregroundStyle(Theme.muted)
-        case .figures(let figures):
-            loaded(figures)
-        }
-    }
-
-    private var placeholder: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<12, id: \.self) { _ in
-                VStack(spacing: 4) {
-                    ForEach(0..<7, id: \.self) { _ in
-                        RoundedRectangle(cornerRadius: 3)
-                            .fill(Theme.faint)
-                            .frame(width: size, height: size)
-                    }
-                }
+            HeatMap(map: map)
+            HStack(spacing: 4) {
+                Spacer()
+                Text("Rest")
+                ForEach(0..<5, id: \.self) { HeatMap.square($0).frame(width: 11, height: 11) }
+                Text("2h or more")
             }
+            .font(.dm(12))
+            .foregroundStyle(Theme.muted)
+            .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Consistency loading")
-    }
-
-    private func loaded(_ figures: CalendarConsistencySummary.Figures) -> some View {
-        let layout =
-            typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
-        return layout {
-            squares(figures)
-            VStack(alignment: .leading, spacing: 12) {
-                figure(figures.percent, "planned sessions done")
-                figure(figures.streak, "on-plan streak")
-            }
-        }
-    }
-
-    private func squares(_ figures: CalendarConsistencySummary.Figures) -> some View {
-        HStack(spacing: 4) {
-            ForEach(figures.weeks.indices, id: \.self) { week in
-                VStack(spacing: 4) {
-                    ForEach(figures.weeks[week], id: \.date) { day in
-                        ConsistencySquare(kind: day.kind)
-                            .frame(width: size, height: size)
-                    }
-                }
-            }
-        }
-        // Twelve columns cannot grow further.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(figures.accessibilityLabel)
+        .onAppear { Usage.count(.calendarConsistency) }
     }
 
     private func figure(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(value)
-                .font(.app(.title2, .heavy).monospacedDigit())
-                .foregroundStyle(Theme.foreground)
-            Text(label)
-                .font(.app(.caption, .semibold))
-                .foregroundStyle(Theme.muted)
-        }
-        .accessibilityElement(children: .combine)
+        (Text(value).font(.dm(26)).foregroundStyle(Theme.foreground)
+            + Text(" \(label)").font(.dm(14)).foregroundStyle(Theme.muted))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 }
 
-/// Told apart by shape as well as colour: filled, outlined, half filled, dashed.
-private struct ConsistencySquare: View {
-    let kind: ConsistencyCellKind
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 3)
-    }
+/// The squares alone, for the page and the widget.
+struct HeatMap: View {
+    let map: CalendarHeatMap
+    var showsMonths = true
 
     var body: some View {
-        switch kind {
-        case .done:
-            shape.fill(Theme.structureText)
-        case .missed:
-            shape.strokeBorder(Theme.accentText, lineWidth: 1.5)
-        case .partial:
-            UpperHalf()
-                .fill(Theme.structureText)
-                .clipShape(shape)
-                .overlay(shape.strokeBorder(Theme.accentText, lineWidth: 1.5))
-        case .planned:
-            shape.strokeBorder(Theme.muted2, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
-        case .rest:
-            shape.fill(Theme.cell)
-        case .future:
-            shape.fill(Theme.faint).opacity(0.5)
+        GeometryReader { proxy in
+            let gap: CGFloat = 3
+            let side = (proxy.size.width - gap * CGFloat(map.columns.count - 1)) / CGFloat(max(map.columns.count, 1))
+            HStack(alignment: .top, spacing: gap) {
+                ForEach(map.columns) { column in
+                    VStack(spacing: gap) {
+                        if showsMonths {
+                            Text(column.month ?? " ")
+                                .font(.dm(12))
+                                .foregroundStyle(Theme.muted)
+                                .fixedSize()
+                                .frame(width: side, height: 14, alignment: .leading)
+                        }
+                        ForEach(column.levels.indices, id: \.self) { index in
+                            if let level = column.levels[index] {
+                                Self.square(level).frame(width: side, height: side)
+                            } else {
+                                Color.clear.frame(width: side, height: side)
+                            }
+                        }
+                    }
+                }
+            }
         }
+        .aspectRatio(CGFloat(max(map.columns.count, 1)) / (showsMonths ? 8.4 : 7), contentMode: .fit)
+        .accessibilityElement()
+        .accessibilityLabel(map.accessibilityLabel)
     }
-}
 
-/// The triangle above the diagonal.
-private struct UpperHalf: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.closeSubpath()
-        return path
+    static func square(_ level: Int) -> some View {
+        let color = [Theme.heat0, Theme.heat1, Theme.heat2, Theme.heat3, Theme.heat4][min(max(level, 0), 4)]
+        return RoundedRectangle(cornerRadius: 3).fill(color)
     }
 }

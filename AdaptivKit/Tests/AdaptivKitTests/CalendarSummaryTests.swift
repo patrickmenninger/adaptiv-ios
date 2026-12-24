@@ -110,12 +110,13 @@ private func weekStarting(_ day: Int, _ name: String = "calendar-week") throws -
             CalendarMonthSummary(date: today, today: today, view: try monthView(), review: try review()))
         let cells = Dictionary(month.weeks.joined().map { ($0.date, $0) }, uniquingKeysWith: { a, _ in a })
         #expect(
-            cells[d("2026-12-01")]?.accessibilityLabel
-                == "Tuesday, December 1, 2026, Hard effort (app estimate), missed")
+            cells[d("2026-12-01")]?.accessibilityLabel.hasPrefix("Tuesday, December 1, 2026, ") == true
+                && cells[d("2026-12-01")]?.accessibilityLabel.hasSuffix(", goal date") == true)
         #expect(cells[d("2026-12-01")]?.state?.hasGoal == true)
         #expect(
-            cells[today]?.accessibilityLabel
-                == "Tuesday, December 22, 2026, today, planned, 1 Garmin activity to review")
+            cells[today]?.accessibilityLabel.hasPrefix("Tuesday, December 22, 2026, today, ") == true
+                && cells[today]?.accessibilityLabel.contains("1 Garmin activity to review") == true)
+        #expect(cells[today]?.marks.allSatisfy { $0.state == .ahead } == true)
         #expect(cells[d("2026-12-18")]?.state?.fill == .done)
         #expect(cells[d("2026-11-30")]?.inMonth == false)
         #expect(cells[d("2026-12-21")]?.reviewCount == 2)

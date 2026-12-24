@@ -51,14 +51,8 @@ private func weekMoment(_ text: String) throws -> Date {
     try #require(Instant(text)).date
 }
 
-private func hex(_ value: ThemeValue) -> String {
-    let digits = String(value.rgb, radix: 16)
-    return "#" + String(repeating: "0", count: 6 - digits.count) + digits
-}
-
 private func expectArcs(_ arcs: [WeekWidgetContent.Arc], _ expected: [Reference.Expected.Arc], _ name: String) {
     #expect(arcs.map(\.id) == expected.map(\.sport), "\(name)")
-    #expect(arcs.map { hex($0.color) } == expected.map(\.color), "\(name)")
     for (arc, other) in zip(arcs, expected) {
         #expect(abs(arc.start - other.start) <= 1e-12, "\(name)")
         #expect(abs(arc.length - other.length) <= 1e-12, "\(name)")

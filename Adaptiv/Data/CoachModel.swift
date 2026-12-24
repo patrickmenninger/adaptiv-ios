@@ -1,4 +1,5 @@
 import AdaptivKit
+import Foundation
 import Observation
 import os
 

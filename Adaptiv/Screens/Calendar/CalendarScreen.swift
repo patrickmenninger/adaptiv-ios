@@ -1,7 +1,8 @@
 import AdaptivKit
 import SwiftUI
 
-/// The web app's Calendar tab: a week as a list or a month as a grid, with a sheet for one day.
+/// The week as a list with today open in a blue panel, or the month as rings with the consistency under it. A
+/// tap on a day opens it as a card.
 struct CalendarScreen: View {
     private struct LoadRequest: Hashable {
         let key: LoadKey
@@ -22,27 +23,31 @@ struct CalendarScreen: View {
     @State private var openDay: DayContext?
     @State private var reviewContext: CalendarReviewContext?
     @State private var startRequest: StartRequest?
-    /// Shown once the day sheet is gone.
-    @State private var pendingStart: StartRequest?
     /// Opened once the start sheet is gone.
     @State private var startedSession: UUID?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                page
+        VStack(spacing: 0) {
+            UnderlineTabs(tabs: [(.week, "Week"), (.month, "Month")], selection: mode, fills: true)
+                .padding(.horizontal, 22)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    page
+                }
+                .padding(.bottom, 16)
             }
-            .padding(16)
+            .refreshable { await refresh() }
         }
-        .refreshable { await refresh() }
         .screenBackground()
-        .navigationTitle("Calendar")
-        .navigationBarTitleDisplayMode(.inline)
+        .ownTop()
         .task(id: loadRequest) { await load() }
         .task(id: loadKey) { await loadReview() }
         .onReturnToForeground { returnedToForeground() }
-        .sheet(item: $openDay, onDismiss: presentStart) { day in
-            daySheet(day.date)
+        .popup(
+            isPresented: showsDay, title: openDay.map { CalendarText.popupTitle($0.date) } ?? "",
+            subtitle: openDay.flatMap { daySummary($0.date)?.line }
+        ) {
+            if let openDay { dayCard(openDay.date) }
         }
         .sheet(item: $startRequest, onDismiss: openStarted) { request in
             StartWorkoutSheet(replaceable: request.replaceable) { startedSession = $0 }
@@ -54,67 +59,107 @@ struct CalendarScreen: View {
         }
     }
 
+    /// Another view of the same date.
+    private var mode: Binding<CalendarViewMode> {
+        Binding {
+            navigator.calendar.mode
+        } set: { mode in
+            guard mode != navigator.calendar.mode else { return }
+            Usage.count(mode == .month ? .calendarMonth : .calendarWeek)
+            navigator.calendar = CalendarSelection(mode: mode, date: navigator.calendar.date)
+        }
+    }
+
+    private var showsDay: Binding<Bool> {
+        Binding { openDay != nil } set: { if !$0 { openDay = nil } }
+    }
+
     @ViewBuilder private var page: some View {
         let selection = navigator.calendar
         let content = model.state.content(for: selection)
         let header = CalendarHeaderSummary(selection, view: content.view, weekStart: model.state.weekStart)
-        CalendarHeader(summary: header, mode: selection.mode, today: model.state.today)
+        CalendarRangeLine(
+            summary: header, mode: selection.mode, today: model.state.today, view: content.view)
         switch content {
         case .loading:
-            LoadingCards(count: 4)
+            LoadingCards(count: 4).padding(.horizontal, 22)
         case .failed(let error):
             ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
-        case .range(let view, let isCurrent, let notice):
+                .padding(.horizontal, 22)
+        case .range(let view, _, let notice):
             if let notice {
-                refreshNotice(notice)
+                refreshNotice(notice).padding(.horizontal, 22)
             }
             if let date = header.date {
-                range(view, date: date, isCurrent: isCurrent)
+                range(view, date: date)
             }
         }
     }
 
-    @ViewBuilder private func range(_ view: CalendarViewData, date: CalendarDate, isCurrent: Bool) -> some View {
+    @ViewBuilder private func range(_ view: CalendarViewData, date: CalendarDate) -> some View {
         let today = model.state.today ?? view.today
         let items = review.value?.items ?? []
         if navigator.calendar.mode == .week {
             if let week = CalendarWeekSummary(date: date, today: today, view: view, review: items) {
-                WeekList(week: week, unit: view.distanceUnit) { item in
-                    reviewContext = CalendarReviewContext(item: item, view: view)
-                }
+                WeekList(
+                    week: week, unit: view.distanceUnit, isBusy: running(view) != nil,
+                    openDay: { openDay = DayContext(date: $0) },
+                    openReview: { reviewContext = CalendarReviewContext(item: $0, view: view) })
             }
         } else {
             if let month = CalendarMonthSummary(date: date, today: today, view: view, review: items) {
                 MonthGridView(month: month) { day in
+                    Usage.count(.calendarDay)
                     openDay = DayContext(date: day)
                 }
+                .padding(.horizontal, 22)
             }
-            ConsistencySection(summary: CalendarConsistencySummary(view: view, today: today, isCurrent: isCurrent))
+            if let training = view.training, let map = CalendarHeatMap(training, today: today) {
+                ConsistencySection(map: map).padding(.horizontal, 22).padding(.top, 34)
+            }
         }
     }
 
-    private func daySheet(_ date: CalendarDate) -> some View {
-        DaySheet(
-            date: date, model: model, review: review,
-            open: { route in
-                openDay = nil
-                navigator.open(route)
-            },
-            openWeek: {
-                navigator.calendar = CalendarSelection(mode: .week, date: date)
-                openDay = nil
-            },
-            running: StartRules.running(
-                activeSession.value, page: model.state.content(for: navigator.calendar).view?.activeSessionId),
-            start: { replaceable in
-                pendingStart = StartRequest(replaceable: replaceable)
-                openDay = nil
-            })
+    private func running(_ view: CalendarViewData?) -> UUID? {
+        StartRules.running(activeSession.value, page: view?.activeSessionId)
     }
 
-    private func presentStart() {
-        startRequest = pendingStart
-        pendingStart = nil
+    private func daySummary(_ date: CalendarDate) -> CalendarDaySummary? {
+        guard let view = model.state.content(for: navigator.calendar).view else { return nil }
+        return CalendarDaySummary(
+            date: date, today: model.state.today ?? view.today, view: view, review: review.value?.items ?? [])
+    }
+
+    @ViewBuilder private func dayCard(_ date: CalendarDate) -> some View {
+        let view = model.state.content(for: navigator.calendar).view
+        if let view, let day = daySummary(date) {
+            DayCard(
+                day: day, isToday: date == model.state.today ?? view.today, isRunning: running(view) != nil,
+                unit: view.distanceUnit,
+                open: { route in afterPopup { navigator.open(route) } },
+                add: { afterPopup { navigator.open(.newWorkout(date)) } },
+                openReview: { item in afterPopup { reviewContext = CalendarReviewContext(item: item, view: view) } },
+                start: {
+                    let replaceable = StartRules.replaceable(view.entries, today: date)
+                    afterPopup {
+                        if let id = running(view) {
+                            navigator.open(.session(id))
+                        } else {
+                            startRequest = StartRequest(replaceable: replaceable)
+                        }
+                    }
+                })
+        } else {
+            LoadingCards(count: 2)
+        }
+    }
+
+    /// A page or a sheet cannot open over the popup, so it waits until that is gone.
+    private func afterPopup(_ action: @escaping @MainActor () -> Void) {
+        Task {
+            try? await Task.sleep(for: .milliseconds(350))
+            action()
+        }
     }
 
     private func openStarted() {

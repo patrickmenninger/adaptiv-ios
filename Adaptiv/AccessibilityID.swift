@@ -121,7 +121,7 @@ enum AccessibilityID {
     static let calendarRange = "calendar.range"
     static let calendarPrevious = "calendar.previous"
     static let calendarNext = "calendar.next"
-    static let calendarAdd = "calendar.add"
+    static let calendarTitle = "calendar.title"
     static let daySheetClose = "calendar.daySheet.close"
     static let daySheetAdd = "calendar.daySheet.add"
     static let daySheetOpenWeek = "calendar.daySheet.openWeek"

@@ -53,9 +53,27 @@ public struct CalendarRow: Sendable, Equatable, Identifiable {
     public let status: CalendarRowStatus?
     /// A planned workout not started yet: its symbol is quiet.
     public let isFaded: Bool
+    /// Nil for a goal's date.
+    public var mark: CalendarMarkState?
+    public var time: Time12?
+    /// "45 min": what it took, else what is planned.
+    public var length: String?
+    /// "18 sets".
+    public var detail: String?
+
+    /// The right end of a week's line: how long, or that it was skipped.
+    public var trailing: String {
+        mark == .skipped ? status?.text ?? "Skipped" : length ?? ""
+    }
 
     public var accessibilityLabel: String {
         [title, meta, status?.text].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    private static func length(_ done: Double?, _ planned: Int?) -> String? {
+        guard let seconds = done ?? planned.map(Double.init), seconds >= 30 else { return nil }
+        let minutes = Int(JSNumber.round(seconds / 60))
+        return minutes < 60 ? "\(minutes) min" : HomeText.hoursMinutes(seconds)
     }
 
     /// - Parameter detailedMilestones: The week list also names a milestone's kind.
@@ -68,13 +86,18 @@ public struct CalendarRow: Sendable, Equatable, Identifiable {
             let title = CalendarDays.title(entry)
             if let workout = entry.workout {
                 let isDone = CalendarDays.isDone(workout, view.done)
+                let planned: CalendarEntry.PlannedEntry? = if case .planned(let plan) = entry { plan } else { nil }
                 return CalendarRow(
                     id: workout.id.uuidString.lowercased(), target: target, type: workout.type, title: title,
                     meta: CalendarDays.rowMeta(
                         workout, info: CalendarDays.doneInfo(workout, view.done), isDone: isDone,
                         unit: view.distanceUnit),
                     status: CalendarDays.rowStatus(workout, date: date, today: today, done: view.done),
-                    isFaded: !isDone && workout.status == "planned")
+                    isFaded: !isDone && workout.status == "planned",
+                    mark: CalendarDays.marks([entry], date: date, today: today, done: view.done).first?.state,
+                    time: planned.flatMap { TimeFormat.splitTime12($0.time) },
+                    length: Self.length(CalendarDays.doneInfo(workout, view.done)?.durationS, planned?.durationS),
+                    detail: planned?.detail)
             }
             let meta: String
             if case .milestone(let milestone) = entry {
@@ -159,6 +182,8 @@ public struct CalendarCell: Sendable, Equatable, Identifiable {
     public let state: MonthCell?
     public let reviewCount: Int
     public let accessibilityLabel: String
+    /// The day's workouts, for its ring.
+    public let marks: [CalendarMark]
 
     public var id: CalendarDate { date }
 }
@@ -183,15 +208,20 @@ public struct CalendarMonthSummary: Sendable, Equatable {
                 guard CalendarDays.isDayLoaded(view, day) else {
                     return CalendarCell(
                         date: day, inMonth: inMonth, state: nil, reviewCount: 0,
-                        accessibilityLabel: "\(CalendarText.longDate(day)), not loaded")
+                        accessibilityLabel: "\(CalendarText.longDate(day)), not loaded", marks: [])
                 }
                 let state = CalendarDays.monthCell(
                     date: day, today: today, entries: byDate[day] ?? [], effort: effort[day], done: view.done)
                 let count = reviewByDate[day]?.count ?? 0
+                let marks = CalendarDays.marks(byDate[day] ?? [], date: day, today: today, done: view.done)
                 return CalendarCell(
                     date: day, inMonth: inMonth, state: state, reviewCount: count,
-                    accessibilityLabel: CalendarDays.cellLabel(
-                        date: day, today: today, cell: state, effort: effort[day], review: count))
+                    accessibilityLabel: [
+                        CalendarText.longDate(day), day == today ? "today" : nil,
+                        marks.isEmpty ? "nothing planned" : CalendarDays.spoken(marks),
+                        count > 0 ? "\(count) Garmin \(count == 1 ? "activity" : "activities") to review" : nil,
+                        state.hasGoal ? "goal date" : nil,
+                    ].compactMap { $0 }.joined(separator: ", "), marks: marks)
             }
         }
     }
