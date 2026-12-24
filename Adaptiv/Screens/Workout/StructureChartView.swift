@@ -12,6 +12,8 @@ struct StructureChartView: View {
     var showsCaption = true
     /// The progress of each bar while the workout runs; empty: not running.
     var states: [StepState] = []
+    /// The place across the chart a finger is on, in thousandths.
+    @Binding var place: Int?
 
     // Not private: a private property would make the memberwise initializer private.
     @Environment(\.dynamicTypeSize) var typeSize
@@ -39,8 +41,19 @@ struct StructureChartView: View {
                     context.stroke(
                         path, with: .color(Theme.structureText), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
                 }
+                if let place {
+                    let x = layout.width * Double(place) / 1000
+                    context.fill(
+                        Path(CGRect(x: x - 0.5, y: 0, width: 1, height: layout.height)), with: .color(Theme.muted))
+                    if let point = Self.nearest(line, to: x) {
+                        context.fill(
+                            Path(ellipseIn: CGRect(x: point.x - 4.5, y: point.y - 4.5, width: 9, height: 9)),
+                            with: .color(Theme.structureText))
+                    }
+                }
             }
             .aspectRatio(layout.width / layout.height, contentMode: .fit)
+            .holdToRead($place) { point, size in size.width > 0 ? Int(point.x / size.width * 1000) : nil }
             .accessibilityElement()
             .accessibilityLabel(
                 [StructureChart.summary(layout), lineLabel].compactMap { $0 }.joined(separator: ". "))
@@ -53,6 +66,18 @@ struct StructureChartView: View {
                     .foregroundStyle(Theme.muted2)
             }
         }
+    }
+
+    /// The step at a place, and the line's point there.
+    static func reading(
+        _ place: Int, layout: StructureChart.Layout, line: [StructureChart.Point]
+    ) -> (step: Int?, point: StructureChart.Point?) {
+        let x = layout.width * Double(place) / 1000
+        return (layout.bars.lastIndex { $0.x <= x }, nearest(line, to: x))
+    }
+
+    private static func nearest(_ line: [StructureChart.Point], to x: Double) -> StructureChart.Point? {
+        line.min { abs($0.x - x) < abs($1.x - x) }
     }
 
     private func fill(_ bar: StructureChart.Bar, at index: Int) -> GraphicsContext.Shading {

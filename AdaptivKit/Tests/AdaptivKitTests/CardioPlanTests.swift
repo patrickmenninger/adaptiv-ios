@@ -152,6 +152,15 @@ struct CardioPlanTests {
 
 /// Ports of `structure-chart.test.ts`.
 struct StructureChartTests {
+    /// A server from before 24 December 2026 sends no pace with the line.
+    @Test func theLineKnowsItsPaceOnlyIfTheServerSaysSo() throws {
+        let layout = StructureChart.layout([.init(stepType: "active", durationS: 600)])
+        let line = try decoded(
+            [FinishedCardioView.PacePoint].self,
+            from: Data(#"[{"t": 0, "y": 0.5}, {"t": 1, "y": 1, "paceSPerKm": 292}]"#.utf8))
+        #expect(StructureChart.linePoints(line, in: layout).map(\.pace) == [nil, 292])
+    }
+
     typealias Step = StructureChart.Step
 
     private func pace(_ seconds: Double) -> [PlanTarget] { [PlanTarget(metric: .paceSPerKm, low: seconds, high: seconds)] }

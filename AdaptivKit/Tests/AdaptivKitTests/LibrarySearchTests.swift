@@ -66,6 +66,13 @@ struct LibrarySearchTests {
         #expect(abs(tempo.bars.map(\.width).reduce(0, +) - 1) < 1e-9)
         #expect(abs(tempo.bars[0].height - 0.47) < 1e-9)
 
+        #expect(
+            tempo.bars.map(\.reading) == ["Warm up, 10 min, Zone 2", "Active 1 of 2, 10 min", "Recovery, 2 min", "Active 2 of 2, 10 min"])
+        let pace = PlanTarget(metric: .paceSPerKm, low: 290, high: 300)
+        #expect(
+            WorkoutShape([step("active", nil, 800, [pace])], sport: .run, unit: .km).bars[0].reading
+                == "Active, 800 m, 4:50–5:00 /km")
+
         let swim = WorkoutShape(
             [step("active", nil, 100), step("rest", 20), step("active", nil, 100), step("rest", 20)],
             sport: .swim, unit: .km)

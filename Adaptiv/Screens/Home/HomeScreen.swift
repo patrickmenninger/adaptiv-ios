@@ -15,6 +15,14 @@ struct HomeScreen: View {
         case card, goal
     }
 
+    /// The rows move with the finger, so letting go of the card looks like a tap on the one it started on.
+    private final class Taps {
+        var isMoving = false
+        var movedUntil = Date.distantPast
+
+        var areOff: Bool { isMoving || Date.now.timeIntervalSince(movedUntil) < 0.3 }
+    }
+
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
     @Environment(RemoteViewModel<ActiveSessionViewData>.self) private var activeSession
@@ -34,6 +42,9 @@ struct HomeScreen: View {
     /// 0: Home. 1: the goal's page.
     @State private var goalShown: CGFloat = 0
     @State private var move: Move?
+    @State private var taps = Taps()
+    /// Also false when the system takes the drag away, which has no end of its own.
+    @GestureState private var isDragging = false
     @State private var headerHeight: CGFloat = 200
     @State private var titleHeight: CGFloat = 90
     @State private var isAtTop = true
@@ -60,7 +71,7 @@ struct HomeScreen: View {
                 .padding(.bottom, titleHeight)
                 .allowsHitTesting(lowered == 1)
                 .accessibilityHidden(lowered == 0)
-                card
+                card(room: way)
                     .padding(.top, headerHeight + way * lowered)
                 if goalShown > 0 {
                     GoalPane(goalID: goal?.id, close: { settle(goal: 0) }, drag: goalDrag(height))
@@ -68,13 +79,18 @@ struct HomeScreen: View {
                         .transition(.identity)
                 }
             }
-            .environment(\.homeDrag, HomeDrag(gesture: { cardDrag(way: way, height: height) }))
+            .environment(
+                \.homeDrag,
+                HomeDrag(gesture: { cardDrag(way: way, height: height) }, tap: { if !taps.areOff { $0() } }))
         }
         .background(Theme.bg.ignoresSafeArea())
         .ownTop()
         .topOnSky()
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
+        .onChange(of: isDragging) { _, isDragging in
+            if !isDragging, move != nil { letGo(lowered: isLowered, goal: false) }
+        }
         .onChange(of: lowered) { old, new in if new == 1, old < 1 { Usage.count(.recovery) } }
         .onChange(of: goalShown) { old, new in if new == 1, old < 1 { Usage.count(.goal) } }
         .sheet(item: $reviewContext) { context in
@@ -123,13 +139,14 @@ struct HomeScreen: View {
         .padding(.top, 2)
     }
 
-    private var card: some View {
+    /// `room` is the height under the card's title.
+    private func card(room: CGFloat) -> some View {
         VStack(spacing: 0) {
             CardTitle(
                 title: content?.isFromAnotherDay == true
                     ? DateText.formatCalendarDate(view?.today.description ?? "", style: .weekday) : "Today",
                 subtitle: view.map { TodaySummary($0).doneText ?? "Nothing planned" },
-                running: running, canStart: view != nil, start: startWorkout
+                running: running, canStart: view != nil, start: { if !taps.areOff { startWorkout() } }
             )
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { titleHeight = $0 }
             .contentShape(Rectangle())
@@ -142,7 +159,8 @@ struct HomeScreen: View {
                 cardContent
                     .padding(.horizontal, 22)
                     .padding(.bottom, 16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // At least the whole card, so that the week keeps to its bottom.
+                    .frame(maxWidth: .infinity, minHeight: room.rounded(.down), alignment: .topLeading)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
@@ -217,6 +235,7 @@ struct HomeScreen: View {
     private func cardDrag(way: CGFloat, height: CGFloat) -> AnyGesture<DragGesture.Value> {
         AnyGesture(
             DragGesture(minimumDistance: 10, coordinateSpace: .global)
+                .updating($isDragging) { _, isDragging, _ in isDragging = true }
                 .onChanged { value in
                     let distance = value.translation.height
                     if move == nil {
@@ -230,6 +249,7 @@ struct HomeScreen: View {
                             move = .goal
                         }
                     }
+                    taps.isMoving = move != nil
                     switch move {
                     case .card: lowered = clamp((isLowered ? 1 : 0) + distance / way)
                     case .goal: goalShown = clamp(-distance / height)
@@ -238,13 +258,20 @@ struct HomeScreen: View {
                 }
                 .onEnded { value in
                     let thrown = value.predictedEndTranslation.height
-                    switch move {
-                    case .card: settle(lowered: isLowered ? (thrown < -way * 0.35 ? 0 : 1) : (thrown > way * 0.35 ? 1 : 0))
-                    case .goal: settle(goal: thrown < -height * 0.3 ? 1 : 0)
-                    case nil: break
-                    }
-                    move = nil
+                    letGo(
+                        lowered: isLowered ? thrown >= -way * 0.35 : thrown > way * 0.35, goal: thrown < -height * 0.3)
                 })
+    }
+
+    private func letGo(lowered: Bool, goal: Bool) {
+        switch move {
+        case .card: settle(lowered: lowered ? 1 : 0)
+        case .goal: settle(goal: goal ? 1 : 0)
+        case nil: break
+        }
+        if move != nil { taps.movedUntil = .now }
+        taps.isMoving = false
+        move = nil
     }
 
     /// The goal's page follows the finger back down.
@@ -299,6 +326,8 @@ struct HomeScreen: View {
 /// Home's drag, handed to the parts of the card that take it.
 struct HomeDrag {
     let gesture: () -> AnyGesture<DragGesture.Value>
+    /// Does what a tap on the card asks for, unless the finger was moving the card.
+    let tap: (() -> Void) -> Void
 }
 
 extension EnvironmentValues {

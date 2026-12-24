@@ -102,6 +102,7 @@ private struct MetricLabel: View {
 
 struct RecoverySleepSection: View {
     let sleep: RecoverySleepBlock
+    @State private var selected: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -165,18 +166,36 @@ struct RecoverySleepSection: View {
         let gaps = CGFloat(sleep.stages.count - 1) * 2
         return GeometryReader { geometry in
             HStack(spacing: 2) {
-                ForEach(sleep.stages, id: \.kind) { stage in
+                ForEach(Array(sleep.stages.enumerated()), id: \.element.kind) { index, stage in
                     Rectangle()
                         .fill(color(stage.kind))
+                        .opacity(selected == nil || selected == index ? 1 : 0.4)
                         .frame(width: max(0, geometry.size.width - gaps) * (stage.seconds / total))
                 }
             }
         }
         .frame(height: 14)
         .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        // Room for a finger around a thin bar.
+        .padding(.vertical, 8)
+        .holdToRead($selected) { point, size in
+            var end = 0.0
+            for (index, stage) in sleep.stages.enumerated() {
+                end += stage.seconds / total
+                if point.x <= size.width * end { return index }
+            }
+            return sleep.stages.indices.last
+        }
+        .overlay(alignment: .top) { ReadingTip(text: reading).fixedSize().offset(y: -32) }
+        .padding(.vertical, -8)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(sleep.stagesLabel)
         .accessibilityAddTraits(.isImage)
+    }
+
+    private var reading: String? {
+        guard let selected, sleep.stages.indices.contains(selected) else { return nil }
+        return "\(sleep.stages[selected].label) \(RecoveryText.hoursMinutes(sleep.stages[selected].seconds))"
     }
 
     private var clockLine: some View {

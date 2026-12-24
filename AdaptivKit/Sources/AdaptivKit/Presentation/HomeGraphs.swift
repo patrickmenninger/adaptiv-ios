@@ -89,7 +89,8 @@ public struct HomeGraphs: Sendable, Equatable {
         ].compactMap { stage, seconds in
             seconds.flatMap { $0 > 0 ? StagePart(stage: stage, seconds: $0) : nil }
         }
-        guard let asleep = row.totalSleepS ?? (stages.isEmpty ? nil : 0) else { return nil }
+        let staged = stages.filter { $0.stage != .awake }.reduce(0) { $0 + $1.seconds }
+        guard let asleep = row.totalSleepS ?? (staged > 0 ? staged : nil) else { return nil }
         return Night(stages: stages, asleepS: asleep)
     }
 
@@ -107,6 +108,32 @@ public struct HomeGraphs: Sendable, Equatable {
         guard let low = known.min(), let high = known.max() else { return nil }
         let air = max((high - low) * 0.18, 1)
         return (low - air)...(high + air)
+    }
+
+    // MARK: - What a held finger reads
+
+    /// "Mon 21 Dec · 7h 12m".
+    public func sleepReading(_ index: Int) -> String {
+        reading(index, nights[index].map { HomeText.hoursMinutes($0.asleepS) })
+    }
+
+    public func hrvReading(_ index: Int) -> String { reading(index, hrv[index].map { "\(Self.whole($0)) ms" }) }
+
+    public func restingReading(_ index: Int) -> String {
+        reading(index, restingHeartRate[index].map { "\(Self.whole($0)) bpm" })
+    }
+
+    public func batteryReading(_ index: Int) -> String {
+        reading(index, battery[index].map { "\(Self.whole($0.top)) at wake, \(Self.whole($0.bottom)) lowest" })
+    }
+
+    /// "1:24" of a night's stage; nil when Garmin gave none.
+    public func stageTime(_ stage: Stage, night index: Int) -> String? {
+        nights[index]?.stages.first { $0.stage == stage }.map { RecoveryText.stageHoursMinutes($0.seconds) }
+    }
+
+    private func reading(_ index: Int, _ value: String?) -> String {
+        "\(HomeText.dayMonth(days[index].date, withWeekday: true)) · \(value ?? "No data")"
     }
 
     /// What VoiceOver reads for a series.
@@ -135,6 +162,10 @@ public struct GoalBuildPage: Sendable, Equatable {
         public let planned: Double?
         public let done: Double
         public let isCurrent: Bool
+        /// "Week of 21 Dec".
+        public let name: String
+        /// "2h 10m of 7h 35m", or "Not planned yet".
+        public let time: String
     }
 
     public struct Group: Sendable, Equatable, Identifiable {
@@ -184,7 +215,8 @@ public struct GoalBuildPage: Sendable, Equatable {
                 weeks: group.weeks.map { week in
                     Week(
                         id: week.weekStart, planned: week.plannedS.map { $0 / tallest }, done: week.doneS / tallest,
-                        isCurrent: week.state.value == .current)
+                        isCurrent: week.state.value == .current, name: "Week of \(HomeText.dayMonth(week.weekStart))",
+                        time: Self.time(week.plannedS, week.doneS, isPast: week.state.value == .past))
                 },
                 isCurrent: group.weeks.contains { $0.state.value == .current })
         }
@@ -198,6 +230,12 @@ public struct GoalBuildPage: Sendable, Equatable {
                 id: $0.id, date: HomeText.dayMonth($0.date), name: $0.name,
                 remaining: Self.remaining(HomeText.daysUntil(view.today, $0.date)))
         }
+    }
+
+    private static func time(_ planned: Double?, _ done: Double, isPast: Bool) -> String {
+        if let planned, planned > 0 { return "\(HomeText.hoursMinutes(done)) of \(HomeText.hoursMinutes(planned))" }
+        if done > 0 { return "\(HomeText.hoursMinutes(done)) done" }
+        return planned == nil && !isPast ? "Not planned yet" : "Nothing planned"
     }
 
     static func remaining(_ days: Int) -> String {

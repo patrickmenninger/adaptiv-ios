@@ -267,7 +267,8 @@ public struct WorkoutDetail: Sendable, Equatable {
         let isEstimated =
             plannedDurationS != nil && CardioPlan.computedDuration(tree) != plannedDurationS
         let shape = WorkoutShape(
-            intervals.map(StructureChart.Step.init), sport: sport.flatMap(Sport.init(rawValue:)) ?? .other, unit: unit)
+            intervals.map(StructureChart.Step.init), sport: sport.flatMap(Sport.init(rawValue:)) ?? .other, unit: unit,
+            paceUnit: units.pace.forSport(sport))
         let seconds = plannedDurationS.map(Double.init) ?? shape.seconds
         var stats: [Stat] = []
         if totals.distance != CardioPlan.missing { stats.append(split("Distance", totals.distance)) }

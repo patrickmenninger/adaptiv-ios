@@ -41,6 +41,8 @@ struct CalendarMarksTests {
         #expect(map.columns[0].levels.first == 1)
         #expect(map.columns[1].levels[1] == 2)
         #expect(map.columns[4].levels == [0, 4, 0, nil, nil, nil, nil])
+        #expect(Array(map.columns[4].readings.prefix(4)) == ["Mon 21 Dec · Rest", "Tue 22 Dec · 2h 00m", "Wed 23 Dec · Rest", nil])
+        #expect(map.columns[0].readings.first == "Mon 23 Nov · 30m")
         #expect(map.rowLabel == "week in a row, 4+ days")
         #expect([0, 60, 2700, 4500, 7200].map { CalendarHeatMap.level($0) } == [0, 1, 2, 3, 4])
     }

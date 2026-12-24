@@ -67,6 +67,8 @@ public struct CalendarHeatMap: Sendable, Equatable {
         public let month: String?
         /// 0 (rest) to 4 (two hours or more); nil for a day still to come.
         public let levels: [Int?]
+        /// "Mon 21 Dec · 1h 05m" per day; nil for a day still to come.
+        public let readings: [String?]
     }
 
     public let columns: [Column]
@@ -88,13 +90,14 @@ public struct CalendarHeatMap: Sendable, Equatable {
             let isNew = start.month != lastMonth
             // The first month's last days have no room for a name before the next one's.
             if isNew, columns.count < 3, columns.first?.month != nil {
-                columns[0] = Column(id: columns[0].id, month: nil, levels: columns[0].levels)
+                columns[0] = Column(id: columns[0].id, month: nil, levels: columns[0].levels, readings: columns[0].readings)
             }
             lastMonth = start.month
             columns.append(
                 Column(
                     id: start, month: isNew ? DateText.britishMonths[start.month - 1] : nil,
-                    levels: dates.map { $0 > today ? nil : Self.level(seconds[$0] ?? 0) }))
+                    levels: dates.map { $0 > today ? nil : Self.level(seconds[$0] ?? 0) },
+                    readings: dates.map { $0 > today ? nil : Self.reading($0, seconds[$0] ?? 0) }))
             guard let next = try? CalendarMath.addDays(start, 7) else { break }
             start = next
         }
@@ -106,6 +109,10 @@ public struct CalendarHeatMap: Sendable, Equatable {
         accessibilityLabel =
             "Training on \(training.days.count) days since \(HomeText.dayMonth(training.from)), "
             + "\(daysPerWeek) days a week, \(weeksInARow) \(rowLabel)"
+    }
+
+    private static func reading(_ date: CalendarDate, _ seconds: Double) -> String {
+        "\(HomeText.dayMonth(date, withWeekday: true)) · \(level(seconds) == 0 ? "Rest" : HomeText.hoursMinutes(seconds))"
     }
 
     static func level(_ seconds: Double) -> Int {

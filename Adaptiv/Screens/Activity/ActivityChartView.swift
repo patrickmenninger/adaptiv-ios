@@ -2,7 +2,7 @@ import AdaptivKit
 import Charts
 import SwiftUI
 
-/// One recorded series over time. A tap or a sideways drag reads a moment; a vertical drag scrolls.
+/// One recorded series over time. A held or sideways moving finger reads a moment.
 struct ActivityChartView: View {
     let chart: ActivityChartData
     @State private var selected: Int?

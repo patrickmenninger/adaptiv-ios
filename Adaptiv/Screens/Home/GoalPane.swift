@@ -58,6 +58,8 @@ private struct GoalPaneContent: View {
     @State private var hasOwn = false
     @State private var isPicking = false
     @State private var pictureFailed = false
+    /// The week the finger is on, counted over all groups.
+    @State private var heldWeek: Int?
 
     init(id: UUID, close: @escaping () -> Void, drag: AnyGesture<DragGesture.Value>) {
         self.id = id
@@ -189,9 +191,11 @@ private struct GoalPaneContent: View {
     // MARK: - Weeks
 
     @ViewBuilder private func weeks(_ page: GoalBuildPage) -> some View {
-        SectionTitle(title: "This week", detail: page.thisWeek)
+        let all = page.groups.flatMap(\.weeks)
+        let read = heldWeek.flatMap { all.indices.contains($0) ? all[$0] : nil }
+        SectionTitle(title: read?.name ?? "This week", detail: read?.time ?? page.thisWeek)
         if !page.groups.isEmpty {
-            WeekBars(groups: page.groups)
+            WeekBars(groups: page.groups, selected: $heldWeek)
                 .padding(.top, 14)
             HStack(spacing: 16) {
                 key("Done") { RoundedRectangle(cornerRadius: 3).fill(Theme.doneBar) }
@@ -287,21 +291,22 @@ private struct GoalPaneContent: View {
 /// nothing is planned yet.
 struct WeekBars: View {
     let groups: [GoalBuildPage.Group]
+    @Binding var selected: Int?
     var height: CGFloat = 120
     var showsLabels = true
 
     var body: some View {
         let count = max(groups.reduce(0) { $0 + $1.weeks.count }, 1)
         GeometryReader { proxy in
-            let gap: CGFloat = count > 30 ? 1.5 : 3
-            let groupGap: CGFloat = groups.count > 1 ? 7 : 0
-            let room = proxy.size.width - gap * CGFloat(count - groups.count) - groupGap * CGFloat(groups.count - 1)
-            let width = min(max(room / CGFloat(count), 1), 26)
+            let (width, gap, groupGap) = sizes(proxy.size.width)
             HStack(alignment: .bottom, spacing: groupGap) {
                 ForEach(groups) { group in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .bottom, spacing: gap) {
-                            ForEach(group.weeks) { bar($0).frame(width: width) }
+                            ForEach(group.weeks) { week in
+                                bar(week).frame(width: width)
+                                    .opacity(held == nil || held == week.id ? 1 : 0.4)
+                            }
                         }
                         .frame(height: height, alignment: .bottom)
                         if showsLabels {
@@ -321,8 +326,34 @@ struct WeekBars: View {
             }
         }
         .frame(height: height + (showsLabels ? 30 : 0))
+        .holdToRead($selected) { point, size in week(at: point.x, width: size.width) }
         .accessibilityElement()
         .accessibilityLabel("Planned and done time for \(count) weeks")
+    }
+
+    private var held: CalendarDate? {
+        let all = groups.flatMap(\.weeks)
+        return selected.flatMap { all.indices.contains($0) ? all[$0].id : nil }
+    }
+
+    private func sizes(_ room: CGFloat) -> (width: CGFloat, gap: CGFloat, groupGap: CGFloat) {
+        let count = max(groups.reduce(0) { $0 + $1.weeks.count }, 1)
+        let gap: CGFloat = count > 30 ? 1.5 : 3
+        let groupGap: CGFloat = groups.count > 1 ? 7 : 0
+        let bars = room - gap * CGFloat(count - groups.count) - groupGap * CGFloat(groups.count - 1)
+        return (min(max(bars / CGFloat(count), 1), 26), gap, groupGap)
+    }
+
+    /// The week whose bar is nearest.
+    private func week(at x: CGFloat, width room: CGFloat) -> Int? {
+        let (width, gap, groupGap) = sizes(room)
+        var middles: [CGFloat] = []
+        var start: CGFloat = 0
+        for group in groups where !group.weeks.isEmpty {
+            for place in group.weeks.indices { middles.append(start + CGFloat(place) * (width + gap) + width / 2) }
+            start += CGFloat(group.weeks.count) * (width + gap) - gap + groupGap
+        }
+        return middles.indices.min { abs(middles[$0] - x) < abs(middles[$1] - x) }
     }
 
     private func fits(_ group: GoalBuildPage.Group, width: CGFloat, gap: CGFloat) -> Bool {

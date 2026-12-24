@@ -637,6 +637,9 @@ public struct FinishedCardio: Sendable, Equatable {
         public let aside: String
         /// In the layout's box; empty without a line.
         public let line: [StructureChart.Point]
+        /// What a held finger reads: the step of each bar.
+        public let readings: [String]
+        public let paceUnit: PaceUnit
         /// The line in words; nil without one.
         public let lineLabel: String?
         /// Why there is no line.
@@ -775,8 +778,14 @@ public struct FinishedCardio: Sendable, Equatable {
             case .noSamples?: "No Garmin pace samples for this activity"
             case nil: nil
             }
+        let sport = view.plan?.sport?.rawValue
+        let paceUnit = view.units.pace.forSport(sport)
         return Structure(
             layout: layout, labels: labels, aside: aside, line: line,
+            readings: StructureChart.readings(
+                intervals.map(StructureChart.Step.init), sport: sport,
+                unit: UnitFormat.displayDistanceUnit(sport: sport, view.units.distance), paceUnit: paceUnit),
+            paceUnit: paceUnit,
             lineLabel: line.isEmpty ? nil : "Line: Garmin pace, higher is faster.", flag: flag)
     }
 

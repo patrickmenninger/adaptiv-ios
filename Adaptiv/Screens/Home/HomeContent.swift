@@ -10,6 +10,7 @@ struct HomeContent: View {
     let showGoal: () -> Void
     @Environment(AppNavigator.self) private var navigator
     @Environment(CoachModel.self) private var coach
+    @Environment(\.homeDrag) private var drag
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -17,11 +18,19 @@ struct HomeContent: View {
                 savedNotice(error)
             }
             today
+            // The week and the goal keep to the bottom of the card, however few workouts there are.
+            Spacer(minLength: 0)
             Hairline()
-            WeekSection(summary: WeekSummary(view))
+            WeekSection(summary: WeekSummary(view)) { open(.history) }
                 .padding(.top, 20)
             goal
         }
+    }
+
+    private func open(_ route: AppRoute) { tap { navigator.open(route) } }
+
+    private func tap(_ action: () -> Void) {
+        if let drag { drag.tap(action) } else { action() }
     }
 
     @ViewBuilder private var today: some View {
@@ -29,7 +38,7 @@ struct HomeContent: View {
         if rows.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 Text("No workouts planned today").font(.dm(17, .medium)).foregroundStyle(Theme.foreground)
-                Button("Plan a workout") { navigator.open(.newWorkout(nil)) }
+                Button("Plan a workout") { open(.newWorkout(nil)) }
                     .font(.dm(15, .semibold))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
@@ -38,7 +47,9 @@ struct HomeContent: View {
         } else {
             ForEach(rows) { row in
                 if row.id != rows.first?.id { Hairline() }
-                NavigationLink(value: row.sessionId.map(AppRoute.session) ?? AppRoute.workout(row.id)) {
+                Button {
+                    open(row.sessionId.map(AppRoute.session) ?? .workout(row.id))
+                } label: {
                     WorkoutRow(row: row)
                 }
                 .buttonStyle(.plain)
@@ -54,7 +65,7 @@ struct HomeContent: View {
     /// The change the coach suggests for a workout, under it.
     private func suggestion(_ change: CoachViewData.ProposalRow) -> some View {
         Button {
-            navigator.open(.coachProposal(change.id))
+            open(.coachProposal(change.id))
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Your coach suggests a change").font(.dm(15, .semibold)).foregroundStyle(Theme.structureText)
@@ -71,16 +82,19 @@ struct HomeContent: View {
 
     @ViewBuilder private var goal: some View {
         Button {
-            if view.goal == nil { navigator.open(.newGoal) } else { showGoal() }
+            if view.goal == nil { open(.newGoal) } else { tap(showGoal) }
         } label: {
-            Text(goalText)
-                .font(.dm(15, .medium))
-                .foregroundStyle(Theme.structureText)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .contentShape(Rectangle())
+            VStack(spacing: 1) {
+                SwipeUpHint()
+                Text(goalText).font(.dm(15, .medium))
+            }
+            .foregroundStyle(Theme.structureText)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.top, 10)
+        .padding(.top, 14)
+        .accessibilityHint(view.goal == nil ? "" : "Also opens with a swipe up")
         .accessibilityIdentifier(AccessibilityID.homeGoal)
     }
 
@@ -109,9 +123,28 @@ struct HomeContent: View {
     }
 }
 
+/// An arrow that nudges upwards when Home appears: the goal is one swipe up.
+private struct SwipeUpHint: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var nudges = 0
+
+    var body: some View {
+        Icon.chevronUp.view(20)
+            .phaseAnimator([0, -6, 0, -6], trigger: nudges) { arrow, lift in
+                arrow.offset(y: lift)
+            } animation: { _ in
+                .easeInOut(duration: 0.4)
+            }
+            .onAppear { if !reduceMotion { nudges += 1 } }
+            .accessibilityHidden(true)
+    }
+}
+
 /// "This week": workouts done against planned, per sport.
 struct WeekSection: View {
     let summary: WeekSummary
+    /// To the history.
+    let open: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -122,7 +155,7 @@ struct WeekSection: View {
                 ForEach(Array(stride(from: 0, to: summary.rows.count, by: columns)), id: \.self) { start in
                     GridRow {
                         ForEach(summary.rows[start..<min(start + columns, summary.rows.count)]) { row in
-                            NavigationLink(value: AppRoute.history) { sport(row) }
+                            Button(action: open) { sport(row) }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(row.accessibilityLabel)
                         }

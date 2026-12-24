@@ -399,6 +399,8 @@ public struct FinishedCardioView: Sendable, Equatable, Decodable {
         public let t: Double
         /// 0 (bottom) to 1, higher is faster.
         public let y: Double
+        /// The pace itself; nil from a server that does not send it yet.
+        public let paceSPerKm: Double?
     }
 
     public let timezone: String

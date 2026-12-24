@@ -4,7 +4,7 @@ import SwiftUI
 
 // The charts of Recovery. A day without data is a gap: the line breaks and there is no bar.
 
-/// The day picked by a tap or a sideways drag.
+/// The day the finger is on.
 private struct ChartTip: View {
     let text: String?
 

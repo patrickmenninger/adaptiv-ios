@@ -15,6 +15,8 @@ public struct WorkoutShape: Sendable, Equatable {
         /// 0 to 1.
         public let height: Double
         public let tone: Tone
+        /// "Active 2 of 6, 10 min, 4:50–5:00 /km".
+        public let reading: String
     }
 
     public let bars: [Bar]
@@ -28,11 +30,14 @@ public struct WorkoutShape: Sendable, Equatable {
     /// "10 min" or "800 m" when every effort is as long.
     public let effortLength: String?
 
-    public init(_ steps: [StructureChart.Step], sport: Sport, unit: DistanceUnit) {
+    public init(_ steps: [StructureChart.Step], sport: Sport, unit: DistanceUnit, paceUnit: PaceUnit = .km) {
         let widths = steps.map { Self.guess($0, sport) }
         let total = widths.reduce(0, +)
-        bars = zip(steps, widths).map { step, width in
-            Bar(width: total > 0 ? width / total : 0, height: Self.height(step), tone: Self.tone(step.stepType))
+        let readings = StructureChart.readings(steps, sport: sport.rawValue, unit: unit, paceUnit: paceUnit)
+        bars = zip(zip(steps, widths), readings).map { step, reading in
+            Bar(
+                width: total > 0 ? step.1 / total : 0, height: Self.height(step.0), tone: Self.tone(step.0.stepType),
+                reading: reading)
         }
         let times = steps.compactMap { StructureChart.time($0).seconds }
         seconds = !steps.isEmpty && times.count == steps.count ? times.reduce(0, +) : nil

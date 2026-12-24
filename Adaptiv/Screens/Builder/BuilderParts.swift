@@ -128,25 +128,41 @@ struct StepperButton: View {
 struct WorkoutShapeView: View {
     let shape: WorkoutShape
     let color: Color
-    var height: CGFloat = 72
+    @State private var selected: Int?
+
+    private let height: CGFloat = 72
 
     var body: some View {
         GeometryReader { proxy in
             let gap: CGFloat = shape.bars.count > 60 ? 0.6 : 1.4
             let room = max(0, proxy.size.width - gap * CGFloat(shape.bars.count - 1))
             HStack(alignment: .bottom, spacing: gap) {
-                ForEach(Array(shape.bars.enumerated()), id: \.offset) { _, bar in
+                ForEach(Array(shape.bars.enumerated()), id: \.offset) { index, bar in
                     let width = room * bar.width
                     RoundedRectangle(cornerRadius: min(5, width * 0.28), style: .continuous)
                         .fill(fill(bar.tone))
                         .frame(width: width, height: height * bar.height)
+                        .opacity(selected == nil || selected == index ? 1 : 0.4)
                 }
             }
             .frame(height: height, alignment: .bottom)
         }
         .frame(height: height)
+        .holdToRead($selected) { point, size in
+            var end = 0.0
+            for (index, bar) in shape.bars.enumerated() {
+                end += bar.width
+                if point.x <= size.width * end { return index }
+            }
+            return shape.bars.indices.last
+        }
+        .overlay(alignment: .top) { ReadingTip(text: reading).offset(y: -38) }
         .accessibilityElement()
         .accessibilityLabel("Shape of the workout, \(shape.bars.count) parts")
+    }
+
+    private var reading: String? {
+        selected.flatMap { shape.bars.indices.contains($0) ? shape.bars[$0].reading : nil }
     }
 
     private func fill(_ tone: WorkoutShape.Tone) -> Color {

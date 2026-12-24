@@ -57,26 +57,36 @@ private struct RecoveryLink: View {
 private struct GraphTitle: View {
     let title: String
     let detail: String?
+    /// The day the finger is on.
+    var reading: String?
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title).font(.dm(17, .medium)).foregroundStyle(.white)
             Spacer(minLength: 8)
-            if let detail { Text(detail).font(.dm(14)).foregroundStyle(Theme.skyText) }
+            if let text = reading ?? detail {
+                Text(text)
+                    .font(.dm(14, reading == nil ? .regular : .semibold))
+                    .foregroundStyle(reading == nil ? Theme.skyText : .white)
+                    .minimumScaleFactor(0.7)
+            }
         }
+        .lineLimit(1)
     }
 }
 
 /// The letters under a graph.
 private struct DayLetters: View {
     let days: [HomeGraphs.Day]
+    let selected: Int?
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(days) { day in
-                Text(day.letter)
-                    .font(.dm(12, day.isToday ? .bold : .regular))
-                    .foregroundStyle(day.isToday ? .white : Theme.skyText)
+            ForEach(days.indices, id: \.self) { index in
+                let isMarked = selected.map { $0 == index } ?? days[index].isToday
+                Text(days[index].letter)
+                    .font(.dm(12, isMarked ? .bold : .regular))
+                    .foregroundStyle(isMarked ? .white : Theme.skyText)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -89,21 +99,30 @@ private enum GraphLayout {
     /// The room for the scale on the right.
     static let margin: CGFloat = 30
 
+    /// A bar beside the one the finger is on.
+    static func opacity(_ index: Int, _ selected: Int?) -> Double { selected == nil || selected == index ? 1 : 0.4 }
+
     static func x(_ index: Int, width: CGFloat) -> CGFloat { (CGFloat(index) + 0.5) * (width - margin) / 7 }
 }
 
 private struct SleepGraph: View {
     let graphs: HomeGraphs
     let isDrawn: Bool
+    @State private var selected: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            GraphTitle(title: "Sleep", detail: graphs.sleepText)
+            GraphTitle(title: "Sleep", detail: graphs.sleepText, reading: selected.map(graphs.sleepReading))
             HStack(spacing: 16) {
                 ForEach(HomeGraphs.Stage.allCases, id: \.self) { stage in
                     HStack(spacing: 6) {
                         RoundedRectangle(cornerRadius: 3).fill(Self.color(stage)).frame(width: 8, height: 8)
-                        Text(stage.rawValue).font(.dm(13)).foregroundStyle(Theme.skyText)
+                        let time = selected.flatMap { graphs.stageTime(stage, night: $0) }
+                        Text([stage.rawValue, time].compactMap { $0 }.joined(separator: " "))
+                            .font(.dm(13)).monospacedDigit()
+                            .foregroundStyle(time == nil ? Theme.skyText : .white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
                 }
             }
@@ -123,6 +142,7 @@ private struct SleepGraph: View {
                         bar(night)
                             .frame(width: 22, height: size.height * night.heightS / tallest)
                             .clipShape(RoundedRectangle(cornerRadius: 5))
+                            .opacity(GraphLayout.opacity(index, selected))
                             .scaleEffect(y: isDrawn ? 1 : 0, anchor: .bottom)
                             .animation(.timingCurve(0.3, 0.7, 0.2, 1, duration: 0.6).delay(Double(index) * 0.045), value: isDrawn)
                             .position(
@@ -132,9 +152,10 @@ private struct SleepGraph: View {
                 }
             }
             .frame(height: 116)
+            .holdToRead($selected, columns: 7, margin: GraphLayout.margin)
             .accessibilityElement()
             .accessibilityLabel(graphs.spokenSleep)
-            DayLetters(days: graphs.days)
+            DayLetters(days: graphs.days, selected: selected)
         }
     }
 
@@ -169,11 +190,16 @@ private struct DayLine: View {
     let scale: ClosedRange<Double>
     let isDrawn: Bool
     var lastColor = Color.white
+    var selected: Int?
 
     var body: some View {
         GeometryReader { proxy in
             let points = values.enumerated().map { index, value in
                 value.map { CGPoint(x: GraphLayout.x(index, width: proxy.size.width), y: y($0, proxy.size.height)) }
+            }
+            if let selected {
+                Rectangle().fill(.white.opacity(0.5)).frame(width: 1, height: proxy.size.height)
+                    .position(x: GraphLayout.x(selected, width: proxy.size.width), y: proxy.size.height / 2)
             }
             Path { path in
                 var isDown = false
@@ -202,6 +228,10 @@ private struct DayLine: View {
                     .opacity(isDrawn ? 1 : 0)
                     .animation(.easeOut(duration: 0.25).delay(0.6), value: isDrawn)
             }
+            if let selected, let point = points[selected] {
+                Circle().fill(selected == points.count - 1 ? lastColor : .white).frame(width: 13, height: 13)
+                    .position(point)
+            }
         }
     }
 
@@ -224,10 +254,11 @@ private struct ScaleLabel: View {
 private struct HRVGraph: View {
     let graphs: HomeGraphs
     let isDrawn: Bool
+    @State private var selected: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            GraphTitle(title: "HRV", detail: graphs.hrvText)
+            GraphTitle(title: "HRV", detail: graphs.hrvText, reading: selected.map(graphs.hrvReading))
             if let scale = HomeGraphs.scale(graphs.hrv, band: graphs.hrvBand) {
                 let last = graphs.hrv.last ?? nil
                 let isLow = last.map { value in graphs.hrvBand.map { value < $0.lowerBound } ?? false } ?? false
@@ -248,12 +279,15 @@ private struct HRVGraph: View {
                                 .position(x: size.width - 10, y: DayLine.y(last, scale, size.height) + 6)
                         }
                     }
-                    DayLine(values: graphs.hrv, scale: scale, isDrawn: isDrawn, lastColor: isLow ? Theme.skyLow : .white)
+                    DayLine(
+                        values: graphs.hrv, scale: scale, isDrawn: isDrawn, lastColor: isLow ? Theme.skyLow : .white,
+                        selected: selected)
                 }
                 .frame(height: 88)
+                .holdToRead($selected, columns: 7, margin: GraphLayout.margin)
                 .accessibilityElement()
                 .accessibilityLabel(graphs.spoken("HRV", graphs.hrv, unit: "ms"))
-                DayLetters(days: graphs.days)
+                DayLetters(days: graphs.days, selected: selected)
             } else {
                 NoGraphData()
             }
@@ -264,10 +298,12 @@ private struct HRVGraph: View {
 private struct RestingGraph: View {
     let graphs: HomeGraphs
     let isDrawn: Bool
+    @State private var selected: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            GraphTitle(title: "Resting heart rate", detail: graphs.restingText)
+            GraphTitle(
+                title: "Resting heart rate", detail: graphs.restingText, reading: selected.map(graphs.restingReading))
             if let scale = HomeGraphs.scale(graphs.restingHeartRate) {
                 let known = graphs.restingHeartRate.compactMap { $0 }
                 ZStack {
@@ -281,12 +317,13 @@ private struct RestingGraph: View {
                             ScaleLabel(value: value).position(x: size.width - 10, y: y)
                         }
                     }
-                    DayLine(values: graphs.restingHeartRate, scale: scale, isDrawn: isDrawn)
+                    DayLine(values: graphs.restingHeartRate, scale: scale, isDrawn: isDrawn, selected: selected)
                 }
                 .frame(height: 76)
+                .holdToRead($selected, columns: 7, margin: GraphLayout.margin)
                 .accessibilityElement()
                 .accessibilityLabel(graphs.spoken("Resting heart rate", graphs.restingHeartRate, unit: "bpm"))
-                DayLetters(days: graphs.days)
+                DayLetters(days: graphs.days, selected: selected)
             } else {
                 NoGraphData()
             }
@@ -297,10 +334,11 @@ private struct RestingGraph: View {
 private struct BatteryGraph: View {
     let graphs: HomeGraphs
     let isDrawn: Bool
+    @State private var selected: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            GraphTitle(title: "Body Battery", detail: graphs.batteryText)
+            GraphTitle(title: "Body Battery", detail: graphs.batteryText, reading: selected.map(graphs.batteryReading))
             if graphs.battery.contains(where: { $0 != nil }) {
                 GeometryReader { proxy in
                     let size = proxy.size
@@ -311,7 +349,7 @@ private struct BatteryGraph: View {
                             let x = GraphLayout.x(index, width: size.width)
                             let isToday = graphs.days[index].isToday
                             Capsule()
-                                .fill(isToday ? .white : .white.opacity(0.55))
+                                .fill((selected.map { $0 == index } ?? isToday) ? .white : .white.opacity(0.55))
                                 .frame(width: 14, height: max(y(day.bottom) - y(day.top), 14))
                                 .scaleEffect(y: isDrawn ? 1 : 0, anchor: .top)
                                 .animation(.timingCurve(0.3, 0.7, 0.2, 1, duration: 0.6).delay(Double(index) * 0.045), value: isDrawn)
@@ -326,9 +364,10 @@ private struct BatteryGraph: View {
                     }
                 }
                 .frame(height: 122)
+                .holdToRead($selected, columns: 7, margin: GraphLayout.margin)
                 .accessibilityElement()
                 .accessibilityLabel(graphs.spokenBattery)
-                DayLetters(days: graphs.days)
+                DayLetters(days: graphs.days, selected: selected)
             } else {
                 NoGraphData()
             }

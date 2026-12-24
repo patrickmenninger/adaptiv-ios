@@ -8,13 +8,23 @@ final class HomeUITests: UITestCase {
         try launch()
         let title = app.staticTexts["Today"]
         require(title, "Home")
-        pull(from: title, to: 0.85)
+        snap("10-home")
+        // From a workout: the card moves, and the workout does not open.
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'home.today.'")).firstMatch
+        require(row, "a workout of today")
+        pull(from: row, to: 0.85)
         require(app.staticTexts["Body Battery"], "the graphs")
+        XCTAssertTrue(title.isHittable, "The drag opened the workout")
         snap("11-recovery")
+        read("Sleep for", to: 0.32, "Sat 19 Dec")
+        read("HRV for", to: 0.32, "ms")
+        snap("16-recovery-held")
         pull(from: title, to: 0.2)
         tap(app.buttons[AccessibilityID.homeGoal], "the goal")
         require(app.buttons["goal.close"], "the goal's page")
         snap("12-goal")
+        read("Planned and done time", to: 0.3, "Week of")
+        snap("17-goal-held")
     }
 
     private func pull(from element: XCUIElement, to height: CGFloat) {
@@ -37,6 +47,8 @@ final class CalendarUITests: UITestCase {
         app.buttons["view.month"].tap()
         require(app.staticTexts["Consistency"], "the month")
         snap("15-calendar-month")
+        read("Training on", to: 0.5, "·")
+        snap("18-consistency-held")
     }
 }
 
@@ -63,6 +75,8 @@ final class WorkoutUITests: UITestCase {
     func testFinishedCardio() throws {
         let id = try recordedId("session-cardio", "session")
         try show("session/\(id)", "Notes", as: "23-finished-cardio")
+        read("Workout structure", to: 0.4, " min")
+        snap("28-finished-cardio-held")
         app.buttons["view.insights"].tap()
         snap("26-insights-cardio")
         app.buttons["view.garmin"].tap()

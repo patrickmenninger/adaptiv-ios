@@ -11,6 +11,8 @@ struct FinishedWorkoutTab: View {
     let saveResults: () -> Void
     // Not private, or the memberwise initializer would be.
     @Environment(AppNavigator.self) var navigator
+    /// Where a finger is on the planned and actual chart.
+    @State var place: Int?
 
     private var color: Color { WorkoutStyle.color(workout.header.type) }
 
@@ -94,15 +96,23 @@ struct FinishedWorkoutTab: View {
     // MARK: - Cardio
 
     private func planned(_ structure: FinishedCardio.Structure) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let held = place.map { StructureChartView.reading($0, layout: structure.layout, line: structure.line) }
+        let step = held?.step.flatMap { structure.readings.indices.contains($0) ? structure.readings[$0] : nil }
+        return VStack(alignment: .leading, spacing: 8) {
             Hairline()
             HStack(spacing: 14) {
-                Text(structure.line.isEmpty ? "Planned" : "Planned and actual")
+                Text(step ?? (structure.line.isEmpty ? "Planned" : "Planned and actual"))
                     .font(.dm(18, .bold))
                     .foregroundStyle(Theme.foreground)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                if !structure.line.isEmpty {
+                if let pace = held?.point?.pace {
+                    let unit = structure.paceUnit
+                    key("\(UnitFormat.paceToInput(pace, unit)) /\(unit.rawValue)", Theme.structureText, height: 3)
+                        .fixedSize()
+                } else if held == nil, !structure.line.isEmpty {
                     key("plan", color.opacity(0.35), height: 9)
                     key("pace", Theme.structureText, height: 3)
                 }
@@ -110,7 +120,7 @@ struct FinishedWorkoutTab: View {
             .padding(.top, 8)
             StructureChartView(
                 layout: structure.layout, labels: StructureChart.AxisLabels(start: nil, middle: nil, end: nil),
-                color: color, line: structure.line, lineLabel: nil, showsCaption: false)
+                color: color, line: structure.line, lineLabel: nil, showsCaption: false, place: $place)
             if let flag = structure.flag { Text(flag).font(.dm(14)).foregroundStyle(Theme.muted) }
         }
         .padding(.bottom, 14)

@@ -35,6 +35,16 @@ struct HomeGraphsTests {
         #expect(graphs.sleepText == "7h 08m average")
     }
 
+    @Test func aHeldFingerReadsTheDay() throws {
+        let graphs = try week()
+        #expect(graphs.batteryReading(6) == "Wed 23 Dec · 51 at wake, 19 lowest")
+        #expect(graphs.stageTime(.deep, night: 0) == "1:25")
+        for text in [graphs.sleepReading(1), graphs.restingReading(1), graphs.batteryReading(1)] {
+            #expect(text == "Fri 18 Dec · No data")
+        }
+        #expect(graphs.stageTime(.deep, night: 1) == nil)
+    }
+
     @Test func aScaleIsNeverFlat() {
         #expect(HomeGraphs.scale([nil, nil]) == nil)
         #expect(HomeGraphs.scale([50, 50]) == 49...51)
@@ -70,6 +80,9 @@ struct GoalBuildPageTests {
         #expect(page.groups[0].weeks.map(\.planned) == [0.5, 0.5])
         #expect(page.groups[1].weeks[0].planned == nil)
         #expect(page.hasUnplanned)
+        let weeks = page.groups.flatMap(\.weeks)
+        #expect(weeks.map(\.name) == ["Week of 14 Dec", "Week of 21 Dec", "Week of 28 Dec"])
+        #expect(weeks.map(\.time) == ["2h 00m of 1h 00m", "0m of 1h 00m", "Not planned yet"])
         #expect(page.plannedTo == "Planned to 27 Dec")
     }
 

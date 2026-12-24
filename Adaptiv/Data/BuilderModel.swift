@@ -273,7 +273,8 @@ extension BuilderModel where Draft == CardioDraft {
     /// The bars over the steps, as typed so far.
     var shape: WorkoutShape? {
         units.map {
-            WorkoutShape(draft.forSaving.previewSteps(units: $0), sport: draft.sport, unit: $0.distance)
+            WorkoutShape(draft.forSaving.previewSteps(units: $0), sport: draft.sport, unit: $0.distance,
+                paceUnit: $0.pace.forSport(draft.sport.rawValue))
         }
     }
 

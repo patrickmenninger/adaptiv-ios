@@ -156,6 +156,22 @@ class UITestCase: XCTestCase {
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.1)
     }
 
+    /// Holds the graph whose spoken text begins with `label` and drags across it. In a UI test what the finger
+    /// was on stays after it is gone.
+    func read(
+        _ label: String, to end: CGFloat, _ text: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let graph = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        require(graph, label, file: file, line: line)
+        for _ in 0..<6 where !app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110).contains(graph.frame) {
+            drag(up: graph.frame.midY > app.windows.firstMatch.frame.midY)
+        }
+        graph.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.5)).press(
+            forDuration: 0.4, thenDragTo: graph.coordinate(withNormalizedOffset: CGVector(dx: end, dy: 0.6)),
+            withVelocity: .default, thenHoldForDuration: 0.2)
+        require(element(containing: text), "what is under the finger", file: file, line: line)
+    }
+
     // MARK: - Screenshots
 
     /// Attaches the screen as `<name>`, once it has stopped changing. Names start with a number.

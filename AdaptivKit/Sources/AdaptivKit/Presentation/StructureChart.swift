@@ -25,20 +25,24 @@ public enum StructureChart {
         public let durationS: Double?
         public let distanceM: Double?
         public let targets: [PlanTarget]
+        /// The exercise of the step, if it has one.
+        public let movement: String?
 
         public init(
-            stepType: String, durationS: Double? = nil, distanceM: Double? = nil, targets: [PlanTarget] = []
+            stepType: String, durationS: Double? = nil, distanceM: Double? = nil, targets: [PlanTarget] = [],
+            movement: String? = nil
         ) {
             self.stepType = stepType
             self.durationS = durationS
             self.distanceM = distanceM
             self.targets = targets
+            self.movement = movement
         }
 
         public init(_ interval: Interval) {
             self.init(
                 stepType: interval.stepType, durationS: interval.durationS.map(Double.init),
-                distanceM: interval.distanceM, targets: interval.targets)
+                distanceM: interval.distanceM, targets: interval.targets, movement: interval.movement)
         }
     }
 
@@ -70,10 +74,39 @@ public enum StructureChart {
     public struct Point: Sendable, Equatable {
         public let x: Double
         public let y: Double
+        /// Seconds per km there; nil from a server that does not say.
+        public let pace: Double?
 
-        public init(x: Double, y: Double) {
+        public init(x: Double, y: Double, pace: Double? = nil) {
             self.x = x
             self.y = y
+            self.pace = pace
+        }
+    }
+
+    /// What a held finger reads on each step's bar: "Active 2 of 6, 800 m, 4:50–5:00 /km".
+    public static func readings(_ steps: [Step], sport: String?, unit: DistanceUnit, paceUnit: PaceUnit) -> [String] {
+        let efforts = steps.filter { $0.stepType == "active" }.count
+        var effort = 0
+        return steps.map { step in
+            var name = step.movement ?? CardioPlan.stepTitle(step.stepType)
+            if step.stepType == "active" {
+                effort += 1
+                if efforts > 1, step.movement == nil { name += " \(effort) of \(efforts)" }
+            }
+            let length =
+                step.durationS.flatMap { $0 > 0 ? WorkoutShape.length($0) : nil }
+                ?? step.distanceM.map { UnitFormat.formatSportDistance($0, sport: sport, unit) }
+            let target = step.targets.first.map { target -> String in
+                let value = StepItem.target(target, paceUnit: paceUnit)
+                return switch target.metric {
+                case .paceSPerKm: "\(value.value) /\(paceUnit.rawValue)"
+                case .powerW: "\(value.value) W"
+                case .rpe: "RPE \(value.value)"
+                default: [value.value, value.unit].compactMap { $0 }.joined(separator: " ")
+                }
+            }
+            return [name, length, target].compactMap { $0 }.joined(separator: ", ")
         }
     }
 
@@ -82,7 +115,8 @@ public enum StructureChart {
     public static func linePoints(_ line: [FinishedCardioView.PacePoint], in layout: Layout) -> [Point] {
         let area = layout.height - topPad
         return line.filter { $0.t.isFinite && $0.y.isFinite }.map {
-            Point(x: clamp($0.t, 0, 1) * layout.width, y: layout.height - clamp($0.y, 0, 1) * area)
+            Point(x: clamp($0.t, 0, 1) * layout.width, y: layout.height - clamp($0.y, 0, 1) * area,
+                pace: $0.paceSPerKm)
         }
     }
 
