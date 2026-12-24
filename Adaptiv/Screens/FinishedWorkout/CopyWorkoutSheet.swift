@@ -25,7 +25,7 @@ struct CopyWorkoutSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(text)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.foreground)
                     if let failure = writer.failure {
                         NoticeView(tone: .error, text: failure)

@@ -60,7 +60,6 @@ struct PlanReviewScreen: View {
                 Button("Done") { Keyboard.hide() }
             }
         }
-        .toolbar(.hidden, for: .tabBar)
         .leaveGuard(isDirty: isDirty, isBusy: writer.running != nil, title: "Discard your answers?")
         .task(id: loadKey) { await load() }
         .onChange(of: model.value, initial: true) { show(model.value) }
@@ -95,7 +94,7 @@ struct PlanReviewScreen: View {
 
     @ViewBuilder private func plan(_ page: PlanReviewPage, view: PlanReviewViewData) -> some View {
         Text(page.subtitle)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
         if let notice = page.notice {
             NoticeView(tone: .info, text: notice)
@@ -117,7 +116,7 @@ struct PlanReviewScreen: View {
             weeks(page)
             if let note = page.decisionNote {
                 Text("Your note: \(note)")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
             }
         }
@@ -150,7 +149,7 @@ struct PlanReviewScreen: View {
         ) { accept() }
         if let stale = page.staleText {
             Text(stale)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.danger)
         }
         PlanReviewHeading(text: "Not quite right?")
@@ -162,11 +161,11 @@ struct PlanReviewScreen: View {
         let label = isSending(.changes) ? "Sending…" : "Request changes"
         return VStack(alignment: .leading, spacing: 10) {
             Text("Request changes")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(PlanReviewPage.changesHint)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             BuilderField(label: "What should change?") {
                 TextField("", text: $feedback.limited(to: PlanReviewText.limit), axis: .vertical)
@@ -196,7 +195,7 @@ struct PlanReviewScreen: View {
     private var rejectCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Reject plan")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             BuilderField(label: "Note (optional)") {

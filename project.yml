@@ -39,6 +39,7 @@ targets:
       path: Adaptiv/Info.plist
       properties:
         CFBundleDisplayName: Adaptiv
+        UIAppFonts: &fonts [DMSans-Light.ttf, DMSans-Regular.ttf, DMSans-Medium.ttf, DMSans-SemiBold.ttf, DMSans-Bold.ttf]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -76,6 +77,7 @@ targets:
       path: AdaptivWidgets/Info.plist
       properties:
         CFBundleDisplayName: Adaptiv Widgets
+        UIAppFonts: *fonts
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

@@ -111,7 +111,7 @@ struct ExercisePickerSheet: View {
                         category = isOn ? nil : entry.category
                     } label: {
                         Text(entry.label)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(isOn ? Theme.onPrimary : Theme.muted)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 44)
@@ -133,7 +133,7 @@ struct ExercisePickerSheet: View {
                 Button("Retry") {
                     Task { await loadCatalog() }
                 }
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .frame(minHeight: 44)
                 .accessibilityIdentifier(AccessibilityID.pickerRetry)
             }
@@ -144,7 +144,7 @@ struct ExercisePickerSheet: View {
 
     private func message(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
@@ -163,14 +163,14 @@ struct ExercisePickerSheet: View {
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.name)
-                        .font(.body.weight(.medium))
+                        .font(.app(.body, .medium))
                         .foregroundStyle(Theme.foreground)
                     Text(item.detail)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Theme.muted)
                     if item.source == .library {
                         Text(isExcluded ? "Being replaced" : "In your library")
-                            .font(.caption2)
+                            .font(.app(.caption2))
                             .foregroundStyle(Theme.structureText)
                     }
                 }
@@ -195,7 +195,7 @@ struct ExercisePickerSheet: View {
             if quantity > 0 {
                 stepper("minus", label: "Fewer \(item.name)") { selection.setQuantity(item.id, quantity - 1) }
                 Text("\(quantity)")
-                    .font(.subheadline.monospacedDigit())
+                    .font(.app(.subheadline).monospacedDigit())
                     .accessibilityLabel("Quantity \(quantity)")
                 stepper("plus", label: "More \(item.name)") { selection.setQuantity(item.id, quantity + 1) }
             }
@@ -217,7 +217,7 @@ struct ExercisePickerSheet: View {
         VStack(spacing: 6) {
             if let error {
                 Text(error)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.pickerError)
             }

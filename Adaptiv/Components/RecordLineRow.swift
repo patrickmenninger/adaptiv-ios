@@ -51,20 +51,20 @@ struct RecordLineRow: View {
         layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(line.title)
-                    .font(.subheadline.weight(.bold))
+                    .font(.app(.subheadline, .bold))
                 if let meta = line.meta {
                     Text(meta)
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: isLarge ? .leading : .trailing, spacing: 2) {
                 Text(line.value)
-                    .font(.body.weight(.heavy).monospacedDigit())
+                    .font(.app(.body, .heavy).monospacedDigit())
                 if let note = line.note {
                     Text(note)
-                        .font(.footnote.monospacedDigit())
+                        .font(.app(.footnote).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
             }

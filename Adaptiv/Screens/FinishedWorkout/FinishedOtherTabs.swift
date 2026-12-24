@@ -25,14 +25,14 @@ struct FinishedGarminTab: View {
             muted(garmin.summary)
             RowDivider()
             Text("Source-provided by Garmin; values marked calculated are worked out by this app.")
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             if garmin.isSuggested {
                 NoticeView(tone: .info, text: "Suggested match — confirm it on the activity page.")
             }
             NavigationLink(value: AppRoute.activity(garmin.activityId)) {
                 Text("Open Garmin activity")
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .underline()
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
@@ -49,7 +49,7 @@ struct FinishedGarminTab: View {
 
     @ViewBuilder private func title(_ garmin: FinishedWorkout.Garmin) -> some View {
         Text("Garmin data")
-            .font(.headline)
+            .font(.app(.headline))
             .foregroundStyle(Theme.foreground)
             .accessibilityAddTraits(.isHeader)
         ChipView(garmin.status, foreground: Theme.muted, background: Theme.cell)
@@ -58,7 +58,7 @@ struct FinishedGarminTab: View {
     private var unlinked: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("No Garmin activity linked")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
             muted(
                 "When Garmin syncs an activity that matches this workout, its data shows here. You can also link one from its activity page."
@@ -77,7 +77,7 @@ struct FinishedGarminTab: View {
 
     private func muted(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
     }
 }
@@ -112,7 +112,7 @@ struct FinishedInsightsTab: View {
                 MusclesSection(summary: strength.muscles, title: "Muscles worked", linksToExercises: true)
             case .cardio:
                 Text("Muscles worked are shown for strength workouts.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -124,11 +124,11 @@ struct FinishedInsightsTab: View {
     @ViewBuilder private func volume(_ strength: FinishedStrength) -> some View {
         if let empty = strength.volumeEmptyText {
             Text(empty)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         } else {
             Text("Calculated from logged sets: reps × weight.")
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
             VStack(spacing: 0) {
                 if !typeSize.isAccessibilitySize {
@@ -138,7 +138,7 @@ struct FinishedInsightsTab: View {
                         Text("Reps").frame(width: repsWidth, alignment: .trailing)
                         Text("Volume").frame(width: volumeWidth, alignment: .trailing)
                     }
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
                     .padding(.bottom, 4)
                     .accessibilityHidden(true)
@@ -174,7 +174,7 @@ struct FinishedInsightsTab: View {
                 }
             }
         }
-        .font(.subheadline.weight(isTotal ? .semibold : .regular).monospacedDigit())
+        .font(.app(.subheadline, isTotal ? .semibold : .regular).monospacedDigit())
         .foregroundStyle(Theme.foreground)
         .padding(.vertical, 8)
         .accessibilityElement(children: .ignore)

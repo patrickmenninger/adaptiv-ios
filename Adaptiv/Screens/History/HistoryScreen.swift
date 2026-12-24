@@ -18,7 +18,7 @@ struct HistoryScreen: View {
             }
         ) {
             Text("Every finished workout, newest first.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             activitiesLink
         } rows: { page in
@@ -45,12 +45,12 @@ struct HistoryScreen: View {
                     .foregroundStyle(Theme.structureText)
                     .accessibilityHidden(true)
                 Text("Garmin activities")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityHidden(true)
             }
@@ -71,7 +71,7 @@ private struct HistoryRow: View {
 
     var body: some View {
         NavigationLink(value: AppRoute.session(id)) {
-            ListRow(symbol: WorkoutStyle.symbol(summary.type), color: color, title: summary.title) {
+            ListRow(icon: WorkoutStyle.icon(summary.type), color: color, title: summary.title) {
                 if let when = summary.when { Text(when) }
                 Text(summary.detail)
                 if let garmin = summary.garmin { Text(garmin) }

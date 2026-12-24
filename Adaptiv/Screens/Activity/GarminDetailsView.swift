@@ -50,7 +50,7 @@ struct GarminDetailsView<AfterMetrics: View>: View {
 
     private func muted(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
     }
 
@@ -71,10 +71,10 @@ struct GarminDetailsView<AfterMetrics: View>: View {
     private func tile(_ metric: GarminDetailContent.Metric) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(metric.label)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
             Text(metric.value)
-                .font(.title3.weight(.semibold))
+                .font(.app(.title3, .semibold))
                 .foregroundStyle(Theme.foreground)
         }
         .padding(.horizontal, 14)
@@ -101,7 +101,7 @@ struct GarminDetailsView<AfterMetrics: View>: View {
                                 .fixedSize()
                         }
                 }
-                .font(.subheadline.monospacedDigit())
+                .font(.app(.subheadline).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Zone \(zone.id): \(zone.time == "—" ? "no data" : zone.time)")
@@ -137,7 +137,7 @@ struct GarminDetailsView<AfterMetrics: View>: View {
 
     private func setName(_ entry: GarminDetailContent.StrengthSet) -> some View {
         Text(entry.name)
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.foreground)
     }
 
@@ -177,7 +177,7 @@ struct GarminDetailsView<AfterMetrics: View>: View {
         if let power = lap.power { second += " · Power \(power)" }
         return VStack(alignment: .leading, spacing: 2) {
             Text(first)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             muted(second)
         }

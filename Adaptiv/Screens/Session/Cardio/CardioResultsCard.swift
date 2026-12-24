@@ -15,13 +15,13 @@ struct CardioResultsCard: View {
             toggle
             if isOpen {
                 Text(CardioText.resultsHint)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 fields
                 saveButton
                 if let status = model.resultsStatus {
                     Text(status.text)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(status == .saved ? Theme.structureText : Theme.danger)
                         .accessibilityIdentifier(AccessibilityID.cardioResultsStatus)
                 }
@@ -39,11 +39,11 @@ struct CardioResultsCard: View {
         } label: {
             HStack {
                 Text(title)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                    .font(.footnote.weight(.bold))
+                    .font(.app(.footnote, .bold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityHidden(true)
             }
@@ -116,7 +116,7 @@ struct CardioResultsCard: View {
             .accessibilityIdentifier(AccessibilityID.cardioSaveResults)
             if !model.canSaveResults {
                 Text("Results can be saved once the workout has loaded.")
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
         }

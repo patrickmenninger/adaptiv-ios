@@ -3,11 +3,12 @@ import SwiftUI
 
 /// The rows of the web app's More page.
 private enum MoreDestination: String, Hashable {
-    case history, records, coach, coachMemory, workouts, exercises
+    case goals, history, records, coach, coachMemory, workouts, exercises
     case widgets, integrations, export, usage, settings
 
     var route: AppRoute {
         switch self {
+        case .goals: .goals
         case .history: .history
         case .records: .records
         case .coach: .coach
@@ -24,6 +25,7 @@ private enum MoreDestination: String, Hashable {
 
     var title: String {
         switch self {
+        case .goals: "Goals"
         case .history: "History"
         case .records: "Records"
         case .coach: "Coach"
@@ -40,6 +42,7 @@ private enum MoreDestination: String, Hashable {
 
     var meta: String {
         switch self {
+        case .goals: "What you are training for"
         case .history: "Completed workouts and Garmin activities"
         case .records: "Your best lifts, times and power"
         case .coach: "Weekly reviews and plan changes"
@@ -54,30 +57,18 @@ private enum MoreDestination: String, Hashable {
         }
     }
 
-    var symbol: String {
+    var icon: Icon {
         switch self {
-        case .history: "clock.arrow.circlepath"
-        case .records: "flag"
-        case .coach, .coachMemory: "bolt"
-        case .workouts, .exercises: "dumbbell"
-        case .widgets: "photo"
-        case .integrations: "link"
-        case .export: "square.and.arrow.down"
-        case .usage: "chart.bar"
-        case .settings: "gearshape"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .history: Theme.cSwim
-        case .records: Theme.accent
-        case .coach, .integrations: Theme.structureText
-        case .widgets: Theme.info
-        case .coachMemory, .export: Theme.warn
-        case .workouts: Theme.mHrv
-        case .exercises: Theme.cLift
-        case .settings, .usage: Theme.muted
+        case .goals: .target
+        case .history: .history
+        case .records: .setNumbers
+        case .coach, .coachMemory: .setCoach
+        case .workouts, .exercises: .sportLifting
+        case .widgets: .week
+        case .integrations: .setConnections
+        case .export: .download
+        case .usage: .setUnits
+        case .settings: .setYou
         }
     }
 }
@@ -92,10 +83,10 @@ private struct MoreGroup: Identifiable {
 struct MoreView: View {
     @Environment(SessionModel.self) private var session
     @Environment(CoachModel.self) private var coach
-    @ScaledMetric private var tileSize: CGFloat = 40
+    @ScaledMetric private var tileSize: CGFloat = 28
 
     private let groups = [
-        MoreGroup(label: "Training", rows: [.history, .records, .coach, .coachMemory, .workouts, .exercises]),
+        MoreGroup(label: "Training", rows: [.goals, .history, .records, .coach, .coachMemory, .workouts, .exercises]),
         MoreGroup(label: "Data and account", rows: [.widgets, .integrations, .export, .usage, .settings]),
     ]
 
@@ -104,14 +95,14 @@ struct MoreView: View {
             VStack(alignment: .leading, spacing: 20) {
                 ProfileCard()
                 Text("Everything else in adaptiv.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 ForEach(groups) { group in
                     section(group)
                 }
                 signOutButton
                 Text(footer)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
                     .frame(maxWidth: .infinity)
             }
@@ -124,7 +115,7 @@ struct MoreView: View {
     private func section(_ group: MoreGroup) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(group.label)
-                .font(.footnote.weight(.medium))
+                .font(.app(.footnote, .medium))
                 .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
@@ -145,17 +136,15 @@ struct MoreView: View {
     private func row(_ destination: MoreDestination) -> some View {
         NavigationLink(value: destination.route) {
             HStack(spacing: 14) {
-                Image(systemName: destination.symbol)
-                    .foregroundStyle(destination.color)
-                    .frame(width: tileSize, height: tileSize)
-                    .background(destination.color.opacity(0.16), in: Circle())
-                    .accessibilityHidden(true)
+                destination.icon.view()
+                    .foregroundStyle(Theme.structureText)
+                    .frame(width: tileSize)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(destination.title)
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.foreground)
                     Text(destination.meta)
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
                 .multilineTextAlignment(.leading)
@@ -164,7 +153,7 @@ struct MoreView: View {
                     pendingCount(coach.pendingCount)
                 }
                 Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityHidden(true)
             }
@@ -179,7 +168,7 @@ struct MoreView: View {
 
     private func pendingCount(_ count: Int) -> some View {
         Text("\(count)")
-            .font(.footnote.weight(.semibold).monospacedDigit())
+            .font(.app(.footnote, .semibold).monospacedDigit())
             .foregroundStyle(Theme.onWorkout)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
@@ -201,7 +190,7 @@ struct MoreView: View {
                 Text(session.isSigningOut ? "Signing out…" : "Sign out")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.danger)
             .padding(.horizontal, 16)
             .frame(minHeight: 48)

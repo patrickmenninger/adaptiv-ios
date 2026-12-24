@@ -106,11 +106,11 @@ struct PlanDetailsFields: View {
                 DayPickerView(
                     today: today, weekStart: weekStart, openAt: details.date, selected: selected, toggle: toggle)
                 Text(DaySelection.countLabel(selected.count))
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.foreground)
                 if let dayError {
                     Text(dayError)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.danger)
                 }
                 link("Use a single date", identifier: AccessibilityID.builderSingleDay) {
@@ -168,7 +168,7 @@ struct PlanDetailsFields: View {
 
     private func link(_ text: String, identifier: String, action: @escaping () -> Void) -> some View {
         Button(text, action: action)
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.structureText)
             .frame(minHeight: 44)
             .buttonStyle(.plain)

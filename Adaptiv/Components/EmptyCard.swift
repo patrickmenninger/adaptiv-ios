@@ -11,7 +11,7 @@ struct EmptyCard: View {
                 .foregroundStyle(Theme.foreground)
             if let hint {
                 Text(hint)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         }

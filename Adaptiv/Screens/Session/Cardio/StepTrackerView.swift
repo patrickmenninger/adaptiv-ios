@@ -38,34 +38,34 @@ struct StepTrackerView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("NOW")
-                    .font(.caption.weight(.heavy))
+                    .font(.app(.caption, .heavy))
                     .foregroundStyle(Theme.accentText)
                 Spacer()
                 Text(LiveSteps.place(intervals, index: index))
-                    .font(.caption.weight(.bold))
+                    .font(.app(.caption, .bold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityIdentifier(AccessibilityID.cardioNowPlace)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(LiveSteps.title(step, sport: sport, unit: distanceUnit))
-                    .font(.largeTitle.weight(.heavy))
+                    .font(.app(.largeTitle, .heavy))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityIdentifier(AccessibilityID.cardioNowTitle)
                 Text(subline.isEmpty ? LiveSteps.kindLabel(step) : subline)
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.muted)
             }
             timer(step)
             if let alertNote, log.tracker != nil, step.durationS != nil {
                 Text(alertNote)
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityIdentifier(AccessibilityID.cardioNote)
             }
             targets(step)
             if let notes = step.notes, !notes.isEmpty {
                 Text(notes)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -80,7 +80,7 @@ struct StepTrackerView: View {
                     .font(.system(.largeTitle, design: .rounded, weight: .heavy).monospacedDigit())
                     .foregroundStyle(clock.isOver ? Theme.accentText : Theme.foreground)
                 Text(clock.caption)
-                    .font(.caption.weight(.bold))
+                    .font(.app(.caption, .bold))
                     .foregroundStyle(Theme.muted2)
             }
             .accessibilityElement(children: .ignore)
@@ -114,7 +114,7 @@ struct StepTrackerView: View {
         }
         if !others.isEmpty {
             Text(others.map { LiveSteps.formatTarget($0, paceUnit: paceUnit) }.joined(separator: " · "))
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -127,13 +127,13 @@ struct StepTrackerView: View {
     private func zones(_ target: PlanTarget?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("HEART-RATE ZONE")
-                .font(.caption2.weight(.heavy))
+                .font(.app(.caption2, .heavy))
                 .foregroundStyle(Theme.structureText)
             HStack(spacing: 4) {
                 ForEach(1...5, id: \.self) { zone in
                     let isOn = target.map { Double(zone) >= $0.low && Double(zone) <= $0.high } ?? false
                     Text("Z\(zone)")
-                        .font(.subheadline.weight(.bold))
+                        .font(.app(.subheadline, .bold))
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                         .foregroundStyle(isOn ? Color.white : Theme.muted)
@@ -152,14 +152,14 @@ struct StepTrackerView: View {
     private func strip(_ label: String, _ value: String, _ unit: String, _ id: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label)
-                .font(.subheadline.weight(.bold))
+                .font(.app(.subheadline, .bold))
                 .foregroundStyle(Theme.structureText)
             Spacer()
             Text(value)
-                .font(.title3.weight(.heavy).monospacedDigit())
+                .font(.app(.title3, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             Text(unit)
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(Theme.muted)
         }
         .padding(12)
@@ -175,12 +175,12 @@ struct StepTrackerView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Progress")
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text("live pace is on your watch")
-                    .font(.caption2.weight(.bold))
+                    .font(.app(.caption2, .bold))
                     .foregroundStyle(Theme.muted2)
             }
             StructureChartView(
@@ -201,14 +201,14 @@ struct StepTrackerView: View {
                 } label: {
                     HStack {
                         Text("Steps")
-                            .font(.headline)
+                            .font(.app(.headline))
                             .foregroundStyle(Theme.foreground)
                         Spacer()
                         Text("\(window.doneCount) of \(intervals.count) done")
-                            .font(.caption.weight(.bold))
+                            .font(.app(.caption, .bold))
                             .foregroundStyle(Theme.muted)
                         Image(systemName: isListOpen ? "chevron.up" : "chevron.down")
-                            .font(.footnote.weight(.bold))
+                            .font(.app(.footnote, .bold))
                             .foregroundStyle(Theme.muted)
                             .accessibilityHidden(true)
                     }
@@ -222,7 +222,7 @@ struct StepTrackerView: View {
                     rows(window, intervals)
                 }
                 Button("Edit", action: edit)
-                    .font(.subheadline.weight(.bold))
+                    .font(.app(.subheadline, .bold))
                     .foregroundStyle(Theme.muted)
                     .underline()
                     .frame(minHeight: 44)
@@ -234,7 +234,7 @@ struct StepTrackerView: View {
     @ViewBuilder private func rows(_ window: StepWindow, _ intervals: [Interval]) -> some View {
         if window.earlier > 0 {
             Text("\(window.earlier) earlier \(window.earlier == 1 ? "step" : "steps") done")
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted2)
         }
         ForEach(window.done, id: \.self) { place in
@@ -246,7 +246,7 @@ struct StepTrackerView: View {
         }
         if window.more > 0, let last = intervals.last {
             Text("+ \(window.more) more · ends with \(LiveSteps.lastLabel(last, sport: sport, unit: distanceUnit))")
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted2)
         }
     }
@@ -281,11 +281,11 @@ struct StepTrackerView: View {
                     .foregroundStyle(state == .todo ? Theme.line : Theme.accentText)
                     .accessibilityHidden(true)
                 Text(name)
-                    .font(.subheadline.weight(state == .done ? .semibold : .heavy))
+                    .font(.app(.subheadline, state == .done ? .semibold : .heavy))
                     .foregroundStyle(state == .done ? Theme.muted : Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(detail)
-                    .font(.footnote.weight(.bold).monospacedDigit())
+                    .font(.app(.footnote, .bold).monospacedDigit())
                     .foregroundStyle(state == .current ? Theme.accentText : Theme.muted)
             }
             .padding(.vertical, 8)

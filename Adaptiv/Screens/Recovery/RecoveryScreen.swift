@@ -56,7 +56,7 @@ struct RecoveryScreen: View {
             }
             .pickerStyle(.segmented)
             Text(subtitle)
-                .font(.footnote.weight(.semibold))
+                .font(.app(.footnote, .semibold))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -66,7 +66,7 @@ struct RecoveryScreen: View {
         let isPrevious = days != model.state.range.rawValue
         if isPrevious {
             Text("Still showing \(days) days while \(model.state.range.rawValue) days load.")
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
         if page.isEmpty {
@@ -87,7 +87,7 @@ struct RecoveryScreen: View {
             NoticeView(tone: .warning, text: "Showing saved data. \(error.message)")
             if error.isRetryable {
                 Button("Try again", action: retry)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)

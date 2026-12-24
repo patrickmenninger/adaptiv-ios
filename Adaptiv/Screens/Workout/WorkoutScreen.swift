@@ -135,7 +135,7 @@ struct WorkoutScreen: View {
             NoticeView(tone: .warning, text: "Could not refresh. Showing what was loaded before. \(error.message)")
             if error.isRetryable {
                 Button("Try again") { retry() }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)

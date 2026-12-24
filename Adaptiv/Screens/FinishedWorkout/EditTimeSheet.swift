@@ -26,7 +26,7 @@ struct EditTimeSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(summary)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                     if let form {
                         fields(form)

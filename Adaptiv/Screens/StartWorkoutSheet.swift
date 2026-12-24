@@ -40,11 +40,11 @@ struct StartWorkoutButton: View {
             .accessibilityIdentifier(AccessibilityID.startWorkout)
             if let running {
                 Text(StartRules.blockedMessage)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                 Button("Go to the running workout") { open(running) }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.startRunning)

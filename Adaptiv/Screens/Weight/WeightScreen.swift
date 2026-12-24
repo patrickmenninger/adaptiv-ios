@@ -11,7 +11,7 @@ struct WeightScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(WeightText.subtitle)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 content
             }
@@ -21,7 +21,6 @@ struct WeightScreen: View {
         .screenBackground()
         .navigationTitle(WeightText.title)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
     }
@@ -33,7 +32,7 @@ struct WeightScreen: View {
                     NoticeView(tone: .warning, text: "\(WeightText.loadFailed) \(error.message)")
                     if error.isRetryable {
                         Button("Try again") { retry() }
-                            .font(.subheadline.weight(.medium))
+                            .font(.app(.subheadline, .medium))
                             .foregroundStyle(Theme.structureText)
                             .frame(minHeight: 44)
                             .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -62,7 +61,7 @@ struct WeightScreen: View {
             EmptyCard(title: WeightText.emptyTitle, hint: WeightText.emptyHint)
         }
         Text(month.updated)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(Theme.muted)
             .accessibilityIdentifier(AccessibilityID.weightUpdated)
     }
@@ -70,13 +69,13 @@ struct WeightScreen: View {
     private func latestCard(_ latest: WeightMonth.Entry) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(WeightText.latestCaption)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
             Text(latest.display)
-                .font(.largeTitle.weight(.bold))
+                .font(.app(.largeTitle, .bold))
                 .foregroundStyle(Theme.foreground)
             Text(latest.longDate)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
         .padding(16)
@@ -89,7 +88,7 @@ struct WeightScreen: View {
     private func recent(_ entries: [WeightMonth.Entry]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(WeightText.recentTitle)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) {
@@ -100,7 +99,7 @@ struct WeightScreen: View {
                         Text(entry.display)
                             .fontWeight(.medium)
                     }
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
                     .frame(minHeight: 48)
                     .accessibilityElement(children: .combine)

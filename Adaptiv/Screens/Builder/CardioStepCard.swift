@@ -15,7 +15,7 @@ private struct StepButton: View {
             action()
         } label: {
             Text(text)
-                .font(.footnote.weight(.bold))
+                .font(.app(.footnote, .bold))
                 .foregroundStyle(Theme.muted)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
@@ -87,10 +87,10 @@ struct CardioStepCard: View {
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(summary.title)
-                    .font(.subheadline.weight(.heavy))
+                    .font(.app(.subheadline, .heavy))
                     .foregroundStyle(Theme.foreground)
                 Text(summary.detail)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,16 +135,16 @@ struct CardioStepCard: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(summary.title)
-                        .font(.subheadline.weight(.heavy))
+                        .font(.app(.subheadline, .heavy))
                         .foregroundStyle(Theme.foreground)
                     Text(summary.detail)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Theme.muted)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                    .font(.footnote.weight(.bold))
+                    .font(.app(.footnote, .bold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityHidden(true)
             }
@@ -215,11 +215,11 @@ struct CardioRepeatCard<Child: View>: View {
     private var doneHeader: some View {
         HStack(spacing: 8) {
             Text("Repeat")
-                .font(.subheadline.weight(.heavy))
+                .font(.app(.subheadline, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text("\(step.repeatCount) times")
-                .font(.subheadline.weight(.heavy).monospacedDigit())
+                .font(.app(.subheadline, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             DoneBadge()
         }
@@ -236,7 +236,7 @@ struct CardioRepeatCard<Child: View>: View {
             children
         } else {
             Text(collapsed)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -261,11 +261,11 @@ struct CardioRepeatCard<Child: View>: View {
         } label: {
             HStack {
                 Text("Repeat")
-                    .font(.subheadline.weight(.heavy))
+                    .font(.app(.subheadline, .heavy))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                    .font(.footnote.weight(.bold))
+                    .font(.app(.footnote, .bold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityHidden(true)
             }
@@ -284,7 +284,7 @@ struct CardioRepeatCard<Child: View>: View {
             TextField("", text: binding.repeatCount)
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.center)
-                .font(.subheadline.weight(.heavy).monospacedDigit())
+                .font(.app(.subheadline, .heavy).monospacedDigit())
                 .frame(width: 64)
                 .frame(minHeight: 44)
                 .background(Theme.cell, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -292,7 +292,7 @@ struct CardioRepeatCard<Child: View>: View {
                 .accessibilityIdentifier(AccessibilityID.builderStep("\(place)", "count"))
             stepper("plus", label: "More rounds of \(label)", field: "more", by: 1)
             Text("times")
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -305,7 +305,7 @@ struct CardioRepeatCard<Child: View>: View {
             draft.update(changed)
         } label: {
             Image(systemName: symbol)
-                .font(.body.weight(.bold))
+                .font(.app(.body, .bold))
                 .foregroundStyle(Theme.foreground)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -332,7 +332,7 @@ struct CardioRepeatCard<Child: View>: View {
                         ? "A repeat needs at least one step. Add one, or move the step above or below into it."
                         : "No steps in this repeat yet. Add one, or move the step above or below into it."
                 )
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(showsEmptyError ? Theme.danger : Theme.muted)
             }
             ForEach(Array(step.children.enumerated()), id: \.element.key) { index, inner in
@@ -353,7 +353,7 @@ struct CardioRepeatCard<Child: View>: View {
             if let key = draft.addChild(to: step.key) { cards.open(key) }
         } label: {
             Label("Add step to repeat", systemImage: "plus")
-                .font(.footnote.weight(.heavy))
+                .font(.app(.footnote, .heavy))
                 .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .overlay(
@@ -370,7 +370,7 @@ struct CardioRepeatCard<Child: View>: View {
 private struct DoneBadge: View {
     var body: some View {
         Text("Done")
-            .font(.caption2.weight(.heavy))
+            .font(.app(.caption2, .heavy))
             .foregroundStyle(Theme.muted)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)

@@ -31,11 +31,11 @@ struct CardioChangesCard: View {
             } label: {
                 HStack {
                     Text("Add a note about a change")
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.foreground)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                        .font(.footnote.weight(.bold))
+                        .font(.app(.footnote, .bold))
                         .foregroundStyle(Theme.muted)
                         .accessibilityHidden(true)
                 }
@@ -72,7 +72,7 @@ struct CardioChangesCard: View {
         }
         if let error {
             Text(error)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.danger)
                 .accessibilityIdentifier(AccessibilityID.loggerNoteError)
         }

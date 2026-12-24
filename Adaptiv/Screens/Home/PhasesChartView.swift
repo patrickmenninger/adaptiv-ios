@@ -24,11 +24,11 @@ struct PhasesChartView: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Plan phases")
-                .font(.headline.weight(.heavy))
+                .font(.app(.headline, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text("from your coaching plan · h / week")
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(Theme.muted2)
         }
     }
@@ -68,7 +68,7 @@ struct PhasesChartView: View {
                 }
             }
             Text(label)
-                .font(.caption2.weight(.bold))
+                .font(.app(.caption2, .bold))
                 .foregroundStyle(Theme.muted2)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

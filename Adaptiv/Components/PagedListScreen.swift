@@ -74,7 +74,7 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
             .card()
             if let note = note(page) {
                 Text(note)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             if let next = nextCursor(page) {
@@ -84,7 +84,7 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
             let footerText = footer(page)
             if !footerText.isEmpty {
                 Text(footerText)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -97,7 +97,7 @@ struct PagedListScreen<Page: Decodable & Sendable, Header: View, Rows: View>: Vi
     private func pageButton(_ label: String, identifier: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)

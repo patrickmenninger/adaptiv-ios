@@ -13,11 +13,11 @@ struct CalendarRowLabel: View {
                 .frame(width: symbolWidth)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.title)
-                    .font(.subheadline.weight(.heavy))
+                    .font(.app(.subheadline, .heavy))
                     .foregroundStyle(Theme.foreground)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 Text(row.meta)
-                    .font(.caption.monospacedDigit())
+                    .font(.app(.caption).monospacedDigit())
                     .foregroundStyle(Theme.muted)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                 if typeSize.isAccessibilitySize {
@@ -30,7 +30,7 @@ struct CalendarRowLabel: View {
                 status
             }
             Image(systemName: "chevron.forward")
-                .font(.caption.weight(.semibold))
+                .font(.app(.caption, .semibold))
                 .foregroundStyle(Theme.muted)
         }
         .frame(minHeight: 44)
@@ -39,7 +39,7 @@ struct CalendarRowLabel: View {
 
     @ViewBuilder private var symbol: some View {
         if let type = row.type {
-            Image(systemName: WorkoutStyle.symbol(type))
+            WorkoutStyle.icon(type).view()
                 .foregroundStyle(WorkoutStyle.color(type))
                 .opacity(row.isFaded ? 0.6 : 1)
         } else {
@@ -52,11 +52,11 @@ struct CalendarRowLabel: View {
         if let status = row.status {
             if status == .done {
                 Image(systemName: "checkmark")
-                    .font(.subheadline.weight(.heavy))
+                    .font(.app(.subheadline, .heavy))
                     .foregroundStyle(Theme.structureText)
             } else {
                 Text(status.text)
-                    .font(.caption.weight(.bold))
+                    .font(.app(.caption, .bold))
                     .foregroundStyle(color(status))
             }
         }
@@ -82,12 +82,12 @@ struct CalendarReviewLine: View {
         Button(action: open) {
             HStack(spacing: 12) {
                 Text(short)
-                    .font(.footnote.weight(.semibold).monospacedDigit())
+                    .font(.app(.footnote, .semibold).monospacedDigit())
                     .foregroundStyle(Theme.foreground)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Review")
-                    .font(.caption.weight(.bold))
+                    .font(.app(.caption, .bold))
                     .foregroundStyle(Theme.structureText)
             }
             .frame(minHeight: 44)

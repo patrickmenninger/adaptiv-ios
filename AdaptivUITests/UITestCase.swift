@@ -36,8 +36,10 @@ class UITestCase: XCTestCase {
     ///   - signedIn: False starts at the sign-in screen.
     ///   - routes: Changes to what the mock answers.
     ///   - gallery: Show the Live Activity's views instead of the app.
+    ///   - design: Show the design's shared parts instead of the app.
     func launch(
-        _ screen: String? = nil, signedIn: Bool = true, routes: [UITestRoute] = [], gallery: Bool = false
+        _ screen: String? = nil, signedIn: Bool = true, routes: [UITestRoute] = [], gallery: Bool = false,
+        design: Bool = false
     ) throws {
         app.terminate()
         // The recorded answers are resources of this bundle; the app reads them from the Mac's disk.
@@ -55,6 +57,7 @@ class UITestCase: XCTestCase {
         if signedIn { environment["ADAPTIV_UITEST_SIGNED_IN"] = "1" }
         if let screen { environment["ADAPTIV_UITEST_START"] = screen }
         if gallery { environment["ADAPTIV_UITEST_GALLERY"] = "1" }
+        if design { environment["ADAPTIV_UITEST_DESIGN"] = "1" }
         app.launchEnvironment = environment
         app.launch()
     }

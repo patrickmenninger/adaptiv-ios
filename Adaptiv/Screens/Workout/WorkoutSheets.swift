@@ -16,7 +16,7 @@ private struct WorkoutSheet<Content: View>: View {
                     content
                     if let error {
                         Text(error)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(Theme.danger)
                             .accessibilityIdentifier(AccessibilityID.sheetError)
                     }
@@ -63,7 +63,7 @@ private struct ReasonField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             TextField("", text: $text)
                 .padding(.horizontal, 12)
@@ -106,7 +106,7 @@ struct RescheduleSheet: View {
     var body: some View {
         WorkoutSheet(title: "Reschedule workout", isBusy: isBusy, error: error) {
             Text("New date")
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             DatePicker("New date", selection: $day, displayedComponents: .date)
                 .datePickerStyle(.graphical)
@@ -170,7 +170,7 @@ struct DeleteSheet: View {
         WorkoutSheet(title: "Delete this workout?", isBusy: isBusy, error: error) {
             ForEach(paragraphs, id: \.self) { paragraph in
                 Text(paragraph)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
             }
             Button(role: .destructive, action: confirm) {

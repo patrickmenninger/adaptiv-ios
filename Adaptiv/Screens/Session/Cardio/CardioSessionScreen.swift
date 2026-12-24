@@ -215,7 +215,7 @@ struct CardioSessionScreen: View {
         } else if log.intervals.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 Text(CardioText.noSteps)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -260,7 +260,7 @@ struct CardioSessionScreen: View {
                 NoticeView(tone: .warning, text: "\(LoggerText.offline) \(error.message)")
                     .accessibilityIdentifier(AccessibilityID.loggerOffline)
                 Button("Try again") { retry() }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)

@@ -39,15 +39,15 @@ struct GoalPlanSection: View {
     private func planCard(_ plan: PlanCardPage) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(PlanCardPage.title)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 12) {
                 Text(plan.summary)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
                 Text(plan.meta)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
                 if let overview = plan.overview {
                     overviewToggle
@@ -77,7 +77,7 @@ struct GoalPlanSection: View {
         } label: {
             HStack {
                 Text(PlanCardPage.overviewLabel)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                 Spacer()
                 Image(systemName: showsOverview ? "chevron.down" : "chevron.forward")
                     .accessibilityHidden(true)
@@ -96,12 +96,12 @@ struct GoalPlanSection: View {
     private func requestCard(_ card: PlanRequestCard) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(PlanRequestCard.title)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(card.lines.enumerated()), id: \.offset) { line in
                 Text(line.element.text)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(color(line.element.tone))
             }
             requestButtons(card)

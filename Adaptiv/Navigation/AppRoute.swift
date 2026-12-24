@@ -54,6 +54,16 @@ struct TemplateSeed: Hashable {
 }
 
 extension AppRoute {
+    /// Forms and decisions: no tab may drop a half-filled one.
+    var hidesNavBar: Bool {
+        switch self {
+        case .newWorkoutType, .newTemplateType, .newTemplateFrom, .editTemplate, .editWorkout, .newGoal, .editGoal,
+            .planRequest, .planReview, .coachProposal:
+            true
+        default: false
+        }
+    }
+
     init(_ target: CalendarTarget) {
         switch target {
         case .workout(let id): self = .workout(id)
@@ -64,7 +74,7 @@ extension AppRoute {
 }
 
 enum AppTab: Hashable {
-    case home, calendar, goals, more
+    case home, calendar, workouts, settings
 }
 
 /// What a decided proposal leaves for the Coach page of its tab to say.
@@ -82,8 +92,8 @@ final class AppNavigator {
     }
     var homePath: [AppRoute] = [] { didSet { count(oldValue, homePath) } }
     var calendarPath: [AppRoute] = [] { didSet { count(oldValue, calendarPath) } }
-    var goalsPath: [AppRoute] = [] { didSet { count(oldValue, goalsPath) } }
-    var morePath: [AppRoute] = [] { didSet { count(oldValue, morePath) } }
+    var workoutsPath: [AppRoute] = [] { didSet { count(oldValue, workoutsPath) } }
+    var settingsPath: [AppRoute] = [] { didSet { count(oldValue, settingsPath) } }
     /// What the Calendar tab shows, like the web app's address.
     var calendar = CalendarSelection()
     /// Something for a goal's page to say, left by a write; the page takes it.
@@ -100,8 +110,8 @@ final class AppNavigator {
         switch tab {
         case .home: Usage.count(.home)
         case .calendar: Usage.count(calendar.mode == .month ? .calendarMonth : .calendarWeek)
-        case .goals: Usage.count(.goals)
-        case .more: break
+        case .workouts: Usage.count(.workouts)
+        case .settings: Usage.count(.settings)
         }
     }
 
@@ -142,8 +152,8 @@ final class AppNavigator {
         switch tab {
         case .home: change(&homePath)
         case .calendar: change(&calendarPath)
-        case .goals: change(&goalsPath)
-        case .more: change(&morePath)
+        case .workouts: change(&workoutsPath)
+        case .settings: change(&settingsPath)
         }
     }
 
@@ -151,27 +161,34 @@ final class AppNavigator {
     func showGoal(_ goalID: UUID, leaving review: AppRoute) {
         close(review)
         close(.planRequest(goalID))
-        let path =
-            switch tab {
-            case .home: homePath
-            case .calendar: calendarPath
-            case .goals: goalsPath
-            case .more: morePath
-            }
         if path.last != .goal(goalID) { open(.goal(goalID)) }
     }
 
-    /// Opens a screen on the current tab. Calendar and Goals are tabs of their own.
+    /// What is open on the current tab.
+    var path: [AppRoute] {
+        switch tab {
+        case .home: homePath
+        case .calendar: calendarPath
+        case .workouts: workoutsPath
+        case .settings: settingsPath
+        }
+    }
+
+    /// A tap on a tab: the current one goes back to its first page.
+    func select(_ tab: AppTab) {
+        if self.tab == tab { editPath { $0 = [] } } else { self.tab = tab }
+    }
+
+    /// Opens a screen on the current tab. The calendar is a tab of its own.
     func open(_ route: AppRoute) {
         switch route {
         case .calendar: openCalendar()
-        case .goals: tab = .goals
         default:
             switch tab {
             case .home: homePath.append(route)
             case .calendar: calendarPath.append(route)
-            case .goals: goalsPath.append(route)
-            case .more: morePath.append(route)
+            case .workouts: workoutsPath.append(route)
+            case .settings: settingsPath.append(route)
             }
         }
     }

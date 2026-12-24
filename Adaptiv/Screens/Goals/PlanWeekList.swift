@@ -32,16 +32,16 @@ private struct PlanWeekHeader: View {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(week.title)
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.foreground)
                     Text(week.countText)
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: isOpen ? "chevron.down" : "chevron.forward")
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.structureText)
                     .accessibilityHidden(true)
             }
@@ -65,7 +65,7 @@ private struct PlanWorkoutView: View {
             heading
             if let instructions = workout.instructions {
                 Text(instructions)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             content
@@ -77,14 +77,14 @@ private struct PlanWorkoutView: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(workout.title)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(workout.date)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             Text(workout.meta)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -94,7 +94,7 @@ private struct PlanWorkoutView: View {
         case .strength(let exercises):
             if exercises.isEmpty {
                 Text("No exercises planned.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -120,14 +120,18 @@ private struct PlanIntervalList: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Label("Plan", systemImage: WorkoutStyle.symbol(type))
-                .font(.headline)
+            Label {
+                Text("Plan")
+            } icon: {
+                WorkoutStyle.icon(type).view(22)
+            }
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .padding(.bottom, 8)
                 .accessibilityAddTraits(.isHeader)
             if rows.isEmpty {
                 Text("No steps planned.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(rows) { item in
@@ -157,7 +161,7 @@ private struct PlanIntervalList: View {
             layout {
                 VStack(alignment: .leading, spacing: 2) {
                     Text([item.name, item.movement, item.round].compactMap { $0 }.joined(separator: " · "))
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.foreground)
                     if let targets = item.targets {
                         note(targets)
@@ -169,7 +173,7 @@ private struct PlanIntervalList: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !item.amount.isEmpty {
                     Text(item.amount)
-                        .font(.subheadline.monospacedDigit())
+                        .font(.app(.subheadline).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -178,7 +182,7 @@ private struct PlanIntervalList: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(Theme.muted)
     }
 }

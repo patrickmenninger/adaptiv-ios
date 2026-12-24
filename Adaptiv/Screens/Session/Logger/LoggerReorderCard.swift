@@ -14,7 +14,7 @@ struct LoggerReorderCard: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text("Reorder exercises")
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -36,11 +36,11 @@ struct LoggerReorderCard: View {
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.app(.subheadline, .semibold))
                     .foregroundStyle(Theme.foreground)
                 if let label {
                     Text("Superset \(label)")
-                        .font(.caption.weight(.semibold))
+                        .font(.app(.caption, .semibold))
                         .foregroundStyle(Theme.structureText)
                 }
             }

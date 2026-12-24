@@ -6,7 +6,7 @@ struct PlanReviewHeading: View {
 
     var body: some View {
         Text(text)
-            .font(.headline)
+            .font(.app(.headline))
             .foregroundStyle(Theme.foreground)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 8)
@@ -22,7 +22,7 @@ struct PlanReviewIntro: View {
         VStack(alignment: .leading, spacing: 16) {
             PlanReviewHeading(text: "Why this plan")
             Text(page.rationale)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
             if let overview = page.overview {
                 PlanReviewHeading(text: "Overview")
@@ -37,7 +37,7 @@ struct PlanReviewIntro: View {
     @ViewBuilder private var phases: some View {
         if page.phases.isEmpty {
             Text(PlanReviewPage.noPhasesText)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         } else {
             bar
@@ -67,14 +67,14 @@ struct PlanReviewIntro: View {
     private func card(_ phase: PlanReviewPage.PhaseCard) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(phase.title)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             Text(phase.dates)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             if let focus = phase.focus {
                 Text(focus)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
             }
         }
@@ -92,11 +92,11 @@ struct PlanReviewSuperseded: View {
         VStack(alignment: .leading, spacing: 6) {
             PlanReviewHeading(text: "Replaces earlier phases")
             Text(superseded.intro)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             ForEach(Array(superseded.lines.enumerated()), id: \.offset) { line in
                 Text("• \(line.element)")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
             }
         }
@@ -124,7 +124,7 @@ struct PlanReviewMilestones: View {
             } else {
                 ForEach(page.milestones) { milestone in
                     Text(milestone.line)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.foreground)
                 }
             }
@@ -134,7 +134,7 @@ struct PlanReviewMilestones: View {
 
     private func muted(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
     }
 
@@ -144,11 +144,11 @@ struct PlanReviewMilestones: View {
             Toggle(isOn: keep(milestone.id)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(milestone.name)
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(isKept ? Theme.foreground : Theme.muted)
                         .strikethrough(!isKept)
                     Text("\(milestone.kind) · \(isKept ? "Keep" : "Removed")")
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -156,7 +156,7 @@ struct PlanReviewMilestones: View {
             .frame(minHeight: 44)
             .accessibilityIdentifier(AccessibilityID.planMilestone(milestone.id))
             DatePicker("Date", selection: date(milestone), in: range(milestone), displayedComponents: .date)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .pickerCalendar()
                 .disabled(!isKept)
         }
@@ -201,7 +201,7 @@ struct PlanReviewConflicts: View {
         VStack(alignment: .leading, spacing: 8) {
             PlanReviewHeading(text: "Already on your calendar")
             Text(PlanReviewPage.conflictHint)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             ForEach(conflicts) { conflict in
                 card(conflict)
@@ -213,10 +213,10 @@ struct PlanReviewConflicts: View {
     private func card(_ conflict: PlanReviewPage.Conflict) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(conflict.title)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             Text(conflict.detail)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             option(PlanReviewPage.keepBothLabel, conflict: conflict.id, replaces: false)
             option(PlanReviewPage.replaceLabel, conflict: conflict.id, replaces: true)
@@ -236,7 +236,7 @@ struct PlanReviewConflicts: View {
                     .foregroundStyle(Theme.structureText)
                     .accessibilityHidden(true)
                 Text(label)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)

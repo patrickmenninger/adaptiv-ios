@@ -69,7 +69,7 @@ struct LoggerSetRow: View {
 
     private var number: some View {
         Text(typeSize.isAccessibilitySize ? "Set \(place)" : "\(place)")
-            .font(.subheadline.weight(.heavy).monospacedDigit())
+            .font(.app(.subheadline, .heavy).monospacedDigit())
             .foregroundStyle(isNext ? Theme.accentText : Theme.foreground)
             .accessibilityHidden(true)
     }
@@ -88,7 +88,7 @@ struct LoggerSetRow: View {
                     .accessibilityLabel("No previous set")
             }
         }
-        .font(.caption2.weight(.semibold).monospacedDigit())
+        .font(.app(.caption2, .semibold).monospacedDigit())
         .foregroundStyle(Theme.muted)
         .accessibilityIdentifier(AccessibilityID.loggerSet(exercise, place, "previous"))
     }
@@ -119,7 +119,7 @@ struct LoggerSetRow: View {
 
     private func done(_ text: String, _ id: String) -> some View {
         Text(text)
-            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .font(.app(.subheadline, .semibold).monospacedDigit())
             .foregroundStyle(Theme.muted)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: typeSize.isAccessibilitySize ? .leading : .center)
             .accessibilityIdentifier(AccessibilityID.loggerSet(exercise, place, id))
@@ -131,7 +131,7 @@ struct LoggerSetRow: View {
         TextField(placeholder, text: text)
             .keyboardType(keyboard)
             .multilineTextAlignment(.center)
-            .font(.subheadline.weight(.bold).monospacedDigit())
+            .font(.app(.subheadline, .bold).monospacedDigit())
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Theme.cell, in: shape)
@@ -147,7 +147,7 @@ struct LoggerSetRow: View {
     private var check: some View {
         Button(action: toggle) {
             Image(systemName: row.isLogged ? "checkmark.circle.fill" : "circle")
-                .font(.title2)
+                .font(.app(.title2))
                 .foregroundStyle(row.isLogged ? Theme.structureText : isNext ? Theme.accent : Theme.muted)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -161,18 +161,18 @@ struct LoggerSetRow: View {
     @ViewBuilder private var footer: some View {
         if let error {
             Text(error)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.danger)
                 .accessibilityIdentifier(AccessibilityID.loggerSet(exercise, place, "error"))
         }
         if let remove {
             HStack {
                 Text("Extra set")
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
                 Spacer()
                 Button("Remove set", role: .destructive, action: remove)
-                    .font(.caption.weight(.semibold))
+                    .font(.app(.caption, .semibold))
                     .foregroundStyle(Theme.danger)
                     .frame(minHeight: 44)
                     .buttonStyle(.plain)
@@ -181,7 +181,7 @@ struct LoggerSetRow: View {
             }
         } else if !row.isLogged, let target, let text = LoggerText.target(target, unit: unit) {
             Text(text)
-                .font(.caption2)
+                .font(.app(.caption2))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -189,7 +189,7 @@ struct LoggerSetRow: View {
     private func labelled<Field: View>(_ text: String, @ViewBuilder _ content: () -> Field) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(text)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
                 .accessibilityHidden(true)
             content()

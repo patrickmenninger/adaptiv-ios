@@ -15,7 +15,7 @@ struct ActivitiesScreen: View {
             afterLoad: { _, _, _ in }
         ) {
             Text("Completed activities imported from Garmin.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         } rows: { page in
             ForEach(page.rows) { row in
@@ -35,7 +35,7 @@ private struct ActivityRow: View {
     var body: some View {
         NavigationLink(value: AppRoute.activity(id)) {
             ListRow(
-                symbol: WorkoutStyle.symbol(summary.type), color: WorkoutStyle.color(summary.type),
+                icon: WorkoutStyle.icon(summary.type), color: WorkoutStyle.color(summary.type),
                 title: summary.title
             ) {
                 Text(summary.subtitle)

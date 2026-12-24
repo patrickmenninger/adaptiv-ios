@@ -93,7 +93,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
     @ViewBuilder private var form: some View {
         if case .editTemplate = model.target {
             Text("Changes apply the next time you assign it. Days already planned keep their version.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         }
         if let planning = model.planning {
@@ -141,7 +141,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
     private func todaysPlan(_ replaceable: [StartRules.Replaceable]) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Today's plan")
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             choice("Add as an extra workout", isOn: model.replaces == nil, id: AccessibilityID.startAsExtra) {
@@ -165,7 +165,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
                     .foregroundStyle(isOn ? Theme.structureText : Theme.muted)
                     .accessibilityHidden(true)
                 Text(text)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -187,7 +187,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
 
     private func runningLink(_ id: UUID) -> some View {
         Button("Go to the running workout") { startFlow?.sessionId = id }
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.structureText)
             .frame(minHeight: 44)
             .accessibilityIdentifier(AccessibilityID.startRunning)
@@ -220,7 +220,7 @@ struct BuilderShell<Draft: BuilderDraft, Content: View>: View {
             .accessibilityIdentifier(AccessibilityID.builderError)
             if failure.canReload {
                 Button("Reload the latest version") { isAskingToReload = true }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.builderReload)

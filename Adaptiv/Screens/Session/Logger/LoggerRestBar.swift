@@ -37,7 +37,7 @@ struct LoggerRestBar: View {
             }
             if let note {
                 Text(note)
-                    .font(.caption.weight(.semibold))
+                    .font(.app(.caption, .semibold))
                     .accessibilityIdentifier(AccessibilityID.restNote)
             }
         }
@@ -58,11 +58,11 @@ struct LoggerRestBar: View {
     private func figure(_ time: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Rest · \(label)")
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .lineLimit(2)
                 .accessibilityIdentifier(AccessibilityID.restLabel)
             Text(time)
-                .font(.title.weight(.heavy).monospacedDigit())
+                .font(.app(.title, .heavy).monospacedDigit())
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .accessibilityIdentifier(AccessibilityID.restTime)
@@ -76,7 +76,7 @@ struct LoggerRestBar: View {
             step("+15 s", "Add 15 seconds", AccessibilityID.restAdd, by: Rest.stepSeconds)
             Button(action: skip) {
                 Text("Skip")
-                    .font(.footnote.weight(.heavy))
+                    .font(.app(.footnote, .heavy))
                     .foregroundStyle(Theme.structure)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 44)
@@ -97,7 +97,7 @@ struct LoggerRestBar: View {
             adjust(seconds)
         } label: {
             Text(text)
-                .font(.footnote.weight(.heavy))
+                .font(.app(.footnote, .heavy))
                 .padding(.horizontal, 10)
                 .frame(minWidth: 44, minHeight: 44)
                 .overlay(

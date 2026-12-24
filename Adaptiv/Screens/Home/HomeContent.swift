@@ -47,7 +47,7 @@ struct HomeContent: View {
                     : "Showing saved data. \(error.message)")
             if error.isRetryable {
                 Button("Try again", action: retry)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -68,7 +68,7 @@ struct HomeHeader: View {
                     navigator.open(.calendar)
                 } label: {
                     Text(summary.date)
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .tracking(0.8)
                         .foregroundStyle(Theme.muted2)
                         .frame(minHeight: 44)
@@ -79,7 +79,7 @@ struct HomeHeader: View {
                 Spacer()
                 if let initial = summary.initial {
                     Text(initial)
-                        .font(.footnote.weight(.heavy))
+                        .font(.app(.footnote, .heavy))
                         .foregroundStyle(.white)
                         .frame(width: initialSize, height: initialSize)
                         .background(Theme.structure, in: Circle())
@@ -87,7 +87,7 @@ struct HomeHeader: View {
                 }
             }
             Text(summary.title)
-                .font(.title.weight(.heavy))
+                .font(.app(.title, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
         }
@@ -118,11 +118,11 @@ struct KeyNoticeRow: View {
                 .foregroundStyle(color)
                 .accessibilityHidden(true)
             Text(notice.message)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button("Fix") { navigator.open(.integrations) }
-                .font(.footnote.weight(.semibold))
+                .font(.app(.footnote, .semibold))
                 .underline()
                 .foregroundStyle(color)
                 .frame(minWidth: 44, minHeight: 44)
@@ -158,7 +158,7 @@ struct SectionHeading<Trailing: View>: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         layout {
             Text(title)
-                .font(.title2.weight(.heavy))
+                .font(.app(.title2, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)

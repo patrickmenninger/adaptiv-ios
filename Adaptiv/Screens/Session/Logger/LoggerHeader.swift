@@ -18,12 +18,12 @@ struct LoggerHeader: View {
     private var title: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(LoggerText.title(log.info))
-                .font(.title2.weight(.heavy))
+                .font(.app(.title2, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             if let date {
                 Text(date)
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.muted)
             }
             ChipView(log.isPaused ? "Paused" : "In progress", color: log.isPaused ? Theme.muted : Theme.accentText)
@@ -76,13 +76,13 @@ struct LoggerHeader: View {
     private func figure(_ label: String, _ value: String, symbol: String?) -> some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.title3.weight(.heavy).monospacedDigit())
+                .font(.app(.title3, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             HStack(spacing: 4) {
                 if let symbol { Image(systemName: symbol).accessibilityHidden(true) }
                 Text(label)
             }
-            .font(.caption.weight(.bold))
+            .font(.app(.caption, .bold))
             .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, minHeight: 48)

@@ -12,7 +12,7 @@ struct WidgetsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Your week on your iPhone Home Screen.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 content
                 steps
@@ -63,7 +63,7 @@ struct WidgetsScreen: View {
             NoticeView(tone: .warning, text: text)
             if canRetry {
                 Button("Try again", action: retry)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -74,7 +74,7 @@ struct WidgetsScreen: View {
     private var steps: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Add it to your Home Screen")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Group {
@@ -82,10 +82,10 @@ struct WidgetsScreen: View {
                 Text("2. Tap Edit, then Add Widget.")
                 Text("3. Search for Adaptiv and add the medium This Week widget.")
             }
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.foreground)
             Text("The widget updates when you open the app.")
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
                 .accessibilityIdentifier(AccessibilityID.widgetSteps)
         }

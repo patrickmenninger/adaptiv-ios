@@ -10,11 +10,11 @@ struct GoalHeroCard: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(caption.uppercased())
-                    .font(.caption2.weight(.heavy))
+                    .font(.app(.caption2, .heavy))
                     .tracking(1)
                     .opacity(0.85)
                 Text(page.name)
-                    .font(.title.weight(.heavy))
+                    .font(.app(.title, .heavy))
                     .accessibilityAddTraits(.isHeader)
             }
             dates
@@ -47,9 +47,9 @@ struct GoalHeroCard: View {
             if let days = page.days {
                 VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
                     Text(days)
-                        .font(.largeTitle.weight(.heavy).monospacedDigit())
+                        .font(.app(.largeTitle, .heavy).monospacedDigit())
                     Text(page.daysUnit)
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -59,10 +59,10 @@ struct GoalHeroCard: View {
     private func date(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.caption)
+                .font(.app(.caption))
                 .opacity(0.85)
             Text(value)
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
         }
         .accessibilityElement(children: .combine)
     }
@@ -73,7 +73,7 @@ struct GoalHeroCard: View {
                 .tint(.white)
                 .accessibilityLabel("Milestones passed")
             Text(page.passedText ?? "")
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
         }
     }
 }

@@ -26,7 +26,7 @@ struct CoachMemoryScreen: View {
 
     @ViewBuilder private var content: some View {
         Text(CoachMemoryPage.subtitle)
-            .font(.footnote.weight(.semibold))
+            .font(.app(.footnote, .semibold))
             .foregroundStyle(Theme.muted)
         if deleter.showsDeleted {
             NoticeView(tone: .info, text: CoachMemoryPage.deletedText)
@@ -60,7 +60,7 @@ struct CoachMemoryScreen: View {
             retired(page)
         }
         Text(CoachMemoryPage.footnote)
-            .font(.footnote)
+            .font(.app(.footnote))
             .foregroundStyle(Theme.muted)
     }
 
@@ -71,7 +71,7 @@ struct CoachMemoryScreen: View {
             } label: {
                 HStack {
                     Text(page.retiredTitle)
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.structureText)
                     Spacer()
                     Image(systemName: showsRetired ? "chevron.down" : "chevron.forward")
@@ -144,18 +144,18 @@ private struct CoachMemoryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(note.title)
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(note.body)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
             Text(note.meta)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             if let reason = note.retiredReason {
                 Text(reason)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             if isConfirming {
@@ -169,7 +169,7 @@ private struct CoachMemoryCard: View {
             }
             if let failure {
                 Text(failure)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.coachMemoryError)
             }
@@ -182,7 +182,7 @@ private struct CoachMemoryCard: View {
     private var confirmation: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(CoachMemoryPage.confirmText)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { confirmationButtons }

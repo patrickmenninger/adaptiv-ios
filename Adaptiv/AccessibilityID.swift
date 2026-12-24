@@ -7,8 +7,8 @@ enum AccessibilityID {
 
     static let tabHome = "tab.home"
     static let tabCalendar = "tab.calendar"
-    static let tabGoals = "tab.goals"
-    static let tabMore = "tab.more"
+    static let tabWorkouts = "tab.workouts"
+    static let tabSettings = "tab.settings"
 
     /// `name` is the raw value of the More destination, for example `more.history`.
     static func moreRow(_ name: String) -> String { "more.\(name)" }

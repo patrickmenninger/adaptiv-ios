@@ -20,7 +20,7 @@ struct ExerciseCard: View {
         VStack(alignment: .leading, spacing: 8) {
             header
             TextField("Notes for this exercise", text: $exercise.instructions.limited(to: 1000), axis: .vertical)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .lineLimit(1...6)
                 .builderInput()
                 .accessibilityLabel("\(name): notes")
@@ -36,7 +36,7 @@ struct ExerciseCard: View {
                 exercise.addSet()
             } label: {
                 Label("Add Set", systemImage: "plus")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.app(.subheadline, .semibold))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
@@ -57,7 +57,7 @@ struct ExerciseCard: View {
             : AnyLayout(HStackLayout(spacing: 8))
         return layout {
             Text("\(number). \(name)")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
@@ -73,7 +73,7 @@ struct ExerciseCard: View {
         let text = RestTime.label(exercise.effectiveRestS(libraryDefault: libraryRestS))
         return Button(action: editRest) {
             Label(text, systemImage: "clock")
-                .font(.caption.monospacedDigit())
+                .font(.app(.caption).monospacedDigit())
                 .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 8)
                 .frame(minHeight: 32)
@@ -112,7 +112,7 @@ struct ExerciseCard: View {
             Text("RPE").frame(maxWidth: .infinity)
             Color.clear.frame(width: 44, height: 1)
         }
-        .font(.caption2.weight(.bold))
+        .font(.app(.caption2, .bold))
         .foregroundStyle(Theme.muted)
         .accessibilityHidden(true)
     }
@@ -123,7 +123,7 @@ struct ExerciseCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text("Set \(place)")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.app(.subheadline, .semibold))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     delete(set.wrappedValue.key, place)
                 }
@@ -137,7 +137,7 @@ struct ExerciseCard: View {
         } else {
             HStack(spacing: 6) {
                 Text("\(place)")
-                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                    .font(.app(.subheadline, .semibold).monospacedDigit())
                     .foregroundStyle(Theme.foreground)
                     .frame(width: 24)
                     .accessibilityHidden(true)
@@ -163,7 +163,7 @@ struct ExerciseCard: View {
     private func labelled<Field: View>(_ text: String, @ViewBuilder _ content: () -> Field) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(text)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
                 .accessibilityHidden(true)
             content()
@@ -176,7 +176,7 @@ struct ExerciseCard: View {
         TextField("—", text: text)
             .keyboardType(keyboard)
             .multilineTextAlignment(.center)
-            .font(.subheadline.monospacedDigit())
+            .font(.app(.subheadline).monospacedDigit())
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(Theme.cell, in: RoundedRectangle(cornerRadius: 8, style: .continuous))

@@ -15,7 +15,7 @@ struct PlanStepList: View {
     var body: some View {
         if tree.isEmpty {
             Text("No steps planned.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         } else {
             VStack(alignment: .leading, spacing: 0) {
@@ -41,7 +41,7 @@ struct PlanStepList: View {
             HStack(spacing: 10) {
                 dot(faded: false)
                 Text("Repeat × \(step.repeatCount.map(String.init) ?? "?")")
-                    .font(.subheadline.weight(.heavy))
+                    .font(.app(.subheadline, .heavy))
                     .foregroundStyle(Theme.foreground)
             }
             if let notes = step.notes {
@@ -49,7 +49,7 @@ struct PlanStepList: View {
             }
             if step.children.isEmpty {
                 Text("No steps in this repeat.")
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             } else {
                 VStack(alignment: .leading, spacing: 8) {
@@ -80,12 +80,12 @@ struct PlanStepList: View {
                 }
                 layout {
                     Text(text.left)
-                        .font(.subheadline.weight(dotted || isWork ? .bold : .regular))
+                        .font(.app(.subheadline, dotted || isWork ? .bold : .regular))
                         .foregroundStyle(dotted || isWork ? Theme.foreground : Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if !text.right.isEmpty {
                         Text(text.right)
-                            .font(.footnote.weight(.bold).monospacedDigit())
+                            .font(.app(.footnote, .bold).monospacedDigit())
                             .foregroundStyle(Theme.muted)
                             .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     }
@@ -100,7 +100,7 @@ struct PlanStepList: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(Theme.muted)
     }
 

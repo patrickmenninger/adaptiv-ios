@@ -9,18 +9,18 @@ struct LoggerChangesList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Changes from the plan")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             ForEach(Array(changes.enumerated()), id: \.element.id) { index, change in
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(change.headline)
-                            .font(.subheadline.weight(.medium))
+                            .font(.app(.subheadline, .medium))
                             .foregroundStyle(Theme.foreground)
                         if let reason = change.reason {
                             Text(reason)
-                                .font(.footnote)
+                                .font(.app(.footnote))
                                 .foregroundStyle(Theme.muted)
                         }
                     }

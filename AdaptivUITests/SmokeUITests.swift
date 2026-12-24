@@ -14,9 +14,14 @@ final class SmokeUITests: UITestCase {
         try launch()
         require(app.staticTexts["This week"], "Home")
         snap("02-home")
-        for tab in ["Calendar", "Goals", "More"] {
-            app.tabBars.buttons[tab].tap()
-            require(app.navigationBars[tab], tab)
-        }
+        tap(app.buttons[AccessibilityID.tabCalendar], "Calendar tab")
+        require(element(containing: "Week"), "Calendar")
+        tap(app.buttons[AccessibilityID.tabWorkouts], "Workouts tab")
+        require(element(containing: "Workouts"), "Workouts")
+        tap(app.buttons[AccessibilityID.tabSettings], "Settings tab")
+        require(element(containing: "Settings"), "Settings")
+        snap("03-settings")
+        tap(app.buttons[AccessibilityID.tabHome], "Home tab")
+        require(app.staticTexts["This week"], "Home again")
     }
 }

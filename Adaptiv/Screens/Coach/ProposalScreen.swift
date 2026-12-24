@@ -51,7 +51,6 @@ struct ProposalScreen: View {
                 Button("Done") { Keyboard.hide() }
             }
         }
-        .toolbar(.hidden, for: .tabBar)
         .leaveGuard(isDirty: isDirty, isBusy: writer.running != nil, title: "Discard your note?")
         .task(id: loadKey) { await load() }
         .onReturnToForeground { Task { await load() } }
@@ -117,11 +116,11 @@ struct ProposalScreen: View {
     @ViewBuilder private func decisions(_ decision: ProposalPage.Decision) -> some View {
         PlanReviewHeading(text: ProposalPage.decisionTitle)
         Text(ProposalPage.decisionHint)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
         if let reason = decision.blockedReason {
             Text(reason)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityIdentifier(AccessibilityID.proposalBlocked)
         }
@@ -152,7 +151,7 @@ struct ProposalScreen: View {
     private var rejectCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(ProposalPage.rejectTitle)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             BuilderField(label: ProposalPage.noteLabel) {

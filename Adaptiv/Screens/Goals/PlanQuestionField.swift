@@ -11,7 +11,7 @@ struct PlanQuestionField: View {
         BuilderField(label: question.title, error: error) {
             if let help = question.help {
                 Text(help)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             input
@@ -28,7 +28,7 @@ struct PlanQuestionField: View {
             }
             if !question.required {
                 Button("No preference") { form.set("", for: question.id) }
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
             }

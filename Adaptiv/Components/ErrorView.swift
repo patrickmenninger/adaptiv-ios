@@ -9,11 +9,11 @@ struct ErrorView: View {
     var body: some View {
         VStack(spacing: 8) {
             Text(title)
-                .font(.title3.bold())
+                .font(.app(.title3, .bold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(message)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             if let retry {
                 Button("Try again", action: retry)

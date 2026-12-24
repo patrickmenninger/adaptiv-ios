@@ -27,7 +27,7 @@ struct TemplateHistoryView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let status = item.status {
                         Text(status)
-                            .font(.caption)
+                            .font(.app(.caption))
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -45,13 +45,13 @@ struct TemplateHistoryView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(session.date)
                             Text(session.summary)
-                                .font(.caption)
+                                .font(.app(.caption))
                                 .foregroundStyle(Theme.muted)
                         }
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Text(session.status)
-                            .font(.caption.weight(.semibold))
+                            .font(.app(.caption, .semibold))
                             .foregroundStyle(Theme.structureText)
                     }
                 }
@@ -69,7 +69,7 @@ struct TemplateHistoryView: View {
     private func card<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             content()
@@ -81,7 +81,7 @@ struct TemplateHistoryView: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
     }
 
@@ -92,7 +92,7 @@ struct TemplateHistoryView: View {
             HStack(spacing: 8) {
                 content()
             }
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.foreground)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
@@ -102,7 +102,7 @@ struct TemplateHistoryView: View {
 
     private func pageButton(_ text: String, id: String, action: @escaping () -> Void) -> some View {
         Button(text, action: action)
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.structureText)
             .frame(maxWidth: .infinity, minHeight: 44)
             .accessibilityIdentifier(id)

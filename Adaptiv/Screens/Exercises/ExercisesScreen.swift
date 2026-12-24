@@ -23,7 +23,7 @@ struct ExercisesScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Your exercise library.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 archivedToggle
                 if let notice {
@@ -69,7 +69,7 @@ struct ExercisesScreen: View {
             model.show(isArchivedShown ? nil : "1")
         } label: {
             Label("Show archived", systemImage: isArchivedShown ? "checkmark.circle.fill" : "circle")
-                .font(.footnote.weight(.medium))
+                .font(.app(.footnote, .medium))
                 .foregroundStyle(isArchivedShown ? Theme.structureText : Theme.foreground)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
@@ -102,9 +102,9 @@ struct ExercisesScreen: View {
         } else {
             ForEach(ExerciseText.sections(exercises)) { section in
                 VStack(alignment: .leading, spacing: 8) {
-                    let count = Text("\(section.exercises.count)").font(.footnote).foregroundStyle(Theme.muted)
+                    let count = Text("\(section.exercises.count)").font(.app(.footnote)).foregroundStyle(Theme.muted)
                     Text("\(section.title) \(count)")
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Theme.foreground)
                         .accessibilityAddTraits(.isHeader)
                     VStack(spacing: 0) {

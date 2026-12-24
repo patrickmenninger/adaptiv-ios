@@ -34,7 +34,7 @@ struct LoggerExerciseCard: View {
                 header
                 if let replaced = log.replacedName(by: block.id) {
                     Text("Replaces \(replaced)")
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                         .accessibilityIdentifier(AccessibilityID.loggerReplaces(number))
                 }
@@ -58,13 +58,13 @@ struct LoggerExerciseCard: View {
             InitialsBadge(name: name)
             VStack(alignment: .leading, spacing: 2) {
                 Text(name)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(AccessibilityID.loggerName(number))
                 if let scheme = LoggerFocus.schemeText(plan, removedSets: state.removed.sets) {
                     Text(scheme)
-                        .font(.caption.weight(.semibold))
+                        .font(.app(.caption, .semibold))
                         .foregroundStyle(Theme.muted)
                 }
                 // At accessibility sizes there is no room beside the name.
@@ -87,7 +87,7 @@ struct LoggerExerciseCard: View {
                 Image(systemName: "clock")
                 Text(text).monospacedDigit()
             }
-            .font(.caption.weight(.bold))
+            .font(.app(.caption, .bold))
             .foregroundStyle(Theme.muted)
             .padding(.horizontal, 8)
             .frame(minHeight: 30)
@@ -113,11 +113,11 @@ struct LoggerExerciseCard: View {
                         .foregroundStyle(Theme.muted)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name)
-                            .font(.subheadline.weight(.semibold))
+                            .font(.app(.subheadline, .semibold))
                             .strikethrough()
                             .foregroundStyle(Theme.muted)
                         Text(status)
-                            .font(.footnote)
+                            .font(.app(.footnote))
                             .foregroundStyle(Theme.foreground)
                     }
                     .multilineTextAlignment(.leading)
@@ -190,7 +190,7 @@ struct LoggerExerciseCard: View {
         switch edits.form {
         case .replace(block.id, let exercise)?:
             Text("Replace with \(exercise.name)")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             LoggerReasonForm(edits: edits, question: "Why replace this exercise?", confirmLabel: "Confirm replace")
         case .removeExercise(block.id)?:
@@ -202,7 +202,7 @@ struct LoggerExerciseCard: View {
 
     @ViewBuilder private var sets: some View {
         TextField("Notes for this exercise", text: note, axis: .vertical)
-            .font(.footnote)
+            .font(.app(.footnote))
             .lineLimit(1...6)
             .builderInput()
             .accessibilityLabel("\(name): notes")
@@ -224,7 +224,7 @@ struct LoggerExerciseCard: View {
             Text("RPE").frame(maxWidth: .infinity)
             Color.clear.frame(width: 44, height: 1)
         }
-        .font(.caption2.weight(.bold))
+        .font(.app(.caption2, .bold))
         .foregroundStyle(Theme.muted)
         .accessibilityHidden(true)
     }
@@ -235,7 +235,7 @@ struct LoggerExerciseCard: View {
             removedSet(change, place: place, canUndo: setRemoval != nil)
         } else if edits.form == .removeSet(block: block.id, row: row.key) {
             Text("Set \(place) — removing")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             LoggerReasonForm(edits: edits, question: "Why remove this set?", confirmLabel: "Confirm remove")
         } else {
@@ -254,7 +254,7 @@ struct LoggerExerciseCard: View {
     private func removedSet(_ change: LogDeviation, place: Int, canUndo: Bool) -> some View {
         HStack(spacing: 8) {
             Text("Set \(place) removed\(change.reason.map { " — \($0)" } ?? "")")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier(AccessibilityID.loggerSet(number, place, "removed"))
@@ -274,7 +274,7 @@ struct LoggerExerciseCard: View {
             model.edit { $0.addExtraRow(block.id) }
         } label: {
             Label("Add Set", systemImage: "plus")
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))

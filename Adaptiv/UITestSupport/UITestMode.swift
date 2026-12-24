@@ -69,6 +69,9 @@ enum UITestMode {
     /// Show the Live Activity's views instead of the app, for screenshots.
     static let showsActivityGallery = scenario != nil && environment["ADAPTIV_UITEST_GALLERY"] == "1"
 
+    /// Show the design's shared parts instead of the app.
+    static let showsDesign = scenario != nil && environment["ADAPTIV_UITEST_DESIGN"] == "1"
+
     /// Opens the screen the test asked for, once. Unknown names stop the app, which fails the test.
     @MainActor
     static func start(_ navigator: AppNavigator) {
@@ -78,8 +81,9 @@ enum UITestMode {
         let id = parts.last.flatMap(UUID.init(uuidString:))
         switch (parts[0], id) {
         case ("calendar", _): navigator.tab = .calendar
-        case ("goals", _): navigator.tab = .goals
-        case ("more", _): navigator.tab = .more
+        case ("library", _): navigator.tab = .workouts
+        case ("more", _): navigator.tab = .settings
+        case ("goals", _): navigator.open(.goals)
         case ("recovery", _): navigator.open(.recovery)
         case ("history", _): navigator.open(.history)
         case ("activities", _): navigator.open(.activities)

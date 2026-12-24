@@ -171,7 +171,7 @@ struct FinishedWorkoutScreen: View {
         case .notes: FinishedNotesTab(model: edits.notes(id))
         }
         Text(workout.timezoneNote)
-            .font(.footnote)
+            .font(.app(.footnote))
             .foregroundStyle(Theme.muted)
             .frame(maxWidth: .infinity)
     }
@@ -181,18 +181,18 @@ struct FinishedWorkoutScreen: View {
             ChipView(header.status, color: color(header.tone))
                 .frame(maxWidth: .infinity)
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: WorkoutStyle.symbol(header.type))
-                    .font(.title)
+                WorkoutStyle.icon(header.type).view()
+                    .font(.app(.title))
                     .foregroundStyle(WorkoutStyle.color(header.type))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(header.title)
-                        .font(.title2.weight(.heavy))
+                        .font(.app(.title2, .heavy))
                         .foregroundStyle(Theme.foreground)
                         .accessibilityAddTraits(.isHeader)
                     if let date = header.date {
                         Text(date)
-                            .font(.footnote.weight(.semibold))
+                            .font(.app(.footnote, .semibold))
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -231,7 +231,7 @@ struct FinishedWorkoutScreen: View {
             tab = item
         } label: {
             Text(item.title)
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(isSelected ? Color.white : Theme.foreground)
                 .padding(.horizontal, 4)
                 .frame(maxWidth: .infinity, minHeight: 44)

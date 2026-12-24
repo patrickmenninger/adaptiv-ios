@@ -79,7 +79,7 @@ struct LinkedWorkoutSection: View {
                     }
                 } label: {
                     Text(title)
-                        .font(.body.weight(.semibold))
+                        .font(.app(.body, .semibold))
                         .foregroundStyle(Theme.structureText)
                         .multilineTextAlignment(.leading)
                         .frame(minHeight: 44)
@@ -128,7 +128,7 @@ struct LinkedWorkoutSection: View {
 
     @ViewBuilder private var unlinkedRows: some View {
         Text(state.notLinkedTitle)
-            .font(.subheadline.weight(.semibold))
+            .font(.app(.subheadline, .semibold))
             .foregroundStyle(Theme.foreground)
         picker
         reviewRows
@@ -157,7 +157,7 @@ struct LinkedWorkoutSection: View {
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Workouts on this day")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.app(.subheadline, .semibold))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(state.options) { option in
@@ -188,7 +188,7 @@ struct LinkedWorkoutSection: View {
                     .fontWeight(isChosen ? .heavy : .regular)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .multilineTextAlignment(.leading)
             .foregroundStyle(isChosen ? Theme.accentText : Theme.foreground)
             .padding(.vertical, 4)
@@ -251,7 +251,7 @@ struct LinkedWorkoutSection: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -272,10 +272,10 @@ private struct LinkDisclosure<Content: View>: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: isOpen ? "chevron.down" : "chevron.right")
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .accessibilityHidden(true)
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.app(.subheadline, .semibold))
                         .multilineTextAlignment(.leading)
                 }
                 .foregroundStyle(Theme.foreground)

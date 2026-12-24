@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The web app's list row: symbol, title, muted lines and a chevron. At accessibility text sizes the
+/// The web app's list row: icon, title, muted lines and a chevron. At accessibility text sizes the
 /// text goes below the symbol. For use as the label of a link.
 struct ListRow<Meta: View>: View {
-    let symbol: String
+    let icon: Icon
     let color: Color
     let title: String
     @ViewBuilder let meta: () -> Meta
@@ -16,7 +16,7 @@ struct ListRow<Meta: View>: View {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        icon
+                        iconView
                         Spacer()
                         chevron
                     }
@@ -24,7 +24,7 @@ struct ListRow<Meta: View>: View {
                 }
             } else {
                 HStack(spacing: 14) {
-                    icon
+                    iconView
                     text
                     chevron
                 }
@@ -36,21 +36,19 @@ struct ListRow<Meta: View>: View {
         .contentShape(Rectangle())
     }
 
-    private var icon: some View {
-        Image(systemName: symbol)
-            .font(.title2)
+    private var iconView: some View {
+        icon.view(26)
             .foregroundStyle(color)
             .frame(minWidth: symbolWidth)
-            .accessibilityHidden(true)
     }
 
     private var text: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             meta()
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
         .multilineTextAlignment(.leading)
@@ -59,7 +57,7 @@ struct ListRow<Meta: View>: View {
 
     private var chevron: some View {
         Image(systemName: "chevron.forward")
-            .font(.footnote.weight(.semibold))
+            .font(.app(.footnote, .semibold))
             .foregroundStyle(Theme.muted)
             .accessibilityHidden(true)
     }

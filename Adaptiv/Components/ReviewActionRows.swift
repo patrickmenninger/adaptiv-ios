@@ -92,11 +92,11 @@ struct ReviewActionRows: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let time = TimeFormat.formatTime12(option.time) {
                     Text(time)
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.app(.caption, .semibold).monospacedDigit())
                         .foregroundStyle(Theme.muted2)
                 }
             }
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .multilineTextAlignment(.leading)
             .foregroundStyle(isChosen ? Theme.accentText : Theme.foreground)
             .padding(.leading, 12)
@@ -114,14 +114,14 @@ struct ReviewActionRows: View {
             Text(
                 "\(picked.title) will be marked skipped, replaced by \(added). Unlinking the \(added) workout brings it back."
             )
-            .font(.footnote)
+            .font(.app(.footnote))
             .foregroundStyle(Theme.muted)
             Button {
                 choose(.replace(planId: picked.id))
             } label: {
                 Text(running == .replace(planId: picked.id) ? "Replacing…" : "Replace \(picked.title)")
             }
-            .font(.subheadline.weight(.bold))
+            .font(.app(.subheadline, .bold))
             .foregroundStyle(Theme.accentText)
             .frame(minHeight: 44)
             .disabled(isBusy)
@@ -143,7 +143,7 @@ struct ReviewActionRows: View {
     @ViewBuilder private func error(for choice: ReviewChoice) -> some View {
         if let failure, failure.choice == choice {
             Text(failure.message)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.danger)
                 .padding(.bottom, 8)
                 .accessibilityIdentifier(AccessibilityID.reviewError)
@@ -174,12 +174,12 @@ struct SheetRow: View {
         Button(action: action) {
             layout {
                 title
-                    .font(.subheadline.weight(.bold))
+                    .font(.app(.subheadline, .bold))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let hint {
                     Text(hint)
-                        .font(.caption.weight(.semibold).monospacedDigit())
+                        .font(.app(.caption, .semibold).monospacedDigit())
                         .foregroundStyle(Theme.muted2)
                 }
             }

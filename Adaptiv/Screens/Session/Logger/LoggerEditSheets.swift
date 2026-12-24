@@ -15,7 +15,7 @@ struct LoggerSupersetSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Pick two or more exercises. They move next to each other and share one rest after each round.")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                     ForEach(Array(log.blocks.enumerated()), id: \.element.id) { index, block in
                         if block.supersetId == nil {
@@ -96,7 +96,7 @@ struct LoggerNoteSheet: View {
                         .accessibilityIdentifier(AccessibilityID.loggerNoteExercise)
                     }
                     Text("What happened")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                         .accessibilityHidden(true)
                     TextField("", text: $edits.note.text.limited(to: DeviationRules.maxReason), axis: .vertical)
@@ -107,7 +107,7 @@ struct LoggerNoteSheet: View {
                         .onChange(of: edits.note.text) { edits.noteChanged() }
                     if let error = edits.noteError {
                         Text(error)
-                            .font(.footnote)
+                            .font(.app(.footnote))
                             .foregroundStyle(Theme.danger)
                             .accessibilityIdentifier(AccessibilityID.loggerNoteError)
                     }
@@ -146,7 +146,7 @@ struct LoggerNoteSheet: View {
     private func labelled<Field: View>(_ text: String, @ViewBuilder _ content: () -> Field) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(text)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
                 .accessibilityHidden(true)
             content()

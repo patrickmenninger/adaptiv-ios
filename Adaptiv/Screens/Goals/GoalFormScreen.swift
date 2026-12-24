@@ -53,7 +53,6 @@ struct GoalFormScreen: View {
                 Button("Done") { Keyboard.hide() }
             }
         }
-        .toolbar(.hidden, for: .tabBar)
         .leaveGuard(isDirty: isDirty, isBusy: saver.isSaving, title: "Discard your changes to this goal?")
         .onChange(of: form) { old, new in problems.clear(from: old, to: new) }
         .task(id: attempt) { await load() }
@@ -95,7 +94,7 @@ struct GoalFormScreen: View {
             .accessibilityIdentifier(AccessibilityID.goalFormError)
             if failure.canReload {
                 Button("Reload the latest version") { isAskingToReload = true }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.goalFormReload)

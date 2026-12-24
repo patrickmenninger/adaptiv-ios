@@ -40,7 +40,7 @@ struct CalendarHeader: View {
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 } else if let totals = summary.totals {
                     Text(totals)
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .foregroundStyle(Theme.muted2)
                         .multilineTextAlignment(.trailing)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -56,7 +56,7 @@ struct CalendarHeader: View {
             show(today)
         } label: {
             Text(summary.title ?? " ")
-                .font(.headline.weight(.heavy))
+                .font(.app(.headline, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .multilineTextAlignment(.leading)
                 .frame(minWidth: 44, minHeight: 44, alignment: .leading)
@@ -77,7 +77,7 @@ struct CalendarHeader: View {
             show(date)
         } label: {
             Image(systemName: symbol)
-                .font(.body.weight(.semibold))
+                .font(.app(.body, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .frame(width: 44, height: 44)
                 .overlay(Circle().strokeBorder(Theme.line, lineWidth: 1))
@@ -95,7 +95,7 @@ struct CalendarHeader: View {
             navigator.open(.newWorkout(summary.date ?? today))
         } label: {
             Image(systemName: "plus")
-                .font(.body.weight(.bold))
+                .font(.app(.body, .bold))
                 .foregroundStyle(Theme.onPrimary)
                 .frame(width: 44, height: 44)
                 .background(Theme.primary, in: Circle())
@@ -135,7 +135,7 @@ struct EffortLegend: View {
             }
             Text("Hard")
         }
-        .font(.caption2.weight(.bold))
+        .font(.app(.caption2, .bold))
         .foregroundStyle(Theme.muted2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Effort scale, light to hard")

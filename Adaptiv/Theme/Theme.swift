@@ -2,7 +2,7 @@ import AdaptivKit
 import SwiftUI
 import UIKit
 
-/// The web app's colour tokens as colours that follow the system appearance.
+/// The design's colours, following the light or dark mode.
 /// Values are in `ThemeToken` (AdaptivKit).
 enum Theme {
     static let bg = color(.bg)
@@ -10,7 +10,6 @@ enum Theme {
     static let soft = color(.soft)
     static let soft2 = color(.soft2)
     static let sheet = color(.sheet)
-    /// `--text`.
     static let foreground = color(.text)
     static let muted = color(.muted)
     static let muted2 = color(.muted2)
@@ -42,6 +41,26 @@ enum Theme {
     static let stAwake = color(.stAwake)
     static let primary = color(.primary)
     static let onPrimary = color(.onPrimary)
+    static let pill = color(.pill)
+    static let nav = color(.nav)
+    static let navActive = color(.navActive)
+    static let skyTop = color(.skyTop)
+    static let skyBottom = color(.skyBottom)
+    static let skyGlow = color(.skyGlow)
+    static let skyEdge = color(.skyEdge)
+    static let skyText = color(.skyText)
+    static let skyLow = color(.skyLow)
+    static let handle = color(.handle)
+    static let panelTop = color(.panelTop)
+    static let panelBottom = color(.panelBottom)
+    static let planBar = color(.planBar)
+    static let doneBar = color(.doneBar)
+    static let dashed = color(.dashed)
+    static let heat0 = color(.heat0)
+    static let heat1 = color(.heat1)
+    static let heat2 = color(.heat2)
+    static let heat3 = color(.heat3)
+    static let heat4 = color(.heat4)
 
     private static func color(_ token: ThemeToken) -> Color {
         let dark = token.dark

@@ -30,13 +30,13 @@ struct CardioStepEditorView: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             Text(subtitle)
-                .font(.caption.weight(.semibold))
+                .font(.app(.caption, .semibold))
                 .foregroundStyle(Theme.muted)
             Text(
                 (editing.locked.isEmpty ? "" : "Steps you've finished can't be changed. ")
                     + "The plan itself stays as it was; your changes are recorded with this workout."
             )
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(Theme.muted2)
             if let units = model.log?.cardio?.units {
                 CardioStepsEditor(
@@ -50,7 +50,7 @@ struct CardioStepEditorView: View {
             }
             ForEach(errors, id: \.self) { error in
                 Text(error)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.cardioEditError)
             }
@@ -71,7 +71,7 @@ struct CardioStepEditorView: View {
                 .accessibilityIdentifier(AccessibilityID.cardioEditCancel)
             Spacer()
             Text("Edit")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
@@ -103,7 +103,7 @@ struct CardioStepEditorView: View {
     private var reasonForm: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Why change the plan?")
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             TextField("", text: $reason.limited(to: DeviationRules.maxReason))
                 .builderInput()
@@ -112,7 +112,7 @@ struct CardioStepEditorView: View {
                 .onChange(of: reason) { reasonError = nil }
             if let reasonError {
                 Text(reasonError)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.danger)
             }
             HStack(spacing: 8) {

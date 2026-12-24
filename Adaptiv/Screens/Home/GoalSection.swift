@@ -15,7 +15,7 @@ struct GoalSection: View {
                     navigator.open(.goals)
                 } label: {
                     Text(otherGoals > 0 ? "\(otherGoals) more" : "All goals")
-                        .font(.footnote.weight(.bold))
+                        .font(.app(.footnote, .bold))
                         .foregroundStyle(Theme.structureText)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -40,7 +40,7 @@ struct GoalSection: View {
                 .fontWeight(.bold)
                 .foregroundStyle(Theme.foreground)
             Button("Create a goal") { navigator.open(.newGoal) }
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .underline()
                 .foregroundStyle(Theme.structureText)
                 .frame(minHeight: 44)
@@ -59,14 +59,14 @@ struct GoalSection: View {
             layout {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(goal.caption.uppercased())
-                        .font(.caption2.weight(.heavy))
+                        .font(.app(.caption2, .heavy))
                         .tracking(1)
                         .opacity(0.85)
                     Text(goal.name)
-                        .font(.title2.weight(.heavy))
+                        .font(.app(.title2, .heavy))
                     if let subtitle = goal.subtitle {
                         Text(subtitle)
-                            .font(.footnote.weight(.semibold))
+                            .font(.app(.footnote, .semibold))
                             .opacity(0.9)
                     }
                 }
@@ -75,9 +75,9 @@ struct GoalSection: View {
                 if let days = goal.days {
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(days)
-                            .font(.largeTitle.weight(.heavy).monospacedDigit())
+                            .font(.app(.largeTitle, .heavy).monospacedDigit())
                         Text(goal.daysUnit)
-                            .font(.caption.weight(.bold))
+                            .font(.app(.caption, .bold))
                     }
                 }
             }
@@ -93,22 +93,22 @@ struct GoalSection: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Milestones")
-                    .font(.headline.weight(.heavy))
+                    .font(.app(.headline, .heavy))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 if !goal.milestones.isEmpty {
                     Text(goal.passedText)
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .foregroundStyle(Theme.muted2)
                 }
             }
             if goal.milestones.isEmpty {
                 Text("No milestones yet.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 Button("Add one") { navigator.open(.goal(goal.id)) }
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .underline()
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
@@ -128,15 +128,15 @@ struct GoalSection: View {
             marker(milestone)
             VStack(alignment: .leading, spacing: 2) {
                 Text(milestone.name)
-                    .font(.subheadline.weight(.bold))
+                    .font(.app(.subheadline, .bold))
                     .foregroundStyle(Theme.foreground)
                 Text(milestone.detail)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Text(milestone.remaining)
-                .font(.caption.weight(milestone.isNext ? .heavy : .bold))
+                .font(.app(.caption, milestone.isNext ? .heavy : .bold))
                 .foregroundStyle(milestone.isNext ? Theme.structureText : Theme.muted)
         }
         .padding(.vertical, 8)

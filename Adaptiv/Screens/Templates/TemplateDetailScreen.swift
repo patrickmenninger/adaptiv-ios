@@ -116,20 +116,20 @@ struct TemplateDetailScreen: View {
 
     private func header(_ detail: TemplateDetail) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: WorkoutStyle.symbol(detail.type))
-                .font(.title)
+            WorkoutStyle.icon(detail.type).view()
+                .font(.app(.title))
                 .foregroundStyle(WorkoutStyle.color(detail.type))
                 .accessibilityHidden(true)
             Text(detail.title)
-                .font(.title2.weight(.heavy))
+                .font(.app(.title2, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(detail.subtitle)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             if detail.isArchived {
                 Text("Archived")
-                    .font(.caption.weight(.semibold))
+                    .font(.app(.caption, .semibold))
                     .foregroundStyle(Theme.warn)
             }
         }
@@ -191,12 +191,12 @@ struct TemplateDetailScreen: View {
     private var blockedNotice: some View {
         VStack(spacing: 4) {
             Text(StartRules.blockedMessage)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
             if let running = activeSession.value?.session?.id {
                 Button("Go to the running workout") { navigator.open(.session(running)) }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.startRunning)
@@ -207,11 +207,11 @@ struct TemplateDetailScreen: View {
     private func addedNotice(_ added: Added) -> some View {
         VStack(spacing: 4) {
             Text(added.message)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.good)
                 .accessibilityIdentifier(AccessibilityID.templateAdded)
             Button("View calendar") { navigator.openCalendar(.month, date: added.date) }
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.structureText)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier(AccessibilityID.templateViewCalendar)

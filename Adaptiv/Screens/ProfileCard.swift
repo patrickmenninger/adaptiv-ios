@@ -65,7 +65,7 @@ struct ProfileCard: View {
                     NoticeView(tone: .warning, text: "Showing saved details. \(error.message)")
                     if error.isRetryable {
                         Button("Try again") { retry() }
-                            .font(.subheadline.weight(.medium))
+                            .font(.app(.subheadline, .medium))
                             .foregroundStyle(Theme.structureText)
                             .frame(minHeight: 44)
                             .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -88,15 +88,15 @@ struct ProfileCard: View {
     private func summary(_ summary: ProfileSummary) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(summary.name)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
             if let email = summary.email {
                 Text(email)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             Text(summary.unitsAndTimezone)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
                 .padding(.top, 6)
                 .accessibilityLabel("Units and timezone: \(summary.unitsAndTimezone)")

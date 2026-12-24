@@ -91,7 +91,7 @@ struct GoalDetailScreen: View {
             .accessibilityIdentifier(AccessibilityID.goalNotice)
         if notice.offersNewPlan, view.goalOpen, view.plan == nil {
             Button("Plan a new one") { navigator.open(.planRequest(id)) }
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.structureText)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier(AccessibilityID.planNew)
@@ -110,12 +110,12 @@ struct GoalDetailScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(page.targetLines.enumerated()), id: \.offset) { line in
                     Text(line.element)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.foreground)
                 }
                 if let notes = page.notes {
                     Text(notes)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -128,7 +128,7 @@ struct GoalDetailScreen: View {
     @ViewBuilder private func actions(_ page: GoalPage) -> some View {
         if page.isArchived {
             Text(GoalPage.archivedText)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         } else {
             ViewThatFits(in: .horizontal) {

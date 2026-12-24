@@ -13,7 +13,7 @@ struct IntegrationsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(IntegrationsText.subtitle)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 content
             }
@@ -39,7 +39,7 @@ struct IntegrationsScreen: View {
                     NoticeView(tone: .warning, text: "\(IntegrationsText.loadFailed) \(error.message)")
                     if error.isRetryable {
                         Button("Try again") { retry() }
-                            .font(.subheadline.weight(.medium))
+                            .font(.app(.subheadline, .medium))
                             .foregroundStyle(Theme.structureText)
                             .frame(minHeight: 44)
                             .accessibilityIdentifier(AccessibilityID.errorRetry)

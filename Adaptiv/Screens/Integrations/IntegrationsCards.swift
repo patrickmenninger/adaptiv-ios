@@ -21,7 +21,7 @@ private struct CardHeading: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
             Text(title)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -43,7 +43,7 @@ private struct StatusLines: View {
                     .accessibilityElement(children: .combine)
             }
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
     }
 
     @ViewBuilder private func row(_ line: IntegrationsPage.Line) -> some View {
@@ -72,7 +72,7 @@ private struct WriteMessage: View {
 
     var body: some View {
         Text(message.text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(message.isError ? Theme.danger : Theme.structureText)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier(identifier)
@@ -92,14 +92,14 @@ struct GarminCard: View {
             CardHeading(title: IntegrationsText.garminTitle, status: garmin.status)
             if let action = garmin.action {
                 Text(action)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
             }
             StatusLines(lines: garmin.lines)
             if garmin.canSync {
                 if let note = garmin.keyNote {
                     Text(note.text)
-                        .font(.subheadline.weight(note.isDanger ? .medium : .regular))
+                        .font(.app(.subheadline, note.isDanger ? .medium : .regular))
                         .foregroundStyle(note.isDanger ? Theme.danger : Theme.muted)
                 }
                 keyForm
@@ -107,7 +107,7 @@ struct GarminCard: View {
             }
             if let reason = garmin.blockedReason {
                 Text(reason)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -119,7 +119,7 @@ struct GarminCard: View {
     private var keyForm: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(IntegrationsText.keyLabel)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             if let value = keyDate.value {
                 HStack {
@@ -133,7 +133,7 @@ struct GarminCard: View {
                     .accessibilityIdentifier(AccessibilityID.integrationsKeyDate)
                     Spacer()
                     Button(IntegrationsText.keyClear) { pick(nil) }
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.structureText)
                         .frame(minWidth: 44, minHeight: 44)
                         .accessibilityIdentifier(AccessibilityID.integrationsKeyClear)
@@ -141,18 +141,18 @@ struct GarminCard: View {
             } else {
                 HStack {
                     Text(IntegrationsText.keyNotSet)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                     Spacer()
                     Button(IntegrationsText.keySet) { pick(today) }
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.structureText)
                         .frame(minWidth: 44, minHeight: 44)
                         .accessibilityIdentifier(AccessibilityID.integrationsKeySet)
                 }
             }
             Text(IntegrationsText.keyHelp)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             Button(action: save) {
                 Text(model.isSavingKey ? IntegrationsText.saving : IntegrationsText.save)
@@ -208,17 +208,17 @@ struct MyNetDiaryCard: View {
         VStack(alignment: .leading, spacing: 12) {
             CardHeading(title: IntegrationsText.myNetDiaryTitle, status: diary.status)
             Text(IntegrationsText.myNetDiaryNote)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             if let action = diary.action {
                 Text(action)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.danger)
             }
             StatusLines(lines: diary.lines)
             if let note = diary.note {
                 Text(note)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -233,7 +233,7 @@ private struct IntegrationsHeading: View {
 
     var body: some View {
         Text(text)
-            .font(.headline)
+            .font(.app(.headline))
             .foregroundStyle(Theme.foreground)
             .accessibilityAddTraits(.isHeader)
     }
@@ -247,7 +247,7 @@ struct SyncRunsSection: View {
             IntegrationsHeading(text: IntegrationsText.recentSyncs)
             if runs.isEmpty {
                 Text(IntegrationsText.noSyncs)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -281,7 +281,7 @@ struct SyncRunsSection: View {
                     .foregroundStyle(Theme.danger)
             }
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
@@ -304,7 +304,7 @@ struct MetricsSection: View {
                     }
                 }
             }
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(isMuted ? Theme.muted : Theme.foreground)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -14,12 +14,12 @@ struct MusclesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             if summary.isEmpty {
                 Text("No sets yet, so no muscles to show.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             } else {
                 HStack(spacing: 16) {
@@ -44,7 +44,7 @@ struct MusclesSection: View {
         if linksToExercises {
             NavigationLink(value: AppRoute.exercises) {
                 Text("\(text) — \(Text("edit in Exercises").underline())")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -53,7 +53,7 @@ struct MusclesSection: View {
             .buttonStyle(.plain)
         } else {
             Text(text)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -64,17 +64,17 @@ struct MusclesSection: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
         return VStack(alignment: .leading, spacing: 0) {
             Text("Sets per muscle. Weighted (calculated) = primary sets + half of secondary sets.")
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
                 .padding(.bottom, 4)
             ForEach(summary.rows, id: \.muscle) { row in
                 layout {
                     Text(MuscleSummary.label(row.muscle))
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.foreground)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(row.detail)
-                        .font(.caption.monospacedDigit())
+                        .font(.app(.caption).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
                 .padding(.vertical, 8)
@@ -115,7 +115,7 @@ private struct BodyFigureView: View {
             .frame(maxWidth: 150)
             .accessibilityHidden(true)
             Text(label)
-                .font(.caption2)
+                .font(.app(.caption2))
                 .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity)

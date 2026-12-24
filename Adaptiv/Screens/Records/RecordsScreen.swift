@@ -11,7 +11,7 @@ struct RecordsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(RecordsContent.subtitle)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 content
             }
@@ -59,7 +59,7 @@ struct RecordsScreen: View {
                 ForEach(content.strength) { group in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(group.name)
-                            .font(.footnote.weight(.bold))
+                            .font(.app(.footnote, .bold))
                             .foregroundStyle(Theme.muted)
                             .accessibilityAddTraits(.isHeader)
                         RowDivider()
@@ -74,7 +74,7 @@ struct RecordsScreen: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.footnote)
+            .font(.app(.footnote))
             .foregroundStyle(Theme.muted)
     }
 

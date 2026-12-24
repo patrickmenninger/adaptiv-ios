@@ -30,7 +30,7 @@ struct UsageScreen: View {
         if let value = model.value {
             let page = UsagePage(value, source: source)
             Text(page.subtitle)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             Picker("Show", selection: $source) {
                 Text("App").tag(UsageViewData.Source.app)
@@ -54,7 +54,7 @@ struct UsageScreen: View {
         if !rows.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text("\(title) (\(rows.count))")
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 LazyVStack(spacing: 0) {
@@ -62,12 +62,12 @@ struct UsageScreen: View {
                         HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(row.name).foregroundStyle(Theme.foreground)
-                                Text(row.detail).font(.footnote).foregroundStyle(Theme.muted)
+                                Text(row.detail).font(.app(.footnote)).foregroundStyle(Theme.muted)
                             }
                             Spacer()
                             Text("\(row.count)").monospacedDigit().foregroundStyle(Theme.foreground)
                         }
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .padding(.vertical, 8)
                         .accessibilityElement(children: .combine)
                     }

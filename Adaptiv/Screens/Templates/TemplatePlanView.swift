@@ -59,11 +59,11 @@ struct TemplatePlanView: View {
             ForEach(values) { stat in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(stat.label)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(stat.value)
-                        .font(.headline.monospacedDigit())
+                        .font(.app(.headline).monospacedDigit())
                         .foregroundStyle(Theme.foreground)
                 }
                 .accessibilityElement(children: .ignore)
@@ -78,11 +78,11 @@ struct TemplatePlanView: View {
         if let text = detail.instructions {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 Text(text)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             .padding(16)

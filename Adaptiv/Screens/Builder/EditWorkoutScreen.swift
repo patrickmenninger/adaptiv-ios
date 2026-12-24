@@ -43,7 +43,6 @@ struct EditWorkoutScreen: View {
         .screenBackground()
         .navigationTitle("Edit workout")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
         .task(id: attempt) { await load() }
     }
 

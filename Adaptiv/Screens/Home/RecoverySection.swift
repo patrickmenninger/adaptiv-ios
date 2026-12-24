@@ -18,7 +18,7 @@ struct RecoverySection: View {
 
     @ViewBuilder private func message(_ text: String, destination: RecoverySummary.Destination?) -> some View {
         let label = Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -40,7 +40,7 @@ struct RecoverySection: View {
         VStack(alignment: .leading, spacing: 4) {
             if let older = reading.olderNight {
                 Text(older.uppercased())
-                    .font(.caption.weight(.heavy))
+                    .font(.app(.caption, .heavy))
                     .foregroundStyle(Theme.muted2)
             }
             Button {
@@ -74,12 +74,12 @@ struct RecoverySection: View {
                     .font(.system(.largeTitle, weight: .light).monospacedDigit())
                     .foregroundStyle(Theme.foreground)
                 Text("asleep")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             if let delta = reading.delta {
                 Text("\(Text(delta).foregroundStyle(reading.deltaIsUp ? Theme.good : Theme.muted)) vs last 7 nights")
-                    .font(.caption.weight(.semibold))
+                    .font(.app(.caption, .semibold))
                     .foregroundStyle(Theme.muted2)
             }
             pairs(reading)
@@ -105,11 +105,11 @@ struct RecoverySection: View {
                     .fill(color)
                     .frame(width: 6, height: 6)
                 Text(label)
-                    .font(.caption.weight(.medium))
+                    .font(.app(.caption, .medium))
                     .foregroundStyle(Theme.muted)
             }
             Text(text.map { "\($0) \(unit)" } ?? "—")
-                .font(.title2.monospacedDigit())
+                .font(.app(.title2).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
         }
     }
@@ -133,11 +133,11 @@ private struct SleepArc: View {
                     .font(.system(.largeTitle, weight: .light).monospacedDigit())
                     .foregroundStyle(Theme.foreground)
                 Text("sleep score")
-                    .font(.caption2)
+                    .font(.app(.caption2))
                     .foregroundStyle(Theme.muted)
                 if score != nil, let qualifier {
                     Text(qualifier.uppercased())
-                        .font(.caption2.weight(.bold))
+                        .font(.app(.caption2, .bold))
                         .foregroundStyle(Theme.muted2)
                 }
             }

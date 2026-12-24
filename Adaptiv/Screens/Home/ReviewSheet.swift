@@ -77,12 +77,12 @@ struct ReviewSheet: View {
             EmptyCard(title: "Nothing left to review")
         } else {
             Text(item == nil ? "To review" : "From Garmin · to review")
-                .font(.footnote.weight(.semibold))
+                .font(.app(.footnote, .semibold))
                 .foregroundStyle(Theme.muted)
             if let item {
                 if items.count > 1 {
                     Button("‹ All activities") { pickedId = nil }
-                        .font(.footnote.weight(.bold))
+                        .font(.app(.footnote, .bold))
                         .foregroundStyle(Theme.muted)
                         .frame(minHeight: 44)
                         .disabled(writer.running != nil)
@@ -173,18 +173,18 @@ private struct ReviewDetail: View {
     private var facts: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(when)
-                .font(.footnote.weight(.semibold).monospacedDigit())
+                .font(.app(.footnote, .semibold).monospacedDigit())
                 .foregroundStyle(Theme.muted)
             Text(summary.line.isEmpty ? "No distance or time reported" : summary.line)
-                .font(.headline.weight(.heavy).monospacedDigit())
+                .font(.app(.headline, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             if let suggestion = item.suggestion {
                 Text("Garmin suggested \(suggestion.title), but it has not been confirmed.")
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             Text("No workout is linked to this activity yet.")
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
     }

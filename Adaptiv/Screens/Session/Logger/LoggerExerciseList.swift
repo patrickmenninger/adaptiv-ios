@@ -27,12 +27,12 @@ struct LoggerExerciseList: View {
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 Text(state.supersetTitle(unit, isOpen: open))
-                    .font(.caption.weight(.heavy))
+                    .font(.app(.caption, .heavy))
                     .foregroundStyle(Theme.structureText)
                     .accessibilityAddTraits(.isHeader)
                 if open, let rest = log.restAfterRound(unit) {
                     Text(rest)
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .foregroundStyle(Theme.muted)
                         .accessibilityIdentifier(AccessibilityID.loggerRestAfterRound)
                 }
@@ -70,21 +70,21 @@ struct LoggerExerciseList: View {
                 InitialsBadge(name: name)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
-                        .font(.subheadline.weight(.heavy))
+                        .font(.app(.subheadline, .heavy))
                         .foregroundStyle(Theme.foreground)
                     Text(sub)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Theme.muted)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if isDone {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.title3)
+                        .font(.app(.title3))
                         .foregroundStyle(Theme.structureText)
                 } else {
                     Text(count)
-                        .font(.caption.weight(.bold).monospacedDigit())
+                        .font(.app(.caption, .bold).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -113,7 +113,7 @@ struct InitialsBadge: View {
 
     var body: some View {
         Text(SessionText.exerciseInitials(name))
-            .font(.caption.weight(.heavy))
+            .font(.app(.caption, .heavy))
             .foregroundStyle(Theme.cLift)
             .frame(width: 36, height: 36)
             .background(Theme.cLift.opacity(0.16), in: RoundedRectangle(cornerRadius: 11, style: .continuous))

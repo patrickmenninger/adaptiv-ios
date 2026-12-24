@@ -19,7 +19,7 @@ struct CoachHeading: View {
 
     var body: some View {
         Text(title)
-            .font(.headline)
+            .font(.app(.headline))
             .foregroundStyle(Theme.foreground)
             .accessibilityAddTraits(.isHeader)
     }
@@ -33,7 +33,7 @@ struct CoachLink: View {
     var body: some View {
         NavigationLink(value: route) {
             Text(title)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.structureText)
                 .multilineTextAlignment(.leading)
                 .frame(minHeight: 44)
@@ -54,7 +54,7 @@ struct CoachStatusCard: View {
             CoachHeading(CoachPage.pausedTitle)
             if let text = status.text {
                 Text(text)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             if let link = status.link {
@@ -62,7 +62,7 @@ struct CoachStatusCard: View {
                     navigator.open(route(link.target))
                 } label: {
                     Text(link.title)
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.structureText)
                         .multilineTextAlignment(.leading)
                         .frame(minHeight: 44)
@@ -100,7 +100,7 @@ private struct CoachClassification: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         layout {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Theme.foreground)
             ChipView(label, color: isMinor ? Theme.info : Theme.warn)
         }
@@ -114,15 +114,15 @@ struct CoachPendingCard: View {
         VStack(alignment: .leading, spacing: 6) {
             CoachClassification(title: row.title, label: row.classification, isMinor: row.isMinor)
             Text(row.subject)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
             if let blocked = row.blocked {
                 Text(blocked)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.warn)
             }
             Text(row.rationale)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
                 .lineLimit(3)
             CoachLink(title: row.linkTitle, route: AppRoute(row.target))
@@ -141,13 +141,13 @@ struct CoachDecidedCard: View {
         VStack(alignment: .leading, spacing: 6) {
             CoachClassification(title: row.title, label: row.classification, isMinor: row.isMinor)
             status
-                .font(.subheadline)
+                .font(.app(.subheadline))
             Text(row.subject)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
             if let note = row.note {
                 Text(note)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             CoachLink(title: CoachPage.detailsLink, route: AppRoute(row.target))

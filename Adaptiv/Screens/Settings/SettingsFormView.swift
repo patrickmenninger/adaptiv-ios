@@ -52,11 +52,11 @@ struct SettingsFormView: View {
             keyboard: .numberPad, help: SettingsText.maxHrHelp)
         VStack(alignment: .leading, spacing: 4) {
             Text("Training thresholds")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(SettingsText.thresholdHelp)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
         text("FTP (watts)", \.ftp, .ftp, identifier: AccessibilityID.settingsFtp, keyboard: .numberPad)
@@ -118,7 +118,7 @@ struct SettingsFormView: View {
     @ViewBuilder private func helpText(_ help: String?) -> some View {
         if let help {
             Text(help)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -135,7 +135,7 @@ struct SettingsFormView: View {
                         .multilineTextAlignment(.leading)
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                         .accessibilityHidden(true)
                 }
@@ -149,7 +149,7 @@ struct SettingsFormView: View {
                 model.edit(\.timezone, TimeZone.current.identifier)
             }
             .multilineTextAlignment(.leading)
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.structureText)
             .frame(minHeight: 44)
             .accessibilityIdentifier(AccessibilityID.settingsDeviceTimezone)
@@ -159,7 +159,7 @@ struct SettingsFormView: View {
     @ViewBuilder private var messages: some View {
         if let status = model.status {
             Text(status)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(model.isStatusError ? Theme.danger : Theme.muted)
                 .accessibilityIdentifier(AccessibilityID.settingsStatus)
         }
@@ -172,7 +172,7 @@ struct SettingsFormView: View {
                 .accessibilityIdentifier(AccessibilityID.settingsError)
                 if failure.canReload {
                     Button("Reload", action: reload)
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.structureText)
                         .frame(minHeight: 44)
                         .disabled(model.isBusy)

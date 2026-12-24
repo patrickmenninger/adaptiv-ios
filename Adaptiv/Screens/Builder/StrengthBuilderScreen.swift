@@ -54,12 +54,12 @@ struct StrengthBuilderScreen: View {
     private var exercises: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Exercises")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             if model.draft.exercises.isEmpty {
                 Text("No exercises yet. Add some below.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(Array(model.draft.exercises.enumerated()), id: \.element.key) { index, exercise in

@@ -80,12 +80,12 @@ struct DaySheet: View {
             : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             Text(day.line)
-                .font(.footnote.weight(.semibold))
+                .font(.app(.footnote, .semibold))
                 .foregroundStyle(Theme.muted)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let chip = day.chip {
                 Text(chip.text)
-                    .font(.caption.weight(.bold))
+                    .font(.app(.caption, .bold))
                     .foregroundStyle(chip.isScored ? Theme.structureText : Theme.muted)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -98,7 +98,7 @@ struct DaySheet: View {
         VStack(alignment: .leading, spacing: 4) {
             if day.rows.isEmpty && !day.hasUnsupported {
                 Text("No workouts on this day.")
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(day.rows) { row in
@@ -113,7 +113,7 @@ struct DaySheet: View {
             }
             if day.hasUnsupported {
                 Text("Something here needs a newer version of the app.")
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -149,10 +149,10 @@ struct DaySheet: View {
     private func nightValue(_ value: CalendarDaySummary.Value) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(value.value)
-                .font(.headline.weight(.heavy).monospacedDigit())
+                .font(.app(.headline, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             Text(value.label)
-                .font(.caption2.weight(.bold))
+                .font(.app(.caption2, .bold))
                 .foregroundStyle(Theme.muted2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -162,7 +162,7 @@ struct DaySheet: View {
 
     private func caption(_ text: String) -> some View {
         Text(text)
-            .font(.caption.weight(.heavy))
+            .font(.app(.caption, .heavy))
             .foregroundStyle(Theme.muted)
             .accessibilityAddTraits(.isHeader)
     }
@@ -177,7 +177,7 @@ struct DaySheet: View {
                 open(.newWorkout(date))
             } label: {
                 Text("+ Add workout")
-                    .font(.footnote.weight(.bold))
+                    .font(.app(.footnote, .bold))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))
@@ -186,7 +186,7 @@ struct DaySheet: View {
             .accessibilityIdentifier(AccessibilityID.daySheetAdd)
             Button(action: openWeek) {
                 Text("Open day in week view")
-                    .font(.footnote.weight(.bold))
+                    .font(.app(.footnote, .bold))
                     .foregroundStyle(Theme.onPrimary)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(Theme.primary, in: Capsule())

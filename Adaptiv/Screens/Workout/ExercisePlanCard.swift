@@ -18,12 +18,12 @@ struct ExercisePlanCard: View {
             }
             if let instructions = exercise.instructions {
                 Text(instructions)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             if let rest = exercise.rest {
                 Text(rest)
-                    .font(.subheadline.monospacedDigit())
+                    .font(.app(.subheadline).monospacedDigit())
                     .foregroundStyle(Theme.muted)
             }
             sets
@@ -41,12 +41,12 @@ struct ExercisePlanCard: View {
                 .foregroundStyle(Theme.cLift)
                 .accessibilityHidden(true)
             Text(exercise.name)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if exercise.exerciseId != nil {
                 Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.structureText)
                     .accessibilityHidden(true)
             }
@@ -74,7 +74,7 @@ struct ExercisePlanCard: View {
         return layout {
             ForEach(exercise.tags, id: \.self) { tag in
                 Text(tag)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 2)
@@ -86,16 +86,16 @@ struct ExercisePlanCard: View {
     @ViewBuilder private var sets: some View {
         if exercise.sets.isEmpty {
             Text("No sets.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 row("Set", "Planned")
-                    .font(.caption)
+                    .font(.app(.caption))
                     .accessibilityHidden(true)
                 ForEach(Array(exercise.sets.enumerated()), id: \.offset) { index, text in
                     row("\(index + 1)", text)
-                        .font(.subheadline.monospacedDigit())
+                        .font(.app(.subheadline).monospacedDigit())
                         .overlay(alignment: .top) {
                             Rectangle().fill(Theme.line).frame(height: 1)
                         }

@@ -60,11 +60,11 @@ struct TodayRow: View {
     private var time: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(row.time?.time ?? "—")
-                .font(.headline.weight(.heavy).monospacedDigit())
+                .font(.app(.headline, .heavy).monospacedDigit())
                 .foregroundStyle(row.time == nil ? Theme.muted2 : Theme.foreground)
             if let period = row.time?.period {
                 Text(period)
-                    .font(.caption2.weight(.heavy))
+                    .font(.app(.caption2, .heavy))
                     .foregroundStyle(Theme.muted2)
             }
         }
@@ -79,32 +79,32 @@ struct TodayRow: View {
     }
 
     private var symbol: some View {
-        Image(systemName: WorkoutStyle.symbol(row.type))
+        WorkoutStyle.icon(row.type).view()
             .foregroundStyle(WorkoutStyle.color(row.type))
             .frame(minWidth: 26)
     }
 
     private var chevron: some View {
         Image(systemName: "chevron.forward")
-            .font(.footnote.weight(.semibold))
+            .font(.app(.footnote, .semibold))
             .foregroundStyle(Theme.structureText)
     }
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(row.title)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
             if let detail = row.detail {
                 Text(detail)
-                    .font(.footnote.weight(.medium))
+                    .font(.app(.footnote, .medium))
                     .foregroundStyle(Theme.muted)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
             }
             // Never cut short, so it has a line of its own.
             if row.isUnplanned {
                 Text("Unplanned")
-                    .font(.footnote.weight(.medium))
+                    .font(.app(.footnote, .medium))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -117,11 +117,11 @@ struct TodayRow: View {
                 LiveElapsed(startedAt: startedAt)
             } else if let planned = row.planned {
                 Text(planned)
-                    .font(.footnote.weight(.bold).monospacedDigit())
+                    .font(.app(.footnote, .bold).monospacedDigit())
                     .foregroundStyle(Theme.muted)
             }
             Text(row.status)
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(statusColor)
         }
     }
@@ -139,7 +139,7 @@ struct TodayRow: View {
             HStack(spacing: 10) {
                 ProgressBar(fraction: progress.fraction, color: Theme.cLift)
                 Text(progress.text)
-                    .font(.caption.weight(.bold).monospacedDigit())
+                    .font(.app(.caption, .bold).monospacedDigit())
                     .foregroundStyle(Theme.muted)
                     .fixedSize()
             }
@@ -157,7 +157,7 @@ private struct LiveElapsed: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             Text("● \(HomeText.elapsed(HomeText.elapsedSeconds(since: startedAt, now: context.date)))")
-                .font(.footnote.weight(.heavy).monospacedDigit())
+                .font(.app(.footnote, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.accentText)
         }
     }

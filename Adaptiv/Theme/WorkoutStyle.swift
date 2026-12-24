@@ -13,13 +13,13 @@ enum WorkoutStyle {
         }
     }
 
-    static func symbol(_ type: String) -> String {
+    static func icon(_ type: String) -> Icon {
         switch type {
-        case "strength": "dumbbell"
-        case "run": "figure.run"
-        case "swim": "figure.pool.swim"
-        case "bike": "figure.outdoor.cycle"
-        default: "heart"
+        case "strength": .sportLifting
+        case "run": .sportRun
+        case "swim": .sportSwim
+        case "bike": .sportBike
+        default: .sportOther
         }
     }
 

@@ -32,7 +32,7 @@ struct CoachReportScreen: View {
 
     @ViewBuilder private var content: some View {
         Text(CoachReportPage.subtitle)
-            .font(.footnote.weight(.semibold))
+            .font(.app(.footnote, .semibold))
             .foregroundStyle(Theme.muted)
         if let page = model.value {
             if let error = model.state.error {

@@ -151,7 +151,7 @@ struct ExerciseFormSheet: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.footnote.weight(.medium))
+                .font(.app(.footnote, .medium))
                 .foregroundStyle(Theme.muted)
                 .accessibilityHidden(true)
             input()
@@ -162,7 +162,7 @@ struct ExerciseFormSheet: View {
     @ViewBuilder private func fieldError(_ field: ExerciseFormField) -> some View {
         if let message = errors.fields[field] {
             Text(message)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.danger)
         }
     }
@@ -193,7 +193,7 @@ struct ExerciseFormSheet: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.footnote.weight(.medium))
+                .font(.app(.footnote, .medium))
                 .foregroundStyle(Theme.muted)
                 .accessibilityAddTraits(.isHeader)
             LazyVGrid(
@@ -225,7 +225,7 @@ struct ExerciseFormSheet: View {
                 Text(ExerciseText.label(muscle))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.subheadline.weight(isChosen ? .bold : .regular))
+            .font(.app(.subheadline, isChosen ? .bold : .regular))
             .multilineTextAlignment(.leading)
             .foregroundStyle(isChosen ? Theme.accentText : Theme.foreground)
             .padding(.horizontal, 10)

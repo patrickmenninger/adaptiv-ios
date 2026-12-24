@@ -13,7 +13,7 @@ struct LoggerReasonForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(question)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             TextField("", text: $edits.reason.limited(to: DeviationRules.maxReason))
                 .builderInput()
@@ -21,7 +21,7 @@ struct LoggerReasonForm: View {
                 .accessibilityIdentifier(AccessibilityID.loggerFormReason)
             if let error = edits.formError {
                 Text(error)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.loggerFormError)
             }
@@ -58,7 +58,7 @@ struct LoggerQuietButton: View {
     var body: some View {
         Button(action: action) {
             Text(text)
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(color)
                 .padding(.horizontal, 14)
                 .frame(minWidth: 44, minHeight: 44)

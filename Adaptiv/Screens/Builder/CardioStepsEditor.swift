@@ -44,7 +44,7 @@ struct CardioStepsEditor: View {
             preview
             if draft.steps.isEmpty {
                 Text("No steps yet. Add one below.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             // A plain stack, so that every card exists; bound by key, not by place.
@@ -71,18 +71,18 @@ struct CardioStepsEditor: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Steps")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(draft.totalLine)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityIdentifier(AccessibilityID.builderTotal)
             if let typed = draft.typedDurationS {
                 Text(
                     "Your planned duration (\(DurationText.format(seconds: typed))) is used instead of the step total."
                 )
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             }
         }
@@ -97,13 +97,13 @@ struct CardioStepsEditor: View {
                     labels: StructureChart.AxisLabels(start: nil, middle: nil, end: nil),
                     color: WorkoutStyle.color(draft.sport.rawValue), showsCaption: false)
                 Text("Preview updates as you edit")
-                    .font(.caption2.weight(.bold))
+                    .font(.app(.caption2, .bold))
                     .foregroundStyle(Theme.muted2)
                 if let summary = CardioDraft.previewSummary(
                     CardioDraft.previewTotals(steps), sport: draft.sport, unit: units.distance)
                 {
                     Text(summary)
-                        .font(.caption.weight(.bold).monospacedDigit())
+                        .font(.app(.caption, .bold).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                         .accessibilityIdentifier(AccessibilityID.builderPreview)
                 }
@@ -133,7 +133,7 @@ struct CardioStepsEditor: View {
             action()
         } label: {
             Label(text, systemImage: "plus")
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .overlay(Capsule().strokeBorder(Theme.line, lineWidth: 1))

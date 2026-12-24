@@ -9,7 +9,7 @@ struct NewTemplateScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Choose a type to build a reusable workout.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 WorkoutTypeGrid { type in
                     navigator.open(.newTemplateType(type))

@@ -10,6 +10,7 @@ struct AdaptivApp: App {
     private let crashes: CrashReporter?
 
     init() {
+        NavigationBarLook.apply()
         let dependencies = AppDependencies.live()
         _session = State(initialValue: SessionModel(dependencies: dependencies))
         var workout: WorkoutCoordinator?
@@ -30,6 +31,7 @@ struct AdaptivApp: App {
             root
                 .environment(session)
                 .appTheme()
+                .font(.app(.body))
                 .environment(workout)
                 .environment(link)
                 .onOpenURL { url in
@@ -50,6 +52,8 @@ struct AdaptivApp: App {
         #if DEBUG
         if UITestMode.showsActivityGallery {
             ActivityGallery()
+        } else if UITestMode.showsDesign {
+            DesignGallery()
         } else {
             RootView()
         }

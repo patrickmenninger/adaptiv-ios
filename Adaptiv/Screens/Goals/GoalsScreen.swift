@@ -37,7 +37,7 @@ struct GoalsScreen: View {
 
     @ViewBuilder private var content: some View {
         Text(GoalListPage.subtitle)
-            .font(.footnote.weight(.semibold))
+            .font(.app(.footnote, .semibold))
             .foregroundStyle(Theme.muted)
         if let shown = model.state.content {
             if let error = model.state.error {
@@ -61,7 +61,7 @@ struct GoalsScreen: View {
         ForEach(page.sections) { section in
             VStack(alignment: .leading, spacing: 10) {
                 Text(section.title)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(section.rows) { row in
@@ -81,7 +81,7 @@ struct GoalsScreen: View {
             } label: {
                 HStack {
                     Text(page.closedTitle)
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Theme.foreground)
                     Spacer()
                     Image(systemName: showsClosed ? "chevron.down" : "chevron.forward")
@@ -107,7 +107,7 @@ struct GoalsScreen: View {
             NoticeView(tone: .warning, text: "Showing saved data. \(error.message)")
             if error.isRetryable {
                 Button("Try again", action: retry)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -145,7 +145,7 @@ private struct GoalCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 heading
                 Text(row.meta)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
                 HStack(spacing: 6) {
                     ChipView(row.statusLabel, color: GoalStyle.statusColor(row.status))
@@ -170,20 +170,20 @@ private struct GoalCard: View {
         return layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.typeLabel)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
                 Text(row.name)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let days = row.days {
                 VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
                     Text(days)
-                        .font(.title.weight(.bold).monospacedDigit())
+                        .font(.app(.title, .bold).monospacedDigit())
                         .foregroundStyle(Theme.structureText)
                     Text(row.daysUnit)
-                        .font(.caption2)
+                        .font(.app(.caption2))
                         .foregroundStyle(Theme.muted)
                 }
             }

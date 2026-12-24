@@ -12,7 +12,7 @@ struct NewWorkoutScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Plan a workout on your calendar.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 WorkoutTypeGrid { type in
                     navigator.open(.newWorkoutType(type, date))
@@ -53,12 +53,12 @@ struct WorkoutTypeGrid: View {
             choose(type)
         } label: {
             VStack(spacing: 8) {
-                Image(systemName: WorkoutStyle.symbol(type.rawValue))
-                    .font(.title)
+                WorkoutStyle.icon(type.rawValue).view()
+                    .font(.app(.title))
                     .foregroundStyle(WorkoutStyle.color(type.rawValue))
                     .accessibilityHidden(true)
                 Text(type.label)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.foreground)
             }
             .padding(.vertical, 12)

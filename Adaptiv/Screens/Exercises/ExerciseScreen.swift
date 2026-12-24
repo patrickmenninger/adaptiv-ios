@@ -68,7 +68,7 @@ struct ExerciseScreen: View {
     private func header(_ exercise: ExerciseItem) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(exercise.name)
-                .font(.title2.weight(.heavy))
+                .font(.app(.title2, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             ViewThatFits(in: .horizontal) {
@@ -94,11 +94,11 @@ struct ExerciseScreen: View {
             SectionHeading(title: "About") { EmptyView() }
             VStack(alignment: .leading, spacing: 10) {
                 Text(exercise.instructions ?? "No description")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(exercise.instructions == nil ? Theme.muted : Theme.foreground)
                 if exercise.fromCatalog {
                     Text("From exercise database")
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                 }
                 RowDivider()
@@ -117,10 +117,10 @@ struct ExerciseScreen: View {
     private func fact(_ label: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             Text(value)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
         }
         .accessibilityElement(children: .combine)
@@ -166,7 +166,7 @@ struct ExerciseScreen: View {
                 VStack(alignment: .leading, spacing: 4) {
                     SectionHeading(title: "Records") {
                         Text("From your logged sets")
-                            .font(.caption.weight(.bold))
+                            .font(.app(.caption, .bold))
                             .foregroundStyle(Theme.muted2)
                     }
                     RecordLineList(lines: lines, group: "exercise")
@@ -191,7 +191,7 @@ struct ExerciseScreen: View {
                 }
                 if model.cursor != nil { newestButton }
                 Text("Dates shown in \(view.timezone).")
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -294,7 +294,7 @@ private struct ExerciseHistoryRow: View {
             }
             if let when = summary.when {
                 Text(when)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -302,15 +302,15 @@ private struct ExerciseHistoryRow: View {
                     Text(set)
                 }
             }
-            .font(.subheadline.monospacedDigit())
+            .font(.app(.subheadline).monospacedDigit())
             .foregroundStyle(Theme.foreground)
             ForEach(Array(summary.notes.enumerated()), id: \.offset) { _, note in
                 Text(note)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             Text(summary.topSet)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
         .multilineTextAlignment(.leading)
@@ -322,7 +322,7 @@ private struct ExerciseHistoryRow: View {
 
     private var title: some View {
         Text(summary.title)
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.foreground)
     }
 

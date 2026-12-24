@@ -30,10 +30,10 @@ struct FinishedNotesTab: View {
             VStack(alignment: .leading, spacing: 4) {
                 line("Not saved", color: Theme.danger)
                 Text(message)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.danger)
                 Button("Try again") { model.flush() }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.finishedNotesRetry)
@@ -44,7 +44,7 @@ struct FinishedNotesTab: View {
 
     private func line(_ text: String, color: Color) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(color)
             .accessibilityIdentifier(AccessibilityID.finishedNotesStatus)
     }

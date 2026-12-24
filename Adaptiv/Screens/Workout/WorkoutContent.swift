@@ -59,14 +59,14 @@ struct WorkoutContent: View {
         if let instructions = detail.instructions {
             card("Instructions") {
                 Text(instructions)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         }
         if strength.exercises.isEmpty {
             card(nil) {
                 Text("No exercises planned.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -93,10 +93,10 @@ struct WorkoutContent: View {
     private func stat(_ label: String, value: String, spoken: String? = nil) -> some View {
         VStack(spacing: 2) {
             Text(label)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             Text(value)
-                .font(.headline.monospacedDigit())
+                .font(.app(.headline).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
         }
         .multilineTextAlignment(.center)
@@ -113,8 +113,8 @@ struct WorkoutContent: View {
             statusChip
                 .frame(maxWidth: .infinity)
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: WorkoutStyle.symbol(detail.type))
-                    .font(.title)
+                WorkoutStyle.icon(detail.type).view()
+                    .font(.app(.title))
                     .foregroundStyle(WorkoutStyle.color(detail.type))
                     .frame(minWidth: 42)
                     .accessibilityHidden(true)
@@ -130,13 +130,13 @@ struct WorkoutContent: View {
             sectionHeader("Structure", aside: "height = intensity · width = time")
             if cardio.chart.bars.isEmpty {
                 Text("No steps planned, so there is nothing to draw.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             } else {
                 StructureChartView(layout: cardio.chart, labels: cardio.labels, color: color)
             }
             Text(cardio.overlayNote)
-                .font(.footnote.weight(.semibold))
+                .font(.app(.footnote, .semibold))
                 .foregroundStyle(Theme.muted)
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -152,7 +152,7 @@ struct WorkoutContent: View {
         }
         card("Workout Notes") {
             Text(detail.instructions ?? "No notes")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         }
         meta
@@ -167,12 +167,12 @@ struct WorkoutContent: View {
             ForEach(stats, id: \.label) { stat in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stat.note.map { "\(stat.label) · \($0)" } ?? stat.label)
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .foregroundStyle(Theme.muted2)
                     Text(
-                        "\(stat.value)\(Text(stat.unit.isEmpty ? "" : " \(stat.unit)").font(.footnote).foregroundStyle(Theme.muted))"
+                        "\(stat.value)\(Text(stat.unit.isEmpty ? "" : " \(stat.unit)").font(.app(.footnote)).foregroundStyle(Theme.muted))"
                     )
-                    .font(.title2.weight(.heavy).monospacedDigit())
+                    .font(.app(.title2, .heavy).monospacedDigit())
                     .foregroundStyle(Theme.foreground)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -188,20 +188,20 @@ struct WorkoutContent: View {
 
     private var title: some View {
         Text(detail.title)
-            .font(.title2.weight(.heavy))
+            .font(.app(.title2, .heavy))
             .foregroundStyle(Theme.foreground)
             .accessibilityAddTraits(.isHeader)
     }
 
     private var subtitle: some View {
         Text(detail.subtitle)
-            .font(.subheadline.weight(.semibold))
+            .font(.app(.subheadline, .semibold))
             .foregroundStyle(Theme.muted)
     }
 
     private var statusChip: some View {
         Text(detail.statusLabel)
-            .font(.footnote.weight(.semibold))
+            .font(.app(.footnote, .semibold))
             .foregroundStyle(Theme.foreground)
             .padding(.horizontal, 12)
             .padding(.vertical, 4)
@@ -242,20 +242,20 @@ struct WorkoutContent: View {
                 Text("Phase: \(phase)")
             }
         }
-        .font(.footnote)
+        .font(.app(.footnote))
         .foregroundStyle(Theme.muted)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         if let reason = detail.reason {
             card(nil) {
                 Text("Reason: \(reason)")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
                 if let replacing = detail.replacingWorkoutId {
                     link("View the replacing workout", identifier: AccessibilityID.workoutReplacing) {
                         navigator.open(.workout(replacing))
                     }
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                 }
             }
         }
@@ -280,14 +280,14 @@ struct WorkoutContent: View {
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text("GARMIN ACTIVITY · \(linked.badge)")
-                    .font(.caption.weight(.semibold))
+                    .font(.app(.caption, .semibold))
                     .foregroundStyle(Theme.muted)
                 Text(linked.sport)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                 if !linked.line.isEmpty {
                     Text(linked.line)
-                        .font(.subheadline.monospacedDigit())
+                        .font(.app(.subheadline).monospacedDigit())
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -309,7 +309,7 @@ struct WorkoutContent: View {
         card("Coach recommendations") {
             if detail.notes.isEmpty {
                 Text("No recommendations for this workout yet.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(detail.notes) { note in
@@ -320,14 +320,14 @@ struct WorkoutContent: View {
                             .frame(width: 10, height: 10)
                             .accessibilityHidden(true)
                         Text([note.severityLabel, note.date].compactMap { $0 }.joined(separator: " · "))
-                            .font(.caption.weight(.semibold))
+                            .font(.app(.caption, .semibold))
                             .foregroundStyle(Theme.muted)
                     }
                     Text(note.title)
-                        .font(.subheadline.weight(.semibold))
+                        .font(.app(.subheadline, .semibold))
                         .foregroundStyle(Theme.foreground)
                     Text(note.body)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                 }
                 .padding(.top, 8)
@@ -347,13 +347,13 @@ struct WorkoutContent: View {
                             .monospacedDigit()
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(session.status)
-                            .font(.footnote.weight(.semibold))
+                            .font(.app(.footnote, .semibold))
                             .foregroundStyle(Theme.muted)
                         Image(systemName: "chevron.forward")
-                            .font(.footnote)
+                            .font(.app(.footnote))
                             .foregroundStyle(Theme.structureText)
                     }
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
@@ -389,16 +389,16 @@ struct WorkoutContent: View {
             if showsHistory {
                 if detail.history.isEmpty {
                     Text("No changes since creation.")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                 } else {
                     ForEach(detail.history, id: \.self) { line in
                         Text(line)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(Theme.foreground)
                     }
                     Text("Times shown in \(detail.timezone).")
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -412,13 +412,13 @@ struct WorkoutContent: View {
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         return layout {
             Text(title)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             if let aside {
                 Text(aside)
-                    .font(.caption2.weight(.bold))
+                    .font(.app(.caption2, .bold))
                     .foregroundStyle(Theme.muted2)
             }
         }
@@ -428,7 +428,7 @@ struct WorkoutContent: View {
         VStack(alignment: .leading, spacing: 4) {
             if let title {
                 Text(title)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
             }

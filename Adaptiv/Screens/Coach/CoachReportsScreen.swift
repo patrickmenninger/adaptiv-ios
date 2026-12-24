@@ -22,7 +22,7 @@ struct CoachReportsScreen: View {
             afterLoad: { _, _, _ in }
         ) {
             Text("Every weekly review, newest first.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         } rows: { page in
             CoachReviewRows(rows: page.rows.map { CoachReviewRow($0, timeZone: page.timezone) })

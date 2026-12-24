@@ -1,7 +1,7 @@
 import AdaptivKit
 import SwiftUI
 
-/// The web app's tab bar: Home, Calendar, Goals, More.
+/// The four tabs under the floating bar: Home, Calendar, Workouts, Settings.
 struct MainTabView: View {
     @Environment(SessionModel.self) private var session
     @Environment(WorkoutCoordinator.self) private var workout: WorkoutCoordinator?
@@ -53,38 +53,20 @@ struct MainTabView: View {
     private var tabs: some View {
         @Bindable var navigator = navigator
         return TabView(selection: $navigator.tab) {
-            Tab("Home", systemImage: "house", value: AppTab.home) {
-                stack($navigator.homePath) {
-                    HomeScreen()
-                }
+            Tab(value: AppTab.home) {
+                stack($navigator.homePath) { HomeScreen() }
             }
-            .accessibilityIdentifier(AccessibilityID.tabHome)
-
-            Tab("Calendar", systemImage: "calendar", value: AppTab.calendar) {
-                stack($navigator.calendarPath) {
-                    CalendarScreen()
-                }
+            Tab(value: AppTab.calendar) {
+                stack($navigator.calendarPath) { CalendarScreen() }
             }
-            .accessibilityIdentifier(AccessibilityID.tabCalendar)
-
-            Tab("Goals", systemImage: "target", value: AppTab.goals) {
-                stack($navigator.goalsPath) {
-                    GoalsScreen()
-                }
+            Tab(value: AppTab.workouts) {
+                stack($navigator.workoutsPath) { TemplateListScreen() }
             }
-            .accessibilityIdentifier(AccessibilityID.tabGoals)
-
-            Tab("More", systemImage: "ellipsis", value: AppTab.more) {
-                stack($navigator.morePath) {
-                    MoreView()
-                }
+            Tab(value: AppTab.settings) {
+                stack($navigator.settingsPath) { MoreView() }
             }
-            // The changes waiting for a decision; none shows no badge.
-            .badge(coach.pendingCount)
-            .accessibilityIdentifier(AccessibilityID.tabMore)
         }
-        // The active tab uses the text colour; tappable text inside each tab uses `structure-text`.
-        .tint(Theme.foreground)
+        .tint(Theme.structureText)
     }
 
     private func stack<Content: View>(
@@ -92,12 +74,14 @@ struct MainTabView: View {
     ) -> some View {
         NavigationStack(path: path) {
             content()
-                .activeWorkoutBar()
                 .navigationDestination(for: AppRoute.self) { route in
                     RouteDestination(route: route)
                 }
         }
-        .tint(Theme.structureText)
+        .toolbar(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if path.wrappedValue.last?.hidesNavBar != true { FloatingNavBar() }
+        }
     }
 
     private var loadKey: LoadKey? {

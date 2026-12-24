@@ -48,15 +48,15 @@ struct AssignSheet: View {
             selected: model.days, planned: planned, toggle: { model.toggle($0) })
         if !planned.isEmpty {
             Text("A dot marks days where this workout is already planned.")
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
         Text(DaySelection.countLabel(model.days.count))
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.foreground)
         if let error = model.dayError {
             Text(error)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.danger)
         }
         time
@@ -102,7 +102,7 @@ struct AssignSheet: View {
 
     @ViewBuilder private func conflictStep(_ conflicts: [AssignConflictsViewData.Day]) -> some View {
         Text("These days already have a workout")
-            .font(.headline)
+            .font(.app(.headline))
             .foregroundStyle(Theme.foreground)
             .accessibilityAddTraits(.isHeader)
         ForEach(conflicts, id: \.date) { day in
@@ -110,7 +110,7 @@ struct AssignSheet: View {
         }
         failureText
         Button("Back") { model.back() }
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .frame(maxWidth: .infinity, minHeight: 44)
             .disabled(model.isBusy)
             .accessibilityIdentifier(AccessibilityID.assignBack)
@@ -120,7 +120,7 @@ struct AssignSheet: View {
     private func conflictDay(_ day: AssignConflictsViewData.Day) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(DaySelection.fullDate(day.date))
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             tick(
@@ -148,7 +148,7 @@ struct AssignSheet: View {
                     .foregroundStyle(isOn ? Theme.structureText : Theme.muted)
                     .accessibilityHidden(true)
                 Text(text)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)

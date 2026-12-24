@@ -11,7 +11,7 @@ private struct ChartTip: View {
     var body: some View {
         // Always there, so that the plot does not move when a day is picked.
         Text(text ?? " ")
-            .font(.footnote.weight(.semibold).monospacedDigit())
+            .font(.app(.footnote, .semibold).monospacedDigit())
             .foregroundStyle(Theme.foreground)
     }
 }
@@ -21,7 +21,7 @@ private struct ChartTitle: View {
 
     var body: some View {
         Text(title)
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.foreground)
             .accessibilityAddTraits(.isHeader)
     }
@@ -29,7 +29,7 @@ private struct ChartTitle: View {
 
 @MainActor private func caption(_ text: String) -> some View {
     Text(text)
-        .font(.caption)
+        .font(.app(.caption))
         .foregroundStyle(Theme.muted)
 }
 
@@ -183,7 +183,7 @@ private struct ChartExtremes: View {
 
     private func label(_ text: String) -> some View {
         Text(text)
-            .font(.caption2)
+            .font(.app(.caption2))
             .foregroundStyle(Theme.muted)
     }
 }
@@ -262,7 +262,7 @@ private struct RecoveryLoadChartView: View {
         .chartPlotStyle { area in
             area.overlay(alignment: .topLeading) {
                 Text(top)
-                    .font(.caption2)
+                    .font(.app(.caption2))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -349,7 +349,7 @@ struct RecoveryHRVChart: View {
 
     private func day(_ text: String) -> some View {
         Text(text)
-            .font(.caption2.weight(.heavy))
+            .font(.app(.caption2, .heavy))
             .foregroundStyle(Theme.muted)
     }
 }

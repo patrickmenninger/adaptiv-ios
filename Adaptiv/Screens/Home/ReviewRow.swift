@@ -12,18 +12,18 @@ struct ReviewRow: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.footnote.weight(.semibold))
+                        .font(.app(.footnote, .semibold))
                         .foregroundStyle(Theme.foreground)
                     if items.count == 1, let item = items.first {
                         Text(ActivityText.reviewSummary(item, unit: unit).short)
-                            .font(.footnote.monospacedDigit())
+                            .font(.app(.footnote).monospacedDigit())
                             .foregroundStyle(Theme.muted)
                     }
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityHidden(true)
             }

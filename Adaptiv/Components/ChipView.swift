@@ -19,7 +19,7 @@ struct ChipView: View {
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(.medium))
+            .font(.app(.caption, .medium))
             .foregroundStyle(foreground)
             .padding(.horizontal, 10)
             .padding(.vertical, 2)

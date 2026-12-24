@@ -11,7 +11,7 @@ struct NoticeView: View {
 
     var body: some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(foreground)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)

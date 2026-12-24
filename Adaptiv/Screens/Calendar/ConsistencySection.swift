@@ -12,7 +12,7 @@ struct ConsistencySection: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeading(title: "Consistency") {
                 Text("Last 12 weeks")
-                    .font(.caption.weight(.bold))
+                    .font(.app(.caption, .bold))
                     .foregroundStyle(Theme.muted2)
             }
             content
@@ -25,7 +25,7 @@ struct ConsistencySection: View {
             placeholder
         case .unavailable:
             Text("Consistency could not be loaded right now.")
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         case .figures(let figures):
             loaded(figures)
@@ -82,10 +82,10 @@ struct ConsistencySection: View {
     private func figure(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(value)
-                .font(.title2.weight(.heavy).monospacedDigit())
+                .font(.app(.title2, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             Text(label)
-                .font(.caption.weight(.semibold))
+                .font(.app(.caption, .semibold))
                 .foregroundStyle(Theme.muted)
         }
         .accessibilityElement(children: .combine)

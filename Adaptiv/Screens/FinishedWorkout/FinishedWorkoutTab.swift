@@ -46,7 +46,7 @@ struct FinishedWorkoutTab: View {
 
     private func muted(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
     }
 
@@ -68,14 +68,14 @@ struct FinishedWorkoutTab: View {
             ForEach(stats) { stat in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stat.label)
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .foregroundStyle(Theme.muted2)
                     Text(stat.unit.isEmpty ? stat.value : "\(stat.value) \(stat.unit)")
-                        .font(.title3.weight(.heavy).monospacedDigit())
+                        .font(.app(.title3, .heavy).monospacedDigit())
                         .foregroundStyle(Theme.foreground)
                     if !stat.sub.isEmpty {
                         Text(stat.sub)
-                            .font(.caption)
+                            .font(.app(.caption))
                             .foregroundStyle(Theme.muted2)
                     }
                 }
@@ -88,7 +88,7 @@ struct FinishedWorkoutTab: View {
             columns
             if let caption {
                 Text(caption)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted2)
             }
         }
@@ -107,7 +107,7 @@ struct FinishedWorkoutTab: View {
             VStack(alignment: .leading, spacing: 4) {
                 SectionHeading(title: records.title) {
                     Text(records.source)
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .foregroundStyle(Theme.muted2)
                 }
                 RecordLineList(lines: records.lines, group: "session")
@@ -122,14 +122,14 @@ struct FinishedWorkoutTab: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let started = workout.started {
                     Text(started)
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
                 }
                 if let ended = workout.endedEarly {
                     Text(ended)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.foreground)
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -173,7 +173,7 @@ struct FinishedWorkoutTab: View {
                 SectionHeading(title: "Reps") { aside(table.aside) }
                 repTable(table.reps)
                 Text(table.footnote)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted2)
             }
         }
@@ -181,7 +181,7 @@ struct FinishedWorkoutTab: View {
 
     private func aside(_ text: String) -> some View {
         Text(text)
-            .font(.caption.weight(.bold))
+            .font(.app(.caption, .bold))
             .foregroundStyle(Theme.muted2)
     }
 
@@ -194,7 +194,7 @@ struct FinishedWorkoutTab: View {
                     Text("PACE").frame(width: paceWidth, alignment: .leading)
                     Text("HR").frame(width: heartRateWidth, alignment: .leading)
                 }
-                .font(.caption2.weight(.heavy))
+                .font(.app(.caption2, .heavy))
                 .foregroundStyle(Theme.muted2)
                 .accessibilityHidden(true)
             }
@@ -217,11 +217,11 @@ struct FinishedWorkoutTab: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Rep \(rep.number) · \(rep.pace) · HR \(rep.heartRate)")
-                    .font(.subheadline.weight(.heavy).monospacedDigit())
+                    .font(.app(.subheadline, .heavy).monospacedDigit())
                     .foregroundStyle(Theme.foreground)
                 if rep.isMiss {
                     Text("Outside the target pace")
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.accentText)
                 }
                 bar(rep)
@@ -241,7 +241,7 @@ struct FinishedWorkoutTab: View {
                     .foregroundStyle(Theme.muted2)
                     .frame(width: heartRateWidth, alignment: .leading)
             }
-            .font(.subheadline.weight(.heavy).monospacedDigit())
+            .font(.app(.subheadline, .heavy).monospacedDigit())
             .frame(minHeight: 34)
         }
     }
@@ -262,7 +262,7 @@ struct FinishedWorkoutTab: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let results {
                     Text("Entered manually")
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                     if results.rows.isEmpty && results.notes == nil {
                         muted("Nothing entered.")
@@ -272,7 +272,7 @@ struct FinishedWorkoutTab: View {
                     }
                     if let notes = results.notes {
                         Text(notes)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(Theme.foreground)
                     }
                 } else {
@@ -311,7 +311,7 @@ struct FinishedWorkoutTab: View {
                 ForEach(workout.changes) { change in
                     VStack(alignment: .leading, spacing: 2) {
                         Text([change.label, change.target].compactMap { $0 }.joined(separator: " · "))
-                            .font(.subheadline.weight(.medium))
+                            .font(.app(.subheadline, .medium))
                             .foregroundStyle(Theme.foreground)
                         if let reason = change.reason {
                             muted(reason)
@@ -350,7 +350,7 @@ struct FinishedWorkoutTab: View {
                 VStack(alignment: .leading, spacing: 4) { recommendationMeta(note, color: color) }
             }
             Text(note.title)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             muted(note.body)
         }
@@ -370,7 +370,7 @@ struct FinishedWorkoutTab: View {
         ChipView(note.label, color: color)
         if let date = note.date {
             Text(date)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -399,13 +399,13 @@ struct FinishedFieldRow: View {
 
     private var label: some View {
         Text(field.label)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
     }
 
     private var value: some View {
         Text(field.value)
-            .font(.subheadline.weight(.medium).monospacedDigit())
+            .font(.app(.subheadline, .medium).monospacedDigit())
             .foregroundStyle(Theme.foreground)
     }
 }

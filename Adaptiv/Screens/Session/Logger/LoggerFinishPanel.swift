@@ -46,7 +46,7 @@ struct LoggerFinishPanel: View {
     private var confirmation: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(prompt)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
             primary(isSending ? "Finishing…" : "Confirm finish", AccessibilityID.loggerConfirmFinish, action: finish)
             secondary("Keep going", AccessibilityID.loggerKeepGoing) { step = nil }
@@ -62,7 +62,7 @@ struct LoggerFinishPanel: View {
     private var reasonForm: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Why are you ending early?")
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             TextField("", text: $reason.limited(to: DeviationRules.maxReason))
                 .builderInput()
@@ -71,7 +71,7 @@ struct LoggerFinishPanel: View {
                 .onChange(of: reason) { reasonError = nil }
             if let reasonError {
                 Text(reasonError)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.danger)
             }
             primary(isSending ? "Finishing…" : "End as incomplete", AccessibilityID.loggerEndConfirm) {

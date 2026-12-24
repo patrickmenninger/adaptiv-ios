@@ -15,7 +15,7 @@ struct WorkoutStartBar: View {
         VStack(spacing: 6) {
             if let error {
                 Text(error)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.danger)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier(AccessibilityID.workoutError)

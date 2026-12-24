@@ -18,11 +18,11 @@ struct PlanCancelSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     // Not in the bar, where it does not fit between the buttons.
                     Text("Cancel this plan?")
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Theme.foreground)
                         .accessibilityAddTraits(.isHeader)
                     Text(warning)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.foreground)
                     reasonField
                     if let failure {
@@ -62,7 +62,7 @@ struct PlanCancelSheet: View {
                 .accessibilityLabel("Reason")
                 .accessibilityIdentifier(AccessibilityID.planCancelReason)
             Text("\(reason.utf16.count)/\(PlanCancelReason.limit)")
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
         }
     }

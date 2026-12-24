@@ -15,7 +15,7 @@ struct ProposalIntro: View {
             }
             PlanReviewHeading(text: ProposalPage.rationaleTitle)
             Text(page.rationale)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -38,7 +38,7 @@ struct ProposalIntro: View {
             ChipView(page.classification, color: page.isMinor ? Theme.info : Theme.warn)
             // One text, so that a long line wraps as a sentence.
             Text("\(page.status) \(Text(page.proposed).foregroundStyle(Theme.muted))")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
         }
     }
@@ -48,7 +48,7 @@ struct ProposalIntro: View {
             Text(
                 "\(ProposalPage.policyIntro)\(Text(page.classification).bold().foregroundStyle(Theme.foreground))."
             )
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
             if page.rules.isEmpty {
                 muted(ProposalPage.noRulesText)
@@ -56,7 +56,7 @@ struct ProposalIntro: View {
             ForEach(page.rules) { rule in
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(Text(rule.outcome).fontWeight(.semibold)): \(rule.label)")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.foreground)
                     muted(rule.reason)
                 }
@@ -70,7 +70,7 @@ struct ProposalIntro: View {
 
     private func muted(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
     }
 }
@@ -92,7 +92,7 @@ struct ProposalChanges: View {
             ProposalRemovalCard(removal: removal)
         case .create(let count, let weeks):
             Text(count)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             PlanWeekList(weeks: weeks, expanded: $expanded)
         case .unknown:
@@ -110,12 +110,12 @@ private struct ProposalItemCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 CoachLink(title: item.title, route: .workout(item.id))
                 Text(item.date)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             if item.showsNoChange {
                 Text(ProposalPage.noChangeText)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(Array(item.changes.enumerated()), id: \.offset) { change in
@@ -138,7 +138,7 @@ private struct ProposalItemCard: View {
             Text("\(Text("Before: ").foregroundStyle(Theme.muted))\(change.before)")
             Text("\(Text("After: ").foregroundStyle(Theme.muted))\(change.after)")
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundStyle(Theme.foreground)
     }
 
@@ -156,7 +156,7 @@ private struct ProposalItemCard: View {
                     .foregroundStyle(Theme.foreground)
             }
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
     }
 }
 
@@ -167,17 +167,17 @@ private struct ProposalRemovalCard: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(removal.title)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.foreground)
                 Text(removal.detail)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             }
             Text("\(Text(ProposalPage.coachReasonLabel).foregroundStyle(Theme.muted))\(removal.reason)")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
             Text(ProposalPage.removeHint)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
             CoachLink(title: ProposalPage.viewWorkoutLink, route: .workout(removal.id))
         }
@@ -195,15 +195,15 @@ struct ProposalOutcome: View {
         VStack(alignment: .leading, spacing: 6) {
             PlanReviewHeading(text: ProposalPage.outcomeTitle)
             status
-                .font(.subheadline)
+                .font(.app(.subheadline))
             if let note = outcome.note {
                 Text("\(Text("Note: ").fontWeight(.medium))\(note)")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.foreground)
             }
             if let revision = outcome.revision {
                 Text(revision)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(outcome.workouts) { workout in

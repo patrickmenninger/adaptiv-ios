@@ -29,7 +29,7 @@ struct LoggerNotesCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Workout Notes")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             ratings(
@@ -47,11 +47,11 @@ struct LoggerNotesCard: View {
                 "Pain", "pain", 0...5, selected: notes.painLevel, text: { String($0) }, spoken: SessionText.pain
             ) { notes, value in notes.painLevel = value }
             Text("General Notes")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
                 .accessibilityHidden(true)
             TextField("Add any additional notes about the workout...", text: general, axis: .vertical)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .lineLimit(1...8)
                 .builderInput()
                 .focused($isTyping)
@@ -90,7 +90,7 @@ struct LoggerNotesCard: View {
         let perRow = typeSize.isAccessibilitySize ? 3 : values.count == 6 ? 6 : 5
         return VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             // Not a lazy grid, whose buttons VoiceOver cannot find before they are scrolled to.
             Grid(horizontalSpacing: 4, verticalSpacing: 4) {
@@ -116,7 +116,7 @@ struct LoggerNotesCard: View {
 
     private func ratingLabel(_ text: String, isOn: Bool) -> some View {
         Text(text)
-            .font(.subheadline.weight(isOn ? .bold : .regular))
+            .font(.app(.subheadline, isOn ? .bold : .regular))
             .foregroundStyle(isOn ? Color.white : Theme.foreground)
             .lineLimit(1)
             .minimumScaleFactor(0.6)

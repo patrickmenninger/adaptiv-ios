@@ -20,7 +20,7 @@ struct WorkoutLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     ActivityIslandTime(content: context.state, isStale: context.isStale, isExpanded: true)
-                        .font(.title2.weight(.heavy))
+                        .font(.app(.title2, .heavy))
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     ActivityIslandBottom(

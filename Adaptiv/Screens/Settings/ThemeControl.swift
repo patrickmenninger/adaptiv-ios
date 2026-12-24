@@ -8,10 +8,10 @@ struct ThemeControl: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Theme")
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             Text(SettingsText.themeHelp)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             Picker("Theme", selection: choice) {
                 ForEach(ThemeChoice.allCases, id: \.self) { choice in

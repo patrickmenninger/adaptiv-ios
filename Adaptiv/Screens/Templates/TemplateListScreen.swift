@@ -38,7 +38,7 @@ struct TemplateListScreen: View {
 
     @ViewBuilder private var page: some View {
         Text("Saved workouts to plan on any day.")
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
         if let view = model.value {
             if let error = model.state.error {
@@ -61,7 +61,7 @@ struct TemplateListScreen: View {
             EmptyCard(title: TemplateList.emptyText(showsArchived: showsArchived))
             if !showsArchived {
                 Button("Create a workout") { navigator.open(.newTemplate) }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -77,27 +77,27 @@ struct TemplateListScreen: View {
             navigator.open(.template(row.id))
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: WorkoutStyle.symbol(row.type))
-                    .font(.title3)
+                WorkoutStyle.icon(row.type).view()
+                    .font(.app(.title3))
                     .foregroundStyle(WorkoutStyle.color(row.type))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.title)
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.foreground)
                     Text(row.meta)
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(Theme.muted)
                     if row.isArchived {
                         Text("Archived")
-                            .font(.caption.weight(.semibold))
+                            .font(.app(.caption, .semibold))
                             .foregroundStyle(Theme.warn)
                     }
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityHidden(true)
             }

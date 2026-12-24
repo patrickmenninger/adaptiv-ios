@@ -14,7 +14,7 @@ struct CoachSwitchSection: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let heading = kind.heading {
                     Text(heading)
-                        .font(.headline)
+                        .font(.app(.headline))
                         .foregroundStyle(Theme.foreground)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -34,7 +34,7 @@ struct CoachSwitchSection: View {
     private func row(_ isOn: Bool) -> some View {
         HStack(spacing: 12) {
             Text(kind.title)
-                .font(.body.weight(.medium))
+                .font(.app(.body, .medium))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityHidden(true)
@@ -77,18 +77,18 @@ struct CoachSwitchSection: View {
                 Text(footnote)
             }
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .foregroundStyle(Theme.muted)
     }
 
     private var confirmation: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(CoachSwitchNote.confirmTitle)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(CoachSwitchNote.confirmText)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             Button(CoachSwitchNote.confirmLabel) {
                 isConfirming = false
@@ -98,7 +98,7 @@ struct CoachSwitchSection: View {
             .disabled(model.isBusy)
             .accessibilityIdentifier(AccessibilityID.coachConfirm)
             Button(CoachSwitchNote.cancelLabel) { isConfirming = false }
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.structureText)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier(AccessibilityID.coachCancel)
@@ -111,7 +111,7 @@ struct CoachSwitchSection: View {
     @ViewBuilder private var note: some View {
         if let note = model.switchNotes[kind] {
             Text(note.text)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(note.isError ? Theme.danger : Theme.structureText)
                 .accessibilityIdentifier(AccessibilityID.coachNote(kind.rawValue))
         }

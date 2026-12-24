@@ -14,7 +14,7 @@ struct SettingsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(SettingsText.subtitle)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 ThemeControl()
                 content
@@ -33,7 +33,6 @@ struct SettingsScreen: View {
                 Button("Done") { Keyboard.hide() }
             }
         }
-        .toolbar(.hidden, for: .tabBar)
         .leaveGuard(
             isDirty: model.isDirty, isBusy: model.isSaving || tokens.isCreating,
             title: "Discard your changes to your settings?")
@@ -136,7 +135,7 @@ struct SettingsScreen: View {
             NoticeView(tone: .warning, text: "Showing saved settings. \(error.message)")
             if error.isRetryable {
                 Button("Try again") { retry() }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)

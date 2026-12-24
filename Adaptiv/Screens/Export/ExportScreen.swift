@@ -12,12 +12,12 @@ struct ExportScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(ExportText.subtitle)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 Text(
                     "\(ExportText.introStart)\(Text(ExportText.introColumn).monospaced())\(ExportText.introEnd)"
                 )
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
                 content
             }
@@ -44,7 +44,7 @@ struct ExportScreen: View {
                     NoticeView(tone: .warning, text: "\(ExportText.loadFailed) \(error.message)")
                     if error.isRetryable {
                         Button("Try again") { retry() }
-                            .font(.subheadline.weight(.medium))
+                            .font(.app(.subheadline, .medium))
                             .foregroundStyle(Theme.structureText)
                             .frame(minHeight: 44)
                             .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -81,10 +81,10 @@ struct ExportScreen: View {
                 HStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(dataset.title)
-                            .font(.subheadline.weight(.medium))
+                            .font(.app(.subheadline, .medium))
                             .foregroundStyle(Theme.foreground)
                         Text(dataset.description)
-                            .font(.footnote)
+                            .font(.app(.footnote))
                             .foregroundStyle(Theme.muted)
                     }
                     .multilineTextAlignment(.leading)
@@ -112,11 +112,11 @@ struct ExportScreen: View {
             .accessibilityIdentifier(AccessibilityID.exportRow(dataset.key))
             if let problem = downloads.problems[dataset.key] {
                 Text(problem)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.exportProblem(dataset.key))
                 Button("Try again") { download(dataset.key) }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .disabled(downloads.downloading != nil)

@@ -6,7 +6,7 @@ struct QuietButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.subheadline.weight(.semibold))
+            .font(.app(.subheadline, .semibold))
             .foregroundStyle(Theme.foreground)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)

@@ -15,7 +15,7 @@ struct MonthGridView: View {
                 Text("Filled = done · Dashed = planned · ✕ = missed")
                 Text("Effort is an app estimate")
             }
-            .font(.caption2.weight(.semibold))
+            .font(.app(.caption2, .semibold))
             .foregroundStyle(Theme.muted2)
         }
     }
@@ -25,7 +25,7 @@ struct MonthGridView: View {
             GridRow {
                 ForEach(month.headers.indices, id: \.self) { index in
                     Text(month.headers[index])
-                        .font(.caption2.weight(.heavy))
+                        .font(.app(.caption2, .heavy))
                         .foregroundStyle(Theme.muted2)
                         .frame(maxWidth: .infinity)
                         .accessibilityHidden(true)
@@ -69,7 +69,7 @@ private struct MonthCellView: View {
 
     private var face: some View {
         Text(cell.state == nil ? " " : "\(cell.date.day)")
-            .font(.footnote.weight(.heavy).monospacedDigit())
+            .font(.app(.footnote, .heavy).monospacedDigit())
             .foregroundStyle(isHot ? Color.white : Theme.foreground)
             .padding(.horizontal, 6)
             .padding(.top, 5)
@@ -104,7 +104,7 @@ private struct MonthCellView: View {
     @ViewBuilder private var cross: some View {
         if cell.state?.missed == true {
             Text("✕")
-                .font(.caption2.weight(.bold))
+                .font(.app(.caption2, .bold))
                 .foregroundStyle(isHot ? Color.white : Theme.accentText)
                 // Beside a two-digit day there is no room for a larger one.
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -126,7 +126,7 @@ private struct MonthCellView: View {
 
     @ViewBuilder private func dot(_ type: String) -> some View {
         if withoutColor {
-            Image(systemName: WorkoutStyle.symbol(type))
+            WorkoutStyle.icon(type).view()
                 .font(.system(size: 9, weight: .bold))
                 .foregroundStyle(isHot ? Color.white : Theme.foreground)
         } else {

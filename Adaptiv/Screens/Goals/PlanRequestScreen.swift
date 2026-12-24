@@ -44,7 +44,6 @@ struct PlanRequestScreen: View {
                 Button("Done") { Keyboard.hide() }
             }
         }
-        .toolbar(.hidden, for: .tabBar)
         .leaveGuard(isDirty: isDirty, isBusy: writer.running != nil, title: "Discard your answers?")
         .onChange(of: form?.values) { old, new in clearProblems(from: old, to: new) }
         .task(id: attempt) { await load() }
@@ -85,12 +84,12 @@ struct PlanRequestScreen: View {
     @ViewBuilder private func questions(_ form: Binding<PlanRequestForm>) -> some View {
         let value = form.wrappedValue
         Text(PlanRequestForm.subtitle)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
         progress(value)
         VStack(alignment: .leading, spacing: 20) {
             Text(value.stepTitle(step))
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             ForEach(value.questions(step: step)) { question in
@@ -113,7 +112,7 @@ struct PlanRequestScreen: View {
     private func progress(_ form: PlanRequestForm) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Step \(step + 1) of \(form.stepCount)")
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             HStack(spacing: 6) {
                 ForEach(0..<form.stepCount, id: \.self) { index in
@@ -130,7 +129,7 @@ struct PlanRequestScreen: View {
         PlanQuestionField(question: question, form: form, error: problems[question.id])
         if question.id == "event_date", let note = form.wrappedValue.eventDateNote {
             Text(note)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         }
     }

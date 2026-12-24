@@ -13,10 +13,10 @@ struct CoachReportSummary: View {
         VStack(alignment: .leading, spacing: 8) {
             CoachHeading(title)
             Text(covers)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
             Text(summary)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
             if let reportID {
                 CoachLink(title: CoachPage.fullReportLink, route: .coachReport(reportID))
@@ -39,11 +39,11 @@ struct CoachReviewRows: View {
             NavigationLink(value: AppRoute.coachReport(row.id)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.covers)
-                        .font(.subheadline.weight(.medium))
+                        .font(.app(.subheadline, .medium))
                         .foregroundStyle(Theme.foreground)
                     if let summary = row.summary {
                         Text(summary)
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(Theme.muted)
                     }
                 }
@@ -67,7 +67,7 @@ struct CoachRecommendationsView: View {
             CoachHeading(CoachRecommendations.title)
             if recommendations.isEmpty {
                 Text(CoachRecommendations.noneText)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(recommendations.other) { card in
@@ -75,7 +75,7 @@ struct CoachRecommendationsView: View {
             }
             if !recommendations.eating.isEmpty {
                 Text(CoachRecommendations.eatingTitle)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.app(.subheadline, .semibold))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(recommendations.eating) { card in
@@ -103,15 +103,15 @@ private struct CoachRecommendationCard: View {
                 badge
                 if let date = card.date {
                     Text(date)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Theme.muted)
                 }
             }
             Text(card.title)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             Text(card.body)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             if let link = card.link {
                 CoachLink(title: link.title, route: route(link))
@@ -135,7 +135,7 @@ private struct CoachRecommendationCard: View {
                 .accessibilityHidden(true)
             Text(card.label)
         }
-        .font(.caption.weight(.semibold))
+        .font(.app(.caption, .semibold))
         .foregroundStyle(color)
         .padding(.horizontal, 8)
         .padding(.vertical, 2)

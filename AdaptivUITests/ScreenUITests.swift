@@ -36,6 +36,16 @@ final class LibraryUITests: UITestCase {
         try show("exercises", "Bench Press", as: "30-exercises")
     }
 
+    /// The shared parts of the design, beside each other.
+    func testDesignParts() throws {
+        try launch(design: true)
+        require(element(containing: "Start workout"), "the parts")
+        snap("05-design")
+        tap(app.buttons["Popup"], "Popup")
+        require(app.buttons["popup.close"], "the popup")
+        snap("06-popup")
+    }
+
     func testBuilder() throws {
         try launch("new-template/strength")
         require(app.textFields[AccessibilityID.builderTitle], "builder")

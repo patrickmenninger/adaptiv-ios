@@ -30,7 +30,7 @@ struct DayPickerView: View {
             HStack {
                 arrow("chevron.backward", label: "Previous month", by: -1)
                 Text(CalendarText.monthTitle(month))
-                    .font(.subheadline.weight(.semibold))
+                    .font(.app(.subheadline, .semibold))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity)
                 arrow("chevron.forward", label: "Next month", by: 1)
@@ -39,7 +39,7 @@ struct DayPickerView: View {
                 GridRow {
                     ForEach(CalendarMath.weekdayHeaders(weekStart: weekStart, style: .short), id: \.self) { name in
                         Text(name)
-                            .font(.caption2)
+                            .font(.app(.caption2))
                             .foregroundStyle(Theme.muted)
                             .frame(maxWidth: .infinity)
                             .accessibilityHidden(true)
@@ -69,7 +69,7 @@ struct DayPickerView: View {
             month = DaySelection.shiftMonth(month, months)
         } label: {
             Image(systemName: symbol)
-                .font(.body.weight(.semibold))
+                .font(.app(.body, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -85,7 +85,7 @@ struct DayPickerView: View {
             toggle(date)
         } label: {
             Text("\(date.day)")
-                .font(.subheadline.weight(isSelected ? .semibold : .regular).monospacedDigit())
+                .font(.app(.subheadline, isSelected ? .semibold : .regular).monospacedDigit())
                 .foregroundStyle(isSelected ? Theme.onPrimary : Theme.foreground)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background {

@@ -14,13 +14,13 @@ struct RestSheet: View {
             ScrollView {
                 VStack(spacing: 16) {
                     Text(note)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     HStack {
                         step("−15 s", label: "Subtract 15 seconds of rest", by: -RestTime.stepS)
                         Text(RestTime.value(seconds))
-                            .font(.title2.weight(.semibold).monospacedDigit())
+                            .font(.app(.title2, .semibold).monospacedDigit())
                             .frame(maxWidth: .infinity)
                         step("+15 s", label: "Add 15 seconds of rest", by: RestTime.stepS)
                     }

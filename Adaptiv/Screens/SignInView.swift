@@ -31,13 +31,13 @@ struct SignInView: View {
         VStack(spacing: 0) {
             LogoMark()
             Text("Sign in to \(Text("adaptiv").foregroundStyle(Theme.structureText))")
-                .font(.title.bold())
+                .font(.app(.title, .bold))
                 .foregroundStyle(Theme.foreground)
                 .multilineTextAlignment(.center)
                 .padding(.top, 20)
                 .accessibilityAddTraits(.isHeader)
             Text("Plan. Train. Progress.")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
                 .padding(.top, 4)
             if session.sessionEnded {
@@ -76,7 +76,7 @@ struct SignInView: View {
             }
             if let errorMessage {
                 Text(errorMessage)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.danger)
                     .accessibilityIdentifier(AccessibilityID.signInError)
             }
@@ -95,7 +95,7 @@ struct SignInView: View {
     private func field<Input: View>(_ label: String, @ViewBuilder input: () -> Input) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
-                .font(.footnote.weight(.medium))
+                .font(.app(.footnote, .medium))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityHidden(true)
             input()

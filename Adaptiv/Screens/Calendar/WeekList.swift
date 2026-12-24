@@ -61,10 +61,10 @@ private struct WeekDayView: View {
     private var rail: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(day.weekday)
-                .font(.caption2.weight(.bold))
+                .font(.app(.caption2, .bold))
                 .foregroundStyle(day.isToday ? Theme.accentText : Theme.muted2)
             Text("\(day.date.day)")
-                .font(.title3.weight(.heavy).monospacedDigit())
+                .font(.app(.title3, .heavy).monospacedDigit())
                 .foregroundStyle(day.isToday ? Theme.accentText : Theme.foreground)
         }
         .frame(minWidth: railWidth, alignment: .leading)
@@ -89,7 +89,7 @@ private struct WeekDayView: View {
             }
             if entries.hasUnsupported {
                 Text("Something here needs a newer version of the app.")
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(entries.review) { item in
@@ -108,16 +108,16 @@ private struct WeekDayView: View {
 
     private var restDay: some View {
         HStack(spacing: 10) {
-            Image(systemName: WorkoutStyle.symbol("other"))
+            WorkoutStyle.icon("other").view()
                 .foregroundStyle(Theme.muted2)
                 .opacity(0.5)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Rest day")
-                    .font(.subheadline.weight(.heavy))
+                    .font(.app(.subheadline, .heavy))
                     .foregroundStyle(Theme.muted)
                 Text("Recovery & mobility")
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted2)
             }
         }

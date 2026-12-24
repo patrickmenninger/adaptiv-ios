@@ -17,7 +17,7 @@ struct SwimCounterView: View {
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("LENGTHS")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.app(.subheadline, .semibold))
                     .foregroundStyle(WorkoutStyle.color("swim"))
                 pools
             }
@@ -27,7 +27,7 @@ struct SwimCounterView: View {
             actions
             if let saved {
                 Text("Saved result: \(distance(saved))")
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -48,7 +48,7 @@ struct SwimCounterView: View {
                     change { $0.pool = pool }
                 } label: {
                     Text(pool.label)
-                        .font(.footnote.weight(isOn ? .bold : .regular))
+                        .font(.app(.footnote, isOn ? .bold : .regular))
                         .foregroundStyle(isOn ? Color.white : Theme.foreground)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(isOn ? Theme.structure : Theme.cell, in: Capsule())
@@ -72,7 +72,7 @@ struct SwimCounterView: View {
                     .font(.system(.largeTitle, design: .monospaced, weight: .semibold))
                     .foregroundStyle(Theme.foreground)
                 Text("tap +1 length")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             .frame(width: 190, height: 190)
@@ -102,10 +102,10 @@ struct SwimCounterView: View {
     private func figure(_ label: String, _ value: String, _ id: String?) -> some View {
         VStack(spacing: 2) {
             Text(label)
-                .font(.caption)
+                .font(.app(.caption))
                 .foregroundStyle(Theme.muted)
             Text(value)
-                .font(.headline.monospacedDigit())
+                .font(.app(.headline).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
         }
         .frame(maxWidth: .infinity)

@@ -12,12 +12,12 @@ struct GoalMilestonesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Milestones")
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             if page.milestones.isEmpty {
                 Text(GoalPage.noMilestones)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -44,14 +44,14 @@ struct GoalMilestonesSection: View {
         VStack(alignment: .leading, spacing: 4) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(milestone.name)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.foreground)
                 Text(milestone.detail)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
                 if let notes = milestone.notes {
                     Text(notes)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                 }
             }

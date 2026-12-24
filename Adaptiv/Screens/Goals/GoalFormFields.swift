@@ -55,7 +55,7 @@ struct GoalFormFields: View {
             .accessibilityIdentifier(AccessibilityID.goalFormPriority)
             if let hint {
                 Text(hint)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -97,7 +97,7 @@ struct GoalFormFields: View {
     private var targets: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Targets (optional)")
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             if form.type == .fiveToTenK {
@@ -156,7 +156,7 @@ struct GoalFormFields: View {
         let number = index + 1
         return VStack(alignment: .leading, spacing: 4) {
             Text("Lift \(number)")
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             TextField("Exercise", text: $form.lifts[index].name.limited(to: GoalForm.nameLimit))
                 .builderInput()
@@ -173,7 +173,7 @@ struct GoalFormFields: View {
             }
             ForEach(Array(problems[.lift(index)].enumerated()), id: \.offset) { message in
                 Text(message.element)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.danger)
             }
         }

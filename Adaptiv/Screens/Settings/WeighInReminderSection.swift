@@ -12,13 +12,13 @@ struct WeighInReminderSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(WeighInReminder.heading)
-                .font(.headline)
+                .font(.app(.headline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 8) {
                 toggle
                 Text(WeighInReminder.help)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                 if let status = model.status {
                     if status.isOn, let reminder = status.chosen {
@@ -45,7 +45,7 @@ struct WeighInReminderSection: View {
     private var toggle: some View {
         HStack(spacing: 12) {
             Text(WeighInReminder.toggleTitle)
-                .font(.body.weight(.medium))
+                .font(.app(.body, .medium))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityHidden(true)
@@ -112,7 +112,7 @@ struct WeighInReminderSection: View {
             Button(WeighInReminder.openSettingsTitle) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
-            .font(.subheadline.weight(.medium))
+            .font(.app(.subheadline, .medium))
             .foregroundStyle(Theme.structureText)
             .frame(minHeight: 44)
             .accessibilityIdentifier(AccessibilityID.weighInOpenSettings)

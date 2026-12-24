@@ -9,38 +9,28 @@ struct RouteDestination: View {
         switch route {
         case .recovery:
             RecoveryScreen()
-                .activeWorkoutBar()
         case .history:
             HistoryScreen()
-                .activeWorkoutBar()
         case .activities:
             ActivitiesScreen()
-                .activeWorkoutBar()
         case .exercises:
             ExercisesScreen()
-                .activeWorkoutBar()
         case .exercise(let id):
             ExerciseScreen(id: id)
                 .id(id)
-                .activeWorkoutBar()
         case .records:
             RecordsScreen()
-                .activeWorkoutBar()
         case .activity(let id):
             ActivityScreen(id: id)
                 .id(id)
-                .activeWorkoutBar()
         case .workout(let id):
             WorkoutScreen(id: id)
-                .activeWorkoutBar()
         case .session(let id):
             // The bar of the workout this screen shows is left off.
             SessionScreen(id: id)
                 .id(id)
-                .activeWorkoutBar(hiding: id)
         case .newWorkout(let date):
             NewWorkoutScreen(date: date)
-                .activeWorkoutBar()
         // The builders have no active-workout bar: nothing is opened over unsaved changes.
         case .newWorkoutType(.strength, let date):
             StrengthBuilderScreen(target: .create(date))
@@ -51,13 +41,10 @@ struct RouteDestination: View {
             EditWorkoutScreen(id: id)
         case .workouts:
             TemplateListScreen()
-                .activeWorkoutBar()
         case .template(let id):
             TemplateDetailScreen(id: id)
-                .activeWorkoutBar()
         case .newTemplate:
             NewTemplateScreen()
-                .activeWorkoutBar()
         case .newTemplateType(.strength):
             StrengthBuilderScreen(target: .createTemplate)
         case .newTemplateType(let type):
@@ -72,11 +59,9 @@ struct RouteDestination: View {
             EditTemplateScreen(id: id)
         case .goals:
             GoalsScreen()
-                .activeWorkoutBar()
         case .goal(let id):
             GoalDetailScreen(id: id)
                 .id(id)
-                .activeWorkoutBar()
         // Forms have no active-workout bar, as the builders.
         case .newGoal:
             GoalFormScreen(goalID: nil)
@@ -93,30 +78,22 @@ struct RouteDestination: View {
                 .id(id)
         case .coach:
             CoachScreen()
-                .activeWorkoutBar()
         case .coachReports(let before):
             CoachReportsScreen(before: before)
                 .id(before)
-                .activeWorkoutBar()
         case .coachReport(let id):
             CoachReportScreen(id: id)
                 .id(id)
-                .activeWorkoutBar()
         case .coachMemory:
             CoachMemoryScreen()
-                .activeWorkoutBar()
         case .widgets:
             WidgetsScreen()
-                .activeWorkoutBar()
         case .usage:
             UsageScreen()
-                .activeWorkoutBar()
         case .integrations:
             IntegrationsScreen()
-                .activeWorkoutBar()
         case .export:
             ExportScreen()
-                .activeWorkoutBar()
         // A form, so without the active-workout bar.
         case .settings:
             SettingsScreen()
@@ -124,7 +101,6 @@ struct RouteDestination: View {
             WeightScreen()
         default:
             PlaceholderView(title: title, message: message)
-                .activeWorkoutBar()
         }
     }
 

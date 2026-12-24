@@ -59,11 +59,11 @@ struct ActivityScreen: View {
     private func header(_ detail: ActivityDetail) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(detail.title)
-                .font(.title2.weight(.heavy))
+                .font(.app(.title2, .heavy))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             Text(detail.subtitle)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { badges(detail) }
@@ -74,8 +74,8 @@ struct ActivityScreen: View {
     }
 
     @ViewBuilder private func badges(_ detail: ActivityDetail) -> some View {
-        Image(systemName: WorkoutStyle.symbol(detail.type))
-            .font(.title2)
+        WorkoutStyle.icon(detail.type).view()
+            .font(.app(.title2))
             .foregroundStyle(WorkoutStyle.color(detail.type))
             .accessibilityHidden(true)
         ChipView(detail.sport, color: WorkoutStyle.color(detail.type))
@@ -86,7 +86,7 @@ struct ActivityScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             SectionHeading(title: detail.newRecordsTitle) {
                 Text("calculated by adaptiv")
-                    .font(.caption.weight(.bold))
+                    .font(.app(.caption, .bold))
                     .foregroundStyle(Theme.muted2)
             }
             RecordLineList(lines: detail.newRecords, group: "new")

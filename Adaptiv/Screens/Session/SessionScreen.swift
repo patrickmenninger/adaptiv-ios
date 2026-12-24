@@ -112,21 +112,21 @@ struct SessionScreen: View {
     private func inProgress(_ running: ActiveSessionViewData.Session) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(spacing: 8) {
-                Image(systemName: WorkoutStyle.symbol(running.workoutType))
-                    .font(.largeTitle)
+                WorkoutStyle.icon(running.workoutType).view()
+                    .font(.app(.largeTitle))
                     .foregroundStyle(WorkoutStyle.color(running.workoutType))
                     .accessibilityHidden(true)
                 Text(running.displayTitle)
-                    .font(.title2.weight(.heavy))
+                    .font(.app(.title2, .heavy))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(running.dockTime(now: context.date))
-                        .font(.title.weight(.bold).monospacedDigit())
+                        .font(.app(.title, .bold).monospacedDigit())
                         .foregroundStyle(WorkoutStyle.color(running.workoutType))
                 }
                 Text("This version of the app cannot record this workout. Log it in the web app.")
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             .multilineTextAlignment(.center)

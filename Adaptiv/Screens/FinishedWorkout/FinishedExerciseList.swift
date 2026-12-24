@@ -21,7 +21,7 @@ struct FinishedExerciseList: View {
         VStack(alignment: .leading, spacing: 0) {
             if let empty = strength.emptyText {
                 Text(empty)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .padding(.bottom, 8)
             }
@@ -37,7 +37,7 @@ struct FinishedExerciseList: View {
         if let letter = unit.letter {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Superset \(letter)")
-                    .font(.caption.weight(.heavy))
+                    .font(.app(.caption, .heavy))
                     .textCase(.uppercase)
                     .foregroundStyle(Theme.structureText)
                     .padding(.top, 10)
@@ -126,7 +126,7 @@ struct FinishedExerciseList: View {
 
     private func badge(_ exercise: FinishedStrength.Exercise) -> some View {
         Text(exercise.initials)
-            .font(.caption.weight(.heavy))
+            .font(.app(.caption, .heavy))
             .foregroundStyle(Theme.cLift)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -137,7 +137,7 @@ struct FinishedExerciseList: View {
 
     private func name(_ exercise: FinishedStrength.Exercise) -> some View {
         Text(exercise.name)
-            .font(.subheadline.weight(.heavy))
+            .font(.app(.subheadline, .heavy))
             .foregroundStyle(exercise.isRemoved ? Theme.muted : Theme.foreground)
             .strikethrough(exercise.isRemoved)
     }
@@ -161,19 +161,19 @@ struct FinishedExerciseList: View {
 
     private func summary(_ exercise: FinishedStrength.Exercise) -> some View {
         Text(exercise.summary)
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(Theme.muted2)
     }
 
     @ViewBuilder private func progress(_ exercise: FinishedStrength.Exercise) -> some View {
         if exercise.isDone {
             Image(systemName: "checkmark.circle.fill")
-                .font(.title3)
+                .font(.app(.title3))
                 .foregroundStyle(Theme.structure)
                 .accessibilityLabel("All sets done")
         } else {
             Text(exercise.progress)
-                .font(.caption.weight(.bold).monospacedDigit())
+                .font(.app(.caption, .bold).monospacedDigit())
                 .foregroundStyle(Theme.muted2)
         }
     }
@@ -186,7 +186,7 @@ struct FinishedExerciseList: View {
 
     private func muted(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.muted)
     }
 
@@ -208,7 +208,7 @@ struct FinishedExerciseList: View {
                             Text("Status").frame(width: statusWidth)
                         }
                     }
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
                     .padding(.bottom, 4)
                     .accessibilityHidden(true)
@@ -267,7 +267,7 @@ struct FinishedExerciseList: View {
                     Text("Actual: \(actual(row))")
                 }
             }
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.foreground)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -289,7 +289,7 @@ struct FinishedExerciseList: View {
                         .frame(width: statusWidth)
                 }
             }
-            .font(.footnote.monospacedDigit())
+            .font(.app(.footnote).monospacedDigit())
             .foregroundStyle(Theme.foreground)
             .padding(.vertical, 6)
             .frame(minHeight: 34)
@@ -298,7 +298,7 @@ struct FinishedExerciseList: View {
 
     private func status(_ row: FinishedStrength.SetRow) -> some View {
         Image(systemName: row.actual == nil ? "circle" : "checkmark.circle.fill")
-            .font(.title3)
+            .font(.app(.title3))
             .foregroundStyle(row.actual == nil ? Theme.muted2 : Theme.structureText)
     }
 }

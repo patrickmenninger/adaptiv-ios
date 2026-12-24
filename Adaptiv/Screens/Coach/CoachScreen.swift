@@ -34,7 +34,7 @@ struct CoachScreen: View {
 
     @ViewBuilder private var content: some View {
         Text(CoachPage.subtitle)
-            .font(.footnote.weight(.semibold))
+            .font(.app(.footnote, .semibold))
             .foregroundStyle(Theme.muted)
         if let done {
             doneCard(done)
@@ -54,7 +54,7 @@ struct CoachScreen: View {
     private func doneCard(_ done: CoachDoneNotice) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(done.text)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.foreground)
                 .accessibilityIdentifier(AccessibilityID.coachDone)
             if let workout = done.workoutID {
@@ -81,7 +81,7 @@ struct CoachScreen: View {
             NoticeView(tone: .warning, text: "Showing saved data. \(error.message)")
             if error.isRetryable {
                 Button("Try again", action: retry)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.structureText)
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(AccessibilityID.errorRetry)
@@ -132,7 +132,7 @@ private struct CoachPageContent: View {
             CoachHeading(CoachPage.pendingTitle)
             if page.pending.isEmpty {
                 Text(CoachPage.noPendingText)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -155,7 +155,7 @@ private struct CoachPageContent: View {
             .textSelection(.enabled)
         } else {
             Text(CoachPage.noLatestText)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -179,7 +179,7 @@ private struct CoachPageContent: View {
             CoachHeading(CoachPage.historyTitle)
             if page.decided.isEmpty {
                 Text(CoachPage.noHistoryText)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             ForEach(page.decided) { row in
@@ -193,7 +193,7 @@ private struct CoachPageContent: View {
             CoachLink(title: CoachPage.memoryLink, route: .coachMemory)
                 .accessibilityIdentifier(AccessibilityID.coachMemoryLink)
             Text(CoachPage.footnote)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
         }
     }

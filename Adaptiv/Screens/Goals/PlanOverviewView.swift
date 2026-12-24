@@ -23,7 +23,7 @@ struct PlanOverviewView: View {
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.footnote.weight(.medium))
+                .font(.app(.footnote, .medium))
                 .foregroundStyle(Theme.muted)
                 .accessibilityAddTraits(.isHeader)
             content()
@@ -32,18 +32,18 @@ struct PlanOverviewView: View {
 
     private func paragraph(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .foregroundStyle(Theme.foreground)
     }
 
     private func card(_ stage: PlanOverview.Stage) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(PlanText.stageTitle(stage))
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             paragraph(stage.objective)
             Text("Weekly volume: \(stage.weeklyVolume)")
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
             ForEach(Array(stage.keySessions.enumerated()), id: \.offset) { session in
                 paragraph("• \(session.element)")

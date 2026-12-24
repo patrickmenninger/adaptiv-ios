@@ -18,11 +18,11 @@ struct CoachTokensSection: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(CoachTokenText.heading)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .foregroundStyle(Theme.foreground)
                     .accessibilityAddTraits(.isHeader)
                 Text(CoachTokenText.intro)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(Theme.muted)
             }
             if let created = model.created {
@@ -89,13 +89,13 @@ struct CoachTokensSection: View {
                     Text(scope.label)
                         .foregroundStyle(Theme.foreground)
                     Text(scope.rawValue)
-                        .font(.caption.monospaced())
+                        .font(.app(.caption).monospaced())
                         .foregroundStyle(Theme.muted)
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
             }
-            .font(.subheadline)
+            .font(.app(.subheadline))
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -111,7 +111,7 @@ struct CoachTokensSection: View {
         }
         if tokens.isEmpty {
             Text(CoachTokenText.empty)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(Theme.muted)
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -133,7 +133,7 @@ struct CoachTokensSection: View {
         VStack(alignment: .leading, spacing: 4) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(row.label)
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.foreground)
                 if row.isRevoked {
                     ChipView(CoachTokenText.revokedChip, color: Theme.danger)
@@ -141,12 +141,12 @@ struct CoachTokensSection: View {
                 Text(row.scopes)
                 Text(row.dates)
             }
-            .font(.footnote)
+            .font(.app(.footnote))
             .foregroundStyle(Theme.muted)
             .accessibilityElement(children: .combine)
             if !row.isRevoked {
                 Button(model.revoking == row.id ? "Revoking…" : CoachTokenText.revoke) { asking = row }
-                    .font(.subheadline.weight(.medium))
+                    .font(.app(.subheadline, .medium))
                     .foregroundStyle(Theme.danger)
                     .frame(minHeight: 44)
                     .disabled(isBusy)
@@ -167,10 +167,10 @@ private struct NewCoachTokenCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(CoachTokenText.created(created.label))
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
             Text(created.token)
-                .font(.footnote.monospaced())
+                .font(.app(.footnote).monospaced())
                 .foregroundStyle(Theme.foreground)
                 .privacySensitive()
                 .builderInput()
@@ -179,10 +179,10 @@ private struct NewCoachTokenCard: View {
                 .buttonStyle(AccentButtonStyle())
                 .accessibilityIdentifier(AccessibilityID.coachTokenCopy)
             Text(isCopied ? CoachTokenText.copied : CoachTokenText.leaveHint)
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(Theme.muted)
             Button(CoachTokenText.dismiss, action: dismiss)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.structureText)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier(AccessibilityID.coachTokenDismiss)

@@ -115,7 +115,7 @@ struct StepFields: View {
             step.targets.append(DraftTarget())
         } label: {
             Label("Add target", systemImage: "plus")
-                .font(.footnote.weight(.bold))
+                .font(.app(.footnote, .bold))
                 .foregroundStyle(Theme.muted)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -158,7 +158,7 @@ private struct TargetFields: View {
     private var header: some View {
         HStack {
             Text(target.isPace ? "\(title) (/\(pace.rawValue))" : title)
-                .font(.subheadline.weight(.medium))
+                .font(.app(.subheadline, .medium))
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button {
@@ -166,7 +166,7 @@ private struct TargetFields: View {
                 remove()
             } label: {
                 Text("Remove")
-                    .font(.caption.weight(.bold))
+                    .font(.app(.caption, .bold))
                     .foregroundStyle(Theme.muted)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())

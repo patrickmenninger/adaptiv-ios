@@ -21,7 +21,7 @@ struct TodaySection: View {
                 navigator.open(.calendar)
             } label: {
                 Text(summary.countText)
-                    .font(.footnote.weight(.semibold))
+                    .font(.app(.footnote, .semibold))
                     .foregroundStyle(Theme.muted)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
@@ -55,7 +55,7 @@ struct TodaySection: View {
                 .fontWeight(.medium)
                 .foregroundStyle(Theme.foreground)
             Button("Plan a workout") { navigator.open(.newWorkout(nil)) }
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .underline()
                 .foregroundStyle(Theme.structureText)
                 .frame(minHeight: 44)

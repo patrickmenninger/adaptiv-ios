@@ -32,7 +32,7 @@ extension AppNavigator {
     /// Shows a screen from outside the app. One that is open already is not pushed again.
     func show(_ route: AppRoute) {
         let paths: [(AppTab, [AppRoute])] = [
-            (.home, homePath), (.calendar, calendarPath), (.goals, goalsPath), (.more, morePath),
+            (.home, homePath), (.calendar, calendarPath), (.workouts, workoutsPath), (.settings, settingsPath),
         ]
         // The current tab first.
         let found =
@@ -50,8 +50,8 @@ extension AppNavigator {
         switch tab {
         case .home: homePath
         case .calendar: calendarPath
-        case .goals: goalsPath
-        case .more: morePath
+        case .workouts: workoutsPath
+        case .settings: settingsPath
         }
     }
 
@@ -59,8 +59,8 @@ extension AppNavigator {
         switch tab {
         case .home: homePath.removeLast()
         case .calendar: calendarPath.removeLast()
-        case .goals: goalsPath.removeLast()
-        case .more: morePath.removeLast()
+        case .workouts: workoutsPath.removeLast()
+        case .settings: settingsPath.removeLast()
         }
     }
 }

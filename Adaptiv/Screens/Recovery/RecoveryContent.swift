@@ -44,7 +44,7 @@ struct RecoveryContent: View {
                     .foregroundStyle(Theme.foreground)
             }
         }
-        .font(.footnote)
+        .font(.app(.footnote))
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
@@ -75,7 +75,7 @@ struct RecoveryContent: View {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(RecoveryPage.unavailable, id: \.self) { name in
                     Text("• \(name)")
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.muted)
                 }
             }
@@ -87,7 +87,7 @@ struct RecoveryContent: View {
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.footnote)
+            .font(.app(.footnote))
             .foregroundStyle(Theme.muted)
     }
 }
@@ -104,7 +104,7 @@ private struct MetricLabel: View {
                 .frame(width: 6, height: 6)
                 .accessibilityHidden(true)
             Text(text.uppercased())
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(Theme.muted2)
         }
     }
@@ -151,7 +151,7 @@ struct RecoverySleepSection: View {
 
     private var score: some View {
         Text(sleep.scoreText)
-            .font(.caption.weight(.bold))
+            .font(.app(.caption, .bold))
             .foregroundStyle(Theme.muted)
             .accessibilityLabel(sleep.scoreSpoken)
     }
@@ -159,11 +159,11 @@ struct RecoverySleepSection: View {
     private var duration: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(sleep.duration)
-                .font(.largeTitle.weight(.heavy).monospacedDigit())
+                .font(.app(.largeTitle, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             if let change = sleep.change {
                 Text(change.note)
-                    .font(.caption.weight(.semibold))
+                    .font(.app(.caption, .semibold))
                     .foregroundStyle(Theme.muted)
                     .accessibilityLabel(change.spoken)
             }
@@ -217,7 +217,7 @@ struct RecoverySleepSection: View {
 
     private func small(_ text: String) -> some View {
         Text(text)
-            .font(.caption.weight(.medium).monospacedDigit())
+            .font(.app(.caption, .medium).monospacedDigit())
             .foregroundStyle(Theme.muted)
     }
 }
@@ -231,12 +231,12 @@ struct RecoveryHRVSection: View {
             value
             if let stale = hrv.staleText {
                 Text(stale)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
             }
             if hrv.bars.isEmpty {
                 Text(RecoveryHRVBlock.emptyText)
-                    .font(.footnote)
+                    .font(.app(.footnote))
                     .foregroundStyle(Theme.muted)
             } else {
                 RecoveryHRVChart(hrv: hrv)
@@ -261,7 +261,7 @@ struct RecoveryHRVSection: View {
     @ViewBuilder private var baseline: some View {
         if let text = hrv.baselineText {
             Text(text)
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(Theme.muted)
         }
     }
@@ -269,11 +269,11 @@ struct RecoveryHRVSection: View {
     private var value: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(hrv.value)
-                .font(.title.weight(.heavy).monospacedDigit())
+                .font(.app(.title, .heavy).monospacedDigit())
                 .foregroundStyle(Theme.foreground)
             if let unit = hrv.unit {
                 Text(unit)
-                    .font(.subheadline.weight(.bold))
+                    .font(.app(.subheadline, .bold))
                     .foregroundStyle(Theme.muted)
             }
         }
@@ -295,10 +295,10 @@ struct RecoveryTiles: View {
                 VStack(alignment: .leading, spacing: 2) {
                     MetricLabel(text: tile.label, color: color(tile.kind))
                     Text(tile.value ?? "—")
-                        .font(.title2.weight(.heavy).monospacedDigit())
+                        .font(.app(.title2, .heavy).monospacedDigit())
                         .foregroundStyle(Theme.foreground)
                     Text(tile.detail)
-                        .font(.caption2.weight(.semibold))
+                        .font(.app(.caption2, .semibold))
                         .foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -326,7 +326,7 @@ struct RecoveryTodaySection: View {
             SectionHeading(title: "Recovery today") { EmptyView() }
             VStack(alignment: .leading, spacing: 0) {
                 Text(RecoveryPage.todayNote)
-                    .font(.caption)
+                    .font(.app(.caption))
                     .foregroundStyle(Theme.muted)
                     .padding(.bottom, 4)
                 ForEach(rows) { row in
@@ -356,17 +356,17 @@ struct RecoveryTodaySection: View {
                     .foregroundStyle(Theme.foreground)
                 if let change = row.change {
                     Text(change.note)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Theme.muted)
                 }
                 if let date = row.date {
                     Text(date)
-                        .font(.caption)
+                        .font(.app(.caption))
                         .foregroundStyle(Theme.muted)
                 }
             }
         }
-        .font(.subheadline)
+        .font(.app(.subheadline))
         .padding(.vertical, 10)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(row.accessibilityLabel)

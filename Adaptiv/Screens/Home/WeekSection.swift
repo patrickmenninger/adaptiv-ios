@@ -11,7 +11,7 @@ struct WeekSection: View {
             SectionHeading(title: "This week") {
                 if let range = summary.range {
                     Text("\(range) · done / planned")
-                        .font(.caption.weight(.bold))
+                        .font(.app(.caption, .bold))
                         .foregroundStyle(Theme.muted2)
                 }
             }
@@ -43,7 +43,7 @@ struct WeekSection: View {
                     .monospacedDigit()
                 ProgressBar(fraction: row.ratio, color: color(row.id))
             }
-            .font(.footnote.weight(.bold))
+            .font(.app(.footnote, .bold))
             .foregroundStyle(Theme.foreground)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
