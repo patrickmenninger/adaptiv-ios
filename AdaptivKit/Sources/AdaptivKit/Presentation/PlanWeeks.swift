@@ -139,7 +139,6 @@ public struct PlanWeek: Sendable, Equatable, Identifiable {
         _ exercise: InputExercise, workout: Int, position: Int, library: [UUID: PlanExercise], unit: WeightUnit
     ) -> WorkoutDetail.Exercise {
         let known = library[exercise.exerciseId]
-        let tags = known.map { [WorkoutDetail.categoryLabel($0.category.rawValue), $0.equipment] } ?? []
         // A proposed exercise has no id; one made of its place keeps the list steady.
         let bytes: uuid_t = (
             0, 0, 0, 0, 0, 0, 0x40, 0, 0x80, 0, UInt8(truncatingIfNeeded: workout >> 8),
@@ -147,7 +146,7 @@ public struct PlanWeek: Sendable, Equatable, Identifiable {
             UInt8(truncatingIfNeeded: position))
         return WorkoutDetail.Exercise(
             id: UUID(uuid: bytes), exerciseId: nil, name: known?.name ?? "Unknown exercise",
-            tags: tags.compactMap { $0 }.filter { !$0.isEmpty }.map(WorkoutDetail.capitalizedWords),
+            equipment: Equipment.label(known?.equipment),
             instructions: exercise.instructions.flatMap { $0.isEmpty ? nil : $0 },
             rest: exercise.restS.map(StrengthPlan.rest),
             sets: exercise.sets.map {

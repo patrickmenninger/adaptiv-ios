@@ -46,9 +46,7 @@ final class StrengthLoggerModel {
 
     /// What the exercise picker offers from the library.
     var library: [PickerExercise] {
-        let read = live.value?.library ?? []
-        let known = Set(read.map(\.id))
-        return read + addedToLibrary.filter { !known.contains($0.id) }
+        (live.value?.library ?? []).adding(addedToLibrary)
     }
 
     var performance: [UUID: ExercisePerformance] {
@@ -234,9 +232,7 @@ final class StrengthLoggerModel {
     }
 
     private func keep(_ picked: [PickerExercise]) {
-        for exercise in picked where !library.contains(where: { $0.id == exercise.id }) {
-            addedToLibrary.append(exercise)
-        }
+        addedToLibrary = addedToLibrary.adding(picked)
     }
 
     func add(_ picked: [PickerExercise]) -> String? {

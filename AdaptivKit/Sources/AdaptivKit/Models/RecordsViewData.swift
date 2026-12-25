@@ -17,6 +17,8 @@ public struct RecordsViewData: Sendable, Equatable, Decodable {
     public struct Exercise: Sendable, Equatable, Identifiable, Decodable {
         public let id: UUID
         public let name: String
+        /// Nil from an older API, too.
+        public let equipment: String?
         public let bests: [StrengthBest]
     }
 

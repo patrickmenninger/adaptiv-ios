@@ -38,14 +38,7 @@ public struct LibrarySearch: Sendable, Equatable {
     }
 
     public enum ExerciseFilter: Sendable, Hashable {
-        case all, category(ExerciseCategory), archived
-
-        /// The words of the picker's filter too.
-        public static let categories: [(value: ExerciseCategory, title: String)] = [
-            (.upperPush, "Push"), (.upperPull, "Pull"), (.lower, "Legs"), (.core, "Core"),
-            (.fullBody, "Full body"), (.olympic, "Olympic"), (.conditioning, "Conditioning"),
-            (.mobility, "Mobility"), (.other, "Other"),
-        ]
+        case all, muscle(Muscle), archived
     }
 
     public struct WorkoutRow: Sendable, Equatable, Identifiable {
@@ -70,6 +63,8 @@ public struct LibrarySearch: Sendable, Equatable {
     public var query = ""
     public var workoutFilter = WorkoutFilter.all
     public var exerciseFilter = ExerciseFilter.all
+    /// Beside the muscle: "Dumbbell" with "Chest".
+    public var equipment: Equipment?
 
     public init(tab: Tab = .workouts) {
         self.tab = tab
@@ -80,9 +75,23 @@ public struct LibrarySearch: Sendable, Equatable {
     }
 
     public func exercises(_ view: ExercisesViewData) -> [ExerciseItem] {
-        found(view, isArchived: exerciseFilter == .archived).filter {
-            if case .category(let category) = exerciseFilter { $0.category.value == category } else { true }
-        }
+        var search = ExerciseSearch(query: query, equipment: equipment)
+        if case .muscle(let muscle) = exerciseFilter { search.muscle = muscle }
+        return search.results(view.exercises.filter { $0.archived == (exerciseFilter == .archived) })
+    }
+
+    /// Only what some exercise has, so that no filter is empty. "Archived" only when something is.
+    public func exerciseFilters(_ view: ExercisesViewData?) -> [ExerciseFilter] {
+        let all = view?.exercises ?? []
+        let muscles = ExerciseSearch.muscles(of: all.filter { !$0.archived }).map(ExerciseFilter.muscle)
+        return [.all] + muscles + (all.contains(where: \.archived) || exerciseFilter == .archived ? [.archived] : [])
+    }
+
+    /// Empty when there is nothing to choose between.
+    public func equipmentFilters(_ view: ExercisesViewData?) -> [Equipment] {
+        let shown = (view?.exercises ?? []).filter { $0.archived == (exerciseFilter == .archived) }
+        let equipment = ExerciseSearch.equipment(of: shown)
+        return equipment.count > 1 || self.equipment != nil ? equipment : []
     }
 
     private func found(_ view: TemplatesViewData, isArchived: Bool) -> [WorkoutRow] {
@@ -97,19 +106,12 @@ public struct LibrarySearch: Sendable, Equatable {
     }
 
     private func found(_ view: ExercisesViewData, isArchived: Bool) -> [ExerciseItem] {
-        view.exercises.filter { item in
-            guard item.archived == isArchived else { return false }
-            let muscles = (item.primaryMuscles ?? []).map(ExerciseText.label).joined(separator: " ")
-            return matches("\(item.name) \(item.equipment ?? "") \(muscles)")
-        }
+        view.exercises.filter { $0.archived == isArchived && ExerciseSearch.matches(query, $0) }
     }
 
     /// Every word, in any order, without accents.
     private func matches(_ text: String) -> Bool {
-        let text = ExercisePickerList.normalized(text)
-        return ExercisePickerList.normalized(query).split(whereSeparator: \.isWhitespace).allSatisfy {
-            text.range(of: String($0), options: .literal) != nil
-        }
+        ExerciseSearch.matches(query, text: ExerciseSearch.normalized(text))
     }
 
     /// For an empty list: the same tab first, its archive, then the other tab. Nil when nothing matches.
@@ -135,7 +137,9 @@ public struct LibrarySearch: Sendable, Equatable {
         tab = place.tab
         switch place.tab {
         case .workouts: workoutFilter = place.isArchived ? .archived : .all
-        case .exercises: exerciseFilter = place.isArchived ? .archived : .all
+        case .exercises:
+            exerciseFilter = place.isArchived ? .archived : .all
+            equipment = nil
         }
     }
 }

@@ -57,7 +57,6 @@ struct UITestRouter: Sendable {
         case ("calendar", 1):
             return ok(fixture(query["view"] == "month" ? "calendar-month" : "calendar-week"))
         case ("planning", 1): return ok(fixture("planning"))
-        case ("catalog", 1): return ok(fixture("catalog"))
         case ("assign-conflicts", 1): return ok(fixture("assign-conflicts"))
         case ("active-session", 1): return ok(fixture("active-session"))
         case ("templates", 1): return templates(archived: query["archived"] == "1")
@@ -233,8 +232,6 @@ struct UITestRouter: Sendable {
             case "start": return ok(created)
             default: return nil
             }
-        case ("exercises", 2) where route[1] == "add-from-catalog":
-            return addFromCatalog(body["catalog_ids"] as? [String] ?? [])
         case ("exercises", 2) where route[1] == "create":
             return ok(["id": Self.newId])
         case ("exercises", 3):
@@ -340,22 +337,6 @@ struct UITestRouter: Sendable {
             "workouts": (plan?["workouts"] as? [Any])?.count ?? 0,
             "replaced": conflicts.filter { $0["action"] as? String == "replace" }.count,
         ])
-    }
-
-    private func addFromCatalog(_ ids: [String]) -> Answer {
-        let items = object(fixture("catalog"))["items"] as? [[String: Any]] ?? []
-        var rows: [[String: Any]] = []
-        for id in ids {
-            guard var row = items.first(where: { $0["id"] as? String == id }) else {
-                return Answer(
-                    status: 409, body: json(["error": "conflict", "message": "That exercise is not in the catalog."]))
-            }
-            row["catalog_id"] = id
-            row["default_rest_s"] = NSNull()
-            row["secondary_muscles"] = NSNull()
-            rows.append(row)
-        }
-        return ok(["rows": rows])
     }
 
     private func newIds(_ count: Int) -> [String] {

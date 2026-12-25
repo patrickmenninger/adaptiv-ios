@@ -20,7 +20,6 @@ struct CardioBuilderScreen: View {
     @State private var movement: MovementTarget?
     @State private var adding: AddStepPlace?
     // Kept while the builder is open, so that the database is asked for once.
-    @State private var catalog = RemoteViewModel<CatalogViewData>()
 
     init(model: BuilderModel<CardioDraft>) {
         _model = State(initialValue: model)
@@ -99,8 +98,7 @@ struct CardioBuilderScreen: View {
 
     private func picker(_ target: MovementTarget) -> some View {
         ExercisePickerSheet(
-            library: model.library, catalog: catalog, last: model.last,
-            loadCatalog: { await session.loadCatalog(into: catalog) },
+            library: model.library, last: model.last,
             add: { picked in
                 model.addToLibrary(picked)
                 if let row = picked.first, var step = model.draft.step(target.id) {

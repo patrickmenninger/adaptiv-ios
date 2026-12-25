@@ -195,7 +195,6 @@ private let samplesFull = """
     @Test func exercises() throws {
         let view = try read(ExercisesViewData.self, "{\"exercises\":[\(exercise(true)),\(exercise(false))]}")
         #expect(view.exercises[0].primaryMuscles == [.known(.chest)])
-        #expect(view.exercises[0].fromCatalog)
         #expect(view.exercises[1].primaryMuscles == nil && view.exercises[1].defaultRestS == nil)
         #expect(view.exercises[1].archived)
     }

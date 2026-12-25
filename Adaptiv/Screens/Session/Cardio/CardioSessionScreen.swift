@@ -31,7 +31,6 @@ struct CardioSessionScreen: View {
     @State private var isChoosing = false
     @State private var exerciseProblem: String?
     // Kept while the screen is open, so that the database is asked for once.
-    @State private var catalog = RemoteViewModel<CatalogViewData>()
     /// Counted up for each haptic.
     @State private var moves = 0
     @State private var endSignals = 0
@@ -274,8 +273,7 @@ struct CardioSessionScreen: View {
     /// For the current step, and with it the same step of the rounds to come.
     private var picker: some View {
         ExercisePickerSheet(
-            library: model.library, catalog: catalog,
-            loadCatalog: { await session.loadCatalog(into: catalog) },
+            library: model.library,
             add: { picked in
                 model.addToLibrary(picked)
                 guard let row = picked.first, let log = model.log,

@@ -91,12 +91,6 @@ extension APIClient {
         try await write("v1/templates/\(id.wire)/start", body: EmptyBody())
     }
 
-    // MARK: - Exercises
-
-    public func addFromCatalog(_ body: AddFromCatalogBody) async throws(WriteFailure) -> AddedExercises {
-        try await write("v1/exercises/add-from-catalog", body: body)
-    }
-
     // MARK: - Garmin activities
 
     public func completeFromActivity(

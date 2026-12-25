@@ -32,12 +32,12 @@ public enum ExerciseText {
     }
 
     /// "Chest, barbell".
-    public static func detail(_ item: ExerciseItem) -> String {
+    public static func detail(_ item: some SearchableExercise) -> String {
         detail(muscles: item.primaryMuscles, equipment: item.equipment)
     }
 
     static func detail(muscles: [ServerValue<Muscle>]?, equipment: String?) -> String {
-        let parts = [(muscles ?? []).map(label).joined(separator: ", "), equipment?.lowercased() ?? ""]
+        let parts = [(muscles ?? []).map(label).joined(separator: ", "), Equipment.label(equipment)?.lowercased() ?? ""]
             .filter { !$0.isEmpty }
         return parts.isEmpty ? "No details" : parts.joined(separator: ", ")
     }

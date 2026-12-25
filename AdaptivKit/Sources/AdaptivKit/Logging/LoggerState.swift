@@ -20,6 +20,7 @@ public struct LoggerState: Sendable, Equatable {
     public let supersetLabels: [UUID: String]
     private let occurrences: [UUID: Int]
     private let names: [UUID: String]
+    private let equipment: [UUID: String]
 
     public init(_ log: SessionLog, choice: LoggerFocus.OpenChoice? = nil) {
         let removed = log.removals
@@ -33,7 +34,15 @@ public struct LoggerState: Sendable, Equatable {
         supersetLabels = SessionText.supersetLabels(
             log.blocks.map { (key: $0.id, position: $0.position, superset: $0.supersetId) })
         occurrences = SessionBlocks.occurrenceNumbers(log.blocks)
-        names = Dictionary(log.exercises.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let used = Set(log.blocks.map(\.exerciseId))
+        let exercises = log.exercises.filter { used.contains($0.id) }
+        let names = ExerciseNames.distinct(exercises.map { (id: $0.id, name: $0.name, equipment: $0.equipment) })
+        self.names = names
+        // A name that already tells the equipment does not need it twice.
+        equipment = Dictionary(
+            exercises.compactMap { item in
+                names[item.id] == item.name ? Equipment.label(item.equipment).map { (item.id, $0) } : nil
+            }, uniquingKeysWith: { first, _ in first })
         highlight = Self.highlight(log, unit: units.first { $0.key == open }, removed: removed)
     }
 
@@ -63,6 +72,9 @@ public struct LoggerState: Sendable, Equatable {
     public func name(of block: LogBlock) -> String {
         SessionBlocks.label(names[block.exerciseId] ?? "Unknown exercise", occurrence: occurrences[block.id] ?? 1)
     }
+
+    /// "Barbell"; nil when it is not known, or part of the name.
+    public func equipment(of block: LogBlock) -> String? { equipment[block.exerciseId] }
 
     /// "Superset A · Round 2 of 3" for an open group, "Superset A · Done" or "… · Opens together" else.
     public func supersetTitle(_ unit: LoggerFocus.Unit, isOpen: Bool) -> String {

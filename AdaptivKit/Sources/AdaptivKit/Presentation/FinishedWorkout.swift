@@ -218,7 +218,7 @@ public struct FinishedWorkout: Sendable, Equatable {
     }
 
     static func names(_ exercises: [PlanExercise]) -> (UUID) -> String {
-        let names = Dictionary(exercises.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        let names = ExerciseNames.distinct(exercises)
         return { names[$0] ?? "Unknown exercise" }
     }
 
@@ -334,7 +334,8 @@ public struct FinishedStrength: Sendable, Equatable {
         /// False for an exercise the answer does not describe, which has no page to open.
         public let canOpen: Bool
         public let name: String
-        public let tags: [String]
+        /// "Barbell".
+        public let equipment: String?
         public let summary: String
         /// "Replaces X" or "Not in the plan".
         public let note: String?
@@ -459,13 +460,11 @@ public struct FinishedStrength: Sendable, Equatable {
             showsActual: Bool = true, showsPlanned: Bool = true, superset: Bool = true, isRemoved: Bool = false
         ) -> Exercise {
             let info = known[id]
-            let category = info.map { ExerciseText.label($0.category) }
             let done = rows.filter { $0.actual != nil }.count
             let planned = rows.filter { $0.planned != nil && $0.state != .removed }.count
             return Exercise(
-                id: key, exerciseId: id, canOpen: info != nil, name: nameOf(id),
-                tags: [category, info?.equipment].compactMap { $0 }.filter { !$0.isEmpty }
-                    .map(SessionText.capitalizedWords),
+                id: key, exerciseId: id, canOpen: info != nil, name: info?.name ?? nameOf(id),
+                equipment: Equipment.label(info?.equipment),
                 summary: summary, note: note,
                 exerciseNote: notes[key].flatMap { $0 }.flatMap { jsTrim($0).isEmpty ? nil : $0 },
                 rows: rows, showsActual: showsActual, showsPlanned: showsPlanned,

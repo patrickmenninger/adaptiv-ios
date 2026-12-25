@@ -1,4 +1,5 @@
 import AdaptivKit
+import Foundation
 import Observation
 
 /// Sends one change to the library and reads the screen again. A write is never sent twice.
@@ -6,7 +7,8 @@ import Observation
 @Observable
 final class ExerciseWriteModel {
     enum Outcome {
-        case saved
+        /// With the exercise's id.
+        case saved(UUID)
         case failed(WriteFailure)
         /// Another write is running, so this one was not sent.
         case ignored
@@ -31,22 +33,23 @@ final class ExerciseWriteModel {
         running = write
         defer { running = nil }
 
+        let id: UUID
         do throws(WriteFailure) {
-            try await send(write, api: api)
+            id = try await send(write, api: api)
         } catch {
-            var isDone = false
+            var found: UUID?
             // No answer came: the library, archived ones included, says whether it was saved. If it
             // cannot be read, that cannot be told and the failure is shown.
             if case .uncertain = error,
                 let library = try? await api.read(ViewRequest.exercises(includeArchived: true))
             {
-                isDone = write.tookEffect(in: library.exercises)
+                found = write.savedId(in: library.exercises)
             }
             if error.requiresReload { await reloadAndMark(reload, changes: changes) }
-            return isDone ? .saved : .failed(error)
+            return found.map { .saved($0) } ?? .failed(error)
         }
         await reloadAndMark(reload, changes: changes)
-        return .saved
+        return .saved(id)
     }
 
     private func reloadAndMark(_ reload: @MainActor () async -> Bool, changes: DataChanges) async {
@@ -56,16 +59,16 @@ final class ExerciseWriteModel {
         if isLoaded { loadedRevision = changes.revision }
     }
 
-    private func send(_ write: ExerciseWrite, api: APIClient) async throws(WriteFailure) {
+    private func send(_ write: ExerciseWrite, api: APIClient) async throws(WriteFailure) -> UUID {
         switch write {
         case .create(let body):
-            _ = try await api.createExercise(body)
+            try await api.createExercise(body).id
         case .update(let id, let body):
-            _ = try await api.updateExercise(id, body)
+            try await api.updateExercise(id, body).id
         case .archive(let id):
-            _ = try await api.archiveExercise(id)
+            try await api.archiveExercise(id).id
         case .restore(let id):
-            _ = try await api.restoreExercise(id)
+            try await api.restoreExercise(id).id
         }
     }
 }

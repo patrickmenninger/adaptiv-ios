@@ -23,16 +23,43 @@ public struct PickerExercise: Sendable, Equatable, Identifiable, Decodable {
     public let defaultRestS: Int?
     public let primaryMuscles: [ServerValue<Muscle>]?
     public let secondaryMuscles: [ServerValue<Muscle>]?
-    public let catalogId: UUID?
-    /// Offer only those with nil, plus any the plan already names. Not sent by `add-from-catalog`.
+    /// Offer only those with nil, plus any the plan already names.
     public let archivedAt: Instant?
+
+    init(
+        id: UUID, name: String, category: ServerValue<ExerciseCategory>, equipment: String?, defaultRestS: Int?,
+        primaryMuscles: [ServerValue<Muscle>]?, secondaryMuscles: [ServerValue<Muscle>]?, archivedAt: Instant?
+    ) {
+        self.id = id
+        self.name = name
+        self.category = category
+        self.equipment = equipment
+        self.defaultRestS = defaultRestS
+        self.primaryMuscles = primaryMuscles
+        self.secondaryMuscles = secondaryMuscles
+        self.archivedAt = archivedAt
+    }
+
+    /// One that was just added, so that it can be used before the library is read again.
+    public init(id: UUID, _ body: ExerciseBody) {
+        self.init(
+            id: id, name: body.name, category: body.category, equipment: body.equipment,
+            defaultRestS: body.defaultRestS, primaryMuscles: body.primaryMuscles,
+            secondaryMuscles: body.secondaryMuscles, archivedAt: nil)
+    }
+
+    /// The same one, no longer archived.
+    public var restored: PickerExercise {
+        PickerExercise(
+            id: id, name: name, category: category, equipment: equipment, defaultRestS: defaultRestS,
+            primaryMuscles: primaryMuscles, secondaryMuscles: secondaryMuscles, archivedAt: nil)
+    }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, category, equipment
         case defaultRestS = "default_rest_s"
         case primaryMuscles = "primary_muscles"
         case secondaryMuscles = "secondary_muscles"
-        case catalogId = "catalog_id"
         case archivedAt = "archived_at"
     }
 }
@@ -54,25 +81,6 @@ public struct PlanExercise: Sendable, Equatable, Identifiable, Decodable {
         case primaryMuscles = "primary_muscles"
         case secondaryMuscles = "secondary_muscles"
     }
-}
-
-/// `GET /v1/views/catalog` (`CatalogView` in api.md): the exercise database, by name.
-public struct CatalogViewData: Sendable, Equatable, Decodable {
-    public struct Item: Sendable, Equatable, Identifiable, Decodable {
-        /// Sent to `exercises/add-from-catalog`.
-        public let id: UUID
-        public let name: String
-        public let category: ServerValue<ExerciseCategory>
-        public let equipment: String?
-        public let primaryMuscles: [ServerValue<Muscle>]
-
-        private enum CodingKeys: String, CodingKey {
-            case id, name, category, equipment
-            case primaryMuscles = "primary_muscles"
-        }
-    }
-
-    public let items: [Item]
 }
 
 /// `GET /v1/views/assign-conflicts` (`AssignConflictsView` in api.md).

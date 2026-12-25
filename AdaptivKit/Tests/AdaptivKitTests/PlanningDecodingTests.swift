@@ -152,7 +152,6 @@ private func id(_ text: String) throws -> UUID { try #require(UUID(uuidString: t
         let fly = try #require(view.exercises.first { $0.name == "Parity Archived Fly" })
         #expect(fly.defaultRestS == nil)
         #expect(fly.primaryMuscles == nil)
-        #expect(fly.catalogId == nil)
         #expect(fly.archivedAt != nil)
     }
 
@@ -161,25 +160,6 @@ private func id(_ text: String) throws -> UUID { try #require(UUID(uuidString: t
             editFirst(&view, "exercises") { $0["primary_muscles"] = ["tail"] }
         }
         #expect(try decoded(PlanningViewData.self, from: data).exercises[0].primaryMuscles == [.unknown("tail")])
-    }
-
-    @Test func catalog() throws {
-        let view = try decodeFixture(CatalogViewData.self, "catalog")
-        #expect(view.items.count == 40)
-        #expect(view.items[0].name == "3/4 Sit-Up")
-        #expect(view.items[0].category == .known(.core))
-    }
-
-    @Test func catalogMissingAndUnknown() throws {
-        let data = try edited("catalog") { view in
-            editFirst(&view, "items") {
-                $0["equipment"] = NSNull()
-                $0["category"] = "grip"
-            }
-        }
-        let item = try decoded(CatalogViewData.self, from: data).items[0]
-        #expect(item.equipment == nil)
-        #expect(item.category == .unknown("grip"))
     }
 
     @Test func assignConflicts() throws {

@@ -77,7 +77,7 @@ struct WorkoutDetailTests {
         #expect(plan.stats.volume == "—")
         #expect(plan.exercises[0].name == "Unknown exercise")
         #expect(plan.exercises[0].exerciseId == nil)
-        #expect(plan.exercises[0].tags == [])
+        #expect(plan.exercises[0].equipment == nil)
         #expect(plan.exercises[0].rest == nil)
         #expect(plan.exercises[0].sets[0] == "No targets")
         #expect(plan.muscles.unknown == ["Unknown exercise"])
@@ -150,12 +150,6 @@ struct WorkoutDetailTests {
         #expect(got.notes[0].date == "24 Dec 2026")
         #expect(got.notes[1].date == nil)
         #expect(got.notes[4].severityLabel == "new_kind")
-    }
-
-    @Test func tagsAreCapitalizedAsCSSDoes() {
-        #expect(WorkoutDetail.capitalizedWords("EZ curl bar") == "EZ Curl Bar")
-        #expect(WorkoutDetail.capitalizedWords("Upper push") == "Upper Push")
-        #expect(WorkoutDetail.categoryLabel("lower") == "Lower body")
     }
 }
 

@@ -37,7 +37,7 @@ struct SetGrid: View {
             Text("Removed").font(.dm(14)).foregroundStyle(Theme.muted)
         } else {
             (Text(cell.reps ?? "–").font(.dm(24, .light)).foregroundStyle(Theme.foreground)
-                + Text(cell.reps == nil ? "" : " reps").font(.dm(14)).foregroundStyle(Theme.muted))
+                + Text(cell.reps == nil ? "" : cell.reps == "1" ? " rep" : " reps").font(.dm(14)).foregroundStyle(Theme.muted))
                 .frame(minHeight: 30)
             if let weight = cell.weight { Text(weight).font(.dm(15, .medium)).foregroundStyle(Theme.foreground) }
             if let effort = cell.effort { Text(effort).font(.dm(14, .medium)).foregroundStyle(Theme.muted) }
@@ -71,7 +71,7 @@ struct ExerciseLines: View {
     private func line(_ exercise: WorkoutDetail.Exercise) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline) {
-                Text(exercise.name).font(.dm(18, .bold)).foregroundStyle(Theme.foreground)
+                ExerciseName(name: exercise.name, equipment: exercise.equipment).foregroundStyle(Theme.foreground)
                 Spacer(minLength: 8)
                 if let last = exercise.exerciseId.flatMap({ last[$0] }) {
                     Text("Last time \(last)").font(.dm(14)).foregroundStyle(Theme.muted)

@@ -6,7 +6,6 @@ struct StrengthBuilderScreen: View {
     @Environment(SessionModel.self) private var session
     @State private var model: BuilderModel<StrengthDraft>
     // Kept while the builder is open, so that the database is asked for once.
-    @State private var catalog = RemoteViewModel<CatalogViewData>()
     @State private var isPicking = false
 
     init(target: BuilderTarget) {
@@ -30,8 +29,7 @@ struct StrengthBuilderScreen: View {
         }
         .fullScreenCover(isPresented: $isPicking) {
             ExercisePickerSheet(
-                library: model.library, catalog: catalog, last: model.last,
-                loadCatalog: { await session.loadCatalog(into: catalog) },
+                library: model.library, last: model.last,
                 add: {
                     model.addToLibrary($0)
                     model.draft.add($0)
@@ -63,7 +61,8 @@ struct StrengthBuilderScreen: View {
             let library = model.exercise(exercise.exerciseId)
             ExerciseSection(
                 exercise: binding(to: exercise), number: index + 1, count: model.draft.exercises.count,
-                name: library?.name ?? "Unknown exercise", last: model.lastText(exercise.exerciseId),
+                name: library?.name ?? "Unknown exercise", equipment: Equipment.label(library?.equipment),
+                last: model.lastText(exercise.exerciseId),
                 isBodyWeight: library?.equipment?.lowercased().contains("body") == true,
                 libraryRestS: library?.defaultRestS, unit: model.units?.weight ?? .kg,
                 move: { model.draft.moveExercise(key, by: $0) },

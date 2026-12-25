@@ -230,20 +230,6 @@ private let cardioJSON = """
         try expectJSON(plain.httpBody, #"{"dates":["2026-12-24"]}"#)
     }
 
-    @Test func addFromCatalog() async throws {
-        let answer = """
-            {"rows":[{"id":"\(other)","name":"Ab Roller","category":"core","equipment":null,"default_rest_s":null,
-            "primary_muscles":["abdominals"],"secondary_muscles":null,"catalog_id":"\(lower)"}]}
-            """
-        let request = try await sent(answer) {
-            let result = try await $0.addFromCatalog(AddFromCatalogBody(catalogIds: [uuid(upper)]))
-            #expect(result.rows.map(\.name) == ["Ab Roller"])
-            #expect(result.rows[0].archivedAt == nil)
-        }
-        #expect(request.url?.absoluteString == base + "exercises/add-from-catalog")
-        try expectJSON(request.httpBody, #"{"catalog_ids":["\#(lower)"]}"#)
-    }
-
     @Test func activities() async throws {
         let completed = try await sent(#"{"id":"\#(upper)"}"#) {
             let result = try await $0.completeFromActivity(uuid(upper), plannedWorkoutId: uuid(upper))
@@ -303,7 +289,6 @@ private let cardioJSON = """
     @Test func fixedPaths() async throws {
         #expect(try await url { _ = try await $0.garminReview() } == base + "views/home/garmin-review")
         #expect(try await url { _ = try await $0.planning() } == base + "views/planning")
-        #expect(try await url { _ = try await $0.catalog() } == base + "views/catalog")
         #expect(try await url { _ = try await $0.activeSession() } == base + "views/active-session")
     }
 

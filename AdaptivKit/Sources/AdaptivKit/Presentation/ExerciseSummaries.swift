@@ -1,56 +1,5 @@
 import Foundation
 
-/// One session of an exercise's history.
-public struct ExerciseHistoryRowSummary: Sendable, Equatable, Identifiable {
-    public let id: UUID
-    public let title: String
-    /// Nil for a timezone this device does not know.
-    public let when: String?
-    public let isIncomplete: Bool
-    public let sets: [String]
-    public let notes: [String]
-    /// "Top set: 6 × 100 kg", or a dash when no set has a weight.
-    public let topSet: String
-
-    public init(_ entry: ExerciseDetailViewData.Entry, unit: WeightUnit, timeZone: String, now: Date = Date()) {
-        id = entry.sessionId
-        title = entry.title
-        when = DateText.formatDateTime(entry.startedAt.date, timeZone: timeZone, now: now)
-        isIncomplete = entry.status == .known(.incomplete)
-        sets = entry.sets.map { ExerciseText.formatHistorySet($0, unit) }
-        notes = entry.notes
-        topSet = "Top set: " + (entry.topSet.map { ExerciseText.formatHistorySet($0, unit) } ?? "—")
-    }
-
-    /// The whole row as one spoken sentence.
-    public var accessibilityLabel: String {
-        let lines = [title, isIncomplete ? "Incomplete" : nil, when].compactMap { $0 }
-            + sets + notes.map { "Note: \($0)" } + [topSet]
-        return lines.joined(separator: ", ").replacingOccurrences(of: " · ", with: ", ")
-    }
-}
-
-/// The records of one exercise on its page.
-public enum ExerciseRecords: Sendable, Equatable {
-    /// The server could not read them.
-    case unreadable
-    /// Empty: none yet.
-    case lines([RecordLine])
-
-    public static let unreadableText = "Records could not be loaded."
-
-    public init(_ view: ExerciseDetailViewData) {
-        guard let records = view.records else {
-            self = .unreadable
-            return
-        }
-        self = .lines(
-            RecordFormat.exerciseLines(
-                records, exerciseId: view.exercise.id, unit: view.unit,
-                dateOf: { RecordsContent.date($0, timeZone: view.timezone) }))
-    }
-}
-
 /// The sports of the Records page, one pill each.
 public enum RecordSport: String, Sendable, Hashable, CaseIterable {
     case lifting, run, bike, swim
@@ -69,6 +18,8 @@ public struct RecordCell: Sendable, Equatable {
 public struct LiftRecord: Sendable, Equatable, Identifiable {
     public let id: UUID
     public let name: String
+    /// "Barbell".
+    public let equipment: String?
     public let oneRep: RecordCell?
     public let bestSet: RecordCell?
 }
@@ -113,7 +64,8 @@ public struct RecordsContent: Sendable, Equatable {
                     value: kind == .oneRepMax ? weight : "\(weight) × \(best.reps)",
                     date: dateOf(best.startedAt), destination: .session(best.sessionId))
             }
-            return LiftRecord(id: exercise.id, name: exercise.name, oneRep: cell(.oneRepMax), bestSet: cell(.setVolume))
+            return LiftRecord(
+                id: exercise.id, name: exercise.name, equipment: Equipment.label(exercise.equipment), oneRep: cell(.oneRepMax), bestSet: cell(.setVolume))
         }
         cardio = Dictionary(
             uniqueKeysWithValues: RecordFormat.cardioGroups(view.cardio, dateOf: dateOf).map { group in

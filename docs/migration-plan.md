@@ -222,6 +222,7 @@ Tests: each route pattern in the API is on the list (a new route without a name 
 
 Work items:
 - B6.1 Deploy `adaptiv-api` (production). Smoke-test read-only endpoints with the user's own session token, which the user pastes into the agent's script locally and which is never committed or logged.
+- B6.1b After the migrations, run adaptiv's `supabase/clear-exercises.sql` once on production, with the user's go-ahead (T-177): the exercise list starts over, workouts and logged sets stay.
 - B6.2 Cutover runbook, executed with the user: enable the Worker cron, then delete the QStash Garmin and weekly schedules (keep QStash rest alarms for the PWA), then switch the routine and connector MCP URLs. Write the rollback steps first (re-create the QStash schedules from `scripts/qstash-schedule.mjs`).
 - B6.3 Update both architecture docs (system diagram, scheduled jobs, environment variables) and `docs/production-deploy.md`.
 

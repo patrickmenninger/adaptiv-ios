@@ -1,16 +1,17 @@
 import AdaptivKit
 import SwiftUI
 
-/// Add or edit an exercise: the web app's `ExerciseForm`. Nothing typed is lost on an error, and
-/// closing with changes asks first.
+/// Add or edit an exercise. The equipment and the muscles are chosen, not typed in the name. Nothing typed is lost on
+/// an error, and closing with changes asks first.
 struct ExerciseFormSheet: View {
     /// Nil adds a new one.
     private let exercise: ExerciseItem?
     private let writer: ExerciseWriteModel
     private let send: @MainActor (ExerciseWrite) async -> ExerciseWriteModel.Outcome
-    /// Called once the exercise is saved, as the sheet closes.
-    private let saved: @MainActor () -> Void
-    private let showArchived: @MainActor () -> Void
+    /// Called once the exercise is saved, as the sheet closes; without a body if it was an archived one, restored.
+    private let saved: @MainActor (UUID, ExerciseBody?) -> Void
+    /// Nil where there is no list of archived exercises to show: then restoring one is all there is to do.
+    private let showArchived: (@MainActor () -> Void)?
 
     private enum Leaving {
         case close, archived
@@ -24,19 +25,21 @@ struct ExerciseFormSheet: View {
     @State private var status: String?
     /// Set while asking whether to discard.
     @State private var leaving: Leaving?
-    @ScaledMetric private var muscleWidth: CGFloat = 140
+    @FocusState private var isNaming: Bool
+    @ScaledMetric private var choiceWidth: CGFloat = 140
 
     init(
-        exercise: ExerciseItem?, writer: ExerciseWriteModel,
+        exercise: ExerciseItem?, searched: String = "", writer: ExerciseWriteModel,
         send: @escaping @MainActor (ExerciseWrite) async -> ExerciseWriteModel.Outcome,
-        saved: @escaping @MainActor () -> Void, showArchived: @escaping @MainActor () -> Void = {}
+        saved: @escaping @MainActor (UUID, ExerciseBody?) -> Void = { _, _ in },
+        showArchived: (@MainActor () -> Void)? = nil
     ) {
         self.exercise = exercise
         self.writer = writer
         self.send = send
         self.saved = saved
         self.showArchived = showArchived
-        let form = exercise.map { ExerciseForm($0) } ?? ExerciseForm()
+        let form = exercise.map { ExerciseForm($0) } ?? ExerciseForm(searched: searched)
         _form = State(initialValue: form)
         _initial = State(initialValue: form)
     }
@@ -84,7 +87,6 @@ struct ExerciseFormSheet: View {
         .tint(Theme.structureText)
         .interactiveDismissDisabled(isBusy || isChanged)
         .onChange(of: form.name) { errors.clear(.name) }
-        .onChange(of: form.category) { errors.clear(.category) }
         .onChange(of: form.equipment) { errors.clear(.equipment) }
         .onChange(of: form.rest) { errors.clear(.defaultRest) }
         .onChange(of: form.instructions) { errors.clear(.instructions) }
@@ -100,31 +102,25 @@ struct ExerciseFormSheet: View {
 
     @ViewBuilder private var fields: some View {
         field("Name", .name) {
-            TextField("Name", text: $form.name)
+            TextField("Name", text: $form.name, prompt: Text("Bench press").foregroundStyle(Theme.placeholder))
                 .builderInput()
+                .focused($isNaming)
+                .onChange(of: isNaming) { if !isNaming { form.moveEquipmentOutOfName() } }
                 .accessibilityIdentifier(AccessibilityID.exerciseFormName)
         }
         if errors.archivedExerciseId != nil {
             archivedChoices
         }
-        VStack(alignment: .leading, spacing: 4) {
-            FormLine(label: "Category") {
-                Menu {
-                    Picker("Category", selection: $form.category) {
-                        ForEach(form.categoryOptions, id: \.self) { category in
-                            Text(ExerciseText.label(category)).tag(category)
-                        }
-                    }
-                } label: {
-                    BlueChoice(text: ExerciseText.label(form.category), size: 16)
+        choices("Equipment", .equipment) {
+            ForEach(Equipment.allCases, id: \.self) { equipment in
+                choice(equipment.title, group: "Equipment", isChosen: form.equipment == equipment) {
+                    form.equipment = equipment
                 }
             }
-            fieldError(.category)
         }
-        field("Equipment (optional)", .equipment) {
-            TextField("Equipment", text: $form.equipment)
-                .builderInput()
-                .accessibilityIdentifier(AccessibilityID.exerciseFormEquipment)
+        choices("Main muscles", .primaryMuscles) { muscles("Main muscles", $form.primaryMuscles) }
+        choices("Helping muscles (optional)", .secondaryMuscles) {
+            muscles("Helping muscles", $form.secondaryMuscles)
         }
         field("Default rest, seconds (optional)", .defaultRest) {
             TextField("Seconds", text: $form.rest)
@@ -133,14 +129,12 @@ struct ExerciseFormSheet: View {
                 .accessibilityLabel("Default rest, seconds")
                 .accessibilityIdentifier(AccessibilityID.exerciseFormRest)
         }
-        field("Instructions (optional)", .instructions) {
-            TextField("Instructions", text: $form.instructions, axis: .vertical)
+        field("How to do it (optional)", .instructions) {
+            TextField("How to do it", text: $form.instructions, axis: .vertical)
                 .lineLimit(2...8)
                 .builderInput()
                 .accessibilityIdentifier(AccessibilityID.exerciseFormInstructions)
         }
-        muscles("Primary muscles", .primaryMuscles, $form.primaryMuscles)
-        muscles("Secondary muscles", .secondaryMuscles, $form.secondaryMuscles)
     }
 
     private func field<Input: View>(
@@ -176,46 +170,50 @@ struct ExerciseFormSheet: View {
         Button(isRestoring ? "Restoring…" : "Restore") { restore() }
             .buttonStyle(.pill(.quiet))
             .accessibilityIdentifier(AccessibilityID.exerciseFormRestore)
-        Button("Show archived") { leave(.archived) }
-            .buttonStyle(.pill(.quiet))
-            .accessibilityIdentifier(AccessibilityID.exerciseFormShowArchived)
+        if showArchived != nil {
+            Button("Show archived") { leave(.archived) }
+                .buttonStyle(.pill(.quiet))
+                .accessibilityIdentifier(AccessibilityID.exerciseFormShowArchived)
+        }
     }
 
     private var isRestoring: Bool {
         if case .restore? = writer.running { true } else { false }
     }
 
-    private func muscles(
-        _ title: String, _ field: ExerciseFormField, _ selected: Binding<Set<ServerValue<Muscle>>>
+    private func choices<Choices: View>(
+        _ title: String, _ field: ExerciseFormField, @ViewBuilder _ choices: () -> Choices
     ) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionTitle(title: title).padding(.top, 8)
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: muscleWidth), spacing: 8, alignment: .leading)],
-                alignment: .leading, spacing: 4
-            ) {
-                ForEach(ExerciseForm.muscleOptions(selected.wrappedValue), id: \.self) { muscle in
-                    muscleButton(muscle, title: title, selected: selected)
-                }
-            }
             fieldError(field)
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: choiceWidth), spacing: 8, alignment: .leading)],
+                alignment: .leading, spacing: 4, content: choices)
         }
     }
 
-    private func muscleButton(
-        _ muscle: ServerValue<Muscle>, title: String, selected: Binding<Set<ServerValue<Muscle>>>
-    ) -> some View {
-        let isChosen = selected.wrappedValue.contains(muscle)
-        return Button {
-            if isChosen {
-                selected.wrappedValue.remove(muscle)
-            } else {
-                selected.wrappedValue.insert(muscle)
+    private func muscles(_ title: String, _ selected: Binding<Set<ServerValue<Muscle>>>) -> some View {
+        ForEach(ExerciseForm.muscleOptions(selected.wrappedValue), id: \.self) { muscle in
+            let isChosen = selected.wrappedValue.contains(muscle)
+            choice(ExerciseText.label(muscle), group: title, isChosen: isChosen) {
+                if isChosen {
+                    selected.wrappedValue.remove(muscle)
+                } else {
+                    selected.wrappedValue.insert(muscle)
+                }
             }
+        }
+    }
+
+    private func choice(_ name: String, group: String, isChosen: Bool, choose: @escaping () -> Void) -> some View {
+        Button {
+            Keyboard.hide()
+            choose()
         } label: {
             HStack(spacing: 10) {
                 PickMark(isOn: isChosen)
-                Text(ExerciseText.label(muscle))
+                Text(name)
                     .font(.dm(16, isChosen ? .semibold : .regular))
                     .foregroundStyle(Theme.foreground)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -225,8 +223,9 @@ struct ExerciseFormSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // Both lists name the same muscles.
-        .accessibilityLabel("\(ExerciseText.label(muscle)), \(title)")
+        // The muscles are listed twice.
+        .accessibilityLabel("\(name), \(group)")
+        .accessibilityIdentifier("exercise.form.\(group.lowercased()).\(name.lowercased())")
         .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 
@@ -245,12 +244,13 @@ struct ExerciseFormSheet: View {
     }
 
     private func close(_ target: Leaving) {
-        if target == .archived { showArchived() }
+        if target == .archived { showArchived?() }
         dismiss()
     }
 
     private func save() {
         status = nil
+        form.moveEquipmentOutOfName()
         guard let body = form.body else {
             errors = ExerciseFormErrors(problems: form.problems)
             announceErrors()
@@ -260,8 +260,8 @@ struct ExerciseFormSheet: View {
         let write = exercise.map { ExerciseWrite.update($0.id, body) } ?? .create(body)
         Task {
             switch await send(write) {
-            case .saved:
-                saved()
+            case .saved(let id):
+                saved(id, body)
                 dismiss()
             case .failed(let failure):
                 errors = ExerciseFormErrors(failure)
@@ -278,6 +278,9 @@ struct ExerciseFormSheet: View {
         status = nil
         Task {
             switch await send(.restore(id)) {
+            case .saved where showArchived == nil:
+                saved(id, nil)
+                dismiss()
             case .saved:
                 form = initial
                 errors = ExerciseFormErrors()

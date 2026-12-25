@@ -1,7 +1,7 @@
 import AdaptivKit
 import SwiftUI
 
-/// One exercise: the web app's `exercises/[id]` page. Kept in memory only.
+/// One exercise: its bests over the muscles it trains, its volume and each time it was done. Kept in memory only.
 struct ExerciseScreen: View {
     private struct PageKey: Hashable {
         let load: LoadKey
@@ -10,11 +10,16 @@ struct ExerciseScreen: View {
 
     @Environment(SessionModel.self) private var session
     @Environment(DataChanges.self) private var changes
+    @Environment(AppNavigator.self) private var navigator
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var model: PagedViewModel<ExerciseDetailViewData>
     @State private var writer = ExerciseWriteModel()
     @State private var editing: ExerciseItem?
     /// Why the last archive or restore did not go through; cleared by the next action.
     @State private var message: String?
+    @State private var showsAll = false
+    @State private var isOnSky = true
 
     init(id: UUID) {
         _model = State(initialValue: PagedViewModel(request: { .exercise(id, before: $0) }))
@@ -23,22 +28,38 @@ struct ExerciseScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PageTop {
-                    if let exercise = model.page.state.value?.exercise { menu(exercise) }
+                VStack(alignment: .leading, spacing: 0) {
+                    buttons
+                    if let page { top(page) }
                 }
-                content
+                .padding(.horizontal, 22)
+                .padding(.top, 8)
+                .padding(.bottom, 20)
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 22)
+                    .padding(.top, 24)
+                    .padding(.bottom, 24)
+                    .background(
+                        Theme.bg, in: UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous))
             }
-            .padding(.horizontal, 22)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
         }
         // A new page starts at the top.
         .id(model.cursor)
         .refreshable { await refresh() }
-        .screenBackground()
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < 300 } action: { isOnSky = $1 }
+        .background {
+            // Blue above the sheet, also when the page is pulled down; the sheet goes on below.
+            VStack(spacing: 0) {
+                Sky()
+                Theme.bg
+            }
+            .ignoresSafeArea()
+        }
+        .topOnSky(isOnSky)
         .ownTop()
         .sheet(item: $editing) { exercise in
-            ExerciseFormSheet(exercise: exercise, writer: writer, send: { await send($0) }, saved: {})
+            ExerciseFormSheet(exercise: exercise, writer: writer, send: { await send($0) })
         }
         .task(id: pageKey) {
             // A write of this screen has already read the exercise.
@@ -48,69 +69,79 @@ struct ExerciseScreen: View {
         .onReturnToForeground { Task { await load() } }
     }
 
-    @ViewBuilder private var content: some View {
-        let state = model.page.state
-        if let view = state.value {
-            if let error = state.error {
-                NoticeView(tone: .warning, text: "\(error.title). \(error.message)")
-            }
-            header(view.exercise)
-            if let message {
-                NoticeView(tone: .error, text: message)
-                    .padding(.top, 14)
-                    .accessibilityIdentifier(AccessibilityID.exerciseError)
-            }
-            about(view.exercise)
-            records(view)
-            history(view)
-        } else if let error = state.error {
-            ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
-            if model.cursor != nil { newestButton }
-        } else {
-            LoadingCards().padding(.top, 14)
+    private var page: ExercisePage? { model.page.state.value.map { ExercisePage($0) } }
+
+    // MARK: - The blue top
+
+    private var buttons: some View {
+        HStack {
+            Button { dismiss() } label: { onSky(.chevronLeft) }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Back")
+                .accessibilityIdentifier("page.back")
+            Spacer()
+            if let exercise = model.page.state.value?.exercise { menu(exercise) }
         }
     }
 
-    // MARK: - The exercise
-
-    private func header(_ exercise: ExerciseItem) -> some View {
-        let facts = [
-            ExerciseText.label(exercise.category), exercise.equipment, exercise.archived ? "Archived" : nil,
-        ].compactMap { $0 }
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(exercise.name)
-                .font(.dm(28, .bold))
-                .foregroundStyle(Theme.foreground)
-                .accessibilityAddTraits(.isHeader)
-            Text(facts.joined(separator: ", "))
-                .font(.dm(14))
-                .foregroundStyle(Theme.muted)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 14)
+    private func onSky(_ icon: Icon) -> some View {
+        icon.view(22)
+            .foregroundStyle(.white)
+            .frame(width: 44, height: 44)
+            .background(.white.opacity(0.15), in: Circle())
+            .contentShape(Circle())
     }
 
-    private func about(_ exercise: ExerciseItem) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(exercise.instructions ?? "No description")
-                    .font(.dm(16))
-                    .foregroundStyle(exercise.instructions == nil ? Theme.muted : Theme.foreground)
-                if exercise.fromCatalog {
-                    Text("From exercise database")
-                        .font(.dm(14))
-                        .foregroundStyle(Theme.muted)
+    @ViewBuilder private func top(_ page: ExercisePage) -> some View {
+        HStack(spacing: 14) {
+            Icon.sportLifting.view(36).foregroundStyle(.white)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(page.name)
+                    .font(.dm(30, .bold))
+                    .foregroundStyle(.white)
+                    .accessibilityAddTraits(.isHeader)
+                if !page.detail.isEmpty {
+                    Text(page.detail).font(.dm(15, .medium)).foregroundStyle(Theme.skyText)
                 }
             }
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) { Hairline() }
-            FactRow(label: "Primary muscles", value: ExerciseText.muscleList(exercise.primaryMuscles))
-            FactRow(label: "Secondary muscles", value: ExerciseText.muscleList(exercise.secondaryMuscles))
-            if let rest = exercise.defaultRestS {
-                FactRow(label: "Default rest", value: "\(rest)s")
-            }
         }
+        .padding(.top, 14)
+        let layout =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 18)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            VStack(alignment: .leading, spacing: 24) {
+                ForEach(page.bests) { best in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(Text(best.value).font(.dm(34)).foregroundStyle(.white)) \(Text(best.unit).font(.dm(15)).foregroundStyle(Theme.skyText))")
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        Text(best.label).font(.dm(14)).foregroundStyle(Theme.skyText)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if page.bests.isEmpty {
+                    Text(page.recordsFailed ? "Records could not be loaded" : "No records yet")
+                        .font(.dm(15))
+                        .foregroundStyle(Theme.skyText)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 10) {
+                figure(BodyFigure.front, page)
+                figure(BodyFigure.back, page)
+            }
+            .accessibilityElement()
+            .accessibilityLabel(page.spokenMuscles)
+        }
+        .padding(.top, 18)
+    }
+
+    private func figure(_ regions: [BodyFigure.Region], _ page: ExercisePage) -> some View {
+        BodyFigureView(regions: regions, base: .white.opacity(0.12), line: Theme.skyBottom) {
+            .white.opacity(page.strength($0))
+        }
+        .frame(width: 82, height: 200)
     }
 
     private func menu(_ exercise: ExerciseItem) -> some View {
@@ -128,67 +159,65 @@ struct ExerciseScreen: View {
             .accessibilityLabel("\(verb) \(exercise.name)")
             .accessibilityIdentifier(AccessibilityID.exerciseArchive)
         } label: {
-            CircleIcon(icon: .more)
+            onSky(.more)
         }
         .disabled(writer.running != nil)
         .accessibilityLabel("Exercise actions")
         .accessibilityIdentifier("exercise.menu")
     }
 
-    // MARK: - Records and history
+    // MARK: - The sheet
 
-    @ViewBuilder private func records(_ view: ExerciseDetailViewData) -> some View {
-        switch ExerciseRecords(view) {
-        case .unreadable:
-            NoticeView(tone: .warning, text: ExerciseRecords.unreadableText).padding(.top, 24)
-        case .lines(let lines):
-            if !lines.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    SectionTitle(title: "Records", detail: "From your logged sets")
-                    RecordLineList(lines: lines, group: "exercise")
-                }
-                .padding(.top, 24)
+    @ViewBuilder private var content: some View {
+        let state = model.page.state
+        if let page {
+            if let error = state.error {
+                NoticeView(tone: .warning, text: "\(error.title). \(error.message)").padding(.bottom, 14)
             }
+            if let message {
+                NoticeView(tone: .error, text: message)
+                    .padding(.bottom, 14)
+                    .accessibilityIdentifier(AccessibilityID.exerciseError)
+            }
+            // An older page is about its own times only.
+            if model.cursor == nil, let graph = page.graph {
+                ExerciseGraphView(graph: graph).padding(.bottom, 24)
+            }
+            history(page)
+            if let instructions = page.instructions {
+                SectionTitle(title: "How to do it").padding(.top, 24).padding(.bottom, 6)
+                Text(instructions).font(.dm(16)).foregroundStyle(Theme.foreground)
+            }
+        } else if let error = state.error {
+            ErrorView(title: error.title, message: error.message, retry: error.isRetryable ? { retry() } : nil)
+            if model.cursor != nil { newestButton }
+        } else {
+            LoadingCards()
         }
     }
 
-    private func history(_ view: ExerciseDetailViewData) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(title: "History").padding(.bottom, 4)
-            switch ListPageContent(rowCount: view.history.count, isOlderPage: model.cursor != nil) {
-            case .empty:
-                EmptyCard(title: "You haven't logged this exercise yet.")
-            case .noOlder:
-                EmptyCard(title: "No older sessions")
-                newestButton
-            case .rows:
-                rows(view)
-                if let next = view.nextCursor {
-                    pageButton("Older sessions", identifier: AccessibilityID.pageOlder) { model.show(next) }
-                }
-                if model.cursor != nil { newestButton }
-                Text("Dates shown in \(view.timezone).")
-                    .font(.dm(14))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.top, 14)
+    @ViewBuilder private func history(_ page: ExercisePage) -> some View {
+        let isOlder = model.cursor != nil
+        let shown = showsAll || isOlder ? page.times : Array(page.times.prefix(ExercisePage.shownTimes))
+        SectionTitle(title: "History", detail: isOlder || shown.count < 2 ? nil : "last \(shown.count) times")
+            .padding(.bottom, 4)
+        switch ListPageContent(rowCount: page.times.count, isOlderPage: isOlder) {
+        case .empty:
+            Text("You haven't done this exercise yet.")
+                .font(.dm(15))
+                .foregroundStyle(Theme.muted)
+                .padding(.vertical, 8)
+        case .noOlder:
+            EmptyCard(title: "No older sessions")
+            newestButton
+        case .rows:
+            ExerciseHistoryList(times: shown) { navigator.open(.session($0)) }
+            if shown.count < page.times.count {
+                pageButton("Show all \(page.times.count)", identifier: "exercise.showAll") { showsAll = true }
+            } else if let next = model.page.state.value?.nextCursor {
+                pageButton("Older sessions", identifier: AccessibilityID.pageOlder) { model.show(next) }
             }
-        }
-        .padding(.top, 24)
-    }
-
-    private func rows(_ view: ExerciseDetailViewData) -> some View {
-        let summaries = view.history.map {
-            ExerciseHistoryRowSummary($0, unit: view.unit, timeZone: view.timezone)
-        }
-        return VStack(spacing: 0) {
-            ForEach(summaries) { summary in
-                NavigationLink(value: AppRoute.session(summary.id)) {
-                    ExerciseHistoryRow(summary: summary)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(summary.accessibilityLabel)
-                .accessibilityIdentifier(AccessibilityID.exerciseSession(summary.id.uuidString.lowercased()))
-            }
+            if isOlder { newestButton }
         }
     }
 
@@ -247,41 +276,5 @@ struct ExerciseScreen: View {
 
     private func retry() {
         Task { await load() }
-    }
-}
-
-/// A session of the history: what was done, the notes and the top set.
-private struct ExerciseHistoryRow: View {
-    let summary: ExerciseHistoryRowSummary
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(summary.title)
-                .font(.dm(17, .semibold))
-                .foregroundStyle(Theme.foreground)
-            if let when = summary.when {
-                Text(when).font(.dm(14)).foregroundStyle(Theme.muted)
-            }
-            if summary.isIncomplete {
-                Text("Incomplete").font(.dm(14, .semibold)).foregroundStyle(Theme.warn)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(Array(summary.sets.enumerated()), id: \.offset) { _, set in
-                    Text(set)
-                }
-            }
-            .font(.dm(16).monospacedDigit())
-            .foregroundStyle(Theme.foreground)
-            .padding(.top, 2)
-            ForEach(Array(summary.notes.enumerated()), id: \.offset) { _, note in
-                Text(note).font(.dm(14)).foregroundStyle(Theme.muted)
-            }
-            Text(summary.topSet).font(.dm(14)).foregroundStyle(Theme.muted)
-        }
-        .multilineTextAlignment(.leading)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .overlay(alignment: .bottom) { Hairline() }
-        .contentShape(Rectangle())
     }
 }

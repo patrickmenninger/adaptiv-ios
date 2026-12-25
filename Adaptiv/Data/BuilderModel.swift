@@ -165,11 +165,9 @@ final class BuilderModel<Draft: BuilderDraft> {
         library.first { $0.id == id }
     }
 
-    /// Picked exercises that are new to the library are added to it.
+    /// Picked exercises that are new to the library, or restored, are put in it.
     func addToLibrary(_ picked: [PickerExercise]) {
-        for row in picked where exercise(row.id) == nil {
-            library.append(row)
-        }
+        library = library.adding(picked)
     }
 
     /// Loads the form, unless it is already there.

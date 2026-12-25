@@ -30,12 +30,17 @@ struct LibrarySearchTests {
 
         search.tab = .exercises
         #expect(search.exercises(exercises).map(\.name) == ["Bench Press"])
-        search.exerciseFilter = .category(.lower)
+        search.exerciseFilter = .muscle(.quadriceps)
+        search.equipment = .barbell
         #expect(search.exercises(exercises).isEmpty)
         let place = try #require(search.elsewhere(workouts, exercises))
         #expect(place.text == "1 match in All")
         search.open(place)
-        #expect(search.exercises(exercises).count == 1)
+        #expect(search.exercises(exercises).count == 1 && search.equipment == nil)
+        #expect(search.exerciseFilters(exercises).prefix(3) == [.all, .muscle(.chest), .muscle(.shoulders)])
+        #expect(search.exerciseFilters(exercises).last == .archived && search.exerciseFilters(nil) == [.all])
+        #expect(search.equipmentFilters(exercises) == [.barbell, .dumbbell, .cable, .machine, .bodyweight])
+        #expect(search.equipmentFilters(nil).isEmpty)
 
         search.query = "archived"
         let old = try #require(search.elsewhere(workouts, exercises))

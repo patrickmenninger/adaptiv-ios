@@ -20,7 +20,6 @@ struct CardioStepEditorView: View {
     @Environment(SessionModel.self) var session
     @State var adding: AddStepPlace?
     @State var movement: MovementTarget?
-    @State var catalog = RemoteViewModel<CatalogViewData>()
     @State var isAsking = false
     @State var reason = ""
     @State var reasonError: String?
@@ -165,8 +164,7 @@ struct CardioStepEditorView: View {
 
     private func picker(_ target: MovementTarget) -> some View {
         ExercisePickerSheet(
-            library: model.library, catalog: catalog,
-            loadCatalog: { await session.loadCatalog(into: catalog) },
+            library: model.library,
             add: { picked in
                 model.addToLibrary(picked)
                 if let row = picked.first, var step = editing.draft.step(target.id) {

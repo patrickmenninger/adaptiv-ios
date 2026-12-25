@@ -49,15 +49,18 @@ public struct LogExercise: Sendable, Equatable, Identifiable, Codable {
     public var id: UUID
     public var name: String
     public var defaultRestS: Int?
+    /// Nil in a log from an older version, too.
+    public var equipment: String?
 
-    public init(id: UUID, name: String, defaultRestS: Int? = nil) {
+    public init(id: UUID, name: String, defaultRestS: Int? = nil, equipment: String? = nil) {
         self.id = id
         self.name = name
         self.defaultRestS = defaultRestS
+        self.equipment = equipment
     }
 
     public init(_ exercise: PickerExercise) {
-        self.init(id: exercise.id, name: exercise.name, defaultRestS: exercise.defaultRestS)
+        self.init(id: exercise.id, name: exercise.name, defaultRestS: exercise.defaultRestS, equipment: exercise.equipment)
     }
 }
 

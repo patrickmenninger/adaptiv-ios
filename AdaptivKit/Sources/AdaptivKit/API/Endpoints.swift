@@ -26,10 +26,6 @@ extension PlanningViewData: APIView {
     public static var path: String { "v1/views/planning" }
 }
 
-extension CatalogViewData: APIView {
-    public static var path: String { "v1/views/catalog" }
-}
-
 extension ActiveSessionViewData: APIView {
     public static var path: String { "v1/views/active-session" }
 }
@@ -101,10 +97,6 @@ extension APIClient {
 
     public func planning() async throws -> PlanningViewData {
         try await fetch(PlanningViewData.self).value
-    }
-
-    public func catalog() async throws -> CatalogViewData {
-        try await fetch(CatalogViewData.self).value
     }
 
     public func activeSession() async throws -> ActiveSessionViewData {

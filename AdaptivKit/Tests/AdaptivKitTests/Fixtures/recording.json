@@ -2,7 +2,7 @@
   "recordedOn": "2026-12-23",
   "source": "local Supabase with adaptiv's synthetic seed data; no real person's data",
   "recorder": "scripts/record-fixtures.mjs",
-  "note": "catalog.json holds only the first 40 items; samples only the first 1000 points",
+  "note": "samples only the first 1000 points",
   "endpoints": [
     {
       "path": "/v1/views/home",
@@ -27,10 +27,6 @@
     {
       "path": "/v1/views/planning",
       "file": "planning.json"
-    },
-    {
-      "path": "/v1/views/catalog",
-      "file": "catalog.json"
     },
     {
       "path": "/v1/views/templates?archived=1",

@@ -8,6 +8,8 @@ struct ExerciseSection: View {
     let number: Int
     let count: Int
     let name: String
+    /// "Barbell".
+    let equipment: String?
     /// "Last time 80 kg × 6"; nil while that is not known.
     let last: String?
     let isBodyWeight: Bool
@@ -58,8 +60,7 @@ struct ExerciseSection: View {
 
     private var header: some View {
         HStack {
-            Text(name)
-                .font(.dm(18, .bold))
+            ExerciseName(name: name, equipment: equipment)
                 .foregroundStyle(Theme.foreground)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)

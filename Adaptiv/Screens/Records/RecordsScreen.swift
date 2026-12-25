@@ -62,8 +62,7 @@ struct RecordsScreen: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return VStack(alignment: .leading, spacing: 8) {
-            Text(record.name)
-                .font(.dm(17, .semibold))
+            ExerciseName(name: record.name, equipment: record.equipment, size: 17, weight: .semibold)
                 .foregroundStyle(Theme.foreground)
                 .accessibilityAddTraits(.isHeader)
             layout {

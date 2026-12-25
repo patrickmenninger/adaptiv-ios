@@ -454,11 +454,3 @@ enum Keyboard {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }
-
-extension SessionModel {
-    /// Asks for the exercise database once, for the picker.
-    func loadCatalog(into catalog: RemoteViewModel<CatalogViewData>) async {
-        guard catalog.value == nil, case .signedIn(let userId, _) = state, let dependencies else { return }
-        await catalog.load(userId: userId, api: dependencies.api)
-    }
-}

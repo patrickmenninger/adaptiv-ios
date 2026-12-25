@@ -558,6 +558,14 @@ Settings as a menu of pages where every change saves by itself. New widgets: day
 - **adaptiv-dev (user's go-ahead, 2026-12-24):** API `538b793` deployed, no migration. Health is 200 and the routes refuse a call without a sign-in.
 - **Released** as 0.1.11 (11) for dev from `f3dda33`. CI green on that commit.
 
+### T-177 A8.7 Exercises (user, 2026-12-24) — IN REVIEW
+- **Page of one exercise** as in the mockup ("Exercise", board D): bests and the front and back of the body on the blue top, the volume of the last times (held and dragged to read), then each time with its sets, the last one open. Without a weight it counts repetitions.
+- **Categories:** the equipment (barbell, dumbbell, cable, machine, kettlebell, bodyweight, other) and the main muscles are chosen in the form and are not in the name. Both are filters, and the search finds them: "barbell bench press", "dumbbell". The server's own category follows from the main muscles. An exercise is unique by name and equipment.
+- **New exercise** is the first line of every exercise picker, filled in from what was searched.
+- **API** (adaptiv `feature/A8-api`, `131426b`): migration `20261224120000`, the equipment in records and the export, and in the names the coach sees and chooses by.
+- **Start over** (user's choice, 2026-12-24): the built-in list is no longer offered. `supabase/clear-exercises.sql` in adaptiv deletes it and every exercise nothing uses, and archives the ones that workouts use. To run once on adaptiv-dev after the deploy, and on production in B6.
+- **Checks:** 1,220 Swift tests, 36 script tests, all adaptiv unit and API tests, 2,421 database checks; the clearing script tried on the local database and rolled back. Not run: parity, dark mode, large text.
+
 **On the device, together with the open lists of A3 and A6:**
 - Home: swipe down for recovery, up for the goal, and back; both also after opening another tab.
 - Graphs: hold, drag to both sides and up and down, let go. The page still scrolls when a drag starts up or down on a graph.

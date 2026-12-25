@@ -110,7 +110,7 @@ public struct LinkActivityBody: Sendable, Equatable, Encodable {
 /// `exercises/create` and `exercises/:id/update`. Every field is sent, nil as `null`, so that leaving
 /// one out can never clear a stored value.
 public struct ExerciseBody: Sendable, Equatable, Encodable {
-    /// 1 to 120 characters; unique, ignoring case.
+    /// 1 to 120 characters, without the equipment; unique together with it, ignoring case.
     public var name: String
     public var category: ServerValue<ExerciseCategory>
     public var equipment: String?

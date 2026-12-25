@@ -9,7 +9,8 @@ public struct WorkoutDetail: Sendable, Equatable {
         /// Nil when the answer does not name the exercise, which then has no page.
         public let exerciseId: UUID?
         public let name: String
-        public let tags: [String]
+        /// "Barbell".
+        public let equipment: String?
         public let instructions: String?
         public let rest: String?
         public let sets: [String]
@@ -200,7 +201,7 @@ public struct WorkoutDetail: Sendable, Equatable {
     // MARK: - Plan
 
     private static func names(_ exercises: [PlanExercise]) -> [UUID: String] {
-        Dictionary(exercises.map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
+        ExerciseNames.distinct(exercises)
     }
 
     private static func strength(_ view: WorkoutViewData) -> Strength {
@@ -217,12 +218,11 @@ public struct WorkoutDetail: Sendable, Equatable {
         let planned = rows.sorted { $0.position < $1.position }
         let exercises = planned.map { exercise in
             let known = library[exercise.exerciseId]
-            let tags = known.map { [categoryLabel($0.category.rawValue), $0.equipment] } ?? []
             return Exercise(
                 id: exercise.id,
                 exerciseId: known?.id,
                 name: known?.name ?? "Unknown exercise",
-                tags: tags.compactMap { $0 }.filter { !$0.isEmpty }.map(capitalizedWords),
+                equipment: Equipment.label(known?.equipment),
                 instructions: exercise.instructions.flatMap { $0.isEmpty ? nil : $0 },
                 rest: exercise.restS.map(StrengthPlan.rest),
                 sets: exercise.plannedSets.sorted { $0.position < $1.position }
@@ -296,22 +296,6 @@ public struct WorkoutDetail: Sendable, Equatable {
         }
         return Stat(
             label: label, value: String(text[..<space]), unit: String(text[text.index(after: space)...]), note: note)
-    }
-
-    static func categoryLabel(_ category: String) -> String {
-        let labels = [
-            "upper_push": "Upper push", "upper_pull": "Upper pull", "lower": "Lower body", "core": "Core",
-            "full_body": "Full body", "olympic": "Olympic lifts", "conditioning": "Conditioning",
-            "mobility": "Mobility", "other": "Other",
-        ]
-        return labels[category] ?? category
-    }
-
-    /// CSS `text-transform: capitalize`: the first letter of each word, the rest as they are.
-    static func capitalizedWords(_ text: String) -> String {
-        text.split(separator: " ", omittingEmptySubsequences: false)
-            .map { $0.prefix(1).uppercased() + $0.dropFirst() }
-            .joined(separator: " ")
     }
 
     // MARK: - Cards

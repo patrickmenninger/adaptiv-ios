@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  assertClean, assertLocalUrl, CATALOG_LIMIT, collect, conflictDates, ENDPOINTS, limitSamples, parseArgs,
+  assertClean, assertLocalUrl, collect, conflictDates, ENDPOINTS, limitSamples, parseArgs,
   plainCardKeys, plannedEntries, RecordError, recordingMetadata, SAMPLE_LIMIT, select, shiftMonth,
 } from "./record-fixtures.mjs";
 
@@ -174,7 +174,6 @@ function fakeApi({ linked = true, repeat = true, noHr = true, stale = true } = {
     asked.push(path);
     const training = fakeTraining(path, { noHr }) ?? fakeCoaching(path, { stale });
     if (training) return training;
-    if (path === "/v1/views/catalog") return { items: Array.from({ length: CATALOG_LIMIT + 5 }, (_, i) => ({ i })) };
     if (path.startsWith("/v1/views/calendar?view=month&date=")) return { entries: [] };
     if (path.startsWith("/v1/views/calendar")) return { date: "2026-03-02", today: "2026-03-02", entries };
     if (path === "/v1/views/templates?archived=1") {
@@ -206,7 +205,6 @@ test("finds the ids from the list answers", async () => {
   assert.equal(paths["template-strength.json"], "/v1/views/templates/ts");
   assert.equal(paths["template-cardio.json"], "/v1/views/templates/tc");
   assert.equal(paths["assign-conflicts.json"], "/v1/views/assign-conflicts?dates=2026-03-02,2026-03-03,2026-03-05,2026-03-06");
-  assert.equal(rows.find((row) => row.file === "catalog.json").body.items.length, CATALOG_LIMIT);
   assert.equal(new Set(rows.map((row) => row.file)).size, rows.length);
 });
 

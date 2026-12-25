@@ -24,7 +24,6 @@ export const ENDPOINTS = [
   { path: "/v1/views/calendar", file: "calendar-week.json" },
   { path: "/v1/views/calendar?view=month", file: "calendar-month.json" },
   { path: "/v1/views/planning", file: "planning.json" },
-  { path: "/v1/views/catalog", file: "catalog.json" },
   { path: "/v1/views/templates?archived=1", file: "templates.json" },
   { path: "/v1/views/active-session", file: "active-session.json" },
   { path: "/v1/views/history", file: "history.json" },
@@ -43,9 +42,6 @@ export const ENDPOINTS = [
   { path: "/v1/views/export", file: "export.json" },
   { path: "/v1/views/week-summary", file: "week-summary.json" },
 ];
-
-/** The catalog is the whole exercise database, so only its first items are kept. */
-export const CATALOG_LIMIT = 40;
 
 /** A track can have thousands of samples, so only the first ones are kept. An hour and a bit at 5 s fits whole. */
 export const SAMPLE_LIMIT = 1000;
@@ -199,8 +195,6 @@ export async function collect(get) {
     answers.set(file, body);
     rows.push({ file, path, body });
   }
-  const catalog = answers.get("catalog.json");
-  catalog.items = catalog.items.slice(0, CATALOG_LIMIT);
 
   const month = answers.get("calendar-month.json");
   const calendars = [month];
@@ -474,7 +468,7 @@ export function recordingMetadata(rows, previous, recordedOn) {
     recordedOn,
     source: "local Supabase with adaptiv's synthetic seed data; no real person's data",
     recorder: "scripts/record-fixtures.mjs",
-    note: `catalog.json holds only the first ${CATALOG_LIMIT} items; samples only the first ${SAMPLE_LIMIT} points`,
+    note: `samples only the first ${SAMPLE_LIMIT} points`,
     endpoints: [...kept, ...rows.map(({ path, file }) => ({ path, file }))],
   };
 }

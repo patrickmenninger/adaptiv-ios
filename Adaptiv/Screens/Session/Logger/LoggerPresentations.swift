@@ -9,7 +9,6 @@ struct LoggerPresentations: ViewModifier {
     // Not private: a private property would make the memberwise initializer private.
     @Environment(SessionModel.self) var session
     // Kept while the logger is open, so that the database is asked for once.
-    @State var catalog = RemoteViewModel<CatalogViewData>()
 
     func body(content: Content) -> some View {
         content
@@ -118,8 +117,7 @@ struct LoggerPresentations: ViewModifier {
         title: String = "Add exercises", excluded: UUID? = nil
     ) -> some View {
         ExercisePickerSheet(
-            library: model.library, catalog: catalog,
-            loadCatalog: { await session.loadCatalog(into: catalog) },
+            library: model.library,
             add: add, isSingle: isSingle, title: title, excluded: excluded)
     }
 }

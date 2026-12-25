@@ -46,7 +46,7 @@ struct WorkoutsScreen: View {
         .sheet(isPresented: $isAddingExercise) {
             ExerciseFormSheet(
                 exercise: nil, writer: writer, send: { await send($0) },
-                saved: { announce("Exercise added.") },
+                saved: { _, _ in announce("Exercise added.") },
                 showArchived: { search.exerciseFilter = .archived })
         }
         .task(id: loadKey) {
@@ -67,21 +67,24 @@ struct WorkoutsScreen: View {
         LibrarySearch.Tab.allCases.map { (value: $0, title: $0.title) }
     private static let workoutFilters: [(value: LibrarySearch.WorkoutFilter, title: String)] =
         LibrarySearch.WorkoutFilter.allCases.map { (value: $0, title: $0.title) }
-    private static let exerciseFilters: [(value: LibrarySearch.ExerciseFilter, title: String)] = {
-        var filters: [(value: LibrarySearch.ExerciseFilter, title: String)] = [(value: .all, title: "All")]
-        for (category, title) in LibrarySearch.ExerciseFilter.categories {
-            filters.append((value: .category(category), title: title))
-        }
-        filters.append((value: .archived, title: "Archived"))
-        return filters
-    }()
 
     @ViewBuilder private var filters: some View {
         switch search.tab {
         case .workouts:
             FilterPills(options: Self.workoutFilters, selection: $search.workoutFilter)
         case .exercises:
-            FilterPills(options: Self.exerciseFilters, selection: $search.exerciseFilter)
+            FilterPills(
+                options: search.exerciseFilters(exercises.value).map { (value: $0, title: title($0)) },
+                selection: $search.exerciseFilter)
+            EquipmentFilter(equipment: search.equipmentFilters(exercises.value), chosen: $search.equipment)
+        }
+    }
+
+    private func title(_ filter: LibrarySearch.ExerciseFilter) -> String {
+        switch filter {
+        case .all: "All"
+        case .muscle(let muscle): MuscleSummary.label(muscle)
+        case .archived: "Archived"
         }
     }
 

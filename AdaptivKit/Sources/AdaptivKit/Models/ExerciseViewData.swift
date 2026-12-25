@@ -28,7 +28,6 @@ public struct ExerciseItem: Sendable, Equatable, Identifiable, Decodable {
     public let defaultRestS: Int?
     public let instructions: String?
     public let archived: Bool
-    public let fromCatalog: Bool
     /// Nil: unknown.
     public let primaryMuscles: [ServerValue<Muscle>]?
     public let secondaryMuscles: [ServerValue<Muscle>]?
@@ -36,7 +35,7 @@ public struct ExerciseItem: Sendable, Equatable, Identifiable, Decodable {
     public let last: LastSet?
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, category, equipment, instructions, archived, fromCatalog, last
+        case id, name, category, equipment, instructions, archived, last
         case defaultRestS = "default_rest_s"
         case primaryMuscles = "primary_muscles"
         case secondaryMuscles = "secondary_muscles"

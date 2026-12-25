@@ -142,7 +142,6 @@ enum AccessibilityID {
     static let exerciseArchive = "exercise.archive"
     static let exerciseError = "exercise.error"
     static let exerciseFormName = "exercise.form.name"
-    static let exerciseFormEquipment = "exercise.form.equipment"
     static let exerciseFormRest = "exercise.form.rest"
     static let exerciseFormInstructions = "exercise.form.instructions"
     static let exerciseFormSave = "exercise.form.save"
@@ -246,8 +245,7 @@ enum AccessibilityID {
     static let pickerSearch = "picker.search"
     static let pickerClose = "picker.close"
     static let pickerAdd = "picker.add"
-    static let pickerError = "picker.error"
-    static let pickerRetry = "picker.retry"
+    static let pickerNew = "picker.new"
     /// `name` is the exercise's name.
     static func pickerRow(_ name: String) -> String { "picker.row.\(name)" }
 

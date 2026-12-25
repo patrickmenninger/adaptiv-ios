@@ -145,24 +145,6 @@ public struct AssignBody: Sendable, Equatable, Encodable {
     }
 }
 
-public struct AddFromCatalogBody: Sendable, Equatable, Encodable {
-    /// 1 to 30.
-    public var catalogIds: [UUID]
-
-    public init(catalogIds: [UUID]) {
-        self.catalogIds = catalogIds
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case catalogIds = "catalog_ids"
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var values = encoder.container(keyedBy: CodingKeys.self)
-        try values.encode(catalogIds.map(\.wire), forKey: .catalogIds)
-    }
-}
-
 // MARK: - Results
 
 public struct IDResult: Sendable, Equatable, Decodable {
@@ -210,11 +192,6 @@ public struct AssignResult: Sendable, Equatable, Decodable {
     public let dates: [CalendarDate]
     /// How many workouts were skipped for it.
     public let replaced: Int
-}
-
-public struct AddedExercises: Sendable, Equatable, Decodable {
-    /// In the order first asked for.
-    public let rows: [PickerExercise]
 }
 
 /// `activities/:id/complete`. `sessionId` only when a Garmin session was made.

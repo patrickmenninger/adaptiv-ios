@@ -41,8 +41,7 @@ struct FinishedExerciseList: View {
             } label: {
                 VStack(alignment: .leading, spacing: 7) {
                     HStack(spacing: 8) {
-                        Text(exercise.name)
-                            .font(.dm(18, .bold))
+                        ExerciseName(name: exercise.name, equipment: exercise.equipment)
                             .foregroundStyle(exercise.isRemoved ? Theme.muted : Theme.foreground)
                             .strikethrough(exercise.isRemoved)
                         Spacer(minLength: 8)

@@ -60,8 +60,9 @@ struct LoggerExerciseCard: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Text(name)
-                    .font(.dm(22, .bold))
+                ExerciseName(
+                    name: name, equipment: state.equipment(of: block), size: 22, quiet: LoggerSetRow.quiet
+                )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier(AccessibilityID.loggerName(number))

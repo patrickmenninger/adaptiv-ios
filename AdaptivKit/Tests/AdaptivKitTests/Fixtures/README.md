@@ -11,7 +11,7 @@ node scripts/record-fixtures.mjs --adaptiv <path to the adaptiv checkout>
 ```
 
 `--only calendar-week.json,planning.json` writes just those files. The ids of the workouts and general
-workouts are found from the list answers. `catalog.json` is cut to its first 40 items.
+workouts are found from the list answers.
 
 The dates are those of the recording day, so tests that compare them change when the files are recorded again.
 

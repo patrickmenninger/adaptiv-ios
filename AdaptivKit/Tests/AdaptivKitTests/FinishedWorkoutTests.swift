@@ -269,7 +269,7 @@ import Testing
         let first = try #require(part.units.first?.exercises.first)
         #expect(first.name == "Back Squat")
         #expect(first.summary == "4 sets · top 100 kg × 6")
-        #expect(first.tags == ["Lower Body", "Barbell"])
+        #expect(first.equipment == "Barbell")
         #expect(first.progress == "4/4")
         #expect(first.isDone)
         #expect(first.canOpen)

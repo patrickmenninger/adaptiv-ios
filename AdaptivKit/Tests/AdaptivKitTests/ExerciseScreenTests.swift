@@ -27,13 +27,13 @@ import Testing
 
     @Test func emptyOptionalFieldsAreNull() throws {
         var form = ExerciseForm()
-        #expect(form.category == .known(.other))
-        form.name = "  Cable Fly \n"
-        form.equipment = "   "
+        form.name = "  Fly \n"
+        form.equipment = .cable
+        form.primaryMuscles = [.known(.chest)]
         let sent = try json(try #require(form.body))
-        #expect(sent["name"] as? String == "Cable Fly")
-        #expect(sent["category"] as? String == "other")
-        for key in ["equipment", "default_rest_s", "instructions", "primary_muscles", "secondary_muscles"] {
+        #expect(sent["name"] as? String == "Fly" && sent["equipment"] as? String == "cable")
+        #expect(sent["primary_muscles"] as? [String] == ["chest"])
+        for key in ["default_rest_s", "instructions", "secondary_muscles"] {
             #expect(sent[key] is NSNull, "\(key)")
         }
     }
@@ -42,15 +42,46 @@ import Testing
         var form = ExerciseForm()
         form.name = "Plank"
         form.rest = " 0 "
-        form.equipment = " mat "
+        form.equipment = .bodyweight
         form.instructions = "\nHold.\n"
         form.primaryMuscles = [.known(.shoulders), .known(.abdominals)]
         let body = try #require(form.body)
         #expect(body.defaultRestS == 0)
-        #expect(body.equipment == "mat")
         #expect(body.instructions == "Hold.")
-        #expect(body.primaryMuscles == [.known(.abdominals), .known(.shoulders)])
-        #expect(body.secondaryMuscles == nil)
+        #expect(body.primaryMuscles == [.known(.shoulders), .known(.abdominals)])
+    }
+
+    @Test func theCategoryFollowsFromTheMainMuscles() throws {
+        func category(_ muscles: Muscle...) -> ServerValue<ExerciseCategory>? {
+            var form = ExerciseForm()
+            form.name = "A"
+            form.equipment = .machine
+            form.primaryMuscles = Set(muscles.map { .known($0) })
+            return form.body?.category
+        }
+        #expect(category(.chest, .triceps) == .known(.upperPush))
+        #expect(category(.lats, .biceps) == .known(.upperPull))
+        #expect(category(.quadriceps) == .known(.lower))
+        #expect(category(.abdominals) == .known(.core))
+        #expect(category(.hamstrings, .lats) == .known(.fullBody))
+    }
+
+    @Test func theEquipmentLeavesTheName() {
+        func moved(_ name: String, _ equipment: Equipment? = nil) -> [String] {
+            var form = ExerciseForm()
+            form.name = name
+            form.equipment = equipment
+            form.moveEquipmentOutOfName()
+            return [form.name, form.equipment?.rawValue ?? "-"]
+        }
+        #expect(moved("Dumbbell bench press") == ["Bench press", "dumbbell"])
+        #expect(moved("Curl with dumbbells") == ["Curl with", "dumbbell"])
+        #expect(moved("Bench press") == ["Bench press", "-"])
+        // Chosen by hand, or nothing but the equipment: left alone.
+        #expect(moved("Barbell row", .cable) == ["Barbell row", "cable"])
+        #expect(moved("Machine") == ["Machine", "-"])
+        let searched = ExerciseForm(searched: "incline barbell press ")
+        #expect(searched.name == "Incline press" && searched.equipment == .barbell)
     }
 
     @Test func unknownValuesAreKept() throws {
@@ -59,29 +90,34 @@ import Testing
             from: edited("exercises") {
                 var all = $0["exercises"] as? [[String: Any]] ?? []
                 all[0]["category"] = "grip"
+                all[0]["equipment"] = "e-z curl bar"
                 all[0]["primary_muscles"] = ["tibialis", "calves"]
                 $0["exercises"] = all
             }
         ).exercises[0]
-        let form = ExerciseForm(item)
-        #expect(form.rest == "180")
-        #expect(form.categoryOptions.last == .unknown("grip"))
+        var form = ExerciseForm(item)
+        #expect(form.rest == "180" && form.equipment == .other)
         #expect(ExerciseForm.muscleOptions(form.primaryMuscles).last == .unknown("tibialis"))
         let body = try #require(form.body)
-        #expect(body.category == .unknown("grip"))
+        #expect(body.category == .unknown("grip") && body.equipment == "e-z curl bar")
         #expect(body.primaryMuscles == [.known(.calves), .unknown("tibialis")])
+        form.equipment = .cable
+        form.primaryMuscles = [.known(.calves)]
+        #expect(form.body?.category == .known(.lower) && form.body?.equipment == "cable")
     }
 
     @Test func validation() {
         var form = ExerciseForm()
-        #expect(form.problems == [.name: "Enter a name"])
+        #expect(form.problems == [
+            .name: "Enter a name", .equipment: "Choose the equipment", .primaryMuscles: "Choose at least one muscle",
+        ])
         #expect(form.body == nil)
+        form.equipment = .barbell
+        form.primaryMuscles = [.known(.chest)]
         form.name = String(repeating: "a", count: 121)
-        form.equipment = String(repeating: "a", count: 61)
         form.instructions = String(repeating: "a", count: 4001)
-        #expect(form.problems.keys.count == 3)
+        #expect(form.problems.keys.count == 2)
         form.name = String(repeating: "a", count: 120)
-        form.equipment = ""
         form.instructions = ""
         for bad in ["-1", "3601", "1.5", "ten"] {
             form.rest = bad
@@ -117,9 +153,10 @@ import Testing
             .conflict(message: "You have an archived exercise.", archivedExerciseId: archived))
         #expect(errors.fields == [.name: "You have an archived exercise."])
         #expect(errors.archivedExerciseId == archived)
-        errors.clear(.equipment)
+        errors.clear(.defaultRest)
         #expect(errors.archivedExerciseId == archived)
-        errors.clear(.name)
+        // Other equipment makes it another exercise.
+        errors.clear(.equipment)
         #expect(errors == ExerciseFormErrors())
         let taken = ExerciseFormErrors(.conflict(message: "Taken.", archivedExerciseId: nil))
         #expect(taken.fields == [.name: "Taken."])
@@ -132,19 +169,21 @@ import Testing
         let library = try exercises()
         let form = ExerciseForm(try exercise("Back Squat"))
         let body = try #require(form.body)
-        #expect(ExerciseWrite.create(body).tookEffect(in: library))
+        #expect(ExerciseWrite.create(body).savedId(in: library) != nil)
         var other = body
         other.defaultRestS = 90
-        #expect(!ExerciseWrite.create(other).tookEffect(in: library))
+        #expect(ExerciseWrite.create(other).savedId(in: library) == nil)
         other = body
         other.secondaryMuscles = nil
-        #expect(!ExerciseWrite.create(other).tookEffect(in: library))
+        #expect(ExerciseWrite.create(other).savedId(in: library) == nil)
         other = body
         other.name = "Front Squat"
-        #expect(!ExerciseWrite.create(other).tookEffect(in: library))
+        #expect(ExerciseWrite.create(other).savedId(in: library) == nil)
         // An archived exercise of that name is not the one just added.
-        let lunge = try #require(ExerciseForm(try exercise("Parity Archived Lunge")).body)
-        #expect(!ExerciseWrite.create(lunge).tookEffect(in: library))
+        var archived = ExerciseForm(try exercise("Parity Archived Lunge"))
+        archived.primaryMuscles = [.known(.quadriceps)]
+        let lunge = try #require(archived.body)
+        #expect(ExerciseWrite.create(lunge).savedId(in: library) == nil)
     }
 
     @Test func updateArchiveAndRestoreTookEffect() throws {
@@ -152,64 +191,25 @@ import Testing
         let squatId = try id(squat)
         let lunge = try exercise("Parity Archived Lunge")
         var body = try #require(ExerciseForm(try exercise("Back Squat")).body)
-        #expect(ExerciseWrite.update(squatId, body).tookEffect(in: library))
-        #expect(!ExerciseWrite.update(lunge.id, body).tookEffect(in: library))
+        #expect(ExerciseWrite.update(squatId, body).savedId(in: library) != nil)
+        #expect(ExerciseWrite.update(lunge.id, body).savedId(in: library) == nil)
         body.instructions = "New"
-        #expect(!ExerciseWrite.update(squatId, body).tookEffect(in: library))
-        #expect(ExerciseWrite.archive(lunge.id).tookEffect(in: library))
-        #expect(!ExerciseWrite.archive(squatId).tookEffect(in: library))
-        #expect(ExerciseWrite.restore(squatId).tookEffect(in: library))
-        #expect(!ExerciseWrite.restore(lunge.id).tookEffect(in: library))
-        #expect(!ExerciseWrite.restore(squatId).tookEffect(in: []))
+        #expect(ExerciseWrite.update(squatId, body).savedId(in: library) == nil)
+        #expect(ExerciseWrite.archive(lunge.id).savedId(in: library) != nil)
+        #expect(ExerciseWrite.archive(squatId).savedId(in: library) == nil)
+        #expect(ExerciseWrite.restore(squatId).savedId(in: library) != nil)
+        #expect(ExerciseWrite.restore(lunge.id).savedId(in: library) == nil)
+        #expect(ExerciseWrite.restore(squatId).savedId(in: []) == nil)
     }
 
     // MARK: - Texts
-
-    @Test func historyRows() throws {
-        let view = try decoded(
-            ExerciseDetailViewData.self,
-            from: edited("exercise") {
-                var history = $0["history"] as? [[String: Any]] ?? []
-                history[0]["status"] = "incomplete"
-                history[0]["topSet"] = NSNull()
-                history[0]["sets"] = [["reps": 8, "weight_kg": NSNull(), "rpe": NSNull()]]
-                history[0]["notes"] = ["Felt good"]
-                $0["history"] = history
-            })
-        let row = ExerciseHistoryRowSummary(view.history[0], unit: view.unit, timeZone: view.timezone, now: now)
-        #expect(row.when == "Thu, Dec 17 · 6:36 AM")
-        #expect(row.isIncomplete)
-        #expect(row.sets == ["8 × BW"])
-        #expect(row.topSet == "Top set: —")
-        #expect(
-            row.accessibilityLabel
-                == "Lower Body Strength, Incomplete, Thu, Dec 17, 6:36 AM, 8 × BW, Note: Felt good, Top set: —")
-    }
-
-    @Test func exerciseRecordsUnreadableIsNotNone() throws {
-        func records(_ value: Any) throws -> ExerciseRecords {
-            ExerciseRecords(
-                try decoded(ExerciseDetailViewData.self, from: edited("exercise") { $0["records"] = value }))
-        }
-        #expect(try records(NSNull()) == .unreadable)
-        #expect(try records([Any]()) == .lines([]))
-        let recorded = try decoded(ExerciseDetailViewData.self, from: edited("exercise") { _ in })
-        guard case .lines(let lines) = ExerciseRecords(recorded) else {
-            Issue.record("no record lines")
-            return
-        }
-        #expect(lines.map(\.title) == ["Best set volume"])
-        #expect(lines.first?.meta == "Thu, Dec 10, 2026")
-        #expect(lines.first?.value == "600 kg")
-        #expect(lines.first?.note == "6 × 100 kg")
-    }
 
     @Test func recordsPage() throws {
         let content = RecordsContent(try decoded(RecordsViewData.self, from: edited("records") { _ in }))
         #expect(content.since == "Garmin workouts count from Wed, Sep 23, 2026.")
         #expect(!content.isEmpty)
         let squat = try #require(content.lifting.first)
-        #expect(squat.name == "Back Squat" && squat.oneRep == nil)
+        #expect(squat.name == "Back Squat" && squat.equipment == nil && squat.oneRep == nil)
         #expect(squat.bestSet?.value == "100 kg × 6")
         #expect(squat.bestSet?.destination != nil)
         let runs = content.cardio(.run)

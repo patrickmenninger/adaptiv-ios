@@ -87,6 +87,9 @@ final class WorkoutUITests: UITestCase {
 final class LibraryUITests: UITestCase {
     func testExercises() throws {
         try show("exercises", "Bench Press", as: "30-exercises")
+        type("dumbbell press", into: app.textFields[AccessibilityID.librarySearch], "the search")
+        require(element(containing: "Dumbbell Shoulder Press"), "the dumbbell exercise")
+        app.buttons["Clear search"].tap()
         app.buttons["view.workouts"].tap()
         require(element(containing: "Parity Tempo Run"), "the workouts")
         snap("32-workouts")
@@ -104,7 +107,9 @@ final class LibraryUITests: UITestCase {
 
     func testExercise() throws {
         let id = try recordedId("exercise", "exercise")
-        try show("exercise/\(id)", "Primary muscles", as: "36-exercise")
+        try show("exercise/\(id)", "last 11 times", as: "36-exercise")
+        read("Volume, last 11 times", to: 0.3, " Dec")
+        snap("38-exercise-held")
     }
 
     /// The shared parts of the design, beside each other.
@@ -123,7 +128,15 @@ final class LibraryUITests: UITestCase {
         tap(app.buttons[AccessibilityID.pickerRow("Bench Press")], "Bench Press")
         tap(app.buttons[AccessibilityID.pickerRow("Pull-ups")], "Pull-ups")
         snap("35-add-exercises")
-        tap(app.buttons[AccessibilityID.pickerAdd], "Add 2")
+        // One that is not there yet.
+        type("dumbbell fly", into: app.textFields[AccessibilityID.pickerSearch], "the search")
+        tap(app.buttons[AccessibilityID.pickerNew], "New exercise")
+        tap(app.buttons["exercise.form.main muscles.chest"], "Chest")
+        snap("39-new-exercise")
+        tap(app.buttons[AccessibilityID.exerciseFormSave], "Add exercise")
+        requireWrite("/v1/exercises/create")
+        require(app.buttons[AccessibilityID.pickerRow("Fly")], "the new exercise")
+        tap(app.buttons[AccessibilityID.pickerAdd], "Add 3")
         require(element(containing: "Add a set"), "the exercises")
         snap("31-builder-strength")
     }

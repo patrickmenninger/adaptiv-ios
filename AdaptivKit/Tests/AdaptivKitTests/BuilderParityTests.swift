@@ -3,8 +3,8 @@ import Testing
 
 @testable import AdaptivKit
 
-// The strength builder and the picker against `Fixtures/builder-expected.json`, which is the output of
-// the web app's own modules (`builder.ts`, `plan-issues.ts`, `schema.ts`, `picker.ts`).
+// The strength builder against `Fixtures/builder-expected.json`, which is the output of the web app's own
+// modules (`builder.ts`, `plan-issues.ts`, `schema.ts`). Its picker searches are no longer followed.
 
 private func expected(_ key: String) throws -> [[String: Any]] {
     let object = try JSONSerialization.jsonObject(with: fixture("builder-expected")) as? [String: Any]
@@ -75,19 +75,6 @@ struct BuilderParityTests {
             #expect(value.details.durationMinutes == item["duration"] as? String)
             let workout = try value.workout(unit: unit, names: [:])
             #expect(try json(workout) == item["payload"] as? NSDictionary, "\(unit)")
-        }
-    }
-
-    @Test func searchesMatchTheWebApp() throws {
-        let items = ExercisePickerList.merge(
-            library: try planning().exercises,
-            catalog: try decodeFixture(CatalogViewData.self, "catalog").items)
-        for item in try expected("searches") {
-            let query = item["query"] as? String ?? ""
-            let category = (item["category"] as? String).flatMap(ExerciseCategory.init(rawValue:))
-            let result = ExercisePickerList.filter(items, query: query, category: category)
-            #expect(result.total == item["total"] as? Int, "\(query)")
-            #expect(result.items.map(\.id) == item["keys"] as? [String], "\(query)")
         }
     }
 
