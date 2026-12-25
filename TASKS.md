@@ -563,8 +563,10 @@ Settings as a menu of pages where every change saves by itself. New widgets: day
 - **Categories:** the equipment (barbell, dumbbell, cable, machine, kettlebell, bodyweight, other) and the main muscles are chosen in the form and are not in the name. Both are filters, and the search finds them: "barbell bench press", "dumbbell". The server's own category follows from the main muscles. An exercise is unique by name and equipment.
 - **New exercise** is the first line of every exercise picker, filled in from what was searched.
 - **API** (adaptiv `feature/A8-api`, `131426b`): migration `20261224120000`, the equipment in records and the export, and in the names the coach sees and chooses by.
-- **Start over** (user's choice, 2026-12-24): the built-in list is no longer offered. `supabase/clear-exercises.sql` in adaptiv deletes it and every exercise nothing uses, and archives the ones that workouts use. To run once on adaptiv-dev after the deploy, and on production in B6.
+- **Start over** (user's choice, 2026-12-24): the built-in list is no longer offered. `supabase/clear-exercises.sql` in adaptiv deletes it and every exercise nothing uses, and archives the ones that workouts use. Run on adaptiv-dev (below); on production in B6, with its own go-ahead.
 - **Checks:** 1,220 Swift tests, 36 script tests, all adaptiv unit and API tests, 2,421 database checks; the clearing script tried on the local database and rolled back. Not run: parity, dark mode, large text.
+- **adaptiv-dev (user's go-ahead, 2026-12-24):** migration `20261224120000` applied and API `131426b` deployed; health is 200 and the routes refuse a call without a sign-in. Then the clearing script: 878 deleted (876 built-in, 2 unused), 51 archived. The counts of sessions, sets, planned exercises, steps and templates are the same before and after.
+- **Released** as 0.1.12 (12) for dev from `9112a93`. CI green on that commit.
 
 **On the device, together with the open lists of A3 and A6:**
 - Home: swipe down for recovery, up for the goal, and back; both also after opening another tab.
