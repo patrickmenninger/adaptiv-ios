@@ -520,6 +520,8 @@ The user asked for the order A3, A6, B7, A8, then B6, to be worked through witho
 - **Changed from the plan:** no report script; the Usage page in the app shows and shares the list.
 - **Checks:** 17 database tests, the API's own tests for usage, log, MCP and docs, 7 new Swift tests; CI green on `f05ec6b` with all 17 UI tests.
 - **adaptiv-dev (user's go-ahead, 2026-12-24):** migration `20261224100000` applied and the function deployed together with A8.0. Health is 200 and `/v1/usage` refuses a call without a sign-in. Not checked: counting with a real sign-in.
+- **Known gap (user, 2026-12-24: leave it):** 29 of the 77 app features are on the list but never counted, so they always show 0: every `log.*`, the four `cardio.*`, `finished.garmin`, `.insights`, `.notes`, `.copy`, `.save.template` and `.edit.time`, `widget.open`, `records.shown`, `garmin.review`, `week.start.adhoc`. The review must not take their 0 for non-use.
+- **Review:** the user shares the Usage page after about a week, Opus recommends what to remove, the user approves or denies each one.
 
 ## Milestone A8 — UI redesign (user, 2026-12-24)
 
@@ -553,6 +555,8 @@ Settings as a menu of pages where every change saves by itself. New widgets: day
 - The week and the goal keep to the bottom of the card. An arrow above the goal's name nudges upwards when Home appears.
 - New app icon from the user ("peak"), light, dark and tinted, also on the sign-in page and in the SideStore source.
 - API: `paceLine` also has the pace at each point (`538b793`). An older API leaves it out, and planned and actual then reads the step only.
+- **adaptiv-dev (user's go-ahead, 2026-12-24):** API `538b793` deployed, no migration. Health is 200 and the routes refuse a call without a sign-in.
+- **Released** as 0.1.11 (11) for dev from `f3dda33`. CI green on that commit.
 
 **On the device, together with the open lists of A3 and A6:**
 - Home: swipe down for recovery, up for the goal, and back; both also after opening another tab.
