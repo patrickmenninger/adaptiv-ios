@@ -110,6 +110,9 @@ final class LibraryUITests: UITestCase {
         try show("exercise/\(id)", "last 11 times", as: "36-exercise")
         read("Volume, last 11 times", to: 0.3, " Dec")
         snap("38-exercise-held")
+        drag(up: true)
+        tap(app.buttons["exercise.showAll"], "Show all")
+        snap("381-exercise-history")
     }
 
     /// The shared parts of the design, beside each other.

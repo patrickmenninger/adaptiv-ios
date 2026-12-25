@@ -40,22 +40,19 @@ struct ExerciseScreen: View {
                     .padding(.horizontal, 22)
                     .padding(.top, 24)
                     .padding(.bottom, 24)
-                    .background(
-                        Theme.bg, in: UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous))
+                    .background {
+                        // It goes on below the page's end, for a short page and when it is pulled up.
+                        UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36, style: .continuous)
+                            .fill(Theme.bg)
+                            .padding(.bottom, -1200)
+                    }
             }
         }
         // A new page starts at the top.
         .id(model.cursor)
         .refreshable { await refresh() }
         .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top < 300 } action: { isOnSky = $1 }
-        .background {
-            // Blue above the sheet, also when the page is pulled down; the sheet goes on below.
-            VStack(spacing: 0) {
-                Sky()
-                Theme.bg
-            }
-            .ignoresSafeArea()
-        }
+        .background { Sky() }
         .topOnSky(isOnSky)
         .ownTop()
         .sheet(item: $editing) { exercise in
