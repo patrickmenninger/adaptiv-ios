@@ -567,6 +567,7 @@ Settings as a menu of pages where every change saves by itself. New widgets: day
 - **Checks:** 1,220 Swift tests, 36 script tests, all adaptiv unit and API tests, 2,421 database checks; the clearing script tried on the local database and rolled back. Not run: parity, dark mode, large text.
 - **adaptiv-dev (user's go-ahead, 2026-12-24):** migration `20261224120000` applied and API `131426b` deployed; health is 200 and the routes refuse a call without a sign-in. Then the clearing script: 878 deleted (876 built-in, 2 unused), 51 archived. The counts of sessions, sets, planned exercises, steps and templates are the same before and after.
 - **Released** as 0.1.12 (12) for dev from `9112a93`. CI green on that commit.
+- **Common exercises (user approved the list, 2026-12-25):** 138 active on adaptiv-dev, 123 new and 15 archived ones brought back with their history; 36 stay archived. Every entry was compared with the list. Production needs the same list after the clearing in B6: copy it from adaptiv-dev, with the user's go-ahead.
 
 **On the device, together with the open lists of A3 and A6:**
 - Home: swipe down for recovery, up for the goal, and back; both also after opening another tab.
